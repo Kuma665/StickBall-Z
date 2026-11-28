@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-11-28c</p>
+        <p class="version">v2026-11-28d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -246,7 +246,7 @@ const TXT={
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
-  botTag:' · KI',winBotTag:' (KI)',wins:' GEWINNT',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
+  botTag:' · KI',winBotTag:' (KI)',wins:' GEWINNT',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashHold:'{b} HALTEN + ',clashPress:' DRÜCKEN!',clashKey:'{b} HALTEN + {p} DRÜCKEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
   overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
@@ -1622,7 +1622,7 @@ function updateUltra(dt) {
 }
 // ---- STRAHL-DUELL: treffen sich zwei Strahlen, drücken beide schnell (Kamehameha/Schlag/Schuss). Die Kugel wandert zum Verlierer. ----
 // clash.pos −1..1 (positiv = Kugel bei Kämpfer 1, Kämpfer 0 gewinnt). Szene läuft in Spielzeit, Kämpfer/Schüsse eingefroren (wie ULTRA).
-const CLASH_T=4.5,CLASH_PUSH=.075,CLASH_DIST=60,CLASH_BOT=[4.5,6.5,8.5];  // Höchstdauer s, Schub je Druck, Abstand der Strahlen, KI-Drücke/s je Stärke
+const CLASH_T=4.5,CLASH_PUSH=.075,CLASH_TOUCH=1.3,CLASH_DIST=60,CLASH_BOT=[4.5,6.5,8.5];  // Höchstdauer s, Schub je Druck, Abstand der Strahlen, KI-Drücke/s je Stärke
 function segPointDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/l,0,1);return Math.hypot(px-x1-dx*t,py-y1-dy*t);}
 function beamsCross(a,b) {
   if(a.face===b.face||Math.sign(b.x-a.x)!==a.face)return false;  // nur gegeneinander
@@ -1643,6 +1643,7 @@ function startClash() {
   clashPoint();hitStop=0;flash(.3,'#fff');screenShake=Math.max(screenShake,10);
   spawnRing(clash.x,clash.y,120,'#fff',6,.4);playSfx('beam');rumble(0,.6,.6,200);rumble(1,.6,.6,200);
 }
+function clashMode(f){if(f.ctrl>=0&&padStates[f.ctrl]&&padStates[f.ctrl].connected)return 'pad';return f.ctrl===0&&touchUI?'touch':'key';}
 function updateClash(dt) {
   clash.t+=dt;clock+=dt;
   for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;f.beam=Math.max(f.beam,.3);}
@@ -1651,8 +1652,14 @@ function updateClash(dt) {
   for(let i=0;i<2;i++) {
     const f=fighters[i];let press=false;
     if(f.bot){clash.bt[i]-=dt;if(clash.bt[i]<=0){press=true;clash.bt[i]=1/(CLASH_BOT[settings.bot]*(.75+Math.random()*.5));}}
-    else{const inp=readInput(f,i),down=inp.beam||inp.punch||inp.heavy||inp.shot;press=down&&!clash.btn[i];clash.btn[i]=down;}
-    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(f.superTime>0?1.25:1);rumble(i,.25,.35,40);}
+    else {
+      // Controller/Tastatur: Kamehameha (R2/T/I) halten + Schlag/Stark hämmern; Touch: jeder Angriffsknopf, Schub ×CLASH_TOUCH
+      const inp=readInput(f,i),m=clashMode(f);
+      const down=m==='touch'?inp.beam||inp.punch||inp.heavy||inp.shot:inp.punch||inp.heavy;
+      press=down&&!clash.btn[i]&&(m==='touch'||inp.beam);clash.btn[i]=down;
+      if(press&&m==='touch')press=CLASH_TOUCH;
+    }
+    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1);rumble(i,.25,.35,40);}
   }
   clashPoint();
   clash.fx-=dt;
@@ -1681,6 +1688,16 @@ function endClash(w) {
   spawnRing(v.x,v.y-45,220,'#fff',7,.5);spawnRing(v.x,v.y-45,300,a.beamC[1],4,.7);
   flash(.45,'#fff');screenShake=Math.max(screenShake,14);hitStop=.1;playSfx('hit',true);
   rumble(1-w,1,.9,380);rumble(w,.4,.5,160);
+}
+function clashHintId(f){const m=clashMode(f);return m==='pad'?m+padStates[f.ctrl].kind:m==='key'?m+f.ctrl:m;}
+function drawClashHint(f,x,y) {
+  const m=clashMode(f);let w,parts=null,t='';
+  if(m==='key'&&!keyMaps[f.ctrl])return;  // Spieler 3/4 ohne Controller
+  if(m==='pad'){const k=padStates[f.ctrl].kind;parts=[fmt(TXT.clashHold,{b:padSym(k,'r2')}),{k:'x'},TXT.clashPress];w=ctx.measureText(parts[0]+parts[2]).width+18*1.69;}
+  else {t=m==='touch'?TXT.clashTouch:fmt(TXT.clashKey,{b:keyMaps[f.ctrl].beam.slice(3),p:keyMaps[f.ctrl].punch.slice(3)});w=ctx.measureText(t).width;}
+  ctx.globalAlpha=.55;ctx.fillStyle='#050914';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2-12,y-21,w+24,30,15);else ctx.rect(x-w/2-12,y-21,w+24,30);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle='#ffe66d';ctx.textAlign='center';
+  if(parts)drawPadLine(padStates[f.ctrl].kind,parts,x,y,18);else ctx.fillText(t,x,y);
 }
 function drawClash() {
   const a=fighters[0],b=fighters[1],x=clash.x,y=clash.y,p=.85+.15*Math.sin(clock*48),t=Math.min(1,clash.t/.15);
@@ -3830,7 +3847,12 @@ function render(alpha) {
   if(clash.on) {
     ctx.globalAlpha=Math.min(1,clash.t/.12);ctx.textAlign='center';ctx.lineJoin='round';ctx.strokeStyle='#050914';
     ctx.font='900 34px system-ui';ctx.lineWidth=6;ctx.strokeText(TXT.clash,W/2,H*.24);ctx.fillStyle='#fff';ctx.fillText(TXT.clash,W/2,H*.24);
-    if(Math.sin(clock*14)>-.3){ctx.font='900 18px system-ui';ctx.lineWidth=4;ctx.strokeText(TXT.clashMash,W/2,H*.24+28);ctx.fillStyle='#ffe66d';ctx.fillText(TXT.clashMash,W/2,H*.24+28);}
+    if(Math.sin(clock*14)>-.3) {
+      // Tasten-Hinweis je Spieler (KI bekommt keinen); zwei Spieler mit verschiedener Eingabe: je eine Zeile auf ihrer Seite
+      ctx.font='900 18px system-ui';const hs=[];for(let i=0;i<2;i++)if(!fighters[i].bot&&fighters[i].ctrl>=0)hs.push(i);
+      const same=hs.length===2&&clashHintId(fighters[0])===clashHintId(fighters[1]);
+      for(let j=0;j<hs.length&&!(same&&j);j++){const f=fighters[hs[j]];drawClashHint(f,hs.length===1||same?W/2:W*(f.face>0?.27:.73),H*.24+30);}
+    }
     ctx.globalAlpha=1;
   }
   if(screenFlash>0){ctx.globalAlpha=Math.min(.6,screenFlash);ctx.fillStyle=flashColor;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
