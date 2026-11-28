@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-11-28b</p>
+        <p class="version">v2026-11-28c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -2569,8 +2569,8 @@ function updateBot(f,target,input,index) {
   }
   input.aimX=mem.aimX;input.aimY=mem.aimY;
   for(const k of BOT_KEYS)input[k]=mem[k];
-  // Verfolgung: einmal je Fenster würfeln, nach kurzer Reaktion ○ drücken
-  if(f.chaseWindow>0){if(!mem.cr){mem.cr=true;mem.cy=f.chaseN<lv.maxChase&&Math.random()<lv.chase;}if(mem.cy&&f.chaseWindow<=CHASE_OPEN-lv.react*.5){input.dash=true;input.heavy=false;}}
+  // Verfolgung: einmal je Fenster würfeln, vorher Stark loslassen, nach kurzer Reaktion Stark drücken
+  if(f.chaseWindow>0){if(!mem.cr){mem.cr=true;mem.cy=f.chaseN<lv.maxChase&&Math.random()<lv.chase;}if(mem.cy){input.heavy=f.chaseWindow<=CHASE_OPEN-lv.react*.5;input.dash=false;}}
   else mem.cr=false;
   // Kamehameha halten/loslassen jeden Schritt (sonst würde die Verzögerung die Ladung verändern)
   if(f.beamHeld)input.beam=f.beamCharge<.52;
@@ -2651,13 +2651,13 @@ function updateFighter(f,index,dt) {
     }
   }
   f.escGuardHeld=input.guard;f.escDownHeld=input.down;
-  // Verfolgung: nach einem Finisher ○ oder nochmal Stark -> vor den weggeschleuderten Gegner teleportieren und automatisch zuschlagen, bis 3× hintereinander.
+  // Verfolgung: nach einem Finisher nochmal Stark (nur △, Wunsch 28.11.) -> vor den weggeschleuderten Gegner teleportieren und automatisch zuschlagen, bis 3× hintereinander.
   // Erst nach CHASE_DELAY frei (Gegner fliegt sichtbar weg); früher gedrückt wird gemerkt (chaseBuf) und genau bei Freigabe ausgeführt
   const chaseKi=CHASE_KI[Math.min(2,f.chaseN)];
-  const chasePress=(input.dash&&!f.dashBtnHeld)||(input.heavy&&!f.heavyHeld),canChase=!stunned&&!f.spec&&f.chaseWindow>0&&enemy.active;
+  const chasePress=input.heavy&&!f.heavyHeld,canChase=!stunned&&!f.spec&&f.chaseWindow>0&&enemy.active;
   if(f.chaseWindow<=0)f.chaseBuf=false;
   let chaseEarly=false;
-  if(canChase&&chasePress&&f.chaseWindow>CHASE_OPEN){f.chaseBuf=true;chaseEarly=true;if(input.heavy)f.heavyHeld=true;}
+  if(canChase&&chasePress&&f.chaseWindow>CHASE_OPEN){f.chaseBuf=true;chaseEarly=true;f.heavyHeld=true;}
   if(canChase&&!chaseEarly&&f.chaseWindow<=CHASE_OPEN&&(chasePress||f.chaseBuf)&&f.ki>=chaseKi) {
     f.ki-=chaseKi;f.chaseWindow=0;f.chaseBuf=false;f.dashCooldown=.3;f.smashHolding=false;f.heavyBuffer=0;f.heavyHeld=true;f.chaseN++;
     burst(f.x,f.y-40,f.color,14,160);addGhost(f);
