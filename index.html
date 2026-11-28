@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-11-28f</p>
+        <p class="version">v2026-11-28g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -1623,7 +1623,7 @@ function updateUltra(dt) {
 }
 // ---- STRAHL-DUELL: treffen sich zwei Strahlen, drücken beide schnell (Kamehameha/Schlag/Schuss). Die Kugel wandert zum Verlierer. ----
 // clash.pos −1..1 (positiv = Kugel bei Kämpfer 1, Kämpfer 0 gewinnt). Szene läuft in Spielzeit, Kämpfer/Schüsse eingefroren (wie ULTRA).
-const CLASH_T=4.5,CLASH_PUSH=.075,CLASH_TOUCH=1.3,CLASH_DIST=60,CLASH_BOT=[3.5,6.5,8.5],CLASH_EDGE=.12;  // Höchstdauer s, Schub je Druck, Schub-Faktor Touch, Abstand der Strahlen, KI-Drücke/s je Stärke, Zeit um: darunter unentschieden
+const CLASH_T=4.5,CLASH_PUSH=.04,CLASH_TOUCH=1.3,CLASH_DIST=60,CLASH_BOT=[5,8,11],CLASH_EDGE=.12;  // Höchstdauer s, Schub je Druck, Schub-Faktor Touch, Abstand der Strahlen, KI-Drücke/s je Stärke, Zeit um: darunter unentschieden
 function segPointDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/l,0,1);return Math.hypot(px-x1-dx*t,py-y1-dy*t);}
 function beamsCross(a,b) {
   if(a.face===b.face||Math.sign(b.x-a.x)!==a.face)return false;  // nur gegeneinander
@@ -2639,7 +2639,8 @@ function updateFighter(f,index,dt) {
     updateBot(f,enemy,input,index);
     input.super=f.ki>=100&&f.superTime<=0&&!BOT_MEM[index].wantUltra;input.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
   }
-  f.charging=input.charge&&!f.beamHeld&&!f.spec;
+  // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Kanone, Strahl, Spezial, Ausweichen, betäubt)
+  f.charging=input.charge&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
   if(input.super&&!f.superHeld&&f.ki>=100&&f.superTime<=0) {
     f.ki=0;f.superTime=12;
     burst(f.x,f.y-52,f.supC,32,210);
@@ -2752,7 +2753,7 @@ function updateFighter(f,index,dt) {
       if(f.y>terrainY(f.x)-4&&Math.random()<.18)addParticle(f.x+(Math.random()-.5)*60,f.y-2,(Math.random()-.5)*60,-200-Math.random()*160,'#8c96a8',2.5+Math.random()*2,.8);
       screenShake=Math.max(screenShake,.9);
     }
-    if(input.charge)f.ki=Math.min(100,f.ki+(f.superTime>0?42:32)*dt);
+    if(f.charging)f.ki=Math.min(100,f.ki+(f.superTime>0?42:32)*dt);
     else if(f.superTime<=0)f.ki=Math.min(100,f.ki+2.4*dt);
     // R1: antippen = kleiner Schuss, halten = Ki-Kanone laden, loslassen = feuern
     // Druck während der Abklingzeit wird gemerkt und danach ausgeführt
