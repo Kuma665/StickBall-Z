@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-11-28d</p>
+        <p class="version">v2026-11-28e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -246,7 +246,7 @@ const TXT={
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
-  botTag:' · KI',winBotTag:' (KI)',wins:' GEWINNT',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashHold:'{b} HALTEN + ',clashPress:' DRÜCKEN!',clashKey:'{b} HALTEN + {p} DRÜCKEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
+  botTag:' · KI',winBotTag:' (KI)',wins:' GEWINNT',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashHold:'{b} HALTEN + ',clashPress:' DRÜCKEN!',clashKey:'{b} HALTEN + {p}/{h} DRÜCKEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
   overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
@@ -1693,8 +1693,8 @@ function clashHintId(f){const m=clashMode(f);return m==='pad'?m+padStates[f.ctrl
 function drawClashHint(f,x,y) {
   const m=clashMode(f);let w,parts=null,t='';
   if(m==='key'&&!keyMaps[f.ctrl])return;  // Spieler 3/4 ohne Controller
-  if(m==='pad'){const k=padStates[f.ctrl].kind;parts=[fmt(TXT.clashHold,{b:padSym(k,'r2')}),{k:'x'},TXT.clashPress];w=ctx.measureText(parts[0]+parts[2]).width+18*1.69;}
-  else {t=m==='touch'?TXT.clashTouch:fmt(TXT.clashKey,{b:keyMaps[f.ctrl].beam.slice(3),p:keyMaps[f.ctrl].punch.slice(3)});w=ctx.measureText(t).width;}
+  if(m==='pad'){const k=padStates[f.ctrl].kind;parts=[fmt(TXT.clashHold,{b:padSym(k,'r2')}),{k:'x'},'/',{k:'y'},TXT.clashPress];w=ctx.measureText(parts[0]+'/'+parts[4]).width+2*18*1.69;}
+  else {t=m==='touch'?TXT.clashTouch:fmt(TXT.clashKey,{b:keyMaps[f.ctrl].beam.slice(3),p:keyMaps[f.ctrl].punch.slice(3),h:keyMaps[f.ctrl].heavy.slice(3)});w=ctx.measureText(t).width;}
   ctx.globalAlpha=.55;ctx.fillStyle='#050914';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2-12,y-21,w+24,30,15);else ctx.rect(x-w/2-12,y-21,w+24,30);ctx.fill();ctx.globalAlpha=1;
   ctx.fillStyle='#ffe66d';ctx.textAlign='center';
   if(parts)drawPadLine(padStates[f.ctrl].kind,parts,x,y,18);else ctx.fillText(t,x,y);
