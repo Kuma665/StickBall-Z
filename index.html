@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-11-28h</p>
+        <p class="version">v2026-12-01</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -2473,7 +2473,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
     f.beamHeld=false;fireKamehameha(f,input);
   }
   if(f.beam>0) {
-    if(input.rAim){const ta=rAimAng(f,input),d=ta-f.beamAngle,mx=2.2*dt;f.beamAngle+=d>mx?mx:d<-mx?-mx:d;}  // rechter Stick: Strahl dreht langsam zur Zielrichtung
+    if(input.rAim){const ta=rAimAng(f,input),d=ta-f.beamAngle,mx=3.5*dt;f.beamAngle+=d>mx?mx:d<-mx?-mx:d;}  // rechter Stick: Strahl dreht langsam zur Zielrichtung
     else f.beamAngle=clamp(f.beamAngle+((aimDown(input)?1:0)-(aimUp(input)?1:0))*1.6*dt,-1.2,1.2);
     traceBeam(f);
     if(clash.on||(enemy.active&&enemy.beam>0&&beamsCross(f,enemy))){if(!clash.on)startClash();return;}  // Strahl-Duell statt Treffer
@@ -2647,7 +2647,7 @@ function updateFighter(f,index,dt) {
     screenShake=Math.max(screenShake,7);
   }
   f.superHeld=input.super;
-  if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec)f.face=enemy.x>f.x?1:-1;
+  if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec&&f.beam<=0)f.face=enemy.x>f.x?1:-1;  // im Strahl nicht umdrehen (sonst springt er auf die andere Seite)
   if(f.stun>0)f.stun-=dt;
   const stunned=f.stun>0;
   if(stunned&&f.spec)endSpecial(f);
