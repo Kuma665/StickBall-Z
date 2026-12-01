@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-01</p>
+        <p class="version">v2026-12-01b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -2653,7 +2653,7 @@ function updateFighter(f,index,dt) {
   if(stunned&&f.spec)endSpecial(f);
   if(stunned){f.smashHolding=false;f.cannonHolding=false;}
   const backingAway=f.face>0?input.left:input.right;
-  f.guarding=enemy.active&&(input.guard||(input.down&&backingAway))&&!f.charging&&!stunned&&!input.punch&&!input.heavy&&!f.spec;
+  f.guarding=enemy.active&&(input.guard||(input.down&&backingAway&&!input.padAim))&&!f.charging&&!stunned&&!input.punch&&!input.heavy&&!f.spec;
   // Perfekt-Block: Fenster PERFECT_T ab Blockbeginn; nach dem Loslassen erst nach PERFECT_CD wieder (kein Dauer-Tippen)
   f.pbT=Math.max(0,(f.pbT||0)-dt);f.pbCd=Math.max(0,(f.pbCd||0)-dt);
   if(f.guarding&&!f.wasGuard&&f.pbCd<=0)f.pbT=PERFECT_T;
@@ -2698,7 +2698,7 @@ function updateFighter(f,index,dt) {
     startDash(f,dashAx||dashAy?dashAx:(enemy.active?-f.face:f.face),dashAx||dashAy?dashAy:0);
   }
   f.dashBtnHeld=input.dash;
-  if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!input.stick) {  // Doppeltipp nicht mit dem Joystick (sonst versehentliches Ausweichen)
+  if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!input.stick&&!input.padAim) {  // Doppeltipp nur Tastatur (Joystick/Controller-Stick: versehentliches Ausweichen, Controller hat ○)
     if(input.left&&!f.dashLeftHeld) {
       if(f.dashTapLeft>0){startDash(f,-1,0);f.dashTapLeft=0;f.boostKey=-1;}
       else f.dashTapLeft=.27;
