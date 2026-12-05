@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05l</p>
+        <p class="version">v2026-12-05m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -356,12 +356,16 @@ const SHAKE_MAX=16,impactFx={t:0,max:.2,x:0,y:0,color:'#fff',big:false,seed:0};
 // Verfolgung: Ki je Glied der Kette (1./2./3.), Wartezeit nach dem Treffer + offenes Fenster danach, Ausbrech-Fenster des Opfers + Kosten
 const CHASE_KI=[4,8,12],CHASE_DELAY=.25,CHASE_OPEN=.8,CHASE_ESC_T=.17,CHASE_ESC_KI=15;
 const PERFECT_T=.15,PERFECT_CD=.3,PERFECT_STUN=.45;  // Perfekt-Block: Fenster, Sperre nach Loslassen, Erstarren des Angreifers
-function slowHit(t){if(ultra.on||state!=='playing')return;gameSpeed=Math.min(gameSpeed,.35);slowMo=Math.max(slowMo,t);}
+function slowHit(t){if(ultra.on||koFx.on||state!=='playing')return;gameSpeed=Math.min(gameSpeed,.35);slowMo=Math.max(slowMo,t);}
 function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-14,14);}
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
 const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
-const ULTRA_T=.36,ULTRA_HITS=[.06,.17,.28],ULTRA_SPEED=.22,KO_SLOW_T=.3,KO_SPEED=.3;
+const ULTRA_T=.36,ULTRA_HITS=[.06,.17,.28],ULTRA_SPEED=.22;
+// K.o.-Finale (nur letzter K.o.): Standbild KO_FREEZE s (echt), dann KO_SLOW_REAL s echte Zeit in Zeitlupe KO_SLOW_SPD, Kamera zoomt auf den Treffer (bis KO_ZOOM_MAX), dann endMatch
+const KO_FREEZE=.25,KO_SLOW_REAL=1,KO_SLOW_SPD=.2,KO_ZOOM_MAX=1.3;
+const koFx={on:false,ph:0,t:0,w:0,cam:0};
+let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_LEVELS=TXT.gfxLevels,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'free',arena:-1,teams:null};
@@ -1077,7 +1081,7 @@ function begin(nextMode) {
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;tagReq.fill(0);
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;
@@ -1595,17 +1599,50 @@ function winPose(f) {
   const q=TXT.winQuotes[f.style]||[''];winQuote=q[Math.floor(Math.random()*q.length)];
 }
 function endMatch(w) {
-  state='over';winner=w;updateTouch();
+  state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.on=false;overBan=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
   winPose(fighters[w]);
-  ultra.on=false;gameSpeed=KO_SPEED;slowT=KO_SLOW_T;clash.on=false;  // letzter K.o.: kurz Zeitlupe
+  ultra.on=false;gameSpeed=1;slowT=0;slowMo=0;clash.on=false;
+}
+// ---- K.o.-Finale beim letzten K.o.: Treffer-Effekte, Standbild, Zeitlupe mit Kamera-Zoom, dann endMatch (updateKoFinal) ----
+function startKoFinal(w) {
+  const a=fighters[w],l=fighters[1-w],dir=Math.sign(l.x-a.x)||1;
+  koFx.on=true;koFx.ph=0;koFx.t=0;koFx.w=w;
+  ultra.on=false;clash.on=false;slowMo=0;slowT=0;gameSpeed=1;hitStop=0;
+  // Verlierer: alles abbrechen, bleibt betäubt (fliegt mit dem Rückstoß weiter); seine Schüsse verschwinden
+  if(l.spec)endSpecial(l);
+  l.punch=0;l.comboQueued=false;l.beam=0;l.beamHeld=false;l.beamCharge=0;l.smashHolding=false;l.cannonHolding=false;l.guarding=false;l.charging=false;l.stun=Math.max(l.stun,3);
+  for(let i=0;i<MAX_PROJECTILES;i++)if(projectiles[i].active&&projectiles[i].owner===1-w)projectiles[i].active=false;
+  a.chaseWindow=0;a.chaseBuf=false;  // keine Verfolgung mehr (gemerkter Druck würde sonst noch teleportieren)
   screenShake=Math.max(screenShake,14);
-  // K.O.: Druckwelle, Blitz, bei Blut großer Spritzer (Partikel laufen im Endbildschirm weiter)
-  const l=fighters[1-w],dir=Math.sign(l.x-fighters[w].x)||1;
+  // K.O.: Druckwelle, Aufprall-Linien, Blitz, bei Blut großer Spritzer
   spawnRing(l.x,l.y-44,220,'#fff',7,.6);spawnRing(l.x,l.y-44,320,l.color,4,.85);
   burst(l.x,l.y-44,l.color,30,300);
+  impactLines(l.x,l.y-44,a.superTime>0?a.supC:a.color,true);impactFx.t=impactFx.max=.5;
   if(settings.gore){bloodSpray(l.x,l.y-44,dir,60,420);bloodSpray(l.x,l.y-44,-dir,24,260);flash(.55,settings.gore===2?'#a00010':'#fff');}
   else flash(.5,'#fff');
-  rumble(1-w,1,.8,380);rumble(w,.3,.5,160);
+  playSfx('crater');rumble(1-w,1,.8,380);rumble(w,.3,.5,160);
+}
+// Gibt true zurück, wenn update() danach nichts mehr tun soll (Standbild oder Ende)
+function updateKoFinal(dt) {
+  if(koFx.ph===0) {  // Standbild: nichts bewegt sich, nur Blitz/Wackeln klingen ab, Kamera fährt ran (gameSpeed 1 → dt = echte Zeit)
+    for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;}
+    for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
+    previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;koCam(dt);
+    screenFlash=Math.max(0,screenFlash-dt*1.6);screenShake=Math.max(0,screenShake-26*dt);
+    if((koFx.t+=dt)>=KO_FREEZE){koFx.ph=1;koFx.t=0;gameSpeed=KO_SLOW_SPD;}
+    return true;
+  }
+  if((koFx.t+=dt/gameSpeed)>=KO_SLOW_REAL){endMatch(koFx.w);return true;}
+  hitStop=0;screenShake=Math.max(0,screenShake-20*dt/gameSpeed);  // Trefferpause/Wackeln würden in der Zeitlupe ewig dauern
+  return false;  // Zeitlupe: normales update mit neutraler Eingabe, Kamera über koCam
+}
+// Kamera im Finale: Ausschnitt um Verlierer (60 %) und Sieger, so nah wie möglich (beide bleiben im Bild); rdt = echte Zeit
+function koCam(rdt) {
+  const a=fighters[koFx.w],l=fighters[1-koFx.w],lx=l.x,ly=l.y-44,ax=a.x,ay=a.y-44;
+  const fx=lx*.6+ax*.4,fy=Math.min(ly*.6+ay*.4,terrainY(fx)-60);
+  const tz=clamp(Math.min(W/(Math.abs(lx-ax)+420),H/(Math.abs(ly-ay)+300)),.035,KO_ZOOM_MAX);
+  const k=Math.min(1,rdt*(koFx.ph?4:9));
+  zoom+=(tz-zoom)*k;cameraX+=(fx-cameraX)*k;cameraY+=(fy-cameraY)*k;
 }
 // ---- ULTRA-SCHLAG: Start bei Treffer (nicht geblockt), dann eigene Szene in Spielzeit (in Zeitlupe dargestellt) ----
 function startUltra(att) {
@@ -2774,6 +2811,7 @@ function updateFighter(f,index,dt) {
     updateBot(f,enemy,input,index);
     input.super=f.ki>=100&&f.superTime<=0&&!BOT_MEM[index].wantUltra;input.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
   }
+  if(koFx.on)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Ki-Salve, Strahl, Spezial, Ausweichen, betäubt)
   f.charging=input.charge&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
   f.transT=Math.max(0,(f.transT||0)-dt);
@@ -3059,7 +3097,7 @@ function updateFighter(f,index,dt) {
   const ceilY=mode==='free'?-2600:GROUND-FIGHT_CEILING;
   if(f.y<ceilY){f.y=ceilY;f.vy=Math.max(0,f.vy);}
   f.x=clamp(f.x,-worldRadius,worldRadius);
-  if(f.hp<=0&&enemy.active&&mode!=='free'){f.hp=0;if(!knockOut(index))endMatch(1-index);return;}
+  if(f.hp<=0&&enemy.active&&mode!=='free'){f.hp=0;if(!koFx.on&&!knockOut(index))startKoFinal(1-index);return;}
   // Bluten bei vielen Wunden/wenig Leben (BRUTAL stärker)
   if(settings.gore&&f.hp<MAX_HP*(settings.gore===2?.85:.35)&&(f.bleedTimer-=dt)<=0) {
     const hurtT=1-f.hp/MAX_HP;
@@ -3146,6 +3184,10 @@ function update(dt) {
     for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;}
     for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
+    // Verlierer (nach dem K.o.-Finale oft noch in der Luft) fällt zu Boden: starke Schwerkraft + Luftbremse, Kamera steht
+    const l=fighters[1-winner];
+    if(winner>=0&&l.active){const fl=terrainY(l.x);if(l.y<fl-.5||Math.abs(l.vx)>5){l.vx*=Math.pow(l.y<fl-1?.95:.85,dt*60);l.vy+=900*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;const f2=terrainY(l.x);if(l.y>=f2){l.y=f2;l.vy=Math.min(0,l.vy)*-.15;}}}
+    if(koFx.cam>0){koFx.cam-=dt;koCam(dt);}
     if(slowT>0){slowT-=dt;if(slowT<=0)gameSpeed=1;}clock+=dt;updateEffects(dt);return;}  // clock läuft weiter (Siegerpose, Aura)
   if(state!=='playing') {
     // Menü/Auswahl: Physik steht, Interpolation einfrieren (sonst springt z. B. ein gerade weggeschleuderter Gegner zwischen letzter und vorletzter Position)
@@ -3154,7 +3196,8 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
-  if(slowMo>0&&!ultra.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
+  if(koFx.on&&updateKoFinal(dt))return;
+  if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
   if(ultra.on){updateUltra(dt);return;}
   if(clash.on){updateClash(dt);return;}
   if(hitStop>0) {
@@ -3195,11 +3238,14 @@ function update(dt) {
   const floorScreen=H*.62,topMargin=86;
   const flightZoom=(floorScreen-topMargin)/Math.max(1,floorY-highY+50);
   previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
-  const targetZoom=clamp(Math.min(horizontalZoom,flightZoom),.035,1);
-  zoom+=(targetZoom-zoom)*Math.min(1,dt*1.8);
-  cameraX+=(focus-cameraX)*Math.min(1,dt*4);
-  const targetCameraY=(bothGrounded?GROUND:floorY)-(floorScreen-H/2)/zoom;
-  cameraY+=(targetCameraY-cameraY)*Math.min(1,dt*1.1);
+  if(koFx.on)koCam(dt/gameSpeed);  // K.o.-Finale: eigene Kamera (echte Zeit)
+  else {
+    const targetZoom=clamp(Math.min(horizontalZoom,flightZoom),.035,1);
+    zoom+=(targetZoom-zoom)*Math.min(1,dt*1.8);
+    cameraX+=(focus-cameraX)*Math.min(1,dt*4);
+    const targetCameraY=(bothGrounded?GROUND:floorY)-(floorScreen-H/2)/zoom;
+    cameraY+=(targetCameraY-cameraY)*Math.min(1,dt*1.1);
+  }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
   if(maxDistance>worldRadius-700)worldRadius+=1800;
   const label=mode==='local'?TXT.lblLocal:mode==='bot'?TXT.lblBot:'';
@@ -4033,7 +4079,7 @@ function render(alpha) {
   // Verfolgung frei (nach CHASE_DELAY): pulsierender Ring um den weggeschleuderten Gegner + Taste (nur Spieler); zu wenig Ki: grauer Ring + „KI!“
   for(let i=0;i<2;i++) {
     const f=fighters[i],v=fighters[1-i];
-    if(!f.active||!v.active||f.bot||f.chaseWindow<=0||f.chaseWindow>CHASE_OPEN||state!=='playing')continue;
+    if(!f.active||!v.active||f.bot||f.chaseWindow<=0||f.chaseWindow>CHASE_OPEN||state!=='playing'||koFx.on)continue;
     const noKi=f.ki<CHASE_KI[Math.min(2,f.chaseN)];
     const x=v.px+(v.x-v.px)*alpha,y=v.py+(v.y-v.py)*alpha-44,p=.5+.5*Math.sin(clock*28);
     ctx.globalAlpha=noKi?.6:.9;ctx.strokeStyle=noKi?'#7d8590':f.superTime>0?f.supC:f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,32+p*7,0,Math.PI*2);ctx.stroke();
@@ -4081,7 +4127,9 @@ function render(alpha) {
   if(state==='playing'||state==='over')drawHud();
   if(state==='over'&&winner>=0) {
     const wf=fighters[winner];
-    const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2,by=wy<H*.52?H*.76:H*.34;  // Banner weicht dem Sieger aus
+    const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
+    if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
+    const by=overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus
     ctx.fillStyle='#050914c0';ctx.fillRect(0,by-46,W,88);
     if(winQuote){ctx.textAlign="center";ctx.font="italic 700 14px system-ui";ctx.fillStyle="#f2f6ff";ctx.fillText(fmt(TXT.quote,{x:winQuote}),W/2,by-22);}
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
