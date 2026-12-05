@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05c</p>
+        <p class="version">v2026-12-05d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -963,21 +963,34 @@ function makeCrater(x,big) {
 }
 // ---- Felsbrocken (fester Pool, voller Pool überschreibt alte): fliegen aus Kratern/Furchen, prallen ab, zerbröseln ----
 const MAX_ROCKS=48,ROCK_SHAPES=[[1,0,.4,.85,-.6,.7,-1,-.1,-.4,-.8,.5,-.7],[.9,.3,.1,.9,-.8,.5,-.9,-.4,-.1,-.9,.7,-.6],[1,-.1,.6,.7,-.3,.9,-1,.2,-.6,-.7,.3,-.9],[.8,.5,-.2,.8,-.9,.1,-.5,-.8,.4,-.9,1,-.2]];
-const rocks=Array.from({length:MAX_ROCKS},()=>({active:false,x:0,y:0,vx:0,vy:0,a:0,va:0,s:0,life:0,shape:0,heat:0}));
+const rocks=Array.from({length:MAX_ROCKS},()=>({active:false,x:0,y:0,vx:0,vy:0,a:0,va:0,s:0,life:0,shape:0,heat:0,fl:0}));
 let rockCursor=0;
+// Super-Verwandlung: Lichtsäule, Schrei-Pose, schwebende Steine (nur Optik, Spiel läuft weiter)
+const TRANS_T=.9;
+// Steine schweben vom Boden unter x langsam hoch (nur wenn der Boden nah genug am Kämpfer ist), s = Stärke
+function floatRocks(x,n,s) {
+  n=fxLevel===0?Math.ceil(n*.4):fxLevel===1?Math.ceil(n*.7):n;
+  for(let k=0;k<n;k++) {
+    const rx=x+(Math.random()-.5)*110,g=terrainY(rx);if(!(g<GROUND+200))continue;
+    const r=rocks[rockCursor];rockCursor=(rockCursor+1)%MAX_ROCKS;
+    r.active=true;r.x=rx;r.y=g-2;r.vx=(Math.random()-.5)*30;r.vy=-(70+Math.random()*90)*s;r.a=Math.random()*6.28;r.va=(Math.random()-.5)*4;
+    r.s=2.5+Math.random()*4.5;r.fl=.8+Math.random()*.6;r.life=r.fl+1.6;r.shape=k%4;r.heat=0;
+  }
+}
 function spawnRocks(x,y,n,power,heat) {
   n=fxLevel===0?Math.ceil(n*.4):fxLevel===1?Math.ceil(n*.7):n;  // weniger Brocken bei niedriger Grafik
   for(let k=0;k<n;k++) {
     const r=rocks[rockCursor];rockCursor=(rockCursor+1)%MAX_ROCKS;
     const an=-Math.PI/2+(Math.random()-.5)*2.2,sp=power*(.45+Math.random()*.75);
     r.active=true;r.x=x+(Math.random()-.5)*40;r.y=y-6;r.vx=Math.cos(an)*sp;r.vy=Math.sin(an)*sp;r.a=Math.random()*6.28;r.va=(Math.random()-.5)*14;
-    r.s=3.5+Math.random()*(power>500?9:5);r.life=2.4+Math.random()*1.6;r.shape=k%4;r.heat=heat;
+    r.s=3.5+Math.random()*(power>500?9:5);r.life=2.4+Math.random()*1.6;r.shape=k%4;r.heat=heat;r.fl=0;
   }
 }
 function updateRocks(dt) {
   for(let i=0;i<MAX_ROCKS;i++) {
     const r=rocks[i];if(!r.active)continue;
     if((r.life-=dt)<=0){r.active=false;continue;}
+    if(r.fl>0){r.fl-=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.a+=r.va*dt;r.vy*=.97;r.vx*=.97;continue;}  // schwebt erst langsam hoch, fällt danach
     r.vy+=900*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.a+=r.va*dt;r.heat=Math.max(0,r.heat-dt*.8);
     const g=terrainY(r.x)-r.s*.5;
     if(r.y>g){r.y=g;if(r.vy>140){r.vy*=-.38;r.vx*=.7;r.va*=.6;}else{r.vy=0;r.vx*=.85;r.va*=.8;}}
@@ -1049,6 +1062,7 @@ function drawCraterFx(left,right,step,phase) {
 function resetFighter(f,index) {
   f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
+  f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
@@ -2642,10 +2656,14 @@ function updateFighter(f,index,dt) {
   }
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Kanone, Strahl, Spezial, Ausweichen, betäubt)
   f.charging=input.charge&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
+  f.transT=Math.max(0,(f.transT||0)-dt);
+  if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
   if(input.super&&!f.superHeld&&f.ki>=100&&f.superTime<=0) {
     f.ki=0;f.superTime=12;
     burst(f.x,f.y-52,f.supC,32,210);
     screenShake=Math.max(screenShake,7);
+    f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');
+    screenShake=Math.max(screenShake,11);
   }
   f.superHeld=input.super;
   if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec&&f.beam<=0)f.face=enemy.x>f.x?1:-1;  // im Strahl nicht umdrehen (sonst springt er auf die andere Seite)
@@ -3297,6 +3315,15 @@ function drawFighter(f,alpha) {
       }
     }
   }
+  if(f.transT>0) {
+    // Verwandlung: Lichtsäule nach oben + heller Bodenschein, verblasst mit transT
+    const t=f.transT/TRANS_T,w=10+(1-t)*14;
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.3*t;ctx.fillStyle=f.supC;ctx.fillRect(-w*1.8,-700,w*3.6,700);
+    ctx.globalAlpha=.6*t;ctx.fillStyle=f.supCore;ctx.fillRect(-w*.6,-700,w*1.2,700);
+    ctx.globalAlpha=.5*t;ctx.fillStyle=f.supC;ctx.beginPath();ctx.ellipse(0,0,40+(1-t)*40,7,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
   if(ssj) {
     // Super: zuckende Blitze an wechselnden Stellen
     const bt=Math.floor(clock*9);
@@ -3317,6 +3344,8 @@ function drawFighter(f,alpha) {
   const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
   const lineColor=ssj?f.supC:f.color,backColor=ssj?f.supDark:f.dark;
   const breathe=Math.sin(f.t*3.2);
+  // Kraft-Pose: Ki-Laden oder Super-Verwandlung (nur wenn gerade nichts anderes läuft)
+  const pwr=f.charging||(f.transT>0&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
   // Angriffsphasen: Ausholen (ext<0) -> Zuschlagen (ext=1) -> Halten -> Zurück
   const smashing=f.smashHolding&&!stunned,smashC=smashing?Math.min(1,f.smashCharge):0;
   if(smashing)ctx.translate(Math.sin(clock*70)*smashC*1.3,0);
@@ -3328,7 +3357,7 @@ function drawFighter(f,alpha) {
   const kind=spK?spK:atkT<0?0:smashing?(f.bufferedHeavyType===6?8:f.bufferedHeavyType===5?9:5):f.attackType===6?8:f.attackType===5?9:f.attackType===4?6:f.attackType===3?5:f.attackType===2?4:f.attackType===1?3:f.attackStep===3?2:f.attackStep===2?1:7;
   let hipY=-24,neckX=2,neckY=-50+breathe*.4;
   let bkX,bkY,bfX,bfY,fkX,fkY,ffX,ffY,beX=0,beY=0,bhX,bhY,feX=0,feY=0,fhX,fhY;
-  if(f.charging){const ct=clamp(f.ki/100,0,1),pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-22.5+pump*.3;neckX=1;neckY=-49+pump+Math.sin(clock*31)*(.4+ct*.8);bkX=-2+sw;bkY=-11.5;bfX=-5+sw*.5;bfY=0;fkX=4-sw;fkY=-11.5;ffX=6-sw*.5;ffY=0;}
+  if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-22.5+pump*.3;neckX=1;neckY=-49+pump+Math.sin(clock*31)*(.4+ct*.8);bkX=-2+sw;bkY=-11.5;bfX=-5+sw*.5;bfY=0;fkX=4-sw;fkY=-11.5;ffX=6-sw*.5;ffY=0;}
   else if(airborne) {
     const sway=Math.sin(f.t*7)*2,st=flyFast?1:0;
     bkX=-5-st*3;bkY=-12+st*2;bfX=-12-st*9;bfY=-3-st*6+sway;
@@ -3352,7 +3381,7 @@ function drawFighter(f,alpha) {
   else if(kind===8){neckY+=k*9;hipY+=k*5;neckX=2+ext*9;if(!airborne){ffX+=k*8;fkX+=k*5;fkY+=k*3;bfX-=k*5;}}
   else if(kind===4){neckX=2+ext*6;neckY+=k*3;}
   else if(kind===1||kind===7)neckX=2+ext*(kind===1?6:4);
-  const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:f.charging?-1.5:1),hy=neckY-10;
+  const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
   let pfX=0,pfY=0;
   if(stunned){beX=-9;beY=-46;bhX=-17;bhY=-55;feX=8;feY=-44;fhX=16;fhY=-53;}
   else if(kind) {
@@ -3371,7 +3400,7 @@ function drawFighter(f,alpha) {
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=17;feY=-55;fhX=25;fhY=-72+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
   else if(f.winPose===2){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}  // Sieg: Arme verschränkt
   else if(f.guarding){beX=4;beY=-36;bhX=13;bhY=-55;feX=11;feY=-36;fhX=5;fhY=-56;}
-  else if(f.charging){const ct=clamp(f.ki/100,0,1),sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
+  else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
     if(ready){beX=8;beY=-40;bhX=16;bhY=-38;}else{beX=-4;beY=-40;bhX=5;bhY=-45;}
@@ -3528,7 +3557,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx-9+aw,hy-20,2.6,0,Math.PI*2);ctx.fill();
   }
   // Gesicht: Auge mit Pupille und Braue (wütend bei Angriff/Laden), zugekniffen bei Treffer, blinzelt, im Super leuchtend
-  const fierce=f.punch>0||f.charging||ready||smashing;
+  const fierce=f.punch>0||pwr||ready||smashing;
   if(stunned){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.5,hy-2.5);ctx.lineTo(hx+5.5,hy+1.5);ctx.moveTo(hx+5.5,hy-2.5);ctx.lineTo(hx+1.5,hy+1.5);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+2,hy-1.6);ctx.lineTo(hx+5.8,hy+.2);ctx.lineTo(hx+2,hy+2);ctx.stroke();}
   else if(L.evil) {
@@ -3577,7 +3606,7 @@ function drawFighter(f,alpha) {
     }
   }
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
-  if(f.charging){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*9))*1.3,0,0,Math.PI*2);ctx.fill();}
+  if(pwr||f.beam>0){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*9))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
     const glow=.55+.35*Math.sin(clock*38),ox=punchX+8,oy=punchY-2;
     ctx.globalAlpha=.24*glow;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,17,0,Math.PI*2);ctx.fill();
