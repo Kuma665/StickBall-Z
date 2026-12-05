@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05d</p>
+        <p class="version">v2026-12-05e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -3225,6 +3225,20 @@ function torsoPath(hipY,nx,ny){
   ctx.moveTo(-4,hipY+1);ctx.quadraticCurveTo(mx-6.5,my,nx-5,ny+2.5);
   ctx.quadraticCurveTo(nx,ny-3,nx+5.5,ny+2.5);ctx.quadraticCurveTo(mx+7.5,my-2,4.5,hipY+1);ctx.closePath();
 }
+// Zerrissene Kleidung (kindgerecht, unabhängig von der Blut-Einstellung): ab 40 % Schaden Löcher im Anzug, ab 60 % zusätzlich eingerissene Schulter
+const TEAR_POS=[[.4,-1,.6],[.68,1.4,-.5],[.18,1.8,1.3]],TEAR_R=[4.4,1.5,3.4,1.1,4.8,1.7,2.8,1.2];  // [Anteil Hals->Hüfte, seitlich, Drehung]
+function tornCloth(f,hipY,nx,ny,edge) {
+  const d=1-f.hp/MAX_HP;if(d<.4)return;
+  const n=d<.6?1:d<.8?2:3;
+  ctx.fillStyle='#0b1120';ctx.strokeStyle=edge;ctx.lineWidth=.8;
+  for(let j=0;j<n;j++) {
+    const p=TEAR_POS[j],t=p[0],cx=nx*(1-t)+p[1],cy=ny+(hipY-ny)*t,s=1-.12*j;
+    ctx.beginPath();
+    for(let k=0;k<8;k++){const a=p[2]+k*Math.PI/4,r=TEAR_R[k]*s;if(k)ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*1.2);else ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*1.2);}
+    ctx.closePath();ctx.fill();ctx.stroke();
+  }
+  if(n>=2){ctx.beginPath();ctx.moveTo(nx,ny+3.2);ctx.lineTo(nx+6.5,ny+2);ctx.lineTo(nx+5.2,ny+9);ctx.lineTo(nx+3.6,ny+5.2);ctx.lineTo(nx+2,ny+7.5);ctx.closePath();ctx.fill();ctx.stroke();}
+}
 // Wunden (lokal, Blick nach rechts): Rumpf entlang der Wirbelsäule, Kopf am Rand. BRUTAL: größer + Blutspuren nach unten
 function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
   const hurtT=1-f.hp/MAX_HP,big=gore===2?1.2:1;
@@ -3482,6 +3496,7 @@ function drawFighter(f,alpha) {
   ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=ssj?f.supMid:L.mid;ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
+  tornCloth(f,hipY,neckX,neckY,lineColor);
   ctx.strokeStyle=backColor;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(neckX-2.5,neckY+3);ctx.lineTo(neckX+1,neckY+8);ctx.lineTo(neckX+4.5,neckY+3.2);ctx.stroke();
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   ctx.strokeStyle='#060a14';ctx.lineWidth=6.6;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
@@ -3532,8 +3547,10 @@ function drawFighter(f,alpha) {
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
     const gold=ssj&&!L.fixHair,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:gold?1.18:1.1,hsY=hsX;
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
-    ctx.beginPath();ctx.moveTo(hx+hair[0]*hsX,hy+hair[1]*(hair[1]<0?hsY:hsX));
-    for(let i=2;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip;ctx.lineTo(hx+(hair[i]+tip*.5)*hsX,hy+yy*(yy<0?hsY:hsX));}
+    // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
+    const hwx=L.fixHair?0:-clamp(f.vx*f.face/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-f.vy/900,-1,1)*3;
+    ctx.beginPath();
+    for(let i=0;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+(hair[i]+tip*.5)*hsX+hwx*h,py=hy+yy*(yy<0?hsY:hsX)+hwy*h;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
     ctx.closePath();
     if(gold){ctx.globalAlpha=.3+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=10;ctx.stroke();ctx.globalAlpha=1;}
     ctx.strokeStyle='#060a14';ctx.lineWidth=4;ctx.stroke();
