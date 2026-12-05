@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05j</p>
+        <p class="version">v2026-12-05k</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -250,19 +250,19 @@ const TXT={
   overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
-  guideKey:[['Fliegen / lenken','<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>'],['Leichte Combo · bis zu 3 Treffer','<kbd>F</kbd>'],
+  guideKey:[['Fliegen / lenken','<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','<kbd>F</kbd>'],
     ['Heavy · nach Treffer nochmal: Verfolgen · 100 Ki: ULTRA','<kbd>V</kbd>'],['Hoch + Schlag: Uppercut · Runter + Schlag: Slam','<kbd>W/S</kbd> + <kbd>F</kbd>'],
     ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Kamehameha, hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
     ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
-  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','a'],['Leichte Combo · bis zu 3 Treffer','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki: ULTRA','y'],
+  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','a'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','l1'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Kamehameha','r2'],
     ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln (Team)','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
-    ['Leichte Combo','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · 100 Ki: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
+    ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · 100 Ki: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
     ['Antippen: Ki-Druckwelle · halten: Kamehameha','<kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
@@ -1067,7 +1067,7 @@ function resetFighter(f,index) {
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
-  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
+  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode) {
@@ -1793,7 +1793,7 @@ function spawnShot(f,index,input) {
   p.r=8;p.speed=560;
   p.active=true;p.owner=index;p.x=f.x+ux*30;p.y=f.y-42+uy*12;p.px=p.x;p.py=p.y;
   p.vx=ux*p.speed;p.vy=uy*p.speed;
-  p.life=2.1;p.power=SHOT_DMG*(f.superTime>0?1.4:1);p.color=f.color;p.big=false;p.kind=0;p.hit=false;
+  p.life=2.1;p.power=SHOT_DMG*(f.superTime>0?1.4:1);p.color=f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
   burst(p.x,p.y,f.color,5,110);
   playSfx('shot');
 }
@@ -2408,6 +2408,40 @@ function shotNear(f,index,r) {
   for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];if(p.active&&p.owner!==index&&Math.abs(p.x-f.x)<r&&Math.abs(p.y-(f.y-42))<r)return true;}
   return false;
 }
+// Wegschlagen (v2026-12-05k): Schlag in der Phase SWAT_FROM–SWAT_TO trifft mit der Faust einen gegnerischen Schuss (Zone vor der Figur).
+// Einzelschuss (kind 0, klein) fliegt schneller zum Schützen zurück (Besitzer wechselt, p.ph = Anzahl Rückschläge), beim SWAT_MAX+1. Mal
+// explodiert er; Salven-Kugel (kind 5) verpufft nur. Höchstens ein Schuss je Schlag (f.swatLock). Große Kugeln/Spezial/Strahl nie.
+const SWAT_FROM=.18,SWAT_TO=.8,SWAT_MAX=2,SWAT_SPEED=1.2;
+const swatable=(p,index)=>p.active&&p.owner!==index&&((p.kind===0&&!p.big)||p.kind===5);
+function swatZone(f,p){const dx=(p.x-f.x)*f.face,dy=p.y-(f.y-42);return dx>-8&&dx<78&&dy>-58&&dy<48;}
+function swatShot(f,index,prog) {
+  if(f.punch<=0){f.swatLock=false;return;}
+  if(f.swatLock||f.stun>0||prog<SWAT_FROM||prog>SWAT_TO)return;
+  for(let i=0;i<MAX_PROJECTILES;i++) {
+    const p=projectiles[i];if(!swatable(p,index)||!swatZone(f,p))continue;
+    f.swatLock=true;
+    const c=f.superTime>0?f.supC:f.color;
+    if(p.kind===5||p.ph>=SWAT_MAX) {
+      // Salven-Kugel verpufft; Einzelschuss nach SWAT_MAX Rückschlägen explodiert zwischen beiden
+      const big=p.kind===0;p.active=false;
+      burst(p.x,p.y,big?'#ffffff':p.color,big?22:8,big?260:140);spawnRing(p.x,p.y,big?80:34,big?'#ffffff':c,big?5:2,big?.3:.16);
+      if(big){impactLines(p.x,p.y,'#ffffff',false);screenShake=Math.max(screenShake,7);hitStop=Math.max(hitStop,.07);playSfx('crater');}
+      else playSfx('block');
+      rumble(index,big?.5:.2,.3,big?90:30);
+      return;
+    }
+    const e=fighters[1-index],sp=Math.hypot(p.vx,p.vy)*SWAT_SPEED;
+    let ax=f.face,ay=0;
+    if(e.active){ax=e.x-f.x;ay=(e.y-42)-p.y;if(ax*f.face<30)ax=f.face*30;}  // zurück zum Schützen, nie nach hinten
+    const l=Math.hypot(ax,ay)||1;
+    p.owner=index;p.ph++;p.vx=ax/l*sp;p.vy=ay/l*sp;p.life=2.1;p.color=c;p.hit=false;
+    p.x=f.x+f.face*(30+p.r);p.px=p.x;p.py=p.y;
+    burst(p.x,p.y,'#ffffff',12,200);spawnRing(p.x,p.y,48,'#ffffff',3,.2);spawnRing(p.x,p.y,30,c,2,.16);
+    hitStop=Math.max(hitStop,.06);screenShake=Math.max(screenShake,3);camKick(f.face*3,0);
+    playSfx('clang');rumble(index,.4,.4,70);
+    return;
+  }
+}
 // KRYX · Panzer-Kuppel: lädt kurz geduckt (Phase 0, Panzerplatten leuchten), dann explodiert eine Energiekuppel rundum (1):
 // wirft nahe Gegner weg und löscht gegnerische Schüsse im Radius DOME_R. Gut, wenn er bedrängt wird.
 const DOME_WIND=.3,DOME_REC=.34,DOME_R=170,DOME_POW=18,DOME_COLOR='#c2ea5a';
@@ -2627,9 +2661,10 @@ function damage(f,from,p) {
 // atk/rest = Dauer [min,max] s der Angriffs- bzw. Pausenphase (Pause: Abstand halten, laden, nur blocken/kontern) · gap = Mindestabstand zwischen Schüssen (s)
 // react = so lange (s) muss ein gegnerischer Schlag schon laufen, bevor die KI ihn sieht (menschliche Reaktionszeit)
 // volley = Chance, statt Einzelschuss eine Ki-Salve zu halten, volT = Haltedauer (s): Leicht bricht so nie einen Block, Normal kaum, Schwer schon
-const BOT_LVL=[{think:18,punch:.6,heavy:.95,block:.3,shot:.5,beamFull:true,kiai:0,tag:.004,ultra:.25,spec:.2,chase:.1,esc:0,perfect:0,maxChase:1,volley:.25,volT:.7,atk:[.9,1.5],rest:[1.6,2.6],gap:1.7,react:.2},{think:6,punch:.15,heavy:.86,block:.45,shot:1,beamFull:false,kiai:.05,tag:.012,ultra:.5,spec:.45,chase:.3,esc:.12,perfect:.04,maxChase:2,volley:.4,volT:1.5,atk:[1.2,2],rest:[1.4,2.2],gap:1.1,react:.16},{think:2,punch:.15,heavy:.86,block:.85,shot:1,beamFull:false,kiai:.12,tag:.025,ultra:.8,spec:.7,chase:.9,esc:.5,perfect:.25,maxChase:3,volley:.5,volT:3,atk:[1.5,2.4],rest:[.5,1],gap:.65,react:.12}];
+// swat = Chance je anfliegendem Einzelschuss, ihn wegzuschlagen
+const BOT_LVL=[{think:18,punch:.6,heavy:.95,block:.3,shot:.5,beamFull:true,kiai:0,tag:.004,ultra:.25,spec:.2,chase:.1,esc:0,perfect:0,maxChase:1,volley:.25,volT:.7,swat:0,atk:[.9,1.5],rest:[1.6,2.6],gap:1.7,react:.2},{think:6,punch:.15,heavy:.86,block:.45,shot:1,beamFull:false,kiai:.05,tag:.012,ultra:.5,spec:.45,chase:.3,esc:.12,perfect:.04,maxChase:2,volley:.4,volT:1.5,swat:.15,atk:[1.2,2],rest:[1.4,2.2],gap:1.1,react:.16},{think:2,punch:.15,heavy:.86,block:.85,shot:1,beamFull:false,kiai:.12,tag:.025,ultra:.8,spec:.7,chase:.9,esc:.5,perfect:.25,maxChase:3,volley:.5,volT:3,swat:.4,atk:[1.5,2.4],rest:[.5,1],gap:.65,react:.12}];
 const BOT_KEYS=['right','left','up','down','beam','heavy','punch','charge','dash'];  // R1 eigens (tap/volT)
-const BOT_MEM=[0,1].map(()=>({t:0,cr:false,cy:false,ph:0,phT:0,shotT:0,tap:false,volT:0,pt:0,pb:false,ud:false,wantUltra:false,sd:false,sdT:0,wantSpec:false,aimX:1,aimY:0,right:false,left:false,up:false,down:false,beam:false,heavy:false,punch:false,shot:false,charge:false,dash:false}));
+const BOT_MEM=[0,1].map(()=>({t:0,cr:false,cy:false,ph:0,phT:0,shotT:0,tap:false,volT:0,swP:null,swL:0,swY:false,pt:0,pb:false,ud:false,wantUltra:false,sd:false,sdT:0,wantSpec:false,aimX:1,aimY:0,right:false,left:false,up:false,down:false,beam:false,heavy:false,punch:false,shot:false,charge:false,dash:false}));
 function updateBot(f,target,input,index) {
   const lv=BOT_LVL[settings.bot]||BOT_LVL[0],mem=BOT_MEM[index];
   // Bei voller Ki einmal entscheiden: ULTRA-SCHLAG versuchen (je nach Stärke) statt Super/Kamehameha
@@ -2684,6 +2719,10 @@ function updateBot(f,target,input,index) {
   // R1: Einzelschuss = genau einen Schritt drücken (feuert beim Loslassen), Salve = volT Sekunden halten; in der Pause sofort aufhören
   if(mem.ph===1)mem.volT=0;
   input.shot=mem.tap||mem.volT>0;mem.tap=false;if(mem.volT>0)mem.volT-=DT;
+  // Wegschlagen: je anfliegendem Einzelschuss einmal würfeln (lv.swat), dann kurz bevor er die Faust erreicht zuschlagen
+  if(lv.swat>0&&f.punch<=0&&f.punchCooldown<=0&&f.stun<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding){let q=null;
+    for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];if(swatable(p,index)&&p.kind===0&&p.vx*f.face<0){const dx=(p.x-f.x)*f.face,dy=p.y-(f.y-42);if(dx>40&&dx<150&&Math.abs(dy)<50){q=p;break;}}}
+    if(q){if(mem.swP!==q||q.life>mem.swL){mem.swP=q;mem.swY=Math.random()<lv.swat;}mem.swL=q.life;if(mem.swY&&!f.punchHeld){input.punch=true;input.up=false;input.down=false;}}}
   // Verfolgung: einmal je Fenster würfeln, vorher Stark loslassen, nach kurzer Reaktion Stark drücken
   if(f.chaseWindow>0){if(!mem.cr){mem.cr=true;mem.cy=f.chaseN<lv.maxChase&&Math.random()<lv.chase;}if(mem.cy){input.heavy=f.chaseWindow<=CHASE_OPEN-lv.react*.5;input.dash=false;}}
   else mem.cr=false;
@@ -2694,7 +2733,7 @@ function updateBot(f,target,input,index) {
 }
 function startPunch(f,step,type=0) {
   f.attackStep=step;
-  f.attackType=type;f.smashPower=1;f.cancelWindow=0;f.chasePunch=false;
+  f.attackType=type;f.smashPower=1;f.cancelWindow=0;f.chasePunch=false;f.swatLock=false;
   // Typen: 0 Combo · 1 Uppercut · 2 Slam · 3 Stark mittig · 4 Rush · 5 Stark hoch · 6 Stark tief
   const heavy=type===3||type===5||type===6;
   f.heavyPowered=(heavy&&f.ki>=12)||(type===4&&f.ki>=10);
@@ -2939,6 +2978,7 @@ function updateFighter(f,index,dt) {
       }
     }
     const attackProgress=f.attackDuration>0?1-f.punch/f.attackDuration:0;
+    swatShot(f,index,attackProgress);  // gegnerischen Schuss wegschlagen
     if(f.punch>0&&!f.punchHit&&attackProgress>=.38&&attackProgress<=.76) {
       const reach=punchReach(f);
       const verticalDelta=enemy.y-f.y;
