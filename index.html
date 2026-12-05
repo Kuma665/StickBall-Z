@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05k</p>
+        <p class="version">v2026-12-05l</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -292,7 +292,7 @@ for(const L of CHARS){L.mid=mixHex(L.color,L.dark,.55);L.bootDark=mixHex(L.belt,
 // Gespeichert unter CUSTOM_KEY als Liste kurzer Zahlen-Felder (Indizes in Paletten/Listen), robust gelesen über cleanCustom.
 // In gespeicherten Teams steht ein eigener Kämpfer als CUSTOM_ID + Platz (toStable/fromStable), damit neue eingebaute Figuren hinten dazukommen können.
 const BUILTIN_N=CHARS.length,CUSTOM_MAX=6,CUSTOM_ID=100,CUSTOM_KEY='stickballz.custom.v1';
-const PAL=['#ff3f55','#ff8a2a','#ffd34d','#c2ea5a','#2fbf6a','#22c9b5','#4fd8ff','#36a9ff','#6a7bff','#a46bff','#e05cff','#ff7fc8','#f2f0e6','#b8c4d6','#5c6178','#2b3a4e'];
+const PAL=['#ff3f55','#ff8a2a','#ffd34d','#c2ea5a','#2fbf6a','#22c9b5','#4fd8ff','#36a9ff','#6a7bff','#a46bff','#e05cff','#ff7fc8','#f2f0e6','#b8c4d6','#5c6178','#2b3a4e','#a0683a','#6b4226'];  // Braun hell/dunkel (v2026-12-05l, nur hinten anhängen: Index steht in gespeicherten Kämpfern)
 const HAIR_PAL=['#14161f','#2a0c14','#0c1a33','#3a1208','#7a4a24','#f2f0e6','#ffd34d','#ff8a2a','#ff3f55','#36a9ff','#2fbf6a','#b04cff','#ff7fc8'];
 const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0ff','#e0f6ff','#2a78c0','#4aa6e6','#2a6aa0'],['#ff6a5a','#ffe0d8','#b02a2a','#e04a40','#a02a24'],['#ff8ad8','#ffe6f6','#b03a8a','#e060b8','#9a3478'],['#e8eef8','#ffffff','#8a96aa','#c0cad8','#7c8698']];
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'}];
