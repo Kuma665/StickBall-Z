@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05f</p>
+        <p class="version">v2026-12-05g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -351,7 +351,7 @@ let padKind = '', overParts = null, overText = TXT.overKey;
 // ULTRA-SCHLAG: volle Ki + schwerer Schlag; Treffer -> Szene (Kämpfer eingefroren, 3 Treffer, Röntgenbild je nach Blut-Einstellung)
 let gameSpeed=1,slowT=0;
 // Treffer-Wucht: kurze Zeitlupe (slowMo, Spielzeit), Kamera-Ruck (shakeKX/KY), Zoom-Ruck, Aufprall-Linien (ein Eintrag); Wackeln/Ruck/Zoom per settings.shake abschaltbar
-let slowMo=0,shakeKX=0,shakeKY=0,zoomKick=0;
+let slowMo=0,shakeKX=0,shakeKY=0,zoomKick=0,fistCd=0;  // fistCd: Sperrzeit nach Faust gegen Faust
 const SHAKE_MAX=16,impactFx={t:0,max:.2,x:0,y:0,color:'#fff',big:false,seed:0};
 // Verfolgung: Ki je Glied der Kette (1./2./3.), Wartezeit nach dem Treffer + offenes Fenster danach, Ausbrech-Fenster des Opfers + Kosten
 const CHASE_KI=[4,8,12],CHASE_DELAY=.25,CHASE_OPEN=.8,CHASE_ESC_T=.17,CHASE_ESC_KI=15;
@@ -550,6 +550,7 @@ function playSfx(kind,heavy=false) {
   else if(kind==='fcharge'){playSweep(200,900,.38,'sine',.2,t,b);playSweep(203,905,.38,'triangle',.12,t,b);playNoise(.38,.2,'bandpass',800,3000,t,b);}  // NOVA: Laden steigt
   else if(kind==='fusion'){playSweep(55,85,.7,'sawtooth',.35,t,b);playSweep(57,88,.7,'sawtooth',.3,t,b);playSweep(220,660,.5,'triangle',.18,t,b);playNoise(.7,.45,'lowpass',1200,400,t,b);}  // NOVA: Strahl brummt
   else if(kind==='blink'){playNoise(.14,.6,'highpass',1500,9000,t,b);playSweep(400,2400,.1,'sine',.22,t,b);}  // ZAP: Zisch
+  else if(kind==='fist'){const d=getDrive(),k=heavy?1.2:1;playNoise(.015,1,'highpass',3000,0,t,b);playSweep(95,30,.38*k,'sine',1,t,d);playSweep(62,26,.5*k,'sine',.9,t+.02,d);playNoise(.4*k,.95,'lowpass',1300,140,t,b);playNoise(.13,.75,'bandpass',900,380,t,b);[640,1510].forEach((f,i)=>playSweep(f,f*.99,.35-i*.1,'sine',.14-i*.05,t,b));}  // Faust gegen Faust: dumpfer Knall + kurzes Nachklingen
   else if(kind==='clang'){playNoise(.01,.8,'highpass',3000,0,t,b);[520,1370,2210,3150].forEach((f,i)=>playSweep(f,f*.995,.7-i*.12,'sine',.22-i*.04,t,b));playSweep(180,90,.1,'triangle',.4,t,b);}  // SAGE: Konter klirrt
   else if(kind==='dome'){playSweep(60,30,.7,'sine',1,t,getDrive());playNoise(.5,.6,'lowpass',600,100,t,b);playSweep(300,900,.35,'triangle',.18,t,b);playNoise(.35,.35,'bandpass',2000,4000,t+.03,b);}  // KRYX: Kuppel-Wumms
   else if(kind==='boing'){const v=.9+Math.random()*.25;playSweep(140*v,520*v,.13,'sine',.5,t,b);playSweep(520*v,260*v,.18,'sine',.4,t+.13,b);playSweep(70,40,.12,'sine',.5,t,getDrive());}  // BLOBB: Boing
@@ -1076,7 +1077,7 @@ function begin(nextMode) {
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;tagReq.fill(0);
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;
@@ -2288,6 +2289,37 @@ function perfectBlock(v,a) {
   playSfx('clang');rumble(vi,.4,.6,90);
   return true;
 }
+// Schlag-Reichweite je Typ (Treffer-Prüfung und Faust gegen Faust)
+function punchReach(f){return f.attackType===4?178:f.attackType===3||f.attackType===6?150:f.attackType===5?135:f.attackStep===3?150:f.attackStep===2?120:96;}
+// Faust gegen Faust: f trifft gleich, der Gegner e schlägt im selben Moment zurück (zueinander gewandt, Fäuste nah).
+// Gleich stark -> kein Schaden, Schockwelle, beide prallen zurück, danach FIST_CD Sperrzeit. Stärker gewinnt: ULTRA > Stark (Typ 3–6) > normal.
+// Vorrang davor: parry, perfectBlock (stehen in der Bedingung vorher). true = Schlag von f trifft nicht
+const FIST_CD=1.1,FIST_KB=420;
+function fistPow(f){return f.ultra?3:f.attackType>=3?2:1;}
+function fistClash(f,e,fi) {
+  if(fistCd>0||e.punch<=0||e.punchHit||e.stun>0||f.face!==-e.face||(e.x-f.x)*f.face<=0)return false;
+  const ep=e.attackDuration>0?1-e.punch/e.attackDuration:0;
+  if(ep<.22||ep>.76)return false;
+  if(Math.abs(e.x-f.x)>Math.min(punchReach(f),punchReach(e))+20||Math.abs(e.y-f.y)>70)return false;
+  const pf=fistPow(f),pe=fistPow(e);
+  if(pf>pe)return false;  // f ist stärker: normaler Treffer (bricht den Schlag des Gegners ab)
+  if(pf<pe){f.punchHit=true;f.comboQueued=false;f.comboWindow=0;return true;}  // Gegner ist stärker: Schlag von f verpufft, der Gegner trifft gleich selbst
+  const mx=(f.x+e.x)/2,my=(f.y+e.y)/2-44,big=pf>1;
+  for(const a of [f,e]) {
+    const side=a.x>=mx?1:-1,b=a===f?e:f;
+    a.punch=0;a.punchHit=true;a.comboQueued=false;a.comboWindow=0;a.attackStep=0;a.attackType=0;a.attackDuration=0;a.smashHolding=false;a.smashPower=1;
+    a.cancelWindow=0;a.chaseN=0;a.chaseWindow=0;a.chaseBuf=false;a.punchCooldown=Math.max(a.punchCooldown,.3);
+    a.vx=side*FIST_KB*(big?1.25:1);a.vy=a.vy*.3-70;
+    spawnRing(mx,my,big?120:95,a.superTime>0?a.supC:a.color,4,.28);
+    if(b.ultra)b.ultra=false;
+  }
+  fistCd=FIST_CD;
+  spawnRing(mx,my,big?190:150,'#ffffff',6,.35);burst(mx,my,'rgb(255,240,200)',big?26:18,big?300:240);
+  impactLines(mx,my,'#ffffff',true);flash(.14,'#ffffff');
+  hitStop=Math.max(hitStop,big?.14:.11);screenShake=Math.max(screenShake,big?11:8);zoomKick=Math.max(zoomKick,.05);
+  playSfx('fist',big);rumble(fi,.7,.6,120);rumble(1-fi,.7,.6,120);
+  return true;
+}
 // Wird an jeder Trefferstelle gefragt (v = Getroffener, ai = Index des Angreifers): true = Angriff abgefangen, Treffer fällt aus
 function parry(v,ai) {
   if(!v.spec||v.stun>0||v.specPh!==0)return false;
@@ -2851,12 +2883,12 @@ function updateFighter(f,index,dt) {
     }
     const attackProgress=f.attackDuration>0?1-f.punch/f.attackDuration:0;
     if(f.punch>0&&!f.punchHit&&attackProgress>=.38&&attackProgress<=.76) {
-      const reach=f.attackType===4?178:f.attackType===3||f.attackType===6?150:f.attackType===5?135:f.attackStep===3?150:f.attackStep===2?120:96;
+      const reach=punchReach(f);
       const verticalDelta=enemy.y-f.y;
       const inVerticalRange=f.attackType===4?Math.abs(verticalDelta)<120:f.attackType===1?verticalDelta>-150&&verticalDelta<80:
         f.attackType===5?verticalDelta>-175&&verticalDelta<70:f.attackType===6?verticalDelta>-45&&verticalDelta<175:
         f.attackType===2?verticalDelta>-45&&verticalDelta<160:Math.abs(verticalDelta)<(f.attackStep===3?105:82);
-      if(enemy.active&&enemy.dashInvuln<=0&&(enemy.x-f.x)*f.face>-18&&(enemy.x-f.x)*f.face<reach&&inVerticalRange&&!parry(enemy,index)&&!perfectBlock(enemy,f)) {
+      if(enemy.active&&enemy.dashInvuln<=0&&(enemy.x-f.x)*f.face>-18&&(enemy.x-f.x)*f.face<reach&&inVerticalRange&&!parry(enemy,index)&&!perfectBlock(enemy,f)&&!fistClash(f,enemy,index)) {
         f.punchHit=true;
         const finisher=f.attackStep===3||f.attackType>=3;
         const baseDamage=f.attackType===4?(f.heavyPowered?17:11):f.attackType===5||f.attackType===6?(f.heavyPowered?18:12):f.attackType===3?(f.heavyPowered?19:13):f.attackType===1?12:f.attackType===2?14:f.attackStep===3?17:f.attackStep===2?10:7;
@@ -3036,6 +3068,7 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
+  fistCd=Math.max(0,fistCd-dt);
   processTags(dt);
   for(let t=0;t<2;t++)if(fighters[t].tagShow>0)fighters[t].tagShow-=dt;
   for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
