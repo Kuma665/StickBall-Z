@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05b</p>
+        <p class="version">v2026-12-05c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -920,12 +920,13 @@ function startDash(f,dx,dy) {
 // Über der Grenze nicht hart abschneiden, sondern schnell abbremsen (nach Turbo/Dash)
 function softCap(v,lo,hi,dt){const d=Math.pow(.88,dt*60);return v>hi?Math.max(hi,v*d):v<lo?Math.min(lo,v*d):v;}
 const MAX_GHOSTS = 16;
-const ghosts = Array.from({length:MAX_GHOSTS}, () => ({active:false,x:0,y:0,life:0,max:1,color:'#fff',lean:0}));
+const ghosts = Array.from({length:MAX_GHOSTS}, () => ({active:false,x:0,y:0,life:0,max:1,color:'#fff',lean:0,face:1,sz:1,hair:null}));
 let ghostCursor = 0;
 function addGhost(f) {
   if(fxLevel===0&&f.dashTime<=0&&!f.spec)return null;
   const g=ghosts[ghostCursor];ghostCursor=(ghostCursor+1)%MAX_GHOSTS;
   g.active=true;g.x=f.x;g.y=f.y;g.life=g.max=f.dashTime>0?.28:.2;g.color=f.superTime>0?f.supC:f.color;g.lean=clamp(f.vx/2400,-.35,.35);
+  const L=f.look;g.face=f.face||1;g.sz=(L&&L.size)||1;g.hair=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null;
   return g;
 }
 function burst(x,y,color,count,power) {
@@ -3155,6 +3156,8 @@ function drawAura(level,color,core,seed) {
 }
 // Ki-Laden (t = Ki 0–1): Bodenschein, schmale hohe Flamme fast nur als Umriss (außen Figurfarbe, innen hell), Energiestreifen steigen am Körper hoch
 // Super-Aura: spitze, flackernde Flammenzungen rund um den Körper (additiv, damit sie leuchtet statt abdunkelt)
+// Armband am Unterarm kurz vor der Faust (Strich von e = Ellbogen zu h = Hand)
+function wristBand(ex,ey,hx,hy){const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.moveTo(hx-ux*3.2,hy-uy*3.2);ctx.lineTo(hx-ux*8.5,hy-uy*8.5);}
 function drawSuperAura(c,core,seed) {
   const n=14,t=clock;
   ctx.save();ctx.globalCompositeOperation='lighter';
@@ -3377,17 +3380,22 @@ function drawFighter(f,alpha) {
   else {const sw=Math.sin(f.t*12)*walking*4;beX=-2-sw;beY=-39;bhX=6-sw;bhY=-47;feX=9+sw;feY=-38;fhX=15+sw;fhY=-46+breathe*.5;}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
-    ctx.globalAlpha=clamp(1-(atkT-.16)/.46,0,1)*.42;ctx.fillStyle=lineColor;ctx.strokeStyle=lineColor;
+    // leuchtend: breiter farbiger Schein + heller Kern, Geraden mit zwei Tempo-Strichen
+    const sa=clamp(1-(atkT-.16)/.46,0,1),core=ssj?f.supCore:'#ffffff';
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=lineColor;ctx.strokeStyle=lineColor;
     if(kind===2||kind===3||kind===4||kind===8||kind===9) {
-      const cx=kind===2?0:sx,cy=kind===2?hipY:sy,r=Math.hypot(pfX-cx,pfY-cy),a1=Math.atan2(pfY-cy,pfX-cx);
-      ctx.lineWidth=kind===4||kind>=8?7.5:5.5;ctx.beginPath();
+      const cx=kind===2?0:sx,cy=kind===2?hipY:sy,r=Math.hypot(pfX-cx,pfY-cy),a1=Math.atan2(pfY-cy,pfX-cx),lw=kind===4||kind>=8?7.5:5.5;
+      ctx.beginPath();
       if(kind===4)ctx.arc(cx,cy,r,-1.9,a1,false);else if(kind===8)ctx.arc(cx,cy,r,-2.5,a1,false);else ctx.arc(cx,cy,r,kind===2?1.1:1.4,a1,true);
-      ctx.stroke();
+      ctx.globalAlpha=sa*.4;ctx.lineWidth=lw+5;ctx.stroke();
+      ctx.globalAlpha=sa*.75;ctx.strokeStyle=core;ctx.lineWidth=2;ctx.stroke();
     } else {
-      const w2=kind===5?6.5:4.5;
-      ctx.beginPath();ctx.moveTo(sx-8,pfY-w2);ctx.lineTo(pfX,pfY-2);ctx.lineTo(pfX,pfY+2);ctx.lineTo(sx-8,pfY+w2);ctx.closePath();ctx.fill();
+      const w2=kind===5?7.5:5.5,bx=sx-22;
+      ctx.globalAlpha=sa*.45;ctx.beginPath();ctx.moveTo(bx,pfY-w2);ctx.lineTo(pfX,pfY-2.5);ctx.lineTo(pfX,pfY+2.5);ctx.lineTo(bx,pfY+w2);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=sa*.8;ctx.strokeStyle=core;ctx.lineWidth=1.6;ctx.beginPath();
+      ctx.moveTo(bx+6,pfY);ctx.lineTo(pfX-3,pfY);ctx.moveTo(bx-4,pfY-w2-4);ctx.lineTo(pfX-14,pfY-w2-2);ctx.moveTo(bx+2,pfY+w2+4);ctx.lineTo(pfX-18,pfY+w2+2);ctx.stroke();
     }
-    ctx.globalAlpha=1;
+    ctx.restore();
   }
   // Hinter dem Körper: Schwert auf dem Rücken, Schwanz
   if(L.sword&&spId!=='blade') {
@@ -3440,6 +3448,7 @@ function drawFighter(f,alpha) {
   // Hintere Glieder dunkler (mit Stiefel und Faust), dann Oberkörper, dann vordere Glieder hell
   ctx.lineWidth=4.2;ctx.strokeStyle=backColor;ctx.beginPath();
   limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();
+  ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
   ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
   ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
@@ -3449,12 +3458,15 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle='#060a14';ctx.lineWidth=6.6;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
   ctx.strokeStyle=lineColor;ctx.lineWidth=4.2;ctx.beginPath();
   limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
-  ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);ctx.stroke();
+  ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.lineWidth=5.4;ctx.stroke();
   ctx.strokeStyle=lineColor;
   if(L.belly){ctx.fillStyle='#0b1120';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(neckX*.5+2,(hipY+neckY)*.5+3,7.5,9.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
   // Gürtel mit wehenden Enden
-  ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-5,hipY+1);ctx.lineTo(5,hipY);
-  ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-7-wind*5,hipY+3+wave*.6,-10-wind*9,hipY+7+lift*.4-wave);ctx.stroke();
+  // Schärpe: breiter, Knoten hinten, zwei Enden
+  ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-5,hipY+1);ctx.lineTo(5,hipY);ctx.stroke();
+  ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-7-wind*5,hipY+3+wave*.6,-11-wind*10,hipY+8+lift*.4-wave);
+  ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-5-wind*3,hipY+6-wave*.4,-7-wind*6,hipY+12+lift*.3+wave*.6);ctx.stroke();
+  ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();
   const gore=f.wounds?settings.gore:0,woundMax=gore===2?5:3;
   if(gore) drawWounds(f,false,hipY,neckX,neckY,0,0,woundMax,gore);
   if(spId==='blade') {
@@ -3794,15 +3806,20 @@ function render(alpha) {
     ctx.beginPath();ctx.arc(r.x,r.y,4+r.r*e,0,Math.PI*2);ctx.stroke();
   }
   // Nachbilder: einfache Strichmännchen-Silhouette
-  ctx.lineCap='round';ctx.lineWidth=4;
+  // leuchtend (additiv), mit Frisur der Figur, damit man den Kämpfer im Nachbild erkennt
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=4.5;
   for(let i=0;i<MAX_GHOSTS;i++) {
     const g=ghosts[i];if(!g.active)continue;
-    const t=g.life/g.max,x=g.x,y=g.y,l=g.lean*30;
-    ctx.globalAlpha=t*.45;ctx.strokeStyle=g.color;ctx.beginPath();
-    ctx.moveTo(x-9,y-2);ctx.lineTo(x,y-22);ctx.lineTo(x+9,y-2);
-    ctx.moveTo(x,y-22);ctx.lineTo(x+l*.6,y-46);
-    ctx.moveTo(x+l*.5-12,y-36);ctx.lineTo(x+l*.5+12,y-38);
-    ctx.moveTo(x+l+8,y-56);ctx.arc(x+l,y-56,8,0,Math.PI*2);ctx.stroke();
+    const t=g.life/g.max,l=g.lean*30*g.face;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(g.x,g.y);ctx.scale(g.face*g.sz,g.sz);
+    ctx.globalAlpha=t*.5;ctx.strokeStyle=g.color;ctx.fillStyle=g.color;ctx.beginPath();
+    ctx.moveTo(-9,-2);ctx.lineTo(0,-22);ctx.lineTo(9,-2);
+    ctx.moveTo(0,-22);ctx.lineTo(l*.6,-46);
+    ctx.moveTo(l*.5-12,-36);ctx.lineTo(l*.5+12,-38);ctx.stroke();
+    ctx.beginPath();ctx.arc(l,-56,8.5,0,Math.PI*2);ctx.fill();
+    const hr=g.hair;
+    if(hr){ctx.beginPath();ctx.moveTo(l+hr[0]*1.1,-56+hr[1]*1.1);for(let k=2;k<hr.length;k+=2)ctx.lineTo(l+hr[k]*1.1,-56+hr[k+1]*1.1);ctx.closePath();ctx.globalAlpha=t*.4;ctx.fill();}
+    ctx.restore();
   }
   // Turbo-Schweif: verjüngte Lichtspur entgegen der Flugrichtung
   for(let i=0;i<2;i++) {
