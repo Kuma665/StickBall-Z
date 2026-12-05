@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05i</p>
+        <p class="version">v2026-12-05j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -1780,10 +1780,10 @@ function processTags(dt) {
 }
 // R1 (v2026-12-05i, ersetzt die Ki-Kanone): antippen = Einzelschuss, halten = Ki-Salve (Projektil kind 5) aus beiden Händen.
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
-const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=3,VOLLEY_SPREAD=.18;
+const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
 // Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln; nicht Schläge, nicht Einzelschuss)
 // sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach GUARD_BREAK_CD s Sperre.
-const GUARD_LOAD_MAX=60,GUARD_LOAD_HOLD=.8,GUARD_LOAD_DECAY=80,GUARD_BREAK_CD=3,GUARD_BREAK_IMM=.4;
+const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_CD=3,GUARD_BREAK_IMM=.4;
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 function shotAim(f,input){let aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09){aimX=f.face;aimY=0;}const l=Math.hypot(aimX,aimY)||1;return [aimX/l,aimY/l];}
 function spawnShot(f,index,input) {
@@ -2597,7 +2597,7 @@ function damage(f,from,p) {
     burst(p.x,p.y,blocked?'rgb(145,220,255)':p.color,4,90);
     if(Math.random()<.35)addParticle(p.x+(Math.random()-.5)*16,p.y,(Math.random()-.5)*50,-90-Math.random()*60,'#9aa3b4',4+Math.random()*3,.5);  // Staubwolke
     if(blocked){f.vx+=dir*38;if(Math.random()<.3)playSfx('block');guardLoad(f,p.power,dir);}
-    else{f.vx+=dir*28;f.vy-=8;if(Math.random()<.3)hurt(f,dir,p.power*3,false);}  // Blut nur bei jedem ~3. Treffer (Partikel sparen)
+    else{f.vx+=dir*40;f.vy-=10;if(Math.random()<.3)hurt(f,dir,p.power*3,false);}  // Blut nur bei jedem ~3. Treffer (Partikel sparen)
     return;
   }
   const scale=blocked?1:registerCombo(from,f);
@@ -2627,7 +2627,7 @@ function damage(f,from,p) {
 // atk/rest = Dauer [min,max] s der Angriffs- bzw. Pausenphase (Pause: Abstand halten, laden, nur blocken/kontern) · gap = Mindestabstand zwischen Schüssen (s)
 // react = so lange (s) muss ein gegnerischer Schlag schon laufen, bevor die KI ihn sieht (menschliche Reaktionszeit)
 // volley = Chance, statt Einzelschuss eine Ki-Salve zu halten, volT = Haltedauer (s): Leicht bricht so nie einen Block, Normal kaum, Schwer schon
-const BOT_LVL=[{think:18,punch:.6,heavy:.95,block:.3,shot:.5,beamFull:true,kiai:0,tag:.004,ultra:.25,spec:.2,chase:.1,esc:0,perfect:0,maxChase:1,volley:.25,volT:.9,atk:[.9,1.5],rest:[1.6,2.6],gap:1.7,react:.2},{think:6,punch:.15,heavy:.86,block:.45,shot:1,beamFull:false,kiai:.05,tag:.012,ultra:.5,spec:.45,chase:.3,esc:.12,perfect:.04,maxChase:2,volley:.4,volT:1.5,atk:[1.2,2],rest:[1.4,2.2],gap:1.1,react:.16},{think:2,punch:.15,heavy:.86,block:.85,shot:1,beamFull:false,kiai:.12,tag:.025,ultra:.8,spec:.7,chase:.9,esc:.5,perfect:.25,maxChase:3,volley:.5,volT:3,atk:[1.5,2.4],rest:[.5,1],gap:.65,react:.12}];
+const BOT_LVL=[{think:18,punch:.6,heavy:.95,block:.3,shot:.5,beamFull:true,kiai:0,tag:.004,ultra:.25,spec:.2,chase:.1,esc:0,perfect:0,maxChase:1,volley:.25,volT:.7,atk:[.9,1.5],rest:[1.6,2.6],gap:1.7,react:.2},{think:6,punch:.15,heavy:.86,block:.45,shot:1,beamFull:false,kiai:.05,tag:.012,ultra:.5,spec:.45,chase:.3,esc:.12,perfect:.04,maxChase:2,volley:.4,volT:1.5,atk:[1.2,2],rest:[1.4,2.2],gap:1.1,react:.16},{think:2,punch:.15,heavy:.86,block:.85,shot:1,beamFull:false,kiai:.12,tag:.025,ultra:.8,spec:.7,chase:.9,esc:.5,perfect:.25,maxChase:3,volley:.5,volT:3,atk:[1.5,2.4],rest:[.5,1],gap:.65,react:.12}];
 const BOT_KEYS=['right','left','up','down','beam','heavy','punch','charge','dash'];  // R1 eigens (tap/volT)
 const BOT_MEM=[0,1].map(()=>({t:0,cr:false,cy:false,ph:0,phT:0,shotT:0,tap:false,volT:0,pt:0,pb:false,ud:false,wantUltra:false,sd:false,sdT:0,wantSpec:false,aimX:1,aimY:0,right:false,left:false,up:false,down:false,beam:false,heavy:false,punch:false,shot:false,charge:false,dash:false}));
 function updateBot(f,target,input,index) {
