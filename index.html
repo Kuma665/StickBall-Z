@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06v</p>
+        <p class="version">v2026-12-06w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -669,7 +669,8 @@ function applyMember(f,m){
 const MAX_PROJECTILES = 48, MAX_PARTICLES = 260, MAX_CRATERS = 64;
 const projectiles = Array.from({length:MAX_PROJECTILES}, () => ({active:false,x:0,y:0,px:0,py:0,vx:0,vy:0,speed:560,r:0,life:0,owner:0,power:0,color:'',big:false,kind:0,hit:false,acc:0,ph:0,t:0}));  // kind: 0 Ki-Schuss · 1 Klingenwelle · 2 Bodenwelle · 3 Blitzkugel · 4 Sichelscheibe (Spezialangriffe; ph Phase, t Alter)
 const particles = Array.from({length:MAX_PARTICLES}, () => ({active:false,x:0,y:0,vx:0,vy:0,life:0,max:1,size:1,color:'',blood:false}));
-const craters = Array.from({length:MAX_CRATERS}, () => ({active:false,x:0,w:0,depth:0,seed:0,heat:0}));
+const craters = Array.from({length:MAX_CRATERS}, () => ({active:false,x:0,w:0,depth:0,seed:0,heat:0,col:'',core:''}));
+const CRATER_COL='#ff6a1e',CRATER_CORE='#ffc46a';  // Glut-Farben, wenn der Angriff keine eigene Farbe mitgibt
 // Blut am Boden, Druckwellen-Ringe, Wunden je Figur (feste Pools)
 const MAX_SPLATS = 70, MAX_RINGS = 10, MAX_WOUNDS = 12;
 const splats = Array.from({length:MAX_SPLATS}, () => ({active:false,x:0,y:0,w:0,a:1}));
@@ -968,24 +969,31 @@ function resize() {
 }
 window.addEventListener('resize', resize, {passive:true});
 resize();
-// Boden: Hügel + Krater (gezackter Boden, aufgeworfener Rand außerhalb). Rand nur, wo kein anderer Krater den Boden absenkt.
+// Boden: Hügel + Krater (runde Schüssel, aufgeworfener Rand außerhalb). Kraterboden liegt bei GROUND+depth, der Rand geht stufenlos
+// in den welligen Boden über. Überlappende Krater verschmelzen weich (Smooth-Max, CRATER_SMOOTH), damit keine spitzen Grate stehen bleiben.
 const terrainBase=x=>GROUND+Math.sin(x*.0014)*25+Math.sin(x*.0041)*10+Math.sin(x*.00037+1.6)*19;  // Boden ohne Krater
+const CRATER_SMOOTH=40;
 function terrainY(x) {
   const base = terrainBase(x);
-  let y=base,rim=0;
+  let cm=-1e9,fm=0,rim=0;
   for (let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];
     if (!c.active) continue;
     const dx=Math.abs(x-c.x), half=c.w*.5;
     if (dx<half) {
-      const t=1-dx/half,s=c.seed;
-      const jag=(Math.sin(x*.11+s)*.6+Math.sin(x*.27+s*1.7)*.4)*Math.min(12,c.depth*.06)*Math.min(1,t*3);
-      y=Math.max(y,GROUND+c.depth*t*t+jag);
+      const u=dx/half,f=1-u*u,s=c.seed;  // f: 1 in der Mitte, 0 am Rand
+      const jag=(Math.sin(x*.045+s)*.6+Math.sin(x*.09+s*1.7)*.4)*Math.min(5,c.depth*.04)*Math.min(1,f*3);
+      const v=base+(GROUND+c.depth-base)*f*(.4+.6*f)+jag;
+      if(cm<-1e8){cm=v;fm=f;continue;}
+      // Weiche Vereinigung; k läuft zu den Rändern hin gegen 0 (sonst Sprung, wo ein Krater endet)
+      const k=Math.min(CRATER_SMOOTH*Math.min(1,4*Math.min(f,fm)),.6*Math.max(0,Math.min(v,cm)-base)),d=Math.abs(v-cm);
+      if(v>cm)fm=f;
+      cm=Math.max(cm,v)+(d<k?(k-d)*(k-d)/(4*k):0);
     } else if (dx<half*1.22) {
       const u=(dx-half)/(half*.22);rim=Math.max(rim,Math.sin(Math.PI*u)*Math.min(16,c.depth*.07)*(1-u*.3));
     }
   }
-  return y>base?y:base-rim;
+  return Math.max(cm,base-rim);
 }
 function addParticle(x,y,vx,vy,color,size,life,blood=false) {
   // Grafik niedrig: jedes 2. Partikel weglassen, mittel: jedes 4.
@@ -1075,7 +1083,7 @@ function impactBurst(x,y,color,heavy) {
   spawnRing(x,y,heavy?95:48,heavy?'#fff':color,heavy?5:3,heavy?.32:.2);
   if(heavy){spawnRing(x,y,150,color,3,.45);flash(.28,'#fff');}
 }
-function makeCrater(x,big) {
+function makeCrater(x,big,cc) {  // cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   let slot=-1, nearest=Infinity;
   for(let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];
@@ -1087,7 +1095,7 @@ function makeCrater(x,big) {
   if(c.active&&Math.abs(c.x-x)<(c.w+w)*.35) {
     c.x=(c.x+x)*.5;c.w=Math.min(760,Math.max(c.w,w)+52);c.depth=Math.min(330,c.depth+(big?82:46));
   } else {c.active=true;c.x=x;c.w=w;c.depth=big?220:128;}
-  c.seed=c.seed||Math.random()*100;c.heat=1;spawnRocks(x,terrainY(x),big?9:5,big?620:430,1);cratersBreakProps(x,c.w);
+  c.seed=c.seed||Math.random()*100;c.heat=1;c.col=cc?cc[0]:CRATER_COL;c.core=cc?cc[1]:CRATER_CORE;spawnRocks(x,terrainY(x),big?9:5,big?620:430,1);cratersBreakProps(x,c.w);
   for(let i=0;i<MAX_SPLATS;i++){const s=splats[i];if(s.active&&Math.abs(s.x-c.x)<c.w*.5)s.active=false;}
   spawnRing(x,terrainY(x)-6,big?190:110,'#ffd29a',big?6:4,big?.5:.35);
   if(big)flash(.22,'#ffe2b8');
@@ -1152,15 +1160,15 @@ function drawRocks() {
 // und bis wMax breit, sonst neue Mulde. Tiefere Krater bleiben unverändert. heat = Glühen (Strahl), rockP = Chance auf einen Brocken. Kein Knall.
 const VOLLEY_DIG=6,VOLLEY_DIG_MAX=65,VOLLEY_DIG_R=50;
 const BEAM_DIG_T=.1,BEAM_DIG=10,BEAM_DIG_MAX=190;  // Kamehameha: gräbt alle BEAM_DIG_T s am Auftreffpunkt
-function dig(x,step,max,r,wMax,rockP,heat) {
+function dig(x,step,max,r,wMax,rockP,heat,cc) {
   if(Math.random()<rockP)spawnRocks(x,terrainY(x),1,260+heat*200,heat);
-  const off=Math.max(0,terrainBase(x)-GROUND);  // Kratertiefe zählt ab GROUND, nicht ab dem welligen Boden
+  const off=terrainBase(x)-GROUND;  // Kratertiefe zählt ab GROUND, nicht ab dem welligen Boden (am Hang negativ, sonst riesiges Loch)
   for(let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];if(!c.active||Math.abs(c.x-x)>r)continue;
-    if(c.depth<off+max){c.depth=Math.min(off+max,Math.max(c.depth,off)+step);c.w=Math.min(wMax,Math.max(c.w,40)+step*1.75);c.x+=(x-c.x)*.15;c.heat=Math.max(c.heat||0,heat);}
+    if(c.depth<off+max){c.depth=Math.min(off+max,Math.max(c.depth,off)+step);c.w=Math.min(wMax,Math.max(c.w,40)+step*1.75);c.x+=(x-c.x)*.15;if(heat>=c.heat&&heat>0){c.col=cc?cc[0]:CRATER_COL;c.core=cc?cc[1]:CRATER_CORE;}c.heat=Math.max(c.heat||0,heat);}
     return;
   }
-  gouge(x,off+step+2,40+step*2);if(heat){const c=craters.find(c=>c.active&&Math.abs(c.x-x)<1);if(c)c.heat=Math.max(c.heat,heat);}
+  gouge(x,off+step+2,40+step*2);if(heat){const c=craters.find(c=>c.active&&Math.abs(c.x-x)<1);if(c){c.heat=Math.max(c.heat,heat);c.col=cc?cc[0]:CRATER_COL;c.core=cc?cc[1]:CRATER_CORE;}}
 }
 const digShot=x=>dig(x,VOLLEY_DIG,VOLLEY_DIG_MAX,VOLLEY_DIG_R,200,.3,0);
 // Flache Furche/Aufschlag-Mulde (z. B. wer betäubt über den Boden rutscht): verschmilzt nur per Maximum, kein Knall
@@ -1172,39 +1180,74 @@ function gouge(x,depth,w) {
     if(!c.active){if(low>-1){slot=i;low=-1;}}
     else if(low>-1&&c.depth<low){low=c.depth;slot=i;}  // voll: flachste Mulde überschreiben (große Krater bleiben)
   }
-  const c=craters[slot];c.active=true;c.x=x;c.w=w;c.depth=depth;c.seed=Math.random()*100;c.heat=.3;
+  const c=craters[slot];c.active=true;c.x=x;c.w=w;c.depth=depth;c.seed=Math.random()*100;c.heat=.3;c.col=CRATER_COL;c.core=CRATER_CORE;
 }
 const crackRnd=(s,i)=>{const v=Math.sin(s*12.9898+i*78.233)*43758.5453;return v-Math.floor(v);};
-// Risse (phase 0, auf die Bodenfläche zugeschnitten) und Glut entlang des Kraterbodens (phase 1). Zufall aus c.seed, damit die Risse stillstehen.
-// Risse laufen vom Kraterboden schräg nach unten, werden zum Ende dünner (je Segment ein Pfad), dunkel halbtransparent mit feiner heller Kante.
-const CRACK_PT=new Float32Array(6*5*2),CRACK_W=[2.6,2,1.4,.9];
+// Erdschicht + Risse (phase 0, auf die Bodenfläche zugeschnitten) und Glut entlang des Kraterbodens (phase 1). Zufall aus c.seed, damit die Risse stillstehen.
+// Erdschicht: dunkles Band unter der Oberfläche, so dick wie die Mulde dort tief ist (TB − terrainBase), ein Pfad für alle Krater.
+// Risse: Fächer ab dem Kraterboden schräg nach unten/außen, je ein Zweig, zum Ende dünner (je Stufe ein Pfad);
+// kalt dunkle Spalte mit heller Bruchkante, heiß leuchtend in der Farbe des Angriffs (c.col/c.core, additiv nur ab MITTEL).
+const CRACK_N=7,CRACK_PT=new Float32Array(CRACK_N*16),CRACK_B=new Uint8Array(CRACK_N),CRACK_W=[3.4,2.4,1.5,.85],DAMB=new Float32Array(1600);
+function drawDamageBand(z) {
+  let k0=-1,k1=-1;
+  for(let k=0;k<tbN;k++){const d=TB[k]-terrainBase(tbLeft+k*tbStep),t=d>1?Math.min(17,d*.36):0;DAMB[k]=t;if(t>0){if(k0<0)k0=k;k1=k;}}
+  if(k0<0)return;
+  k0=Math.max(0,k0-1);k1=Math.min(tbN-1,k1+1);
+  for(let pass=0;pass<2;pass++) {
+    const s=pass?.42:1;
+    ctx.beginPath();ctx.moveTo(tbLeft+k0*tbStep,TB[k0]);
+    for(let k=k0+1;k<=k1;k++)ctx.lineTo(tbLeft+k*tbStep,TB[k]);
+    for(let k=k1;k>=k0;k--)ctx.lineTo(tbLeft+k*tbStep,TB[k]+DAMB[k]*s);
+    ctx.closePath();ctx.fillStyle=pass?'rgba(0,0,0,.2)':'rgba(0,0,0,.26)';ctx.fill();
+  }
+  ctx.beginPath();let on=false;  // feine helle Kante an der Unterseite der Schicht
+  for(let k=k0;k<=k1;k++){if(DAMB[k]<2){on=false;continue;}const x=tbLeft+k*tbStep,y=TB[k]+DAMB[k];if(on)ctx.lineTo(x,y);else{ctx.moveTo(x,y);on=true;}}
+  ctx.globalAlpha=.22;ctx.lineWidth=1.3*z;ctx.strokeStyle=arena.line;ctx.stroke();ctx.globalAlpha=1;
+}
+function crackPath(n,j) {  // Stufe j: Hauptsegment j aller Risse + Zweigsegmente dieser Stufe
+  ctx.beginPath();
+  for(let k=0;k<n;k++) {
+    const o=k*16;ctx.moveTo(CRACK_PT[o+j*2],CRACK_PT[o+j*2+1]);ctx.lineTo(CRACK_PT[o+j*2+2],CRACK_PT[o+j*2+3]);
+    for(let m=0;m<2;m++)if(Math.min(3,CRACK_B[k]+1+m)===j){ctx.moveTo(CRACK_PT[o+10+m*2],CRACK_PT[o+11+m*2]);ctx.lineTo(CRACK_PT[o+12+m*2],CRACK_PT[o+13+m*2]);}
+  }
+}
 function drawCraterFx(left,right,step,phase) {
   ctx.lineCap='round';ctx.lineJoin='round';
   const z=1/renderZoom;
+  if(phase===0)drawDamageBand(z);
   for(let i=0;i<MAX_CRATERS;i++) {
-    const c=craters[i];if(!c.active||c.x+c.w<left||c.x-c.w>right||c.depth<30)continue;
-    const half=c.w*.5;
+    const c=craters[i];if(!c.active||c.x+c.w<left||c.x-c.w>right)continue;
+    const half=c.w*.5,ed=GROUND+c.depth-terrainBase(c.x);  // echte Tiefe unter dem welligen Boden
     if(phase===0) {
-      const n=c.depth>150?6:c.depth>70?4:2;
+      if(ed<30)continue;
+      const n=ed>150?7:ed>70?5:3,sz=Math.min(1.5,.75+ed/220),L0=24+ed*.45;
       for(let k=0;k<n;k++) {
-        const q=n>1?k/(n-1)-.5:0,sx=c.x+q*c.w*.8,len=(20+c.depth*.32)*(.6+crackRnd(c.seed,k)*.6);
-        let x=sx,y=terrainY(sx)+3,an=Math.PI/2+q*.9;CRACK_PT[k*10]=x;CRACK_PT[k*10+1]=y;
-        for(let j=0;j<4;j++){an+=(crackRnd(c.seed,k*7+j)-.5)*.6;x+=Math.cos(an)*len/4;y+=Math.sin(an)*len/4;CRACK_PT[k*10+2+j*2]=x;CRACK_PT[k*10+3+j*2]=y;}
+        const q=k/(n-1)-.5,o=k*16,len=L0*(.65+crackRnd(c.seed,k)*.6);
+        let x=c.x+q*c.w*.55+(crackRnd(c.seed,k+40)-.5)*c.w*.06,y=terrainY(x)+1,an=Math.PI/2+q*1.5+(crackRnd(c.seed,k+50)-.5)*.3;
+        CRACK_PT[o]=x;CRACK_PT[o+1]=y;
+        for(let j=0;j<4;j++){an+=(crackRnd(c.seed,k*7+j)-.5)*.7;const sl=len*(.3-j*.03);x+=Math.cos(an)*sl;y+=Math.sin(an)*sl;CRACK_PT[o+2+j*2]=x;CRACK_PT[o+3+j*2]=y;}
+        const bi=crackRnd(c.seed,k+60)>.5?2:1;CRACK_B[k]=bi;
+        let bx=CRACK_PT[o+bi*2],by=CRACK_PT[o+bi*2+1],ba=Math.atan2(CRACK_PT[o+bi*2+3]-by,CRACK_PT[o+bi*2+2]-bx)+(crackRnd(c.seed,k+70)>.5?1:-1)*(.5+crackRnd(c.seed,k+80)*.4);
+        CRACK_PT[o+10]=bx;CRACK_PT[o+11]=by;
+        for(let m=0;m<2;m++){ba+=(crackRnd(c.seed,k+90+m)-.5)*.5;bx+=Math.cos(ba)*len*.17;by+=Math.sin(ba)*len*.17;CRACK_PT[o+12+m*2]=bx;CRACK_PT[o+13+m*2]=by;}
       }
+      const hot=c.heat>0;
       for(let j=0;j<4;j++) {
-        ctx.beginPath();
-        for(let k=0;k<n;k++){const o=k*10+j*2;ctx.moveTo(CRACK_PT[o],CRACK_PT[o+1]);ctx.lineTo(CRACK_PT[o+2],CRACK_PT[o+3]);
-          if(j===2){const ba=(crackRnd(c.seed,k*3+9)>.5?.7:-.7)+Math.atan2(CRACK_PT[o+3]-CRACK_PT[o+1],CRACK_PT[o+2]-CRACK_PT[o]),bl=(20+c.depth*.32)*.22;ctx.moveTo(CRACK_PT[o],CRACK_PT[o+1]);ctx.lineTo(CRACK_PT[o]+Math.cos(ba)*bl,CRACK_PT[o+1]+Math.sin(ba)*bl);}}
-        ctx.lineWidth=CRACK_W[j]*z;ctx.strokeStyle='rgba(0,0,0,.42)';ctx.stroke();
-        if(c.heat>0){ctx.globalAlpha=c.heat;ctx.lineWidth=CRACK_W[j]*.55*z;ctx.strokeStyle='#ff7a2a';ctx.stroke();ctx.globalAlpha=1;}
-        else{ctx.save();ctx.translate(.9*z,1.1*z);ctx.globalAlpha=.16;ctx.lineWidth=CRACK_W[j]*.5*z;ctx.strokeStyle=arena.line;ctx.stroke();ctx.restore();}
+        crackPath(n,j);const w=CRACK_W[j]*sz*z;
+        if(!hot){ctx.globalAlpha=.14;ctx.lineWidth=w*1.9;ctx.strokeStyle=arena.line;ctx.stroke();ctx.globalAlpha=1;}  // helle Bruchkante
+        ctx.lineWidth=w;ctx.strokeStyle='rgba(0,0,0,.5)';ctx.stroke();
+        if(!hot){ctx.lineWidth=w*.4;ctx.stroke();continue;}  // dunkler Spalt in der Mitte
+        if(fxLevel>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55*c.heat;ctx.lineWidth=w*2.2;ctx.strokeStyle=c.col;ctx.stroke();
+          ctx.globalAlpha=c.heat;ctx.lineWidth=w*.5;ctx.strokeStyle=c.core;ctx.stroke();ctx.globalCompositeOperation='source-over';}
+        else{ctx.globalAlpha=c.heat;ctx.lineWidth=w*.6;ctx.strokeStyle=c.col;ctx.stroke();}
+        ctx.globalAlpha=1;
       }
-    } else if(c.heat>0) {
+    } else if(c.heat>0&&ed>=8) {
       const k0=Math.max(0,Math.ceil((c.x-half-tbLeft)/tbStep)),k1=Math.min(tbN-1,Math.floor((c.x+half-tbLeft)/tbStep));if(k1<=k0)continue;
       ctx.beginPath();ctx.moveTo(tbLeft+k0*tbStep,TB[k0]);
       for(let k=k0+1;k<=k1;k++)ctx.lineTo(tbLeft+k*tbStep,TB[k]);
-      if(fxLevel>0){ctx.globalAlpha=.45*c.heat;ctx.lineWidth=10*z;ctx.strokeStyle='#ff5a14';ctx.stroke();}  // breiter Schein nicht bei NIEDRIG
-      ctx.globalAlpha=c.heat;ctx.lineWidth=3.5*z;ctx.strokeStyle='#ffc46a';ctx.stroke();ctx.globalAlpha=1;
+      if(fxLevel>0){ctx.globalAlpha=.45*c.heat;ctx.lineWidth=10*z;ctx.strokeStyle=c.col;ctx.stroke();}  // breiter Schein nicht bei NIEDRIG
+      ctx.globalAlpha=c.heat;ctx.lineWidth=3.5*z;ctx.strokeStyle=c.core;ctx.stroke();ctx.globalAlpha=1;
     }
   }
 }
@@ -2833,8 +2876,8 @@ function updateKamehameha(f,index,enemy,input,dt) {
       }
     }
     if(f.beamHitsGround) {  // erster Kontakt: Krater, danach gräbt jede Welle weiter (Graben, wenn der Strahl wandert)
-      if(!f.beamTerrainHit){makeCrater(f.beamEndX,false);f.beamTerrainHit=true;f.beamDigT=BEAM_DIG_T;}
-      else if((f.beamDigT-=dt)<=0){f.beamDigT=BEAM_DIG_T;dig(f.beamEndX,BEAM_DIG*(f.superTime>0?1.3:1),BEAM_DIG_MAX,70,440,.45,1);burst(f.beamEndX,f.beamEndY-4,f.beamC[1],4,140);}
+      if(!f.beamTerrainHit){makeCrater(f.beamEndX,false,f.beamC.slice(1));f.beamTerrainHit=true;f.beamDigT=BEAM_DIG_T;}
+      else if((f.beamDigT-=dt)<=0){f.beamDigT=BEAM_DIG_T;dig(f.beamEndX,BEAM_DIG*(f.superTime>0?1.3:1),BEAM_DIG_MAX,70,440,.45,1,f.beamC.slice(1));burst(f.beamEndX,f.beamEndY-4,f.beamC[1],4,140);}
     }
   }
 }
@@ -3334,7 +3377,7 @@ function updateProjectiles(dt) {
       if(!parry(enemy,p.owner))damage(enemy,fighters[p.owner],p);p.active=false;continue;
     }
     if(p.y+p.r>=terrainY(p.x)) {
-      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big)dig(p.x,32,45,60,200,.7,.4);else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
+      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big)dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
     if(Math.random()<.14)addParticle(p.x,p.y,(Math.random()-.5)*18,(Math.random()-.5)*18,p.color,2,.22);
   }
@@ -3364,7 +3407,7 @@ function updateEffects(dt) {
   const kd=Math.pow(.8,dt*60);shakeKX*=kd;shakeKY*=kd;zoomKick*=Math.pow(.86,dt*60);impactFx.t=Math.max(0,impactFx.t-dt);
   updateRocks(dt);updateFalls(dt);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(!c.active||c.heat<=0)continue;c.heat=Math.max(0,c.heat-dt/3.5);
-    if(c.heat>.25&&c.depth>40&&Math.random()<c.heat*dt*10){const x=c.x+(Math.random()-.5)*c.w*.7;addParticle(x,terrainY(x)-3,(Math.random()-.5)*40,-80-Math.random()*90,Math.random()<.5?'#ffb050':'#ff6a20',1.6,.8);}}  // Glutfunken
+    if(c.heat>.25&&c.depth>40&&Math.random()<c.heat*dt*10){const x=c.x+(Math.random()-.5)*c.w*.7;addParticle(x,terrainY(x)-3,(Math.random()-.5)*40,-80-Math.random()*90,Math.random()<.5?c.core:c.col,1.6,.8);}}  // Glutfunken
 }
 function update(dt) {
   if(state==='over'){
