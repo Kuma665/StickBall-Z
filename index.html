@@ -139,12 +139,11 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-05m</p>
+        <p class="version">v2026-12-06</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
           <button class="mode" data-mode="bot" data-t="modeBot"></button>
-          <button class="mode" data-mode="local" data-t="modeLocal"></button>
           <button class="mode" id="menuEditor" type="button" data-t="menuEditor"></button>
           <button class="mode" id="menuHelp" type="button" data-t="menuHelp"></button>
           <button class="mode" id="menuSettings" type="button" data-ta="menuSettings">⚙</button>
@@ -199,7 +198,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 // {x} = Platzhalter, gefüllt über fmt(); Steuerungs-Zeilen: [Text, Taste] (Controller: Tastenname aus PAD_SYM, sonst HTML).
 const TXT={
   // Hauptmenü, Pause, Einstellungen
-  modeFree:'FREIFLUG',modeBot:'GEGEN KI',modeLocal:'2–4 SPIELER',
+  modeFree:'FREIFLUG',modeBot:'KAMPF',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
@@ -230,15 +229,15 @@ const TXT={
   ariaFrame:'StickBall Z Spiel',ariaCanvas:'2D-Flugkampf',ariaPause:'Pause',ariaLeft:'Links',ariaUp:'Hoch',ariaDown:'Runter',ariaRight:'Rechts',
   ariaCharge:'Ki laden',ariaSuper:'Super-Saiyajin',ariaPunch:'Combo-Schlag',ariaHeavy:'Schwerer Angriff',ariaBeam:'Kamehameha aufladen',ariaShot:'Ki schießen',ariaTag:'Kämpfer wechseln',
   // Statuszeile (Kopfzeile, derzeit ausgeblendet)
-  stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stBot:'KAMPF GEGEN KI',stLocal:'LOKALER KAMPF',stPads:'CONTROLLER: ',
-  stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblLocal:'2 SPIELER  ·  ',lblBot:'KI-KAMPF  ·  ',
+  stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stBot:'KAMPF',stPads:'CONTROLLER: ',
+  stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
   beamNames:['FLAMMENWELLE','DONNERKANONE','WIRBELSTRAHL','KLINGENSTRAHL','BOHRSTRAHL','NADELLASER','KEGELSTOSS','WABBELWELLE','RIESEN-KI-KUGEL','STERNENSTRAHL'],
-  // Kämpfer-Editor (Hauptmenü „KÄMPFER“); Listen in der Reihenfolge der gespeicherten Werte
-  menuEditor:'KÄMPFER',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',
+  // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
+  menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
   edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH'],
   edHairC:'Haarfarbe',edHairSup:'Super-Haare',edHairSups:['GOLD','BLEIBEN'],edAcc:'Kleidung',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Farbe',
@@ -403,7 +402,7 @@ function fixTeams(cfg,m){
   }
   return ch;
 }
-settings.teams={free:defaultTeams('free'),bot:defaultTeams('bot'),local:defaultTeams('local')};
+settings.teams={free:defaultTeams('free'),bot:defaultTeams('bot')};  // früher auch local (2–4 Spieler), seit v2026-12-06 in KAMPF (bot)
 try {
   const d=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
   if(d&&typeof d==='object') {
@@ -421,8 +420,9 @@ try {
     if(Number.isInteger(d.gore)&&d.gore>=0&&d.gore<=2)settings.gore=d.gore;
     if(Number.isInteger(d.bot)&&d.bot>=0&&d.bot<=2)settings.bot=d.bot;
     if(Number.isInteger(d.arena)&&d.arena>=-1&&d.arena<=4)settings.arena=d.arena;  // -1 Zufall, 0..4 = ARENAS
-    if(d.lastMode==='free'||d.lastMode==='bot'||d.lastMode==='local')settings.lastMode=d.lastMode;
-    if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot','local'])settings.teams[m]=readTeams(d.teams[m],m);
+    if(d.lastMode==='free'||d.lastMode==='bot')settings.lastMode=d.lastMode;
+    else if(d.lastMode==='local')settings.lastMode='bot';  // alter Modus 2–4 Spieler
+    if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot'])settings.teams[m]=readTeams(d.teams[m],m);
   }
 }catch(e){}
 // Team-Figuren stabil speichern (eigene Kämpfer als CUSTOM_ID + Platz)
@@ -1106,8 +1106,7 @@ function begin(nextMode) {
   worldRadius=2400;maxDistance=0;cameraX=0;cameraY=260;zoom=1;
   previousCameraX=0;previousCameraY=260;previousZoom=1;
   if(mode==='free')status.textContent=TXT.stFree;
-  else if(mode==='bot')status.textContent=TXT.stBot;
-  else status.textContent=TXT.stLocal;
+  else status.textContent=TXT.stBot;
   refreshInputTexts();
   winner=-1;
 }
@@ -1409,7 +1408,7 @@ function selCharStep(d){const cell=selCell();if(cell.k==='char')changeChar(cell.
 selSizeBtn.addEventListener('click',()=>{focusSelCell(SEL_SIZE);changeSize(1,true);});
 selArenaBtn.addEventListener('click',()=>{focusSelCell(SEL_ARENA);changeArena(1);});
 selGo.addEventListener('click',startFromSelect);selBack.addEventListener('click',closeSelect);
-// ---- Kämpfer-Editor (Hauptmenü „KÄMPFER“): CUSTOM_MAX Plätze; jede Änderung wird sofort gespeichert (leerer Platz erst bei Änderung oder FERTIG).
+// ---- Kämpfer-Editor (Hauptmenü „ERSTELLEN“): CUSTOM_MAX Plätze; jede Änderung wird sofort gespeichert (leerer Platz erst bei Änderung oder FERTIG).
 // Raster aus 3 Spalten (links Platz/Name/Ansicht, Mitte Aussehen, rechts Kleidung/Angriffe), unter jeder Spalte ein Knopf (ZUFALL/LÖSCHEN/FERTIG).
 // Steuerkreuz bewegt, ✕/Enter nächster Wert, □/L1 voriger, R1 nächster, ○/Esc zurück; Tippen auf linke/rechte Hälfte des Werts = voriger/nächster.
 const editorLayer=document.getElementById('editor'),edPic=document.getElementById('edPic');
@@ -1481,7 +1480,7 @@ function edMove(dx,dy) {
 function edFocusCell(cell){for(let c=0;c<3;c++){const r=edGrid[c].indexOf(cell);if(r>=0){edCol=c;edRow=r;}}}
 function deleteCustom() {
   setCustom(edSlot,null);saveCustoms();
-  for(const m of ['free','bot','local'])fixTeams(settings.teams[m],m);  // Teams mit dem gelöschten Kämpfer bekommen die nächste freie Figur
+  for(const m of ['free','bot'])fixTeams(settings.teams[m],m);  // Teams mit dem gelöschten Kämpfer bekommen die nächste freie Figur
   saveSettings();loadDraft();
 }
 function edButton(k) {
@@ -3248,7 +3247,7 @@ function update(dt) {
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
   if(maxDistance>worldRadius-700)worldRadius+=1800;
-  const label=mode==='local'?TXT.lblLocal:mode==='bot'?TXT.lblBot:'';
+  const label=mode==='bot'?TXT.lblBot:'';
   statusTick=(statusTick+1)%20;
   if(statusTick===0)status.textContent=label+TXT.world+(worldRadius/2400).toFixed(1)+TXT.worldSep+(maxDistance/1000).toFixed(1)+TXT.km;
 }
