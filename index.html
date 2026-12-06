@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06p</p>
+        <p class="version">v2026-12-06q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -889,7 +889,16 @@ function addSplat(x,size) {
 function spawnRing(x,y,max,color,width,life) {
   if(fxLevel===0&&max<90)return;
   const r=rings[ringCursor];ringCursor=(ringCursor+1)%MAX_RINGS;
-  r.active=true;r.x=x;r.y=y;r.r=max;r.color=color;r.width=width;r.life=life;r.max=life;
+  r.active=true;r.x=x;r.y=y;r.r=max;r.color=color;r.width=width;r.life=life;r.max=life;r.fy=1;return r;
+}
+// Schockwelle im Luft-Schlagabtausch: Treffer/Block/Faust gegen Faust, beide in der Luft. 3+ Kontakte in AIR_EX_T s = Schlagabtausch (größer, Wackeln)
+const AIR_EX_T=1,airEx={n:0,t:0};
+function airShock(a,b,mx,my){
+  if(a.y>terrainY(a.x)-40||b.y>terrainY(b.x)-40)return;
+  airEx.n=airEx.t>0?airEx.n+1:1;airEx.t=AIR_EX_T;const ex=airEx.n>=3;
+  const r=spawnRing(mx,my,ex?120:70,'#dff6ff',ex?5:3.5,ex?.4:.3);if(r)r.fy=.38;  // flache Druckwelle
+  spawnRing(mx,my,ex?44:30,'#ffffff',ex?14:10,.09);  // kurzer Lichtblitz
+  if(ex){spawnRing(mx,my,90,'#9fe8ff',3,.32);screenShake=Math.max(screenShake,4);}
 }
 function flash(a,color){if(a>screenFlash){screenFlash=a;flashColor=color;}}
 // Blutspritzer in Schlagrichtung (dir), Menge nach Einstellung
@@ -1089,7 +1098,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;tagReq.fill(0);
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;
@@ -2427,7 +2436,7 @@ function fistClash(f,e,fi) {
   }
   fistCd=FIST_CD;
   spawnRing(mx,my,big?190:150,'#ffffff',6,.35);burst(mx,my,'rgb(255,240,200)',big?26:18,big?300:240);
-  impactLines(mx,my,'#ffffff',true);flash(.14,'#ffffff');
+  impactLines(mx,my,'#ffffff',true);flash(.14,'#ffffff');airShock(f,e,mx,my);
   hitStop=Math.max(hitStop,big?.14:.11);screenShake=Math.max(screenShake,big?11:8);zoomKick=Math.max(zoomKick,.05);
   playSfx('fist',big);rumble(fi,.7,.6,120);rumble(1-fi,.7,.6,120);
   return true;
@@ -3079,6 +3088,7 @@ function updateFighter(f,index,dt) {
         const damage=baseDamage*(f.superTime>0?1.35:1)*f.smashPower;
         const kb=1+(f.smashPower-1)*.6;
         enemy.hp=Math.max(0,enemy.hp-damage*(blocked?.12:scale));
+        airShock(f,enemy,(f.x+enemy.x)/2,(f.y+enemy.y)/2-44);
         enemy.hitFlash=blocked?.08:.22;
         if(blocked) {
           enemy.vx+=f.face*55;f.vx-=f.face*35;
@@ -3258,7 +3268,7 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
-  fistCd=Math.max(0,fistCd-dt);
+  fistCd=Math.max(0,fistCd-dt);airEx.t=Math.max(0,airEx.t-dt);
   processTags(dt);
   for(let t=0;t<2;t++)if(fighters[t].tagShow>0)fighters[t].tagShow-=dt;
   for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
@@ -3473,6 +3483,20 @@ function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
   }
   // BRUTAL: Blut aus dem Mund bei wenig Leben
   if(head&&gore===2&&hurtT>.45){const d=4+(hurtT-.45)*22+Math.sin(clock*3)*1.2;ctx.strokeStyle='#8a0612';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+4.5,hy+4);ctx.quadraticCurveTo(hx+5.2,hy+4+d*.5,hx+4.6,hy+4+d);ctx.stroke();}
+}
+// Tempo-Striche hinter einem Kämpfer beim Ausweichen/Turbo (in der Welt, damit bei 2+ Spielern klar ist, wer gemeint ist). Nur Zeichnung, Takt über clock
+function drawSpeedLines(f,alpha){
+  if(!f.active||!(f.dashTime>0||f.boosting))return;
+  const sp=Math.hypot(f.vx,f.vy);if(sp<260)return;
+  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-40,dx=-f.vx/sp,dy=-f.vy/sp,nx=-dy,ny=dx,turbo=f.boosting,n=turbo?(fxLevel===0?5:9):(fxLevel===0?4:6);
+  const len=30+Math.min(90,sp*.06)*(turbo?1.4:1),col=f.superTime>0?f.supC:f.color;
+  ctx.save();ctx.lineCap='round';
+  for(let i=0;i<n;i++){
+    const ph=(clock*5+i*.37)%1,o=((i*.618+.13)%1-.5)*(turbo?84:64),s=18+ph*70,l=len*(1-ph*.5);
+    ctx.globalAlpha=(1-ph)*.55;ctx.strokeStyle=i%2?'#ffffff':col;ctx.lineWidth=i%3?1.6:2.6;
+    ctx.beginPath();ctx.moveTo(x+dx*s+nx*o,y+dy*s+ny*o);ctx.lineTo(x+dx*(s+l)+nx*o,y+dy*(s+l)+ny*o);ctx.stroke();
+  }
+  ctx.restore();
 }
 function drawFighter(f,alpha) {
   if(!f.active)return;
@@ -4083,7 +4107,7 @@ function render(alpha) {
     const r=rings[i];if(!r.active)continue;
     const t=1-r.life/r.max,e=1-(1-t)*(1-t);
     ctx.globalAlpha=(1-t)*.85;ctx.strokeStyle=r.color;ctx.lineWidth=r.width*(1-t*.7);
-    ctx.beginPath();ctx.arc(r.x,r.y,4+r.r*e,0,Math.PI*2);ctx.stroke();
+    const rr=4+r.r*e;ctx.beginPath();ctx.ellipse(r.x,r.y,rr,rr*r.fy,0,0,Math.PI*2);ctx.stroke();
   }
   // Nachbilder: einfache Strichmännchen-Silhouette
   // leuchtend (additiv), mit Frisur der Figur, damit man den Kämpfer im Nachbild erkennt
@@ -4129,6 +4153,7 @@ function render(alpha) {
     }
     ctx.globalAlpha=1;
   }
+  drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
   drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
