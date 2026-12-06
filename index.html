@@ -78,7 +78,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 .tpad button.sm{width:40px;height:40px;font-size:11px}
 .tpad button.on{background:#ffffff40;border-color:#ffffffbb}
 .tpad .t-punch{right:14px;bottom:16px;width:66px;height:66px;font-size:24px;border-color:#ffd27a88;background:#3a2a1073}
-.tpad .t-heavy{right:90px;bottom:14px}.tpad .t-shot{right:22px;bottom:90px}.tpad .t-dash{right:82px;bottom:82px;width:46px;height:46px;font-size:11px}
+.tpad .t-heavy{right:90px;bottom:14px}.tpad .t-heavy.ult{border-color:#ff5a3aee;color:#ffc2a8;background:#8a201466}.tpad .t-shot{right:22px;bottom:90px}.tpad .t-dash{right:82px;bottom:82px;width:46px;height:46px;font-size:11px}
 .tpad .t-beam{right:150px;bottom:14px}.tpad .t-charge{right:140px;bottom:66px}.tpad .t-super{right:14px;bottom:150px}.tpad .touch-tag{right:66px;bottom:136px}
 .tpad button.fire{border-color:#ff956b88;background:#d7492466}
 .tpad .t-spec{right:132px;bottom:124px;width:42px;height:42px;font-size:10px;border-color:#ffe66d66;color:#ffe66d99}.tpad .t-spec.rdy{border-color:#ffe66dee;color:#ffe66d;background:#6b551466}
@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06l</p>
+        <p class="version">v2026-12-06m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -608,12 +608,14 @@ function renderMute(){muteBtn.textContent=settings.mute?'🔇':'🔊';muteBtn.se
 function toggleMute(){settings.mute=!settings.mute;saveSettings();renderMute();applyVolumes();}
 // Stumm-Knopf nur in Menü/Pause; Knopf-Hinweis nur mit Controller, nicht auf der scrollenden Steuerungsseite. DOM nur bei Änderung anfassen.
 // Touch-Knopf SPEZ: nur sichtbar, wenn der Kämpfer von Spieler 1 einen Spezialangriff hat; leuchtet, wenn Ki und Abklingzeit reichen
-const tSpecBtn=document.getElementById('tSpecBtn');let specBtnKey='';
+const tSpecBtn=document.getElementById('tSpecBtn'),tHeavyBtn=document.querySelector('.tpad .t-heavy');let specBtnKey='',heavyUltOn=false;
 function updateSpecBtn() {
   const f=fighters[0].ctrl===0&&!fighters[0].bot?fighters[0]:fighters[1].ctrl===0&&!fighters[1].bot?fighters[1]:null,sp=f&&f.active&&SPECIALS[f.style];
   const key=!sp?'':f.ki>=sp.cost&&f.specCd<=0&&!f.spec?'r':'n';
-  if(key===specBtnKey)return;
-  specBtnKey=key;touchControls.classList.toggle('spec',!!key);tSpecBtn.classList.toggle('rdy',key==='r');
+  if(key!==specBtnKey){specBtnKey=key;touchControls.classList.toggle('spec',!!key);tSpecBtn.classList.toggle('rdy',key==='r');}
+  // H leuchtet rot, wenn ULTRA-SCHLAG bereit ist (volle Ki)
+  const ult=!!(f&&f.active&&f.ki>=100);
+  if(ult!==heavyUltOn){heavyUltOn=ult;tHeavyBtn.classList.toggle('ult',ult);}
 }
 function updateCornerUI() {
   updateSpecBtn();
@@ -3732,6 +3734,16 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
   }
   ctx.fillStyle=f.guarding?'#9cefff':lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
+  if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
+    const p=.5+.5*Math.sin(clock*9);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.3+.25*p;ctx.fillStyle='#ff3418';ctx.beginPath();ctx.arc(fhX,fhY,8+3*p,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.85;ctx.fillStyle='#ffc070';ctx.beginPath();ctx.arc(fhX,fhY,4.2,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.9;ctx.strokeStyle='#fff0b0';ctx.lineWidth=1.3;ctx.beginPath();
+    for(let s=0;s<3;s++){const u=clock*3+s/3,t=u%1,a=s*2.1+Math.floor(u)*1.7,r0=6+t*11;ctx.moveTo(fhX+Math.cos(a)*r0,fhY+Math.sin(a)*r0);ctx.lineTo(fhX+Math.cos(a)*(r0+4),fhY+Math.sin(a)*(r0+4));}
+    ctx.stroke();ctx.restore();
+  }
   // Ladekugel beim Aufladen: wächst, bei voller Ladung weißes Blitzen
   if(smashing) {
     const full=f.smashCharge>=1,pulse=.5+.5*Math.sin(clock*(full?40:16));
