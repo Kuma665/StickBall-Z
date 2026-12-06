@@ -139,7 +139,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06</p>
+        <p class="version">v2026-12-06b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="free" data-t="modeFree"></button>
@@ -198,7 +198,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 // {x} = Platzhalter, gefüllt über fmt(); Steuerungs-Zeilen: [Text, Taste] (Controller: Tastenname aus PAD_SYM, sonst HTML).
 const TXT={
   // Hauptmenü, Pause, Einstellungen
-  modeFree:'FREIFLUG',modeBot:'KAMPF',
+  modeFree:'TRAINING',modeBot:'KAMPF',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
@@ -229,7 +229,7 @@ const TXT={
   ariaFrame:'StickBall Z Spiel',ariaCanvas:'2D-Flugkampf',ariaPause:'Pause',ariaLeft:'Links',ariaUp:'Hoch',ariaDown:'Runter',ariaRight:'Rechts',
   ariaCharge:'Ki laden',ariaSuper:'Super-Saiyajin',ariaPunch:'Combo-Schlag',ariaHeavy:'Schwerer Angriff',ariaBeam:'Kamehameha aufladen',ariaShot:'Ki schießen',ariaTag:'Kämpfer wechseln',
   // Statuszeile (Kopfzeile, derzeit ausgeblendet)
-  stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stBot:'KAMPF',stPads:'CONTROLLER: ',
+  stArea:'FLUGGEBIET 01',stFree:'TRAINING',stBot:'KAMPF',stPads:'CONTROLLER: ',
   stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
