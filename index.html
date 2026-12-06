@@ -140,7 +140,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06c</p>
+        <p class="version">v2026-12-06d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1343,6 +1343,8 @@ function drawPortrait(pic,c) {
   ctx=pc;
   try{ctx.setTransform(sc,0,0,sc,pic.width/2,pic.height-6*sc-f.y*sc);drawFighter(f,1);}finally{ctx=keep;}
 }
+// Tippen/Klicken auf „◀ Wert ▶“: linke Hälfte zurück, rechte vor (Tastatur-Klick ohne Position: vor)
+const clickDir=e=>{if(!e.detail)return 1;const r=e.currentTarget.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
 for(let t=0;t<2;t++) {
   const col=document.getElementById('selT'+t);
   for(let s=0;s<4;s++) {
@@ -1352,8 +1354,8 @@ for(let t=0;t<2;t++) {
     const slot={t,s,el,pic:el.querySelector('canvas'),charBtn:el.querySelector('.sel-char'),ctrlBtn:el.querySelector('.sel-ctrl')};
     slot.cells=[{k:'char',el:slot.charBtn,sl:slot},{k:'ctrl',el:slot.ctrlBtn,sl:slot}];
     selSlots.push(slot);
-    const pick=()=>{focusSelCell(slot.cells[0]);changeChar(slot,1);};
-    slot.charBtn.addEventListener('click',pick);slot.pic.addEventListener('click',pick);
+    slot.charBtn.addEventListener('click',e=>{focusSelCell(slot.cells[0]);changeChar(slot,clickDir(e));});
+    slot.pic.addEventListener('click',()=>{focusSelCell(slot.cells[0]);changeChar(slot,1);});
     slot.ctrlBtn.addEventListener('click',()=>{focusSelCell(slot.cells[1]);cycleCtrl(slot);});
   }
 }
@@ -1416,8 +1418,8 @@ function selActivate() {
   else if(cell.k==='char')changeChar(cell.sl,1);else cycleCtrl(cell.sl);
 }
 function selCharStep(d){const cell=selCell();if(cell.k==='char')changeChar(cell.sl,d);else if(cell===SEL_SIZE)changeSize(d,false);else if(cell===SEL_ARENA)changeArena(d);}  // □ zurück, L1/R1 blättern (Figur, Team-Größe, Arena)
-selSizeBtn.addEventListener('click',()=>{focusSelCell(SEL_SIZE);changeSize(1,true);});
-selArenaBtn.addEventListener('click',()=>{focusSelCell(SEL_ARENA);changeArena(1);});
+selSizeBtn.addEventListener('click',e=>{focusSelCell(SEL_SIZE);changeSize(clickDir(e),true);});
+selArenaBtn.addEventListener('click',e=>{focusSelCell(SEL_ARENA);changeArena(clickDir(e));});
 selGo.addEventListener('click',startFromSelect);selBack.addEventListener('click',closeSelect);
 // ---- Kämpfer-Editor (Hauptmenü „ERSTELLEN“): CUSTOM_MAX Plätze; jede Änderung wird sofort gespeichert (leerer Platz erst bei Änderung oder FERTIG).
 // Raster aus 3 Spalten (links Platz/Name/Ansicht, Mitte Aussehen, rechts Kleidung/Angriffe), unter jeder Spalte ein Knopf (ZUFALL/LÖSCHEN/FERTIG).
