@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06f</p>
+        <p class="version">v2026-12-06g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3128,7 +3128,7 @@ function updateFighter(f,index,dt) {
   f.x=clamp(f.x,-worldRadius,worldRadius);
   // Training: ∞ Ki füllt bis 99 auf (100 für Super/ULTRA nur per Laden), ∞ Leben füllt sich 1,5 s nach dem letzten Treffer auf, K.o. sofort voll
   if(mode==='train'&&enemy.active){const tr=settings.train;
-    if(tr.ki&&f.ki<99)f.ki=99;
+    if(tr.ki){if(f.ki>=100&&f.charging)f.trFull=true;else if(f.ki<100)f.trFull=false;if(!f.trFull&&!f.charging)f.ki=99;}  // 100 nur durch eigenes Laden (Ki von selbst/durch Treffer bleibt bei 99), sonst wäre jeder starke Schlag ULTRA
     if(tr.hp){if(f.trHp!==undefined&&f.hp<f.trHp)f.trT=0;else f.trT=(f.trT||0)+dt;if(f.hp<=0)f.hp=MAX_HP;else if(f.trT>TRAIN_REGEN_T)f.hp=Math.min(MAX_HP,f.hp+MAX_HP*.5*dt);f.trHp=f.hp;}
   }
   if(f.hp<=0&&enemy.active&&mode!=='free'){f.hp=0;if(!koFx.on&&!knockOut(index))startKoFinal(1-index);return;}
