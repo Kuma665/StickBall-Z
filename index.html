@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06z</p>
+        <p class="version">v2026-12-06zb</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1264,7 +1264,7 @@ function resetFighter(f,index) {
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
-  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
+  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
@@ -1810,7 +1810,7 @@ function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill
 // Kampf aufräumen fürs Menü: dort läuft keine Physik/kein Effekt-Abbau, Reste (Strahl, Wackeln, Partikel) blieben sonst eingefroren stehen
 function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
-    f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;}
+    f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;f.dazed=0;}
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
@@ -2048,10 +2048,14 @@ function processTags(dt) {
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
 const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
 // Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln, Schläge abgeschwächt; nicht Einzelschuss)
-// sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach GUARD_BREAK_CD s Sperre.
+// sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach ausgepowert (DAZE_T).
 // Schläge (v2026-12-06y): leicht PUNCH_LOAD, Combo-Ende/hoch/tief PUNCH_LOAD_FIN, stark PUNCH_LOAD_HEAVY je geblocktem Treffer.
-const PUNCH_LOAD=6.5,PUNCH_LOAD_FIN=9,PUNCH_LOAD_HEAVY=18;
-const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_CD=3,GUARD_BREAK_IMM=.4;
+// v2026-12-06zb (Wunsch: Kamehameha passt, Rest zu langsam): Schlaege staerker, Salve mal VOLLEY_LOAD, Einzelschuss voller Schaden.
+const PUNCH_LOAD=9,PUNCH_LOAD_FIN=12,PUNCH_LOAD_HEAVY=24,VOLLEY_LOAD=1.4;
+const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_IMM=.4;
+// Ausgepowert nach Schild-Bruch (v2026-12-06za): DAZE_T s wehrlos (f.dazed), Hämmern verkürzt je Druck um DAZE_MASH bis DAZE_MIN,
+// der erste Treffer (Leben sinkt) weckt auf, Bruch kostet DAZE_KI. CPU hämmert DAZE_BOT Drücke/s je Stärke.
+const DAZE_T=1.5,DAZE_MIN=.7,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 function shotAim(f,input){let aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09){aimX=f.face;aimY=0;}const l=Math.hypot(aimX,aimY)||1;return [aimX/l,aimY/l];}
 function spawnShot(f,index,input) {
@@ -2080,10 +2084,12 @@ function spawnVolley(f,index,input) {
 }
 // Geblockter Energie-Treffer: Schild-Belastung erhöhen, bei voller Belastung Block brechen (Opfer fliegt aus Strahl/Salve heraus)
 function guardLoad(v,raw,dir) {
-  if(v.gBreakCd>0||raw<=0)return false;
+  if(v.dazed>0||raw<=0)return false;
   v.gLoad=(v.gLoad||0)+raw;v.gLoadT=0;
   if(v.gLoad<GUARD_LOAD_MAX)return false;
-  v.gLoad=0;v.gBreakCd=GUARD_BREAK_CD;v.brkImm=GUARD_BREAK_IMM;v.guarding=false;
+  v.gLoad=0;v.brkImm=GUARD_BREAK_IMM;v.guarding=false;v.comboCount=0;
+  v.dazed=DAZE_T;v.dazeE=0;v.dazeHp=-1;v.dazeM=0;v.ki=Math.max(0,v.ki-DAZE_KI);  // ausgepowert (Leben-Basis wird im nächsten updateFighter gemerkt)
+  for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,s=180+Math.random()*220;addParticle(v.x+Math.cos(a)*30,v.y-42+Math.sin(a)*34,Math.cos(a)*s,Math.sin(a)*s-60,i%3?'#bff0ff':'#ffffff',2.5+Math.random()*2.5,.45+Math.random()*.25);}  // Schild zerspringt in Scherben
   v.stun=Math.max(v.stun,.5);v.breakShow=1.1;v.hitFlash=.2;
   v.vx=dir*460;v.vy=v.y>terrainY(v.x)-30?-420:-320;  // schräg nach oben: aus einem waagerechten Strahl heraus
   v.smashHolding=false;v.cannonHolding=false;v.beamHeld=false;v.beamCharge=0;
@@ -2899,7 +2905,7 @@ function damage(f,from,p) {
     f.hp-=p.power*(blocked?.1:1);f.hitFlash=Math.max(f.hitFlash,.06);
     burst(p.x,p.y,blocked?'rgb(145,220,255)':p.color,4,90);
     if(Math.random()<.35)addParticle(p.x+(Math.random()-.5)*16,p.y,(Math.random()-.5)*50,-90-Math.random()*60,'#9aa3b4',4+Math.random()*3,.5);  // Staubwolke
-    if(blocked){f.vx+=dir*38;if(Math.random()<.3)playSfx('block');guardLoad(f,p.power,dir);}
+    if(blocked){f.vx+=dir*38;if(Math.random()<.3)playSfx('block');guardLoad(f,p.power*VOLLEY_LOAD,dir);}
     else{f.vx+=dir*40;f.vy-=10;if(Math.random()<.3)hurt(f,dir,p.power*3,false);}  // Blut nur bei jedem ~3. Treffer (Partikel sparen)
     return;
   }
@@ -2910,7 +2916,7 @@ function damage(f,from,p) {
     burst(f.x,f.y-38,'rgb(145,220,255)',10,95);
     hitStop=Math.max(hitStop,.025);
     playSfx('block');
-    if(p.kind!==0||p.big)guardLoad(f,p.power,dir);  // Einzelschuss belastet den Schild nicht
+    guardLoad(f,p.power,dir);  // auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
     return;
   }
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
@@ -3058,6 +3064,19 @@ function updateFighter(f,index,dt) {
   }
   f.superHeld=input.super;
   if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec&&f.beam<=0)f.face=enemy.x>f.x?1:-1;  // im Strahl nicht umdrehen (sonst springt er auf die andere Seite)
+  if(f.dazed>0) {  // ausgepowert nach Schild-Bruch: wehrlos, bis Zeit um oder erster Treffer
+    if(f.dazeHp<0)f.dazeHp=f.hp;
+    if(f.hp<f.dazeHp-.01||koFx.on){f.dazed=0;if(f.stun===f.dazeSt)f.stun=Math.min(f.stun,.45);}  // getroffen: wach, normale Treffer-Betäubung läuft
+    else {
+      f.dazeHp=f.hp;f.dazeE+=dt;
+      let m=0;for(let i=0;i<DAZE_KEYS.length;i++)if(input[DAZE_KEYS[i]])m|=1<<i;
+      let mash=0;if(f.bot)mash=mode==='train'&&settings.train.bot<2?0:(DAZE_BOT[settings.bot]||DAZE_BOT[0])*dt;else for(let i=0;i<DAZE_KEYS.length;i++)if((m>>i&1)&&!(f.dazeM>>i&1))mash++;
+      f.dazeM=m;
+      f.dazed=Math.min(f.dazed-dt,Math.max(f.dazed-dt-mash*DAZE_MASH,DAZE_MIN-f.dazeE));
+      if(f.dazed<=0)f.stun=0;else{f.stun=f.dazed+dt;if(Math.random()<.35)addParticle(f.x+(Math.random()-.5)*26,f.y-20-Math.random()*40,(Math.random()-.5)*70,-40-Math.random()*90,Math.random()<.3?'#ffffff':f.superTime>0?f.supC:f.color,1.5+Math.random()*1.5,.4);}  // Ki-Funken fließen ab
+      f.dazeSt=f.stun-dt;  // Wert nach dem Abzug unten: bleibt er gleich, hat kein Treffer die Betäubung gesetzt
+    }
+  }
   if(f.stun>0)f.stun-=dt;
   const stunned=f.stun>0;
   if(stunned&&f.spec)endSpecial(f);
@@ -3316,7 +3335,8 @@ function updateFighter(f,index,dt) {
     }
     if(attackProgress>.76)f.punchHit=true;
     f.punchHeld=input.punch;f.heavyHeld=input.heavy;
-  } else {f.vx*=.985;f.vy+=260*dt;updateKamehameha(f,index,enemy,input,dt);}
+  } else if(f.dazed>0&&f.dazeE>.3){f.vx*=Math.pow(.9,dt*60);f.vy+=(45-f.vy)*Math.min(1,dt*4);updateKamehameha(f,index,enemy,input,dt);}  // ausgepowert: ausrollen, in der Luft langsam absacken
+  else {f.vx*=.985;f.vy+=260*dt;updateKamehameha(f,index,enemy,input,dt);}
   if(!input.punch)f.punchHeld=false;
   if(!input.heavy)f.heavyHeld=false;
   if(!enemy.active&&Math.abs(f.vx)>6&&!f.spec)f.face=f.vx>0?1:-1;
@@ -3697,7 +3717,7 @@ function drawFighter(f,alpha) {
   const floor=terrainY(x);
   const ssj=f.superTime>0,L=f.look,sz=L.size||1;
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0?.24:0));
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0));
   ctx.lineCap='round';ctx.lineJoin='round';
   specPose(f);
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
@@ -3787,6 +3807,7 @@ function drawFighter(f,alpha) {
   }
   // ---- Strichmännchen: Pose berechnen (lokal, Blick nach rechts, Fuß bei y=0) ----
   const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
+  const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
   const lineColor=ssj?f.supC:f.color,backColor=ssj?f.supDark:f.dark;
   const breathe=Math.sin(f.t*3.2);
   // Kraft-Pose: Ki-Laden oder Super-Verwandlung (nur wenn gerade nichts anderes läuft)
@@ -3826,9 +3847,11 @@ function drawFighter(f,alpha) {
   else if(kind===8){neckY+=k*9;hipY+=k*5;neckX=2+ext*9;if(!airborne){ffX+=k*8;fkX+=k*5;fkY+=k*3;bfX-=k*5;}}
   else if(kind===4){neckX=2+ext*6;neckY+=k*3;}
   else if(kind===1||kind===7)neckX=2+ext*(kind===1?6:4);
+  if(dz&&!airborne){hipY=-20;neckX=9;neckY=-40+Math.sin(clock*10)*1.2;fkX+=2;bkX+=2;}  // vorgebeugt, keucht
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
   let pfX=0,pfY=0;
-  if(stunned){beX=-9;beY=-46;bhX=-17;bhY=-55;feX=8;feY=-44;fhX=16;fhY=-53;}
+  if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
+  else if(stunned){beX=-9;beY=-46;bhX=-17;bhY=-55;feX=8;feY=-44;fhX=16;fhY=-53;}
   else if(kind) {
     if(kind===7){fhX=sx+4+ext*22;fhY=sy+2-k;bhX=sx+7;bhY=sy-1;pfX=fhX;pfY=fhY;}
     else if(kind===1){bhX=sx+6+ext*24;bhY=sy+1;fhX=sx+9;fhY=sy+1;pfX=bhX;pfY=bhY;}
@@ -4065,7 +4088,7 @@ function drawFighter(f,alpha) {
     }
   }
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
-  if(pwr||f.beam>0){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*9))*1.3,0,0,Math.PI*2);ctx.fill();}
+  if(pwr||f.beam>0||dz){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
     const glow=.55+.35*Math.sin(clock*38),ox=punchX+8,oy=punchY-2;
     ctx.globalAlpha=.24*glow;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,17,0,Math.PI*2);ctx.fill();
