@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06x</p>
+        <p class="version">v2026-12-06y</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2047,8 +2047,10 @@ function processTags(dt) {
 // R1 (v2026-12-05i, ersetzt die Ki-Kanone): antippen = Einzelschuss, halten = Ki-Salve (Projektil kind 5) aus beiden Händen.
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
 const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
-// Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln; nicht Schläge, nicht Einzelschuss)
+// Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln, Schläge abgeschwächt; nicht Einzelschuss)
 // sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach GUARD_BREAK_CD s Sperre.
+// Schläge (v2026-12-06y): leicht PUNCH_LOAD, Combo-Ende/hoch/tief PUNCH_LOAD_FIN, stark PUNCH_LOAD_HEAVY je geblocktem Treffer.
+const PUNCH_LOAD=6.5,PUNCH_LOAD_FIN=9,PUNCH_LOAD_HEAVY=18;
 const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_CD=3,GUARD_BREAK_IMM=.4;
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 function shotAim(f,input){let aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09){aimX=f.face;aimY=0;}const l=Math.hypot(aimX,aimY)||1;return [aimX/l,aimY/l];}
@@ -3271,6 +3273,7 @@ function updateFighter(f,index,dt) {
           enemy.vx+=f.face*55;f.vx-=f.face*35;
           burst(enemy.x,enemy.y-43,'rgb(145,220,255)',12,105);
           playSfx('block');rumble(1-index,.1,.35,50);
+          guardLoad(enemy,f.attackType>=3?PUNCH_LOAD_HEAVY:f.attackStep===3||f.attackType>0?PUNCH_LOAD_FIN:PUNCH_LOAD,f.face);  // Schläge belasten den Schild auch
         } else {
           const gap=Math.max(0,Math.abs(enemy.x-f.x)-44);
           f.vx+=f.face*(finisher?110:35)+f.face*Math.min(140,gap*1.1);
