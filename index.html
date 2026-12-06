@@ -65,6 +65,8 @@ html.hide-cursor,html.hide-cursor *{cursor:none!important}
 .pause-card button{margin:0 4px;padding:9px 16px;border:0;border-radius:4px;background:var(--orange);color:#160b07;font-size:12px;font-weight:800;cursor:pointer}
 .pause-card button.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}
 .pause-train{margin-top:12px}.pause-train[hidden]{display:none}
+/* Umschalt-Knöpfe: alle Werte übereinander, nur der aktive sichtbar -> Breite = längster Wert, nichts springt beim Umschalten */
+.pause-train button.tr-opt{display:inline-grid;justify-items:center}.tr-opt>span{grid-area:1/1}.tr-opt>span.off{visibility:hidden}
 .touch{display:none;position:absolute;inset:0;pointer-events:none}
 html.touch-ui .touch:not([hidden]){display:block}
 .tstick{position:absolute;left:0;top:22%;bottom:0;width:44%;pointer-events:auto;touch-action:none}
@@ -140,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06e</p>
+        <p class="version">v2026-12-06f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1287,7 +1289,12 @@ function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])res
   else if(b===trResetBtn)trainReset();else changeTrain(b);}
 // Training: Gegner-Verhalten, ∞ Leben, ∞ Ki (gespeichert), Neustart mit gleicher Arena
 const TRAIN_REGEN_T=1.5;
-function renderTrain(){const tr=settings.train;trBotBtn.textContent=TXT.trBot+TXT.trBots[tr.bot];trHpBtn.textContent=TXT.trHp+(tr.hp?TXT.trInf:TXT.trNorm);trKiBtn.textContent=TXT.trKi+(tr.ki?TXT.trInf:TXT.trNorm);}
+function renderTrain(){const tr=settings.train;
+  for(const [b,txt,i] of [[trBotBtn,TXT.trBots.map(n=>TXT.trBot+n),tr.bot],[trHpBtn,[TXT.trHp+TXT.trInf,TXT.trHp+TXT.trNorm],tr.hp?0:1],[trKiBtn,[TXT.trKi+TXT.trInf,TXT.trKi+TXT.trNorm],tr.ki?0:1]]){
+    if(b.childElementCount!==txt.length){b.textContent='';b.classList.add('tr-opt');for(const t of txt){const s=document.createElement('span');s.textContent=t;b.appendChild(s);}}
+    for(let k=0;k<txt.length;k++)b.children[k].classList.toggle('off',k!==i);
+    b.setAttribute('aria-label',txt[i]);
+  }}
 function changeTrain(b){const tr=settings.train;if(b===trBotBtn)tr.bot=(tr.bot+1)%3;else if(b===trHpBtn)tr.hp=!tr.hp;else if(b===trKiBtn)tr.ki=!tr.ki;saveSettings();renderTrain();}
 function trainReset(){if(mode==='train'&&(state==='playing'||state==='paused'))begin('train',arenaIdx);}
 // ---- Einstellungs-Menü (aus Hauptmenü und Pause): hoch/runter wählt, links/rechts ändert, ✕/A ändert, ○/B zurück ----
