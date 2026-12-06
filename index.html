@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06u</p>
+        <p class="version">v2026-12-06v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1150,7 +1150,7 @@ function drawRocks() {
 }
 // Boden graben (Salve, Strahl, leichter Tiefschlag): Mulde im Umkreis r wird je Aufruf um step tiefer (bis max unter dem echten Boden)
 // und bis wMax breit, sonst neue Mulde. Tiefere Krater bleiben unverändert. heat = Glühen (Strahl), rockP = Chance auf einen Brocken. Kein Knall.
-const VOLLEY_DIG=4,VOLLEY_DIG_MAX=45,VOLLEY_DIG_R=50;
+const VOLLEY_DIG=6,VOLLEY_DIG_MAX=65,VOLLEY_DIG_R=50;
 const BEAM_DIG_T=.1,BEAM_DIG=10,BEAM_DIG_MAX=190;  // Kamehameha: gräbt alle BEAM_DIG_T s am Auftreffpunkt
 function dig(x,step,max,r,wMax,rockP,heat) {
   if(Math.random()<rockP)spawnRocks(x,terrainY(x),1,260+heat*200,heat);
@@ -3237,7 +3237,7 @@ function updateFighter(f,index,dt) {
               slowHit(.45);flash(.35,'#fff');spawnRing(enemy.x,enemy.y-44,210,f.superTime>0?f.supC:f.color,6,.5);
             }
           } else f.cancelWindow=.3;
-          if(f.attackType===6&&enemy.y>terrainY(enemy.x)-60){if(f.ultra||f.smashPower>=2)makeCrater(enemy.x,false);else dig(enemy.x,20,30,60,160,.8,0);}  // Krater nur voll geladen/ULTRA, sonst Delle
+          if(f.attackType===6&&enemy.y>terrainY(enemy.x)-60){if(f.ultra||f.smashPower>=2)makeCrater(enemy.x,false);else dig(enemy.x,45,60,70,220,1,0);}  // Krater nur voll geladen/ULTRA, sonst Delle
           enemy.comboWindow=0;enemy.comboQueued=false;enemy.comboDisplay=0;enemy.attackStep=0;enemy.punch=0;enemy.attackDuration=0;enemy.attackType=0;
         }
         if(blocked) {
@@ -3334,7 +3334,7 @@ function updateProjectiles(dt) {
       if(!parry(enemy,p.owner))damage(enemy,fighters[p.owner],p);p.active=false;continue;
     }
     if(p.y+p.r>=terrainY(p.x)) {
-      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else makeCrater(p.x,p.big);p.active=false;continue;
+      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big)dig(p.x,32,45,60,200,.7,.4);else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
     if(Math.random()<.14)addParticle(p.x,p.y,(Math.random()-.5)*18,(Math.random()-.5)*18,p.color,2,.22);
   }
