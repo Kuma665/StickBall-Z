@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06zd</p>
+        <p class="version">v2026-12-06ze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2046,6 +2046,7 @@ function processTags(dt) {
 }
 // R1 (v2026-12-05i, ersetzt die Ki-Kanone): antippen = Einzelschuss, halten = Ki-Salve (Projektil kind 5) aus beiden Händen.
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
+const SMASH_MOVE=90,BEAM_MOVE=.5;  // Tempo beim △-Aufladen (px/s) bzw. Faktor während Kamehameha
 const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
 // Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln, Schläge abgeschwächt; nicht Einzelschuss)
 // sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach ausgepowert (DAZE_T).
@@ -3155,9 +3156,12 @@ function updateFighter(f,index,dt) {
     if(f.charging) {
       f.vx=0;f.vy=0;
     } else if(f.smashHolding) {
-      f.vx*=Math.pow(.82,dt*60);f.vy=(f.vy+260*dt)*Math.pow(.86,dt*60);
+      // △ aufladen: ganz langsam schleichen (SMASH_MOVE), ohne Eingabe wie bisher abbremsen und leicht sinken
+      const sx=(input.right?1:0)-(input.left?1:0),sy=(input.down?1:0)-(input.up?1:0),k=Math.min(1,dt*8);
+      if(sx)f.vx+=(sx*SMASH_MOVE-f.vx)*k;else f.vx*=Math.pow(.82,dt*60);
+      if(sy)f.vy+=(sy*SMASH_MOVE*.8-f.vy)*k;else f.vy=(f.vy+260*dt)*Math.pow(.86,dt*60);
     } else {
-      const ax=(input.right?1:0)-(input.left?1:0),ssjF=f.superTime>0;
+      const ax=(input.right?1:0)-(input.left?1:0),ssjF=f.superTime>0,bmv=f.beam>0||f.beamHeld?BEAM_MOVE:1;  // Kamehameha laden/feuern: langsamer
       if(f.dashTime>0){const ds=ssjF?900:760;f.vx=f.dashDir*ds;f.vy=f.dashDirY*ds*.9;}
       else if(f.boosting) {
         // Turbo: Geschwindigkeit weich auf Zielrichtung ziehen, leichte Schwerkraft
@@ -3168,7 +3172,7 @@ function updateFighter(f,index,dt) {
       else {
         f.vx+=ax*(f.superTime>0?1950:1500)*dt;
         f.vx*=Math.pow(ax===0?.91:.985,dt*60);
-        f.vx=softCap(f.vx,-(f.superTime>0?580:430),f.superTime>0?580:430,dt);
+        f.vx=softCap(f.vx,-(f.superTime>0?580:430)*bmv,(f.superTime>0?580:430)*bmv,dt);
       }
       if(f.dashTime>0||f.boosting) {
         // Nachbilder/Funken mit fester Rate (Pools), Turbo: Schweif hinter der Figur
@@ -3178,7 +3182,7 @@ function updateFighter(f,index,dt) {
         if(input.up)f.vy-=1500*dt;
         if(input.down&&!f.guarding)f.vy+=1250*dt;
         f.vy+=260*dt;f.vy*=Math.pow(input.up||input.down?.995:.985,dt*60);
-        f.vy=softCap(f.vy,-410,430,dt);
+        f.vy=softCap(f.vy,-410*bmv,430*bmv,dt);
       }
     }
     if(f.charging) {
