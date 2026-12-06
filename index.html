@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06k</p>
+        <p class="version">v2026-12-06l</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -365,6 +365,7 @@ function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
 const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
 const ULTRA_T=.36,ULTRA_HITS=[.06,.17,.28],ULTRA_SPEED=.22;
+const ULTRA_COST=75;  // ULTRA-SCHLAG: Treffer kostet 75 Ki (v2026-12-06l, vorher volle Leiste), Fehlschlag/Block die Hälfte
 // K.o.-Finale (nur letzter K.o.): Standbild KO_FREEZE s (echt), dann KO_SLOW_REAL s echte Zeit in Zeitlupe KO_SLOW_SPD, Kamera zoomt auf den Treffer (bis KO_ZOOM_MAX), dann endMatch
 const KO_FREEZE=.25,KO_SLOW_REAL=1,KO_SLOW_SPD=.2,KO_ZOOM_MAX=1.3;
 const koFx={on:false,ph:0,t:0,w:0,cam:0};
@@ -2803,7 +2804,7 @@ function startPunch(f,step,type=0) {
   const heavy=type===3||type===5||type===6;
   f.heavyPowered=(heavy&&f.ki>=12)||(type===4&&f.ki>=10);
   f.ultra=heavy&&f.ki>=100;
-  if(f.ultra){f.ki-=50;f.heavyPowered=true;}  // Einsatz: halbe Leiste (bleibt bei Fehlschlag/Block weg), Treffer nimmt den Rest
+  if(f.ultra){f.ki-=ULTRA_COST/2;f.heavyPowered=true;}  // Einsatz: halbe Kosten (bleiben bei Fehlschlag/Block weg), Treffer nimmt die andere Hälfte
   else if(heavy&&f.heavyPowered)f.ki-=12;
   else if(type===4&&f.heavyPowered)f.ki-=10;
   f.attackDuration=heavy?.5:type===4?.4:type===1||type===2?.42:step===3?.46:.34;
@@ -3105,7 +3106,7 @@ function updateFighter(f,index,dt) {
           hitStop=Math.max(hitStop,Math.min(.2,(finisher?.11:.06)*kb));
           playSfx('hit',finisher);
           rumble(1-index,finisher?.85:.45,finisher?.6:.35,finisher?150:70);rumble(index,.15,.3,45);
-          if(f.ultra){f.ultra=false;f.ki=0;startUltra(index);}
+          if(f.ultra){f.ultra=false;f.ki=Math.max(0,f.ki-ULTRA_COST/2);startUltra(index);}
         }
         f.ultra=false;  // geblockt: nur der halbe Einsatz ist weg
       }
