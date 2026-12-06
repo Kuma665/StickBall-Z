@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06s</p>
+        <p class="version">v2026-12-06t</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -969,8 +969,9 @@ function resize() {
 window.addEventListener('resize', resize, {passive:true});
 resize();
 // Boden: Hügel + Krater (gezackter Boden, aufgeworfener Rand außerhalb). Rand nur, wo kein anderer Krater den Boden absenkt.
+const terrainBase=x=>GROUND+Math.sin(x*.0014)*25+Math.sin(x*.0041)*10+Math.sin(x*.00037+1.6)*19;  // Boden ohne Krater
 function terrainY(x) {
-  const base = GROUND + Math.sin(x*.0014)*25 + Math.sin(x*.0041)*10 + Math.sin(x*.00037+1.6)*19;
+  const base = terrainBase(x);
   let y=base,rim=0;
   for (let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];
@@ -1146,6 +1147,19 @@ function drawRocks() {
   if(!rockPath(false))return;
   ctx.fillStyle=arena.rock;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#0d1a2c';ctx.stroke();
   if(rockPath(true)){ctx.globalAlpha=.85;ctx.strokeStyle='#ff8a3a';ctx.stroke();ctx.globalAlpha=1;}
+}
+// Salven-Kugel trifft den Boden: Mulde in der Nähe (±VOLLEY_DIG_R) wird je Treffer etwas tiefer/breiter bis VOLLEY_DIG_MAX
+// (große Krater bleiben unverändert), sonst neue flache Mulde; ab und zu ein kleiner Brocken. Kein Knall, kein Wackeln, zerstört keine Objekte.
+const VOLLEY_DIG=2,VOLLEY_DIG_MAX=20,VOLLEY_DIG_R=40;
+function digShot(x) {
+  if(Math.random()<.18)spawnRocks(x,terrainY(x),1,220,0);
+  const off=Math.max(0,terrainBase(x)-GROUND);  // Kratertiefe zählt ab GROUND, nicht ab dem welligen Boden
+  for(let i=0;i<MAX_CRATERS;i++) {
+    const c=craters[i];if(!c.active||Math.abs(c.x-x)>VOLLEY_DIG_R)continue;
+    if(c.depth<off+VOLLEY_DIG_MAX){c.depth=Math.min(off+VOLLEY_DIG_MAX,Math.max(c.depth,off)+VOLLEY_DIG);c.w=Math.min(140,Math.max(c.w,30)+5);c.x+=(x-c.x)*.15;}
+    return;
+  }
+  gouge(x,off+VOLLEY_DIG+1,30);
 }
 // Flache Furche/Aufschlag-Mulde (z. B. wer betäubt über den Boden rutscht): verschmilzt nur per Maximum, kein Knall
 function gouge(x,depth,w) {
@@ -3317,7 +3331,7 @@ function updateProjectiles(dt) {
       if(!parry(enemy,p.owner))damage(enemy,fighters[p.owner],p);p.active=false;continue;
     }
     if(p.y+p.r>=terrainY(p.x)) {
-      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);if(Math.random()<.25)gouge(p.x,5,30);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else makeCrater(p.x,p.big);p.active=false;continue;
+      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else makeCrater(p.x,p.big);p.active=false;continue;
     }
     if(Math.random()<.14)addParticle(p.x,p.y,(Math.random()-.5)*18,(Math.random()-.5)*18,p.color,2,.22);
   }
