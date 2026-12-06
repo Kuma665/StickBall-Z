@@ -64,7 +64,7 @@ html.hide-cursor,html.hide-cursor *{cursor:none!important}
 .pause-card h2{margin:0 0 12px;font-size:26px;letter-spacing:.08em}
 .pause-card button{margin:0 4px;padding:9px 16px;border:0;border-radius:4px;background:var(--orange);color:#160b07;font-size:12px;font-weight:800;cursor:pointer}
 .pause-card button.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}
-.pause-train{margin-top:12px}.pause-train[hidden]{display:none}
+.pause-train{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pause-train[hidden]{display:none}.pause-train button{margin:0}
 /* Umschalt-Knöpfe: alle Werte übereinander, nur der aktive sichtbar -> Breite = längster Wert, nichts springt beim Umschalten */
 .pause-train button.tr-opt{display:inline-grid;justify-items:center}.tr-opt>span{grid-area:1/1}.tr-opt>span.off{visibility:hidden}
 .touch{display:none;position:absolute;inset:0;pointer-events:none}
@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06g</p>
+        <p class="version">v2026-12-06h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
       </div>
     </div>
     <div class="help" id="help" hidden><div class="help-card"><aside class="guide"></aside><button type="button" class="set-back pad-focus" id="helpBack" data-t="back"></button></div></div>
-    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><button id="resume" data-t="pResume"></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button><div class="pause-train" id="pauseTrain" hidden><button class="secondary" id="trBotBtn"></button><button class="secondary" id="trHpBtn"></button><button class="secondary" id="trKiBtn"></button><button class="secondary" id="trResetBtn" data-t="trReset"></button></div></div></div>
+    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><button id="resume" data-t="pResume"></button><button class="secondary" id="trResetBtn" data-t="trReset" hidden></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button><div class="pause-train" id="pauseTrain" hidden><button class="secondary" id="trBotBtn"></button><button class="secondary" id="trLvlBtn"></button><button class="secondary" id="trHpBtn"></button><button class="secondary" id="trKiBtn"></button></div></div></div>
     <div class="settings" id="settings" hidden><div class="settings-card"><h2 data-t="setTitle"></h2>
       <div class="set-row" data-set="music"><span data-t="setMusic"></span><button type="button" class="set-val"></button></div>
       <div class="set-row" data-set="sfx"><span data-t="setSfx"></span><button type="button" class="set-val"></button></div>
@@ -202,7 +202,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 const TXT={
   // Hauptmenü, Pause, Einstellungen
   modeFree:'FREIFLUG',modeTrain:'TRAINING',modeBot:'KAMPF',
-  trBot:'GEGNER: ',trBots:['STEHT','BLOCKT','KÄMPFT'],trHp:'LEBEN: ',trKi:'KI: ',trInf:'∞',trNorm:'NORMAL',trReset:'NEUSTART',
+  trBot:'GEGNER: ',trBots:['STEHT','BLOCKT','KÄMPFT'],trHp:'LEBEN: ',trKi:'KI-LEISTE: ',trLvl:'STÄRKE: ',trInf:'∞',trNorm:'NORMAL',trReset:'NEUSTART',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
@@ -1281,21 +1281,21 @@ function refreshInputTexts() {
   overText=padKind?padSym(padKind,'a')+TXT.rematch+'  ·  '+padSym(padKind,'b')+TXT.toMenu:touchUI?TXT.overTouch:TXT.overKey;
 }
 // Pause-Menü mit Steuerkreuz/Stick: links/rechts wählt, ✕/A bestätigt, ○/B oder Options = weiter
-const trBotBtn=document.getElementById('trBotBtn'),trHpBtn=document.getElementById('trHpBtn'),trKiBtn=document.getElementById('trKiBtn'),trResetBtn=document.getElementById('trResetBtn'),pauseTrain=document.getElementById('pauseTrain');
-const pauseButtons=[document.getElementById('resume'),document.getElementById('pauseSettings'),document.getElementById('backMenu'),trBotBtn,trHpBtn,trKiBtn,trResetBtn];
+const trBotBtn=document.getElementById('trBotBtn'),trLvlBtn=document.getElementById('trLvlBtn'),trHpBtn=document.getElementById('trHpBtn'),trKiBtn=document.getElementById('trKiBtn'),trResetBtn=document.getElementById('trResetBtn'),pauseTrain=document.getElementById('pauseTrain');
+const pauseButtons=[document.getElementById('resume'),trResetBtn,document.getElementById('pauseSettings'),document.getElementById('backMenu'),trBotBtn,trLvlBtn,trHpBtn,trKiBtn];
 let pauseFocus=0;
-const pauseVis=()=>pauseButtons.filter(b=>!(b.parentElement===pauseTrain&&pauseTrain.hidden));  // Training-Zeile nur im Training
-function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])resumeGame();else if(b===pauseButtons[1])openSettings();else if(b===pauseButtons[2])backToMenu();
+const pauseVis=()=>pauseButtons.filter(b=>!b.hidden&&!(b.parentElement===pauseTrain&&pauseTrain.hidden));  // NEUSTART + Umschalter nur im Training
+function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])resumeGame();else if(b===pauseButtons[2])openSettings();else if(b===pauseButtons[3])backToMenu();
   else if(b===trResetBtn)trainReset();else changeTrain(b);}
 // Training: Gegner-Verhalten, ∞ Leben, ∞ Ki (gespeichert), Neustart mit gleicher Arena
 const TRAIN_REGEN_T=1.5;
 function renderTrain(){const tr=settings.train;
-  for(const [b,txt,i] of [[trBotBtn,TXT.trBots.map(n=>TXT.trBot+n),tr.bot],[trHpBtn,[TXT.trHp+TXT.trInf,TXT.trHp+TXT.trNorm],tr.hp?0:1],[trKiBtn,[TXT.trKi+TXT.trInf,TXT.trKi+TXT.trNorm],tr.ki?0:1]]){
+  for(const [b,txt,i] of [[trBotBtn,TXT.trBots.map(n=>TXT.trBot+n),tr.bot],[trLvlBtn,TXT.botNames.map(n=>TXT.trLvl+n),settings.bot],[trHpBtn,[TXT.trHp+TXT.trInf,TXT.trHp+TXT.trNorm],tr.hp?0:1],[trKiBtn,[TXT.trKi+TXT.trInf,TXT.trKi+TXT.trNorm],tr.ki?0:1]]){
     if(b.childElementCount!==txt.length){b.textContent='';b.classList.add('tr-opt');for(const t of txt){const s=document.createElement('span');s.textContent=t;b.appendChild(s);}}
     for(let k=0;k<txt.length;k++)b.children[k].classList.toggle('off',k!==i);
     b.setAttribute('aria-label',txt[i]);
   }}
-function changeTrain(b){const tr=settings.train;if(b===trBotBtn)tr.bot=(tr.bot+1)%3;else if(b===trHpBtn)tr.hp=!tr.hp;else if(b===trKiBtn)tr.ki=!tr.ki;saveSettings();renderTrain();}
+function changeTrain(b){const tr=settings.train;if(b===trBotBtn)tr.bot=(tr.bot+1)%3;else if(b===trLvlBtn)settings.bot=(settings.bot+1)%3;else if(b===trHpBtn)tr.hp=!tr.hp;else if(b===trKiBtn)tr.ki=!tr.ki;saveSettings();renderTrain();}
 function trainReset(){if(mode==='train'&&(state==='playing'||state==='paused'))begin('train',arenaIdx);}
 // ---- Einstellungs-Menü (aus Hauptmenü und Pause): hoch/runter wählt, links/rechts ändert, ✕/A ändert, ○/B zurück ----
 const settingsLayer=document.getElementById('settings'),settingRows=Array.from(settingsLayer.querySelectorAll('.set-row'));
@@ -1532,7 +1532,9 @@ edNameIn.addEventListener('blur',()=>{if(customs[edSlot])edDraft.n=customs[edSlo
 edDice.addEventListener('click',e=>{e.stopPropagation();edFocusCell(edGrid[0][1]);edDraft.n=rndName();edCommit();renderEditor();});
 function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
 // Pause als Raster: Zeile 1 WEITER/EINSTELLUNGEN/MENÜ, Zeile 2 (nur Training) Gegner/Leben/Ki/Neustart; ←/→ in der Zeile, ↑/↓ zum nächstgelegenen Knopf der anderen Zeile
-function pauseRows(){const v=pauseVis(),top=pauseButtons.slice(0,3);return [top,v.filter(b=>!top.includes(b))].filter(r=>r.length);}
+function pauseRows(){  // Zeilen nach Lage auf dem Bildschirm (gleiche Oberkante), je Zeile von links nach rechts
+  const rows=[];for(const b of pauseVis()){const r=b.getBoundingClientRect();let row=rows.find(o=>Math.abs(o.y-r.top)<6);if(!row)rows.push(row={y:r.top,b:[]});row.b.push(b);}
+  rows.sort((a,c)=>a.y-c.y);return rows.map(o=>o.b.sort((a,c)=>a.getBoundingClientRect().left-c.getBoundingClientRect().left));}
 function pauseMoveX(d){const v=pauseVis(),cur=v[pauseFocus],row=pauseRows().find(r=>r.includes(cur))||v;const i=row.indexOf(cur);setPauseFocus(v.indexOf(row[(i+d+row.length)%row.length]));}
 function pauseMoveY(d){const v=pauseVis(),cur=v[pauseFocus],rows=pauseRows(),ri=rows.findIndex(r=>r.includes(cur)),to=rows[ri+d];if(!to)return;
   const mid=b=>{const r=b.getBoundingClientRect();return r.left+r.width/2;},x=mid(cur);let best=to[0];for(const b of to)if(Math.abs(mid(b)-x)<Math.abs(mid(best)-x))best=b;setPauseFocus(v.indexOf(best));}
@@ -1611,7 +1613,7 @@ function rumble(index,strong,weak,ms) {
   if(!a||!a.playEffect)return;
   try{const r=a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak});if(r&&r.catch)r.catch(()=>{});}catch(e){}
 }
-function pauseGame(){state='paused';pauseTrain.hidden=mode!=='train';renderTrain();setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
+function pauseGame(){state='paused';pauseTrain.hidden=trResetBtn.hidden=mode!=='train';renderTrain();setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
 function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);state='playing';pauseLayer.hidden=true;updateTouch();if(audioEnabled)startMusic();}
 function backToMenu(){state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;status.textContent=TXT.stArea;for(const f of fighters){if(f.winPose){f.winPose=0;f.charging=false;}}}
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
@@ -4267,7 +4269,7 @@ document.getElementById('menuHelp').addEventListener('click',openHelp);
 document.getElementById('menuEditor').addEventListener('click',openEditor);
 document.getElementById('helpBack').addEventListener('click',closeHelp);
 document.getElementById('pauseSettings').addEventListener('click',openSettings);
-for(const b of [trBotBtn,trHpBtn,trKiBtn])b.addEventListener('click',()=>{setPauseFocus(pauseVis().indexOf(b));changeTrain(b);});
+for(const b of [trBotBtn,trLvlBtn,trHpBtn,trKiBtn])b.addEventListener('click',()=>{setPauseFocus(pauseVis().indexOf(b));changeTrain(b);});
 trResetBtn.addEventListener('click',trainReset);
 document.getElementById('touchPause').addEventListener('click',()=>{if(state==='playing')pauseGame();});
 // ---- Handy-Grundausstattung: Vollbild, Zurück-Taste, Wake Lock, Fokus/Pause ----
