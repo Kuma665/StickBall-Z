@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06w</p>
+        <p class="version">v2026-12-06x</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -673,7 +673,8 @@ const craters = Array.from({length:MAX_CRATERS}, () => ({active:false,x:0,w:0,de
 const CRATER_COL='#ff6a1e',CRATER_CORE='#ffc46a';  // Glut-Farben, wenn der Angriff keine eigene Farbe mitgibt
 // Blut am Boden, Druckwellen-Ringe, Wunden je Figur (feste Pools)
 const MAX_SPLATS = 70, MAX_RINGS = 10, MAX_WOUNDS = 12;
-const splats = Array.from({length:MAX_SPLATS}, () => ({active:false,x:0,y:0,w:0,a:1}));
+const splats = Array.from({length:MAX_SPLATS}, () => ({active:false,x:0,y:0,w:0,a:1,ang:0}));
+let terrainVer=0,splatVer=0;  // terrainVer zählt jede Krater-Änderung; Blutflecken werden dann neu auf den Boden gelegt
 const rings = Array.from({length:MAX_RINGS}, () => ({active:false,x:0,y:0,r:0,life:0,max:1,color:'#fff',width:3}));
 let splatCursor = 0, ringCursor = 0, screenFlash = 0, flashColor = '#fff';
 const BLOOD_COLORS = ['#b3101f','#7d0912','#d81e2c','#5e0610'];
@@ -1002,9 +1003,11 @@ function addParticle(x,y,vx,vy,color,size,life,blood=false) {
   particleCursor=(particleCursor+1)%MAX_PARTICLES;
   p.active=true;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.color=color;p.size=size;p.life=life;p.max=life;p.blood=blood;
 }
+// Fleck liegt auf dem aktuellen Boden, am Hang schräg (Neigung begrenzt)
+function placeSplat(s){s.y=terrainY(s.x)+1;s.ang=clamp(Math.atan2(terrainY(s.x+5)-terrainY(s.x-5),10),-1,1);}
 function addSplat(x,size) {
   const s=splats[splatCursor];splatCursor=(splatCursor+1)%MAX_SPLATS;
-  s.active=true;s.x=x;s.y=terrainY(x)+1;s.w=size*(1.3+Math.random()*1.4)*(settings.gore===2?1.4:1);s.a=.7+Math.random()*.3;
+  s.active=true;s.x=x;placeSplat(s);s.w=size*(1.3+Math.random()*1.4)*(settings.gore===2?1.4:1);s.a=.7+Math.random()*.3;
 }
 function spawnRing(x,y,max,color,width,life) {
   if(fxLevel===0&&max<90)return;
@@ -1028,7 +1031,7 @@ function bloodSpray(x,y,dir,count,power) {
   for(let i=0;i<n;i++) {
     const sp=power*(.3+Math.random()*.9);
     addParticle(x+(Math.random()-.5)*8,y+(Math.random()-.5)*10,dir*sp+(Math.random()-.5)*70,-40-Math.random()*power*.75,
-      BLOOD_COLORS[i&3],(g===2?1.6:1.4)+Math.random()*(g===2?2.2:1.6),.7+Math.random()*.6,true);
+      BLOOD_COLORS[i&3],(g===2?1.6:1.4)+Math.random()*(g===2?2.2:1.6),1.1+Math.random()*.6,true);
   }
 }
 // Treffer am Körper: Blut + Wunden sammeln (auch bei AUS gespeichert, damit Umschalten sofort wirkt)
@@ -1084,6 +1087,7 @@ function impactBurst(x,y,color,heavy) {
   if(heavy){spawnRing(x,y,150,color,3,.45);flash(.28,'#fff');}
 }
 function makeCrater(x,big,cc) {  // cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
+  terrainVer++;
   let slot=-1, nearest=Infinity;
   for(let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];
@@ -1161,6 +1165,7 @@ function drawRocks() {
 const VOLLEY_DIG=6,VOLLEY_DIG_MAX=65,VOLLEY_DIG_R=50;
 const BEAM_DIG_T=.1,BEAM_DIG=10,BEAM_DIG_MAX=190;  // Kamehameha: gräbt alle BEAM_DIG_T s am Auftreffpunkt
 function dig(x,step,max,r,wMax,rockP,heat,cc) {
+  terrainVer++;
   if(Math.random()<rockP)spawnRocks(x,terrainY(x),1,260+heat*200,heat);
   const off=terrainBase(x)-GROUND;  // Kratertiefe zählt ab GROUND, nicht ab dem welligen Boden (am Hang negativ, sonst riesiges Loch)
   for(let i=0;i<MAX_CRATERS;i++) {
@@ -1173,6 +1178,7 @@ function dig(x,step,max,r,wMax,rockP,heat,cc) {
 const digShot=x=>dig(x,VOLLEY_DIG,VOLLEY_DIG_MAX,VOLLEY_DIG_R,200,.3,0);
 // Flache Furche/Aufschlag-Mulde (z. B. wer betäubt über den Boden rutscht): verschmilzt nur per Maximum, kein Knall
 function gouge(x,depth,w) {
+  terrainVer++;
   let slot=-1,low=Infinity;
   for(let i=0;i<MAX_CRATERS;i++) {
     const c=craters[i];
@@ -3393,9 +3399,10 @@ function leash(a,b,k,vk,max) {
 }
 // Partikel, Blut am Boden, Ringe, Blitz – läuft auch im K.O.-Bildschirm weiter
 function updateEffects(dt) {
+  if(splatVer!==terrainVer){splatVer=terrainVer;for(let i=0;i<MAX_SPLATS;i++)if(splats[i].active)placeSplat(splats[i]);}  // Boden hat sich geändert
   for(let i=0;i<MAX_PARTICLES;i++) {
     const p=particles[i];if(!p.active)continue;
-    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;
+    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.blood?900:300)*dt;  // Blut fällt schwer wie Flüssigkeit
     if(p.life<=0){p.active=false;continue;}
     // Blut bleibt als Fleck am Boden liegen (Boden liegt nie höher als GROUND-80, Kraterrand eingerechnet)
     if(p.blood&&p.vy>0&&p.y>GROUND-80&&p.y>=terrainY(p.x)){p.active=false;if(settings.gore)addSplat(p.x,p.size);}
@@ -4267,13 +4274,15 @@ function render(alpha) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
       const s=splats[i];if(!s.active)continue;
-      ctx.globalAlpha=s.a;ctx.beginPath();ctx.ellipse(s.x,s.y,s.w,s.w*.3,0,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=s.a;ctx.beginPath();ctx.ellipse(s.x,s.y,s.w,s.w*.3,s.ang,0,Math.PI*2);ctx.fill();
     }
     ctx.globalAlpha=1;
   }
   drawKamehameha(fighters[0]);drawKamehameha(fighters[1]);if(clash.on)drawClash();
+  ctx.lineCap='round';
   for(let i=0;i<MAX_PARTICLES;i++) {
     const p=particles[i];if(!p.active)continue;
+    if(p.blood){ctx.globalAlpha=clamp(p.life/p.max*3,0,1);ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.stroke();continue;}  // Tropfen als kurzer Strich in Flugrichtung, erst am Ende ausblenden
     ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;
     ctx.fillRect(p.x,p.y,p.size,p.size);
   }
