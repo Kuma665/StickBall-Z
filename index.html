@@ -140,7 +140,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06d</p>
+        <p class="version">v2026-12-06e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1524,6 +1524,11 @@ edNameIn.addEventListener('input',()=>{const v=cleanName(edNameIn.value);if(v!==
 edNameIn.addEventListener('blur',()=>{if(customs[edSlot])edDraft.n=customs[edSlot].n;if(editorOpen)renderEditor();});
 edDice.addEventListener('click',e=>{e.stopPropagation();edFocusCell(edGrid[0][1]);edDraft.n=rndName();edCommit();renderEditor();});
 function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
+// Pause als Raster: Zeile 1 WEITER/EINSTELLUNGEN/MENÜ, Zeile 2 (nur Training) Gegner/Leben/Ki/Neustart; ←/→ in der Zeile, ↑/↓ zum nächstgelegenen Knopf der anderen Zeile
+function pauseRows(){const v=pauseVis(),top=pauseButtons.slice(0,3);return [top,v.filter(b=>!top.includes(b))].filter(r=>r.length);}
+function pauseMoveX(d){const v=pauseVis(),cur=v[pauseFocus],row=pauseRows().find(r=>r.includes(cur))||v;const i=row.indexOf(cur);setPauseFocus(v.indexOf(row[(i+d+row.length)%row.length]));}
+function pauseMoveY(d){const v=pauseVis(),cur=v[pauseFocus],rows=pauseRows(),ri=rows.findIndex(r=>r.includes(cur)),to=rows[ri+d];if(!to)return;
+  const mid=b=>{const r=b.getBoundingClientRect();return r.left+r.width/2;},x=mid(cur);let best=to[0];for(const b of to)if(Math.abs(mid(b)-x)<Math.abs(mid(best)-x))best=b;setPauseFocus(v.indexOf(best));}
 function setMenuFocus(i) {
   menuFocus=(i+modeButtons.length)%modeButtons.length;
   for(let k=0;k<modeButtons.length;k++)modeButtons[k].classList.toggle('pad-focus',k===menuFocus);
@@ -1578,7 +1583,8 @@ function handlePadUI() {
       if(padPressed(st,9)){pauseGame();return;}
       if(padPressed(st,17)&&mode==='train'){trainReset();return;}  // Touchpad: Training neu starten
     } else if(state==='paused') {
-      if(nav)setPauseFocus(pauseFocus+nav);
+      if(nav)pauseMoveX(nav);
+      else if(navY)pauseMoveY(navY);
       else if(padPressed(st,0)){activatePauseButton(pauseFocus);return;}
       else if(padPressed(st,9)||padPressed(st,1)){resumeGame();return;}
     } else if(state==='over') {
@@ -4217,7 +4223,7 @@ window.addEventListener('keydown',e=>{
   // Hauptmenue und Pause per Tastatur: Pfeile waehlen, Enter/Leertaste bestaetigt
   if(state==='menu'||state==='paused'){
     const d=e.code==='ArrowRight'||e.code==='ArrowDown'?1:e.code==='ArrowLeft'||e.code==='ArrowUp'?-1:0;
-    if(d){if(state==='menu')setMenuFocus(menuFocus+d);else setPauseFocus(pauseFocus+d);return;}
+    if(d){if(state==='menu')setMenuFocus(menuFocus+d);else if(e.code==='ArrowUp'||e.code==='ArrowDown')pauseMoveY(d);else pauseMoveX(d);return;}
     if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(state==='menu')activateMenuButton(modeButtons[menuFocus]);else activatePauseButton(pauseFocus);return;}
   }
   keys[e.code]=true;
