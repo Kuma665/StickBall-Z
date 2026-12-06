@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06o</p>
+        <p class="version">v2026-12-06p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2817,11 +2817,9 @@ function startPunch(f,step,type=0) {
   f.attackType=type;f.smashPower=1;f.cancelWindow=0;f.chasePunch=false;f.swatLock=false;
   // Typen: 0 Combo · 1 Uppercut · 2 Slam · 3 Stark mittig · 4 Rush · 5 Stark hoch · 6 Stark tief
   const heavy=type===3||type===5||type===6;
-  f.heavyPowered=(heavy&&f.ki>=12)||(type===4&&f.ki>=10);
+  f.heavyPowered=heavy||type===4;  // Stark/Rush immer mit voller Wucht, kostet seit v2026-12-06p kein Ki mehr (vorher 12/10 Ki, unsichtbar)
   f.ultra=heavy&&f.ki>=100&&(f.ultraWant||f.bot);f.ultraWant=false;  // seit v2026-12-06n nur bewusst (L2 halten + △ / H+V / Touch-H), CPU wie bisher
   if(f.ultra){f.ki-=ULTRA_COST/2;f.heavyPowered=true;}  // Einsatz: halbe Kosten (bleiben bei Fehlschlag/Block weg), Treffer nimmt die andere Hälfte
-  else if(heavy&&f.heavyPowered)f.ki-=12;
-  else if(type===4&&f.heavyPowered)f.ki-=10;
   f.attackDuration=heavy?.5:type===4?.4:type===1||type===2?.42:step===3?.46:.34;
   f.punch=f.attackDuration;
   f.punchHit=false;
@@ -3073,7 +3071,7 @@ function updateFighter(f,index,dt) {
       if(enemy.active&&enemy.dashInvuln<=0&&(enemy.x-f.x)*f.face>-18&&(enemy.x-f.x)*f.face<reach&&inVerticalRange&&!parry(enemy,index)&&!perfectBlock(enemy,f)&&!fistClash(f,enemy,index)) {
         f.punchHit=true;
         const finisher=f.attackStep===3||f.attackType>=3;
-        const baseDamage=f.attackType===4?(f.heavyPowered?17:11):f.attackType===5||f.attackType===6?(f.heavyPowered?18:12):f.attackType===3?(f.heavyPowered?19:13):f.attackType===1?12:f.attackType===2?14:f.attackStep===3?17:f.attackStep===2?10:7;
+        const baseDamage=f.attackType===4?14:f.attackType===5||f.attackType===6?15:f.attackType===3?16:f.attackType===1?12:f.attackType===2?14:f.attackStep===3?17:f.attackStep===2?10:7;
         const blockedRaw=enemy.guarding&&enemy.face===-f.face;
         // Block-Brecher: voll aufgeladener schwerer Schlag oder ULTRA-SCHLAG geht durch den Block
         const guardBreak=blockedRaw&&(f.ultra||f.smashPower>=2),blocked=blockedRaw&&!guardBreak;
