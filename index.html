@@ -64,6 +64,7 @@ html.hide-cursor,html.hide-cursor *{cursor:none!important}
 .pause-card h2{margin:0 0 12px;font-size:26px;letter-spacing:.08em}
 .pause-card button{margin:0 4px;padding:9px 16px;border:0;border-radius:4px;background:var(--orange);color:#160b07;font-size:12px;font-weight:800;cursor:pointer}
 .pause-card button.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}
+.pause-train{margin-top:12px}.pause-train[hidden]{display:none}
 .touch{display:none;position:absolute;inset:0;pointer-events:none}
 html.touch-ui .touch:not([hidden]){display:block}
 .tstick{position:absolute;left:0;top:22%;bottom:0;width:44%;pointer-events:auto;touch-action:none}
@@ -139,10 +140,10 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06b</p>
+        <p class="version">v2026-12-06c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
-          <button class="mode primary" data-mode="free" data-t="modeFree"></button>
+          <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
           <button class="mode" data-mode="bot" data-t="modeBot"></button>
           <button class="mode" id="menuEditor" type="button" data-t="menuEditor"></button>
           <button class="mode" id="menuHelp" type="button" data-t="menuHelp"></button>
@@ -151,7 +152,7 @@ html.touch-ui .touch:not([hidden]){display:block}
       </div>
     </div>
     <div class="help" id="help" hidden><div class="help-card"><aside class="guide"></aside><button type="button" class="set-back pad-focus" id="helpBack" data-t="back"></button></div></div>
-    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><button id="resume" data-t="pResume"></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button></div></div>
+    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><button id="resume" data-t="pResume"></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button><div class="pause-train" id="pauseTrain" hidden><button class="secondary" id="trBotBtn"></button><button class="secondary" id="trHpBtn"></button><button class="secondary" id="trKiBtn"></button><button class="secondary" id="trResetBtn" data-t="trReset"></button></div></div></div>
     <div class="settings" id="settings" hidden><div class="settings-card"><h2 data-t="setTitle"></h2>
       <div class="set-row" data-set="music"><span data-t="setMusic"></span><button type="button" class="set-val"></button></div>
       <div class="set-row" data-set="sfx"><span data-t="setSfx"></span><button type="button" class="set-val"></button></div>
@@ -198,7 +199,8 @@ html.touch-ui .touch:not([hidden]){display:block}
 // {x} = Platzhalter, gefüllt über fmt(); Steuerungs-Zeilen: [Text, Taste] (Controller: Tastenname aus PAD_SYM, sonst HTML).
 const TXT={
   // Hauptmenü, Pause, Einstellungen
-  modeFree:'TRAINING',modeBot:'KAMPF',
+  modeFree:'FREIFLUG',modeTrain:'TRAINING',modeBot:'KAMPF',
+  trBot:'GEGNER: ',trBots:['STEHT','BLOCKT','KÄMPFT'],trHp:'LEBEN: ',trKi:'KI: ',trInf:'∞',trNorm:'NORMAL',trReset:'NEUSTART',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
@@ -229,8 +231,8 @@ const TXT={
   ariaFrame:'StickBall Z Spiel',ariaCanvas:'2D-Flugkampf',ariaPause:'Pause',ariaLeft:'Links',ariaUp:'Hoch',ariaDown:'Runter',ariaRight:'Rechts',
   ariaCharge:'Ki laden',ariaSuper:'Super-Saiyajin',ariaPunch:'Combo-Schlag',ariaHeavy:'Schwerer Angriff',ariaBeam:'Kamehameha aufladen',ariaShot:'Ki schießen',ariaTag:'Kämpfer wechseln',
   // Statuszeile (Kopfzeile, derzeit ausgeblendet)
-  stArea:'FLUGGEBIET 01',stFree:'TRAINING',stBot:'KAMPF',stPads:'CONTROLLER: ',
-  stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',
+  stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stTrain:'TRAINING',stBot:'KAMPF',stPads:'CONTROLLER: ',
+  stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',lblTrain:'TRAINING  ·  ',
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
@@ -367,10 +369,10 @@ const koFx={on:false,ph:0,t:0,w:0,cam:0};
 let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_LEVELS=TXT.gfxLevels,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
-const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'free',arena:-1,teams:null};
+const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
 // Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
-function defaultTeams(m){return {size:1,p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='bot'?[-1,-1,-1,-1]:[1,1,1,1]]};}
+function defaultTeams(m){return {size:1,p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
 function readTeams(d,m){
   const t=defaultTeams(m);if(!d||typeof d!=='object')return t;
   if(Number.isInteger(d.size)&&d.size>=1&&d.size<=4)t.size=d.size;
@@ -402,7 +404,7 @@ function fixTeams(cfg,m){
   }
   return ch;
 }
-settings.teams={free:defaultTeams('free'),bot:defaultTeams('bot')};  // früher auch local (2–4 Spieler), seit v2026-12-06 in KAMPF (bot)
+settings.teams={free:defaultTeams('free'),bot:defaultTeams('bot'),train:defaultTeams('train')};  // früher auch local (2–4 Spieler), seit v2026-12-06 in KAMPF (bot); free nur noch für Tests
 try {
   const d=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
   if(d&&typeof d==='object') {
@@ -420,9 +422,10 @@ try {
     if(Number.isInteger(d.gore)&&d.gore>=0&&d.gore<=2)settings.gore=d.gore;
     if(Number.isInteger(d.bot)&&d.bot>=0&&d.bot<=2)settings.bot=d.bot;
     if(Number.isInteger(d.arena)&&d.arena>=-1&&d.arena<=4)settings.arena=d.arena;  // -1 Zufall, 0..4 = ARENAS
-    if(d.lastMode==='free'||d.lastMode==='bot')settings.lastMode=d.lastMode;
-    else if(d.lastMode==='local')settings.lastMode='bot';  // alter Modus 2–4 Spieler
-    if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot'])settings.teams[m]=readTeams(d.teams[m],m);
+    if(d.lastMode==='train'||d.lastMode==='bot')settings.lastMode=d.lastMode;
+    else if(d.lastMode==='local')settings.lastMode='bot';  // alter Modus 2–4 Spieler (Freiflug -> Vorgabe train)
+    if(d.train&&typeof d.train==='object'){const t=d.train;if(Number.isInteger(t.bot)&&t.bot>=0&&t.bot<=2)settings.train.bot=t.bot;if(typeof t.hp==='boolean')settings.train.hp=t.hp;if(typeof t.ki==='boolean')settings.train.ki=t.ki;}
+    if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot','train'])settings.teams[m]=readTeams(d.teams[m],m);
   }
 }catch(e){}
 // Team-Figuren stabil speichern (eigene Kämpfer als CUSTOM_ID + Platz)
@@ -1074,7 +1077,7 @@ function resetFighter(f,index) {
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
-function begin(nextMode) {
+function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
   for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);
   if(settings.lastMode!==nextMode){settings.lastMode=nextMode;saveSettings();}
@@ -1085,7 +1088,7 @@ function begin(nextMode) {
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;
-  propGone.clear();applyArena(settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
+  propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
   for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
@@ -1106,7 +1109,7 @@ function begin(nextMode) {
   worldRadius=2400;maxDistance=0;cameraX=0;cameraY=260;zoom=1;
   previousCameraX=0;previousCameraY=260;previousZoom=1;
   if(mode==='free')status.textContent=TXT.stFree;
-  else status.textContent=TXT.stBot;
+  else status.textContent=mode==='train'?TXT.stTrain:TXT.stBot;
   refreshInputTexts();
   winner=-1;
 }
@@ -1181,7 +1184,7 @@ function buildPadHint(kind){const o={};for(const k in PAD_SYM.xbox)o[k]=padSym(k
 function guideHTML(title,rows,rule,kind){let h='<h2>'+title+'</h2>';for(const r of rows)h+='<p><span>'+r[0]+'</span>'+(kind&&r[1] in PAD_SYM.xbox?padBadge(kind,r[1]):r[1])+'</p>';return h+'<p class="rule">'+rule+'</p>';}
 function padGuideHTML(kind){return guideHTML(TXT.guidePadTitle,TXT.guidePad,fmt(TXT.rulePad,{r1:padBadge(kind,'r1'),start:padBadge(kind,'start')}),kind);}
 const TOUCH_GUIDE=guideHTML(TXT.guideTouchTitle,TXT.guideTouch,TXT.ruleTouch),KEY_GUIDE=guideHTML(TXT.guideKeyTitle,TXT.guideKey,TXT.ruleKey);
-const PAD_BUTTONS=17;
+const PAD_BUTTONS=18;  // 0–16 Standard, 17 = Touchpad (DualSense, Training: Neustart)
 const PAD_MAX=4,padSlots=[-1,-1,-1,-1];
 const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
 let padCount=-1,menuFocus=0,winner=-1;
@@ -1276,9 +1279,17 @@ function refreshInputTexts() {
   overText=padKind?padSym(padKind,'a')+TXT.rematch+'  ·  '+padSym(padKind,'b')+TXT.toMenu:touchUI?TXT.overTouch:TXT.overKey;
 }
 // Pause-Menü mit Steuerkreuz/Stick: links/rechts wählt, ✕/A bestätigt, ○/B oder Options = weiter
-const pauseButtons=[document.getElementById('resume'),document.getElementById('pauseSettings'),document.getElementById('backMenu')];
+const trBotBtn=document.getElementById('trBotBtn'),trHpBtn=document.getElementById('trHpBtn'),trKiBtn=document.getElementById('trKiBtn'),trResetBtn=document.getElementById('trResetBtn'),pauseTrain=document.getElementById('pauseTrain');
+const pauseButtons=[document.getElementById('resume'),document.getElementById('pauseSettings'),document.getElementById('backMenu'),trBotBtn,trHpBtn,trKiBtn,trResetBtn];
 let pauseFocus=0;
-function activatePauseButton(i){if(i===0)resumeGame();else if(i===1)openSettings();else backToMenu();}
+const pauseVis=()=>pauseButtons.filter(b=>!(b.parentElement===pauseTrain&&pauseTrain.hidden));  // Training-Zeile nur im Training
+function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])resumeGame();else if(b===pauseButtons[1])openSettings();else if(b===pauseButtons[2])backToMenu();
+  else if(b===trResetBtn)trainReset();else changeTrain(b);}
+// Training: Gegner-Verhalten, ∞ Leben, ∞ Ki (gespeichert), Neustart mit gleicher Arena
+const TRAIN_REGEN_T=1.5;
+function renderTrain(){const tr=settings.train;trBotBtn.textContent=TXT.trBot+TXT.trBots[tr.bot];trHpBtn.textContent=TXT.trHp+(tr.hp?TXT.trInf:TXT.trNorm);trKiBtn.textContent=TXT.trKi+(tr.ki?TXT.trInf:TXT.trNorm);}
+function changeTrain(b){const tr=settings.train;if(b===trBotBtn)tr.bot=(tr.bot+1)%3;else if(b===trHpBtn)tr.hp=!tr.hp;else if(b===trKiBtn)tr.ki=!tr.ki;saveSettings();renderTrain();}
+function trainReset(){if(mode==='train'&&(state==='playing'||state==='paused'))begin('train',arenaIdx);}
 // ---- Einstellungs-Menü (aus Hauptmenü und Pause): hoch/runter wählt, links/rechts ändert, ✕/A ändert, ○/B zurück ----
 const settingsLayer=document.getElementById('settings'),settingRows=Array.from(settingsLayer.querySelectorAll('.set-row'));
 let settingsOpen=false,settingFocus=0;
@@ -1480,7 +1491,7 @@ function edMove(dx,dy) {
 function edFocusCell(cell){for(let c=0;c<3;c++){const r=edGrid[c].indexOf(cell);if(r>=0){edCol=c;edRow=r;}}}
 function deleteCustom() {
   setCustom(edSlot,null);saveCustoms();
-  for(const m of ['free','bot'])fixTeams(settings.teams[m],m);  // Teams mit dem gelöschten Kämpfer bekommen die nächste freie Figur
+  for(const m of ['free','bot','train'])fixTeams(settings.teams[m],m);  // Teams mit dem gelöschten Kämpfer bekommen die nächste freie Figur
   saveSettings();loadDraft();
 }
 function edButton(k) {
@@ -1510,7 +1521,7 @@ edNameIn.addEventListener('focus',()=>{edCol=0;edRow=1;renderEditor();});
 edNameIn.addEventListener('input',()=>{const v=cleanName(edNameIn.value);if(v!==edNameIn.value)edNameIn.value=v;edDraft.n=v.trim();edCommit();edSlotBtn.textContent='◀ '+fmt(TXT.edSlot,{n:edSlot+1})+' ▶';});
 edNameIn.addEventListener('blur',()=>{if(customs[edSlot])edDraft.n=customs[edSlot].n;if(editorOpen)renderEditor();});
 edDice.addEventListener('click',e=>{e.stopPropagation();edFocusCell(edGrid[0][1]);edDraft.n=rndName();edCommit();renderEditor();});
-function setPauseFocus(i){pauseFocus=(i+pauseButtons.length)%pauseButtons.length;for(let k=0;k<pauseButtons.length;k++)pauseButtons[k].classList.toggle('pad-focus',k===pauseFocus);}
+function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
 function setMenuFocus(i) {
   menuFocus=(i+modeButtons.length)%modeButtons.length;
   for(let k=0;k<modeButtons.length;k++)modeButtons[k].classList.toggle('pad-focus',k===menuFocus);
@@ -1563,6 +1574,7 @@ function handlePadUI() {
       else if(padPressed(st,0)||padPressed(st,9)){activateMenuButton(modeButtons[menuFocus]);return;}
     } else if(state==='playing') {
       if(padPressed(st,9)){pauseGame();return;}
+      if(padPressed(st,17)&&mode==='train'){trainReset();return;}  // Touchpad: Training neu starten
     } else if(state==='paused') {
       if(nav)setPauseFocus(pauseFocus+nav);
       else if(padPressed(st,0)){activatePauseButton(pauseFocus);return;}
@@ -1584,7 +1596,7 @@ function rumble(index,strong,weak,ms) {
   if(!a||!a.playEffect)return;
   try{const r=a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak});if(r&&r.catch)r.catch(()=>{});}catch(e){}
 }
-function pauseGame(){state='paused';setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
+function pauseGame(){state='paused';pauseTrain.hidden=mode!=='train';renderTrain();setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
 function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);state='playing';pauseLayer.hidden=true;updateTouch();if(audioEnabled)startMusic();}
 function backToMenu(){state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;status.textContent=TXT.stArea;for(const f of fighters){if(f.winPose){f.winPose=0;f.charging=false;}}}
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
@@ -2807,8 +2819,11 @@ function updateFighter(f,index,dt) {
   const enemy=fighters[1-index];
   let input=readInput(f,index);
   if(f.bot&&enemy.active) {
+    if(mode==='train'&&settings.train.bot<2){for(const k in input)if(input[k]===true)input[k]=false;input.guard=settings.train.bot===1;}  // Trainingspuppe: steht still oder blockt dauernd
+    else {
     updateBot(f,enemy,input,index);
     input.super=f.ki>=100&&f.superTime<=0&&!BOT_MEM[index].wantUltra;input.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
+    }
   }
   if(koFx.on)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Ki-Salve, Strahl, Spezial, Ausweichen, betäubt)
@@ -3096,6 +3111,11 @@ function updateFighter(f,index,dt) {
   const ceilY=mode==='free'?-2600:GROUND-FIGHT_CEILING;
   if(f.y<ceilY){f.y=ceilY;f.vy=Math.max(0,f.vy);}
   f.x=clamp(f.x,-worldRadius,worldRadius);
+  // Training: ∞ Ki füllt bis 99 auf (100 für Super/ULTRA nur per Laden), ∞ Leben füllt sich 1,5 s nach dem letzten Treffer auf, K.o. sofort voll
+  if(mode==='train'&&enemy.active){const tr=settings.train;
+    if(tr.ki&&f.ki<99)f.ki=99;
+    if(tr.hp){if(f.trHp!==undefined&&f.hp<f.trHp)f.trT=0;else f.trT=(f.trT||0)+dt;if(f.hp<=0)f.hp=MAX_HP;else if(f.trT>TRAIN_REGEN_T)f.hp=Math.min(MAX_HP,f.hp+MAX_HP*.5*dt);f.trHp=f.hp;}
+  }
   if(f.hp<=0&&enemy.active&&mode!=='free'){f.hp=0;if(!koFx.on&&!knockOut(index))startKoFinal(1-index);return;}
   // Bluten bei vielen Wunden/wenig Leben (BRUTAL stärker)
   if(settings.gore&&f.hp<MAX_HP*(settings.gore===2?.85:.35)&&(f.bleedTimer-=dt)<=0) {
@@ -3247,7 +3267,7 @@ function update(dt) {
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
   if(maxDistance>worldRadius-700)worldRadius+=1800;
-  const label=mode==='bot'?TXT.lblBot:'';
+  const label=mode==='bot'?TXT.lblBot:mode==='train'?TXT.lblTrain:'';
   statusTick=(statusTick+1)%20;
   if(statusTick===0)status.textContent=label+TXT.world+(worldRadius/2400).toFixed(1)+TXT.worldSep+(maxDistance/1000).toFixed(1)+TXT.km;
 }
@@ -4201,6 +4221,7 @@ window.addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.repeat)return;
   if(state==='playing'){if(e.code===keyMaps[0].tag)tagReq[0]=1;else if(e.code===keyMaps[1].tag)tagReq[1]=1;}
+  if(e.code==='Backspace'&&mode==='train'&&state==='playing'){e.preventDefault();trainReset();return;}  // Training neu starten
   if(e.code==='Escape') {
     if(state==='playing')pauseGame();
     else if(state==='paused')resumeGame();
@@ -4231,6 +4252,8 @@ document.getElementById('menuHelp').addEventListener('click',openHelp);
 document.getElementById('menuEditor').addEventListener('click',openEditor);
 document.getElementById('helpBack').addEventListener('click',closeHelp);
 document.getElementById('pauseSettings').addEventListener('click',openSettings);
+for(const b of [trBotBtn,trHpBtn,trKiBtn])b.addEventListener('click',()=>{setPauseFocus(pauseVis().indexOf(b));changeTrain(b);});
+trResetBtn.addEventListener('click',trainReset);
 document.getElementById('touchPause').addEventListener('click',()=>{if(state==='playing')pauseGame();});
 // ---- Handy-Grundausstattung: Vollbild, Zurück-Taste, Wake Lock, Fokus/Pause ----
 let historyArmed=false,wakeLock=null;
