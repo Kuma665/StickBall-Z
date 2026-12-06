@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06q</p>
+        <p class="version">v2026-12-06r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -745,11 +745,18 @@ function propAt(k) {
   if(t===1){P.w=40+s*40;P.h=90+s*130;}else if(t===2){P.w=70+s*50;P.h=140+s*200;}else if(t===3){P.w=40+s*34;P.h=100+s*140;}else{P.w=36+s*30;P.h=80+s*110;}
   return P;
 }
-function breakProp(P) {
-  propGone.set(P.k,true);
-  const gy=terrainY(P.x);
-  spawnRocks(P.x,gy-P.h*.4,arena.prop===2?7:5,420,arena.prop===4?1:0);
-  burst(P.x,gy-P.h*.5,arena.pc[2],12,180);burst(P.x,gy-P.h*.3,arena.rock,10,140);
+// Bruchhöhe (Anteil der Höhe, der als Stumpf stehen bleibt): Hochhaus/Eisspitze verlieren das obere Teil (fällt, siehe falls), sonst 20 %
+function propCut(P,t){return t===2?.38+crackRnd(P.k,5)*.18:t===3?.35+crackRnd(P.k,5)*.15:.2;}
+function breakProp(P,dir) {
+  dir=dir<0?-1:1;propGone.set(P.k,dir);  // Wert = Kipp-/Rutschrichtung (Eis: schräge Bruchkante)
+  const gy=terrainY(P.x),t=arena.prop;
+  if((t===2||t===3)&&startFall(P,t,dir)) {
+    const cy=gy+4-P.h*propCut(P,t);
+    spawnRocks(P.x,cy,3,300,0);burst(P.x,cy,arena.pc[2],10,170);burst(P.x,cy,arena.rock,8,130);
+  } else {
+    spawnRocks(P.x,gy-P.h*.4,t===2?7:5,420,t===4?1:0);
+    burst(P.x,gy-P.h*.5,arena.pc[2],12,180);burst(P.x,gy-P.h*.3,arena.rock,10,140);
+  }
   screenShake=Math.max(screenShake,4);playSfx('crater');
 }
 // Aufprall: vom Gegner weggeschleuderter (betäubter) Kämpfer kracht in ein Objekt -> Bonus-Schaden 5–9 % je nach Tempo,
@@ -776,31 +783,31 @@ function updateProps() {
   for(let k=lo;k<=hi;k++) {
     if(propGone.has(k))continue;const P=propAt(k);if(!P)continue;
     const gy=terrainY(P.x),x0=P.x-P.w*.5,x1=P.x+P.w*.5,y0=gy-P.h;
-    let hit=false;
+    let hit=false,dir=1;
     for(let i=0;i<2&&!hit;i++) {
       const f=fighters[i];if(!f.active)continue;
       const sp=Math.hypot(f.vx,f.vy);
       if((sp>520||(f.stun>0&&sp>280))&&f.x>x0-14&&f.x<x1+14&&f.y>y0&&f.y-70<gy) {
-        hit=true;const o=fighters[1-i];
+        hit=true;dir=Math.sign(f.vx)||f.face;const o=fighters[1-i];
         if(f.stun>0&&sp>WALL_SPEED&&o.active&&mode!=='free'&&(f.wallN||0)<WALL_MAX&&!ultra.on&&!clash.on)wallSlam(f,o,P,sp,i);
       }
-      if(!hit&&f.beam>0){const sx=f.x+f.face*21,sy=f.y-40;for(let t=0;t<=1;t+=.04){const x=sx+(f.beamEndX-sx)*t,y=sy+(f.beamEndY-sy)*t;if(x>x0&&x<x1&&y>y0&&y<gy){hit=true;break;}}}
+      if(!hit&&f.beam>0){const sx=f.x+f.face*21,sy=f.y-40;for(let t=0;t<=1;t+=.04){const x=sx+(f.beamEndX-sx)*t,y=sy+(f.beamEndY-sy)*t;if(x>x0&&x<x1&&y>y0&&y<gy){hit=true;dir=Math.sign(f.beamEndX-sx)||f.face;break;}}}
     }
-    for(let i=0;i<MAX_PROJECTILES&&!hit;i++){const p=projectiles[i];if(p.active&&p.x>x0-p.r&&p.x<x1+p.r&&p.y>y0-p.r&&p.y<gy)hit=true;}
-    if(hit)breakProp(P);
+    for(let i=0;i<MAX_PROJECTILES&&!hit;i++){const p=projectiles[i];if(p.active&&p.x>x0-p.r&&p.x<x1+p.r&&p.y>y0-p.r&&p.y<gy){hit=true;dir=Math.sign(p.vx)||1;}}
+    if(hit)breakProp(P,dir);
   }
 }
 // Krater zerstören Objekte in Reichweite
 function cratersBreakProps(x,w) {
   if(!arena.prop)return;
-  for(let k=Math.floor((x-w)/PROP_SP);k<=Math.ceil((x+w)/PROP_SP);k++){if(propGone.has(k))continue;const P=propAt(k);if(P&&Math.abs(P.x-x)<w*.5+P.w*.5)breakProp(P);}
+  for(let k=Math.floor((x-w)/PROP_SP);k<=Math.ceil((x+w)/PROP_SP);k++){if(propGone.has(k))continue;const P=propAt(k);if(P&&Math.abs(P.x-x)<w*.5+P.w*.5)breakProp(P,P.x-x);}
 }
 function drawProps(left,right) {
   if(!arena.prop)return;
   const t=arena.prop,pc=arena.pc,detail=renderZoom>.3;
   for(let k=Math.floor((left-150)/PROP_SP);k<=Math.ceil((right+150)/PROP_SP);k++) {
     const P=propAt(k);if(!P)continue;
-    const gone=propGone.has(k),gy=terrainY(P.x)+4,h=gone?P.h*.2:P.h,w=P.w,x=P.x,s=k*7.31;
+    const gone=propGone.has(k),gy=terrainY(P.x)+4,h=gone?P.h*propCut(P,t):P.h,w=P.w,x=P.x,s=k*7.31;
     ctx.beginPath();
     if(t===1||t===4) {
       // Felssäule / Lavasäule: oben schmaler, zerstört mit gezackter Kante
@@ -826,12 +833,112 @@ function drawProps(left,right) {
         ctx.fillStyle=pc[2];ctx.globalAlpha=.8;ctx.fill();ctx.globalAlpha=1;
       }
     } else if(t===3) {
-      // Eisspitze: Dreieck mit hellem Grat, zerstört abgebrochen
-      const top=gy-h,tw=gone?w*.5:0;
-      ctx.moveTo(x-w*.5,gy);ctx.lineTo(x-tw*.5,top);ctx.lineTo(x+tw*.5,top+(gone?8:0));ctx.lineTo(x+w*.5,gy);ctx.closePath();
+      // Eisspitze: Dreieck mit hellem Grat, zerstört mit schräger Bruchkante (fällt zur Rutschrichtung ab, wie das Bruchstück in falls)
+      const top=gy-h;let tw=0,dl=0;
+      if(gone){tw=w*(1-h/P.h);dl=propGone.get(k)*tw*.5*ICE_SLOPE;}
+      ctx.moveTo(x-w*.5,gy);ctx.lineTo(x-tw*.5,top-dl);ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x+w*.5,gy);ctx.closePath();
       ctx.globalAlpha=.88;ctx.fillStyle=pc[0];ctx.fill();
-      ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x+tw*.5,top);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;
-      if(detail){ctx.beginPath();ctx.moveTo(x-w*.22,gy-6);ctx.lineTo(x-tw*.3,top+6);ctx.lineWidth=2.5;ctx.strokeStyle=pc[2];ctx.stroke();}
+      ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,top);if(gone)ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;
+      if(detail){ctx.beginPath();ctx.moveTo(x-w*.22,gy-6);ctx.lineTo(x-tw*.3,top+6-dl*.6);ctx.lineWidth=2.5;ctx.strokeStyle=pc[2];ctx.stroke();}
+    }
+  }
+}
+// ---- Fallende Bruchstücke (fester Pool, nur Optik): Hochhaus-Oberteil kippt um die Bruchkante, Eis-Gipfel rutscht die schräge
+// Bruchfläche hinunter; dann freier Fall mit Drehung, am Boden zerbrechen (Brocken, Staubwolke). ph 0 kippen/rutschen, 1 fallen, 2 nur Staub.
+// Gezeichnet in den ursprünglichen Weltkoordinaten des Objekts: translate(x,y) · rotate(a) · translate(-ox,-oy) (ox/oy = Drehpunkt beim Bruch).
+const MAX_FALLS=4,ICE_SLOPE=.55,FALL_DUST_T=1.5,FALL_G=900;
+const falls=Array.from({length:MAX_FALLS},()=>({on:false,t:0,k:0,ph:0,dir:1,x0:0,w:0,h:0,top:0,cy:0,s:0,tw:0,dl:0,ox:0,oy:0,x:0,y:0,a:0,va:0,av:0,d:0,vx:0,vy:0,life:0,dust:0,dx:0,dy:0}));
+function startFall(P,t,dir) {
+  const lim=fxLevel===0?2:MAX_FALLS;let F=null;
+  for(let i=0;i<lim;i++)if(!falls[i].on){F=falls[i];break;}
+  if(!F)return false;  // Pool voll: Objekt zerbröselt wie früher
+  const gy=terrainY(P.x)+4,c=propCut(P,t),w=P.w;
+  F.on=true;F.t=t;F.k=P.k;F.ph=0;F.dir=dir;F.life=0;F.dust=0;F.a=0;F.av=0;F.d=0;F.vx=0;F.vy=0;
+  F.x0=P.x;F.w=w;F.h=P.h;F.top=gy-P.h;F.cy=gy-P.h*c;F.s=P.k*7.31;
+  if(t===2){F.ox=P.x+dir*w*.5;F.va=.5;}  // Drehpunkt = Bruchkante auf der Kipp-Seite
+  else{F.tw=w*(1-c);F.dl=dir*F.tw*.5*ICE_SLOPE;F.ox=P.x;F.va=20;}  // va = Rutsch-Tempo
+  F.oy=F.cy;F.x=F.ox;F.y=F.oy;
+  return true;
+}
+// Punkt (ursprüngliche Weltkoordinaten) -> aktuelle Lage des Bruchstücks
+let fallPX=0,fallPY=0;
+function fallPt(F,X,Y){const c=Math.cos(F.a),s=Math.sin(F.a),rx=X-F.ox,ry=Y-F.oy;fallPX=F.x+rx*c-ry*s;fallPY=F.y+rx*s+ry*c;}
+function fallTouches(F) {
+  const x=F.x0;
+  if(F.t===2){const w=F.w*.5;
+    fallPt(F,x-w,F.top);if(fallPY>terrainY(fallPX))return true;fallPt(F,x+w,F.top);if(fallPY>terrainY(fallPX))return true;
+    if(F.ph===0)return false;  // beim Kippen liegt die Unterkante noch auf dem Stumpf
+    fallPt(F,x-w,F.cy);if(fallPY>terrainY(fallPX))return true;fallPt(F,x+w,F.cy);return fallPY>terrainY(fallPX);}
+  fallPt(F,x,F.top);if(fallPY>terrainY(fallPX))return true;
+  if(F.ph===0)return false;
+  fallPt(F,x-F.tw*.5,F.cy-F.dl);if(fallPY>terrainY(fallPX))return true;fallPt(F,x+F.tw*.5,F.cy+F.dl);return fallPY>terrainY(fallPX);
+}
+function shatterFall(F) {
+  fallPt(F,F.x0,F.t===2?(F.top+F.cy)*.5:(F.top+2*F.cy)/3);
+  const cx=fallPX,gy=terrainY(cx),big=F.t===2;
+  spawnRocks(cx,gy,big?7:6,big?440:380,0);
+  burst(cx,gy-10,arena.pc[2],big?10:14,big?170:210);burst(cx,gy-6,arena.rock,12,200);
+  if(big)gouge(cx,14,Math.max(110,F.w*1.8));
+  screenShake=Math.max(screenShake,big?7:5);playSfx('crater');
+  F.ph=2;F.dust=FALL_DUST_T;F.dx=cx;F.dy=gy;
+}
+function updateFalls(dt) {
+  for(let i=0;i<MAX_FALLS;i++) {
+    const F=falls[i];if(!F.on)continue;
+    F.life+=dt;
+    if(F.ph===2){if((F.dust-=dt)<=0)F.on=false;continue;}
+    if(F.ph===0) {
+      if(F.t===2) {
+        // Kippen: Drehbeschleunigung wächst mit der Neigung (wie ein umfallender Block), ab ~55° löst sich das Teil
+        F.va+=(1.2+7*Math.sin(Math.abs(F.a)))*dt;F.a+=F.dir*F.va*dt;
+        if(Math.random()<dt*12)addParticle(F.x0+(Math.random()-.5)*F.w,F.cy,(Math.random()-.5)*40,-20,arena.rock,2+Math.random()*2,.6);
+        if(Math.abs(F.a)>.95){F.ph=1;F.av=F.dir*F.va;F.vx=F.dir*F.va*(F.cy-F.top)*.45;F.vy=-30;}
+      } else {
+        // Rutschen die schräge Bruchfläche hinunter, kippt dabei leicht, über die Kante -> fallen
+        F.va+=150*dt;F.d+=F.va*dt;F.x=F.ox+F.dir*F.d;F.y=F.oy+F.d*ICE_SLOPE;F.a=F.dir*.5*Math.min(1,F.d/(F.tw+1));
+        if(Math.random()<dt*10)addParticle(F.x,F.y,(Math.random()-.5)*50,-30,arena.pc[2],1.5+Math.random()*1.5,.5);
+        if(F.d>F.tw*.85+6){F.ph=1;F.av=F.dir*2.4;F.vx=F.dir*F.va;F.vy=F.va*ICE_SLOPE;}
+      }
+    } else {
+      F.vy+=FALL_G*dt;F.x+=F.vx*dt;F.y+=F.vy*dt;F.a+=F.av*dt;F.vx*=Math.pow(.6,dt);
+    }
+    if(fallTouches(F)||F.life>5)shatterFall(F);
+  }
+}
+function drawFalls() {
+  const pc=arena.pc,detail=renderZoom>.3&&fxLevel>0;
+  for(let i=0;i<MAX_FALLS;i++) {
+    const F=falls[i];if(!F.on)continue;
+    if(F.ph<2) {
+      ctx.save();ctx.translate(F.x,F.y);ctx.rotate(F.a);ctx.translate(-F.ox,-F.oy);
+      const x=F.x0,top=F.top,cy=F.cy;
+      if(F.t===2) {
+        // Oberteil des Hochhauses: gleiche Zacken wie der Stumpf (drawProps), gleiche Fenster wie das ganze Haus
+        const w=F.w;ctx.beginPath();ctx.moveTo(x-w*.5,top);ctx.lineTo(x+w*.5,top);
+        for(let j=5;j>=1;j--)ctx.lineTo(x-w*.5+w*j/5,cy+(j&1?14:-6)*crackRnd(F.s,j));
+        ctx.lineTo(x-w*.5,cy);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
+        ctx.fillStyle=pc[1];ctx.fillRect(x+w*.3,top,w*.2,cy-top-6);
+        ctx.fillStyle=pc[0];ctx.fillRect(x-2,top-18,4,18);
+        if(detail) {
+          ctx.beginPath();const cols=Math.floor((w-12)/16),rows=Math.floor((F.h-16)/22);
+          for(let r=0;r<rows;r++){const wy=top+10+r*22;if(wy+11>cy-8)break;for(let c=0;c<cols;c++)if(crackRnd(F.k*13+r,c)>.45)ctx.rect(x-w*.5+8+c*16,wy,8,11);}
+          ctx.fillStyle=pc[2];ctx.globalAlpha=.8;ctx.fill();ctx.globalAlpha=1;
+        }
+      } else {
+        // Eis-Gipfel: Dreieck über der schrägen Bruchkante (passt auf den Stumpf in drawProps)
+        const tw=F.tw,dl=F.dl;
+        ctx.globalAlpha=.88;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+tw*.5,cy+dl);ctx.lineTo(x-tw*.5,cy-dl);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
+        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+tw*.5,cy+dl);ctx.lineTo(x,cy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;
+        if(detail){ctx.beginPath();ctx.moveTo(x-tw*.3,cy-dl*.6-3);ctx.lineTo(x,top+6);ctx.lineWidth=2.5;ctx.strokeStyle=pc[2];ctx.stroke();}
+      }
+      ctx.restore();
+    }
+    if(F.dust>0) {
+      // Staubwolke: wenige Kreise in einem Pfad, eine Füllung, wächst und verblasst (NIEDRIG: 4 statt 7)
+      const n=fxLevel===0?4:7,q=F.dust/FALL_DUST_T,g=1-q,sp=(F.w+(F.cy-F.top))*(.6+g*.7);
+      ctx.beginPath();
+      for(let j=0;j<n;j++){const r=(22+crackRnd(F.s,j+7)*18)*(.6+g*1.2),px=F.dx+(j/(n-1)-.5)*sp,py=F.dy-r*.7-g*34*crackRnd(F.s,j+3);ctx.moveTo(px+r,py);ctx.arc(px,py,r,0,6.283);}
+      ctx.globalAlpha=.62*q;ctx.fillStyle=F.t===2?'#9a948c':'#f2fbff';ctx.fill();ctx.globalAlpha=1;
     }
   }
 }
@@ -1101,7 +1208,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
-  for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;
+  for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
   propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
   for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
@@ -1636,7 +1743,7 @@ function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
     f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;}
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
-  for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
+  for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
   screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
 }
@@ -3234,7 +3341,7 @@ function updateEffects(dt) {
   screenFlash=Math.max(0,screenFlash-dt*2.6);
   screenShake=Math.max(0,screenShake-26*dt);
   const kd=Math.pow(.8,dt*60);shakeKX*=kd;shakeKY*=kd;zoomKick*=Math.pow(.86,dt*60);impactFx.t=Math.max(0,impactFx.t-dt);
-  updateRocks(dt);
+  updateRocks(dt);updateFalls(dt);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(!c.active||c.heat<=0)continue;c.heat=Math.max(0,c.heat-dt/3.5);
     if(c.heat>.25&&c.depth>40&&Math.random()<c.heat*dt*10){const x=c.x+(Math.random()-.5)*c.w*.7;addParticle(x,terrainY(x)-3,(Math.random()-.5)*40,-80-Math.random()*90,Math.random()<.5?'#ffb050':'#ff6a20',1.6,.8);}}  // Glutfunken
 }
@@ -4088,7 +4195,7 @@ function render(alpha) {
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
-  drawTerrain();drawRocks();
+  drawTerrain();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
