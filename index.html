@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06ze</p>
+        <p class="version">v2026-12-06zf</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2046,7 +2046,7 @@ function processTags(dt) {
 }
 // R1 (v2026-12-05i, ersetzt die Ki-Kanone): antippen = Einzelschuss, halten = Ki-Salve (Projektil kind 5) aus beiden Händen.
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
-const SMASH_MOVE=90,BEAM_MOVE=.5;  // Tempo beim △-Aufladen (px/s) bzw. Faktor während Kamehameha
+const SMASH_MOVE=90,BEAM_MOVE=.5,SHOT_MOVE=.5;  // Tempo beim △-Aufladen (px/s), Faktor während Kamehameha bzw. Salve/Einzelschuss
 const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
 // Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln, Schläge abgeschwächt; nicht Einzelschuss)
 // sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach ausgepowert (DAZE_T).
@@ -3161,7 +3161,7 @@ function updateFighter(f,index,dt) {
       if(sx)f.vx+=(sx*SMASH_MOVE-f.vx)*k;else f.vx*=Math.pow(.82,dt*60);
       if(sy)f.vy+=(sy*SMASH_MOVE*.8-f.vy)*k;else f.vy=(f.vy+260*dt)*Math.pow(.86,dt*60);
     } else {
-      const ax=(input.right?1:0)-(input.left?1:0),ssjF=f.superTime>0,bmv=f.beam>0||f.beamHeld?BEAM_MOVE:1;  // Kamehameha laden/feuern: langsamer
+      const ax=(input.right?1:0)-(input.left?1:0),ssjF=f.superTime>0,bmv=f.beam>0||f.beamHeld?BEAM_MOVE:f.shotAnim>0||(f.cannonHolding&&f.cannonCharge>=VOLLEY_HOLD)?SHOT_MOVE:1;  // Kamehameha laden/feuern, Salve, Einzelschuss: langsamer
       if(f.dashTime>0){const ds=ssjF?900:760;f.vx=f.dashDir*ds;f.vy=f.dashDirY*ds*.9;}
       else if(f.boosting) {
         // Turbo: Geschwindigkeit weich auf Zielrichtung ziehen, leichte Schwerkraft
