@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06n</p>
+        <p class="version">v2026-12-06o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1622,7 +1622,16 @@ function rumble(index,strong,weak,ms) {
 }
 function pauseGame(){state='paused';pauseTrain.hidden=mode!=='train';trResetBtn.hidden=mode!=='train'&&mode!=='bot';renderTrain();setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
 function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);state='playing';pauseLayer.hidden=true;updateTouch();if(audioEnabled)startMusic();}
-function backToMenu(){state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;status.textContent=TXT.stArea;for(const f of fighters){if(f.winPose){f.winPose=0;f.charging=false;}}}
+// Kampf aufräumen fürs Menü: dort läuft keine Physik/kein Effekt-Abbau, Reste (Strahl, Wackeln, Partikel) blieben sonst eingefroren stehen
+function calmScene(){
+  for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
+    f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;}
+  for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
+  for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
+  ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
+  screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
+}
+function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;status.textContent=TXT.stArea;}
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
 const WIN_POSE=[1,2,1,2,2,2,3,1,3,1];
 let winQuote='';
@@ -4053,7 +4062,8 @@ function render(alpha) {
   renderZoom=previousZoom+(zoom-previousZoom)*alpha;
   drawBackground();
   ctx.save();
-  if(settings.shake&&state!=='paused'){const s=Math.min(SHAKE_MAX,screenShake);ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
+  if(settings.shake&&(state==='playing'||state==='over')){const s=Math.min(SHAKE_MAX,screenShake);  // nur im Spiel/Ergebnis (Menü: Wackeln baut sich nicht ab)
+    ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
   drawTerrain();drawRocks();
