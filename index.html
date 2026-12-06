@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06zb</p>
+        <p class="version">v2026-12-06zc</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2055,7 +2055,7 @@ const PUNCH_LOAD=9,PUNCH_LOAD_FIN=12,PUNCH_LOAD_HEAVY=24,VOLLEY_LOAD=1.4;
 const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_IMM=.4;
 // Ausgepowert nach Schild-Bruch (v2026-12-06za): DAZE_T s wehrlos (f.dazed), Hämmern verkürzt je Druck um DAZE_MASH bis DAZE_MIN,
 // der erste Treffer (Leben sinkt) weckt auf, Bruch kostet DAZE_KI. CPU hämmert DAZE_BOT Drücke/s je Stärke.
-const DAZE_T=1.5,DAZE_MIN=.7,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
+const DAZE_T=2.2,DAZE_MIN=1,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 function shotAim(f,input){let aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09){aimX=f.face;aimY=0;}const l=Math.hypot(aimX,aimY)||1;return [aimX/l,aimY/l];}
 function spawnShot(f,index,input) {
