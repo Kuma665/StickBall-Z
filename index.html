@@ -142,7 +142,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-06zf</p>
+        <p class="version">v2026-12-07</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2104,7 +2104,7 @@ function guardLoad(v,raw,dir) {
 }
 function traceBeam(f) {
   const sx=f.x+f.face*21,sy=f.y-40;
-  const slope=Math.tan(f.beamAngle)*f.face;
+  const slope=Math.tan(f.beamAngle);  // beamAngle + = nach unten, unabhängig von der Blickrichtung (vorher *face: links hoch/runter vertauscht)
   const left=cameraX-W/(2*zoom),right=cameraX+W/(2*zoom);
   const top=cameraY-H/(2*zoom),bottom=cameraY+H/(2*zoom);
   const edgeX=f.face>0?right:left;
