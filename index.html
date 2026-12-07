@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07d</p>
+        <p class="version">v2026-12-07e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -259,7 +259,7 @@ const TXT={
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
-  edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH'],
+  edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE'],
   edHairC:'Haarfarbe',edHairSup:'Super-Haare',edHairSups:['GOLD','BLEIBEN'],edAcc:'Kleidung',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Farbe',
   edExtra:'Extra',edExtras:['NICHTS','SCHWERT','SCHWANZ','STACHEL','HÖRNER','ANTENNE','HÖRNER+SCHWANZ'],edSup:'Super-Farbe',edSups:['GOLD','GRÜN','BLAU','ROT','PINK','SILBER'],
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
@@ -318,7 +318,7 @@ const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'}];
 // Felder: Anzahl Werte und Standard (b Körper, g Gürtel, f Form, e Augen, k Haltung, h Frisur 0 = keine, hc Haarfarbe, hf Super-Haare bleiben,
 // a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), w Siegerpose 0–2)
-const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:9,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:7,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3};
+const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:10,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:7,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3};
 const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,bm:0,w:0};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
@@ -1672,7 +1672,7 @@ function rndName(){const s=TXT.edSyl,e=TXT.edEnd;let n=s[rndInt(s.length)]+s[rnd
 function randomCustom() {
   const d={n:rndName()};for(const k in ED_N)d[k]=rndInt(ED_N[k]);
   if(d.g===d.b)d.g=(d.b+6)%PAL.length;if(d.ac===d.b)d.ac=(d.b+9)%PAL.length;
-  d.e=Math.random()<.55?0:1+rndInt(2);d.hf=Math.random()<.25?1:0;d.h=Math.random()<.1?0:1+rndInt(8);d.f=Math.random()<.5?0:rndInt(4);d.x=Math.random()<.4?0:rndInt(7);
+  d.e=Math.random()<.55?0:1+rndInt(2);d.hf=Math.random()<.25?1:0;d.h=Math.random()<.1?0:1+rndInt(9);d.f=Math.random()<.5?0:rndInt(4);d.x=Math.random()<.4?0:rndInt(7);
   return d;
 }
 // Entwurf des aktuellen Platzes laden (leer -> zufälliger Vorschlag, noch nicht gespeichert)
@@ -3692,7 +3692,10 @@ const HAIR=[
    [7,-5, 4,-8, -1,-9, -6,-7, -8.5,-2, -6,-3, -1,-5, 4,-4.5]],
   // 7 Kopftuch (SAGE)
   [[7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5],
-   [7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5]]
+   [7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5]],
+  // 8 spitz mit Strähne vorn (nur Editor, v2026-12-07e): steile Stacheln nach hinten oben, eine Locke hängt vor der Stirn
+  [[5,-7, 7.5,-2, 10.5,5, 11.5,-1, 10,-6, 15,-13, 6,-12.5, 9,-25, 1,-15.5, -1,-29, -5,-15, -12,-26, -9,-10.5, -21,-15, -11,-4, -17,2, -8,2],
+   [5,-7, 7.5,-2, 10.5,5.5, 11.5,-1, 10,-6, 16,-16, 6,-14, 9,-32, 1,-17, -2,-37, -6,-16, -16,-33, -10,-10, -26,-17, -12,-2, -20,6, -8,3]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
 function drawAura(level,color,core,seed) {
