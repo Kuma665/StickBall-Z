@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zh</p>
+        <p class="version">v2026-12-07zi</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3184,6 +3184,9 @@ function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborn
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 // Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
 const SUPER_T=15,SUPER_KI=50;
+// Ki durch Schläge (v2026-12-07zi, wie in Kampfspielen): ungeblockter Schlag-Treffer gibt dem Angreifer KI_HIT_ATK und dem Getroffenen KI_HIT_VIC des Schadens als Ki.
+// Nur Schläge (keine Strahlen/Schüsse, sonst lädt ein Kamehameha den nächsten mit auf), nicht beim ULTRA (eigene Ki-Rechnung).
+const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
 function updateFighter(f,index,dt) {
   if(!f.active)return;
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
@@ -3447,6 +3450,7 @@ function updateFighter(f,index,dt) {
           playSfx('block');rumble(1-index,.1,.35,50);
           guardLoad(enemy,f.attackType>=3?PUNCH_LOAD_HEAVY:f.attackStep===3||f.attackType>0?PUNCH_LOAD_FIN:PUNCH_LOAD,f.face);  // Schläge belasten den Schild auch
         } else {
+          if(!f.ultra){const d=damage*scale;f.ki=Math.min(100,f.ki+d*KI_HIT_ATK);enemy.ki=Math.min(100,enemy.ki+d*KI_HIT_VIC);}  // Ki durch Schläge
           const gap=Math.max(0,Math.abs(enemy.x-f.x)-44);
           f.vx+=f.face*(finisher?110:35)+f.face*Math.min(140,gap*1.1);
           enemy.stun=comboStun(enemy,f.attackType===5?.6:finisher?.38:.3);enemy.smashHolding=false;
