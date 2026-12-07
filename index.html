@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zf</p>
+        <p class="version">v2026-12-07zg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2204,7 +2204,7 @@ function spawnShot(f,index,input) {
   p.active=true;p.owner=index;p.x=f.x+ux*30;p.y=f.y-42+uy*12;p.px=p.x;p.py=p.y;
   p.vx=ux*p.speed;p.vy=uy*p.speed;
   p.life=2.1;p.power=SHOT_DMG*(f.superTime>0?1.4:1);p.color=f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
-  burst(p.x,p.y,f.color,5,110);
+  burst(p.x,p.y,f.color,5,110);spawnRing(p.x,p.y,26,'#fff',2,.13);  // Mündungsblitz
   playSfx('shot');
 }
 function spawnVolley(f,index,input) {
@@ -2347,7 +2347,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;SPECIALS[f.style].update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.specPh=0;}
 function specPose(f){spK=0;spA=-1;spId="";const s=f.spec&&f.stun<=0?SPECIALS[f.style]:null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -3176,6 +3176,8 @@ const INPUT_BUF=.3;
 function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborne=f.y<terrainY(f.x)-28;f.bufferedAttackType=input.up?1:input.down?2:airborne&&forward?4:0;f.punchBuffer=f.bot?.14:INPUT_BUF;f.specBuf=0;}
 // Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
+// Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
+const SUPER_T=15,SUPER_KI=50;
 function updateFighter(f,index,dt) {
   if(!f.active)return;
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
@@ -3203,7 +3205,7 @@ function updateFighter(f,index,dt) {
   f.transT=Math.max(0,(f.transT||0)-dt);
   if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
   if(input.super&&!f.superHeld&&f.ki>=100&&f.superTime<=0) {
-    f.ki=0;f.superTime=12;
+    f.ki=SUPER_KI;f.superTime=SUPER_T;
     burst(f.x,f.y-52,f.supC,32,210);
     screenShake=Math.max(screenShake,7);
     f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');
@@ -3551,13 +3553,14 @@ function updateProjectiles(dt) {
       if(Math.abs(p.x)>=worldRadius)p.active=false;
       continue;
     }
+    p.t+=dt;  // Alter (Flackern der Ki-Kugel)
     if(enemy.active&&enemy.dashInvuln<=0&&!(p.kind===5&&enemy.brkImm>0)&&Math.abs(p.x-enemy.x)<p.r+20&&Math.abs(p.y-(enemy.y-42))<p.r+35) {
       if(!parry(enemy,p.owner))damage(enemy,fighters[p.owner],p);p.active=false;continue;
     }
     if(p.y+p.r>=terrainY(p.x)) {
-      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big)dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
+      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
-    if(Math.random()<.14)addParticle(p.x,p.y,(Math.random()-.5)*18,(Math.random()-.5)*18,p.color,2,.22);
+    if(Math.random()<(p.kind===5?.12:.35))addParticle(p.x-p.vx*.012+(Math.random()-.5)*p.r,p.y-p.vy*.012+(Math.random()-.5)*p.r,-p.vx*.08+(Math.random()-.5)*40,-p.vy*.08+(Math.random()-.5)*40,Math.random()<.35?'#fff':p.color,1.5+Math.random()*1.5,.25);  // Funken fallen hinten ab
   }
 }
 const MAX_SEP_X = 1100, FIGHT_CEILING = 1000;
@@ -4506,6 +4509,7 @@ function drawProjectile(p,alpha) {
   if(p.kind===2){drawQuakeWave(p,x,y);return;}
   if(p.kind===4){drawSickle(p,x,y);return;}
   const speed=Math.hypot(p.vx,p.vy)||1,ux=p.vx/speed,uy=p.vy/speed;
+  if(KI_ORB){drawKiOrb(p,x,y,ux,uy);return;}
   const tk=p.r/8;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   ctx.globalAlpha=.32;ctx.strokeStyle=p.color;ctx.lineWidth=p.r*1.8;
@@ -4516,6 +4520,46 @@ function drawProjectile(p,alpha) {
   ctx.globalAlpha=1;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+ux*p.r*.15,y+uy*p.r*.15,p.r*.43,0,Math.PI*2);ctx.fill();
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze (Spielzeit, steht in der Pause)
+  ctx.restore();
+}
+// Ki-Kugel (Einzelschuss, Salve, große Kugeln, Blitzkugeln): spitz zulaufender Kometenschweif, flackernder Flammenrand
+// (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
+const KI_ORB=true,ORB_PT=new Float32Array(28);  // Puffer Flammenrand (max. 14 Punkte)
+function drawKiOrb(p,x,y,ux,uy) {
+  const t=p.t,vol=p.kind===5,big=p.big||p.r>14,nx=-uy,ny=ux,TAU=Math.PI*2;
+  const R=p.r*Math.min(1,.45+t*9);  // kurz aufblühen nach dem Abschuss
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  // Schweif: Tropfenform, wackelt leicht
+  const L=R*(vol?7.5:big?2.8:5.6),w=R*(vol?1:big?1.05:1.3),wb=Math.sin(t*38+p.r)*R*.14;
+  const tx=x-ux*L+nx*wb,ty=y-uy*L+ny*wb,mx=x-ux*L*.42,my=y-uy*L*.42;
+  ctx.fillStyle=p.color;ctx.globalAlpha=.36;ctx.beginPath();
+  ctx.moveTo(x+nx*w,y+ny*w);ctx.quadraticCurveTo(mx+nx*w*.75,my+ny*w*.75,tx,ty);ctx.quadraticCurveTo(mx-nx*w*.75,my-ny*w*.75,x-nx*w,y-ny*w);ctx.closePath();ctx.fill();
+  const w2=w*.42,L2=L*.62,t2x=x-ux*L2+nx*wb*.6,t2y=y-uy*L2+ny*wb*.6;
+  ctx.fillStyle='#fff';ctx.globalAlpha=vol?.55:.7;ctx.beginPath();
+  ctx.moveTo(x+nx*w2,y+ny*w2);ctx.quadraticCurveTo(x-ux*L2*.4+nx*w2*.7,y-uy*L2*.4+ny*w2*.7,t2x,t2y);ctx.quadraticCurveTo(x-ux*L2*.4-nx*w2*.7,y-uy*L2*.4-ny*w2*.7,x-nx*w2,y-ny*w2);ctx.closePath();ctx.fill();
+  // Schein
+  ctx.fillStyle=p.color;
+  ctx.globalAlpha=big?.2:.15;ctx.beginPath();ctx.arc(x,y,R*(big?2.2:2.5),0,TAU);ctx.fill();
+  ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(x,y,R*1.6,0,TAU);ctx.fill();
+  // Flammenrand: Zacken flackern, hinten länger (Fahrtwind)
+  const N=vol?6:big?14:10,P=ORB_PT;ctx.globalAlpha=.75;ctx.beginPath();
+  for(let i=0;i<N;i++){const a=i/N*TAU,c=Math.cos(a),s=Math.sin(a),o=i%2?.1:.34;
+    const k=R*(1.06+o+.14*Math.sin(t*36+i*2.7))*(1+Math.max(0,-c)*(big?.35:.6));
+    P[i*2]=x+(ux*c+nx*s)*k;P[i*2+1]=y+(uy*c+ny*s)*k;}
+  ctx.moveTo((P[0]+P[2*N-2])/2,(P[1]+P[2*N-1])/2);  // weich: Kurven durch die Mitten der Zacken
+  for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(P[i*2],P[i*2+1],(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2);}
+  ctx.fill();
+  // Körper + heißer weißer Kern (leicht nach vorn)
+  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();
+  ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x+ux*R*.12,y+uy*R*.12,R*.78,0,TAU);ctx.fill();
+  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x+ux*R*.2,y+uy*R*.2,R*.5,0,TAU);ctx.fill();
+  // Energiebögen kreisen um die Kugel (nicht bei der Salve, nicht auf NIEDRIG)
+  if(!vol&&fxLevel>0){ctx.strokeStyle='#fff';ctx.lineCap='round';ctx.lineWidth=Math.max(1.2,R*.16);ctx.globalAlpha=.65;
+    const rr=R*(big?1.32:1.18),sp=t*(big?9:15);ctx.beginPath();
+    for(let j=0;j<(big?3:2);j++){const a0=sp+j*TAU/(big?3:2);ctx.moveTo(x+Math.cos(a0)*rr,y+Math.sin(a0)*rr);ctx.arc(x,y,rr,a0,a0+.95);}
+    ctx.stroke();
+    if(big){ctx.strokeStyle=p.color;ctx.globalAlpha=.5;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,R*(1.75+.12*Math.sin(t*12)),0,TAU);ctx.stroke();}}
+  if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
 function drawHud() {
@@ -4542,7 +4586,7 @@ function drawHud() {
         ctx.textAlign=i===0?'left':'right';ctx.font='800 9px system-ui';ctx.fillStyle='#ffe66d';
         ctx.fillText(TXT.superPre+f.superTime.toFixed(1)+TXT.superSuf,i===0?x+84:x+106,y+41);
         ctx.fillStyle='#273044';ctx.fillRect(x+8,y+30,174,2);
-        ctx.fillStyle='#ffe66d';ctx.fillRect(x+8,y+30,174*clamp(f.superTime/12,0,1),2);
+        ctx.fillStyle='#ffe66d';ctx.fillRect(x+8,y+30,174*clamp(f.superTime/SUPER_T,0,1),2);
       } else if(f.ki>=100) {
         ctx.textAlign=i===0?'left':'right';ctx.font='800 9px system-ui';ctx.fillStyle='#ffe66d';
         const ps=f.ctrl>=0?padStates[f.ctrl]:null;
