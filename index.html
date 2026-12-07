@@ -4395,8 +4395,8 @@ function drawFighter(f,alpha) {
       ctx.fillStyle='#fff';ctx.globalAlpha=.4;ctx.beginPath();ctx.arc(cx,cy,orb*.62,0,TAU);ctx.fill();
       ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,orb*.36,0,TAU);ctx.fill();
       ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+3,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
-      if(full){const pf=.5+.5*Math.sin(clock*30),r=orb*(1.8+.25*pf);ctx.globalAlpha=.35+.45*pf;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();
-        const s=orb*(1.6+pf*.8),b=clock*3;ctx.lineWidth=1.8;ctx.globalAlpha=.7+.3*pf;ctx.beginPath();
+      if(full){const pf=.5+.5*Math.sin(clock*30),ro=Math.min(orb,17),r=orb+ro*(.8+.25*pf);ctx.globalAlpha=.35+.45*pf;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();
+        const s=orb+ro*(.6+pf*.8),b=clock*3;ctx.lineWidth=1.8;ctx.globalAlpha=.7+.3*pf;ctx.beginPath();
         for(let i=0;i<2;i++){const c=Math.cos(b+i*Math.PI/2)*s,d=Math.sin(b+i*Math.PI/2)*s;ctx.moveTo(cx-c,cy-d);ctx.lineTo(cx+c,cy+d);}ctx.stroke();
         if(isBall){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}}  // TORAK voll: zweiter, schneller Ring (bricht den Schild)
       ctx.restore();
