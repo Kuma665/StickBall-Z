@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07x</p>
+        <p class="version">v2026-12-07y</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2233,12 +2233,14 @@ const BEAMS=[
 ];
 const beamOf=f=>BEAMS[f.style]||BEAMS[0];
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
+// TORAK-Kugel: langsam und gut sichtbar, dafür hart – geblockt bricht sie den Schild sofort (in damage)
+const TORAK_BALL_DMG=55;
 function throwKiBall(f,input) {
   const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=40;p.speed=290;p.acc=0;
   p.x=f.x+f.face*50;p.y=f.y-46;p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
-  p.life=3.2;p.power=34*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
+  p.life=3.2;p.power=TORAK_BALL_DMG*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
   burst(p.x,p.y,p.color,22,200);screenShake=Math.max(screenShake,6);f.vx-=f.face*90;
 }
 // Strahlwinkel aus dem rechten Stick (positiv = nach unten), relativ zur Blickrichtung; nach hinten zielen = fast senkrecht
@@ -3015,7 +3017,7 @@ function damage(f,from,p) {
     burst(f.x,f.y-38,'rgb(145,220,255)',10,95);
     hitStop=Math.max(hitStop,.025);
     playSfx('block');
-    guardLoad(f,p.power,dir);  // auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
+    guardLoad(f,p.kind===0&&p.big?GUARD_LOAD_MAX:p.power,dir);  // TORAK-Kugel bricht sofort; auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
     return;
   }
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
