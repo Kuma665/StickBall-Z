@@ -1328,7 +1328,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -2193,6 +2193,8 @@ const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_IMM=
 // der erste Treffer (Leben sinkt) weckt auf, Bruch kostet DAZE_KI. CPU hämmert DAZE_BOT Drücke/s je Stärke.
 // Kamehameha gegen Block (v2026-12-06zd): Belastung aus der Strahldauer, Bruch nach BEAM_BREAK (85 %, Treffer-Raster .24 s) eines voll geladenen Strahls, egal welche Figur/Super/Ladung
 const BEAM_BREAK=.85;
+const BEAM_W0=.85,BEAM_WK=.3,BEAM_V0=.7,BEAM_VK=.6;  // Kamehameha je Ladung (f.beamK 0..1): Trefferbreite 0,85–1,15×, Dicke 0,7–1,3×
+const KI_ORB=true,ORB_PT=new Float32Array(28);  // Ki-Kugel-Look (drawKiOrb, Ladekugel, Spezial-Schüsse; false = alter Look), Puffer Flammenrand (max. 14 Punkte)
 const DAZE_T=2.2,DAZE_MIN=1,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 // Schussrichtung (Einzelschuss, Salve): nur nach vorn wie Kamehameha/TORAK-Kugel (±1,2 rad relativ zur Blickrichtung, nach hinten zielen = steil), ohne Zielrichtung geradeaus
@@ -2292,6 +2294,7 @@ function fireKamehameha(f,input) {
   if(f.beamCharge<(B.min||.24)||f.ki<BEAM_COST){f.beamCharge=0;return;}
   f.beamShow=.9;
   if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);playSfx('beam');return;}
+  f.beamK=clamp((f.beamCharge-(B.min||.24))/(.8-(B.min||.24)),0,1);  // Ladung 0..1: Dicke 0,7–1,3×, Trefferbreite 0,85–1,15× (CPU lässt bei ~.5 los = wie früher)
   f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(f.beamCharge-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=1.05;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;
@@ -2562,7 +2565,9 @@ function drawSickle(p,x,y) {
   const fade=clamp(p.life/.25,0,1),sp=Math.hypot(p.vx,p.vy)||1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
   ctx.globalAlpha=.25*fade;ctx.strokeStyle=p.color;ctx.lineWidth=20;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx/sp*70,y-p.vy/sp*70);ctx.stroke();
+  if(KI_ORB){ctx.globalAlpha=.6*fade;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-p.vx/sp*44,y-p.vy/sp*44);ctx.stroke();}  // heller Kern im Schweif
   ctx.restore();
+  if(KI_ORB)drawDisc(x-p.vx/sp*18,y-p.vy/sp*18,p.r*.92,p.t*28-.5,p.color,fade*.3);  // Nachbild
   drawDisc(x,y,p.r,p.t*28,p.color,fade);
 }
 // Bewegung der Sichelscheibe (in updateProjectiles): lenkt mit begrenzter Drehrate zum Ziel, Rückweg schneller und enger
@@ -3010,7 +3015,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       const lengthSq=dx*dx+dy*dy;
       const t=clamp(((enemy.x-sx)*dx+(enemy.y-45-sy)*dy)/lengthSq,0,1);
       const ex=sx+dx*t,ey=sy+dy*t;
-      if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)&&!parry(enemy,index)) {
+      if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))&&!parry(enemy,index)) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
         enemy.hp=Math.max(0,enemy.hp-(f.superTime>0?23:16)*(B.dmg||1)*(blocked?(B.blk||.2):scale));
@@ -4258,6 +4263,9 @@ function drawFighter(f,alpha) {
     ctx.beginPath();ctx.arc(pfX,pfY,6+smashC*11,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=full?.6+.4*pulse:.75;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=full?2.5:1.6;
     ctx.beginPath();ctx.arc(pfX,pfY,8+smashC*12,-Math.PI/2,-Math.PI/2+Math.PI*2*smashC);ctx.stroke();
+    if(KI_ORB){ctx.globalAlpha=full?.9:.6;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=1.5;ctx.beginPath();  // Kraft strömt in die Faust
+      for(let i=0;i<5;i++){const v=clock*(1.4+smashC*1.6)+i/5,u=v%1,a=i*2.5+Math.floor(v)*1.7,d=10+smashC*12+(1-u)*24;ctx.moveTo(pfX+Math.cos(a)*d,pfY+Math.sin(a)*d);ctx.lineTo(pfX+Math.cos(a)*(d+3+(1-u)*6),pfY+Math.sin(a)*(d+3+(1-u)*6));}
+      ctx.stroke();}
     ctx.globalAlpha=1;
   }
   // Treffer-Funke am Höhepunkt
@@ -4366,12 +4374,36 @@ function drawFighter(f,alpha) {
   }
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:7+charge*10,oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    if(KI_ORB) {
+      // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
+      const cx=punchX+3,cy=punchY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      if(charge>0&&f.beam<=0){const n=fxLevel>0?8:4;ctx.strokeStyle=oc;ctx.lineWidth=1.7;ctx.globalAlpha=.9;ctx.beginPath();
+        for(let i=0;i<n;i++){const v=clock*sp+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=orb*1.25+(1-u)*(24+charge*24),l=3+(1-u)*7;
+          ctx.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d);ctx.lineTo(cx+Math.cos(a)*(d+l),cy+Math.sin(a)*(d+l));}
+        ctx.stroke();}
+      ctx.fillStyle=oc;ctx.globalAlpha=.13*glow;ctx.beginPath();ctx.arc(cx,cy,orb*2.3,0,TAU);ctx.fill();
+      ctx.globalAlpha=.2;ctx.beginPath();ctx.arc(cx,cy,orb*1.55,0,TAU);ctx.fill();
+      const N=10;for(let i=0;i<N;i++){const a=i/N*TAU+clock*2,k=orb*(1.1+(i%2?.08:.3)+.15*Math.sin(clock*30+i*2.7));P[i*2]=cx+Math.cos(a)*k;P[i*2+1]=cy+Math.sin(a)*k;}
+      ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo((P[0]+P[2*N-2])/2,(P[1]+P[2*N-1])/2);
+      for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(P[i*2],P[i*2+1],(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2);}
+      ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,orb,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.globalAlpha=.4;ctx.beginPath();ctx.arc(cx,cy,orb*.62,0,TAU);ctx.fill();
+      ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,orb*.36,0,TAU);ctx.fill();
+      ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+3,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
+      if(full){const pf=.5+.5*Math.sin(clock*30),r=orb*(1.8+.25*pf);ctx.globalAlpha=.35+.45*pf;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();
+        const s=orb*(1.6+pf*.8),b=clock*3;ctx.lineWidth=1.8;ctx.globalAlpha=.7+.3*pf;ctx.beginPath();
+        for(let i=0;i<2;i++){const c=Math.cos(b+i*Math.PI/2)*s,d=Math.sin(b+i*Math.PI/2)*s;ctx.moveTo(cx-c,cy-d);ctx.lineTo(cx+c,cy+d);}ctx.stroke();
+        if(isBall){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}}  // TORAK voll: zweiter, schneller Ring (bricht den Schild)
+      ctx.restore();
+    } else {
     ctx.globalAlpha=.22*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb*2.7,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(punchX+3,punchY,orb*.55,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+4,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
     if(isBall&&charge>=1){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}  // TORAK voll geladen: zweiter, schneller Ring (bricht den Schild)
     ctx.globalAlpha=1;
+    }
   }
   if(f.comboDisplay>0&&f.comboHits>1) {
     // Spiegelung aufheben (sonst bei Blick nach links spiegelverkehrt)
@@ -4408,7 +4440,7 @@ function drawKamehameha(f) {
   if(clash.on){f.beamEndX=clash.x;f.beamEndY=clash.y;}
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
   const sx=f.x+f.face*21,sy=f.y-40,ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
-  const pulse=st==='laser'?1:.82+.18*Math.sin(clock*55);
+  const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
   const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
   if(st==='cone') {
@@ -4475,6 +4507,14 @@ function drawKamehameha(f) {
 function drawBladeWave(p,x,y) {
   const d=p.vx>=0?1:-1,fade=clamp(p.life/.3,0,1),cx=x-d*40,a0=d>0?-1.05:Math.PI-1.05,a1=a0+2.1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  if(KI_ORB) {
+    // gefüllte Sichel (Mitte dick, Spitzen dünn) mit zwei Nachbildern, weiße Schneide flackert
+    const fl=.85+.15*Math.sin(p.life*70);
+    for(let g=2;g>=0;g--){const ox=cx-d*g*26;ctx.globalAlpha=fade*(g?.16/g:.6);ctx.fillStyle=p.color;ctx.beginPath();
+      ctx.arc(ox,y,52,a0,a1);ctx.arc(ox-d*20,y,58,a1,a0,true);ctx.closePath();ctx.fill();}
+    ctx.globalAlpha=fade*.25;ctx.strokeStyle=p.color;ctx.lineWidth=26;ctx.beginPath();ctx.arc(cx,y,46,a0+.15,a1-.15);ctx.stroke();
+    ctx.globalAlpha=fade*fl;ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(cx,y,51,a0+.05,a1-.05);ctx.stroke();
+  } else
   for(let k=0;k<3;k++){ctx.globalAlpha=fade*(k===0?.28:k===1?.8:.95);ctx.strokeStyle=k===2?'#fff':p.color;ctx.lineWidth=k===0?20:k===1?9:3;ctx.beginPath();ctx.arc(cx,y,48-k*2,a0,a1);ctx.stroke();}
   ctx.globalAlpha=fade*.35;ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.beginPath();
   for(let i=-2;i<=2;i++){const yy=y+i*14,s=Math.abs(i);ctx.moveTo(x-d*(14+s*6),yy);ctx.lineTo(x-d*(70+(2-s)*24),yy);}
@@ -4487,6 +4527,17 @@ function drawQuakeWave(p,x,y) {
   ctx.globalAlpha=.3*fade;ctx.fillStyle='#ff9a3a';ctx.beginPath();ctx.ellipse(x,y,64,44,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.45*fade;ctx.fillStyle='#ffd29a';ctx.beginPath();ctx.ellipse(x,y,40,30,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.9*fade;ctx.strokeStyle='#fff3d0';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,52,36,0,Math.PI,Math.PI*2);ctx.stroke();
+  if(KI_ORB) {
+    // Lichtsäulen brechen aus dem Boden (flackern, vorn höher) + Glutspur am Boden nach hinten
+    ctx.fillStyle='#ffb050';ctx.globalAlpha=.55*fade;ctx.beginPath();
+    for(let i=0;i<5;i++){const bx=x+d*(18-i*13),h=(70-i*11)*(.6+.4*Math.abs(Math.sin(ph*.9+i*2.1))),w=6-i*.6;
+      ctx.moveTo(bx-w,y);ctx.quadraticCurveTo(bx-w*.3,y-h*.6,bx,y-h);ctx.quadraticCurveTo(bx+w*.3,y-h*.6,bx+w,y);ctx.closePath();}
+    ctx.fill();ctx.fillStyle='#fff6dc';ctx.globalAlpha=.8*fade;ctx.beginPath();
+    for(let i=0;i<3;i++){const bx=x+d*(18-i*13),h=(46-i*9)*(.6+.4*Math.abs(Math.sin(ph*.9+i*2.1)));
+      ctx.moveTo(bx-2,y);ctx.lineTo(bx,y-h);ctx.lineTo(bx+2,y);ctx.closePath();}
+    ctx.fill();
+    ctx.globalAlpha=.4*fade;ctx.strokeStyle='#ff9a3a';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-d*20,y-1);ctx.lineTo(x-d*150,y-1);ctx.stroke();
+  }
   ctx.restore();
   ctx.globalAlpha=fade;ctx.fillStyle='#4a4f60';ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.lineJoin='round';
   for(let i=0;i<5;i++) {
@@ -4525,7 +4576,6 @@ function drawProjectile(p,alpha) {
 }
 // Ki-Kugel (Einzelschuss, Salve, große Kugeln, Blitzkugeln): spitz zulaufender Kometenschweif, flackernder Flammenrand
 // (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
-const KI_ORB=true,ORB_PT=new Float32Array(28);  // Puffer Flammenrand (max. 14 Punkte)
 function drawKiOrb(p,x,y,ux,uy) {
   const t=p.t,vol=p.kind===5,big=p.big||p.r>14,nx=-uy,ny=ux,TAU=Math.PI*2;
   const R=p.r*Math.min(1,.45+t*9);  // kurz aufblühen nach dem Abschuss
