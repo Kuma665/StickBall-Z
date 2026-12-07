@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07w</p>
+        <p class="version">v2026-12-07x</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -301,7 +301,7 @@ const CHARS=[
   {color:'#e6e0ff',dark:'#8f78d8',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,cross:true,horns:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,tail:'sting',evil:true,beam:['#e0c000','#ffe02a','#fffbe0']},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#5a2a7a',hair:-1,antenna:true,belly:true,size:1.05,evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
-  {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
+  {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
   {color:'#e4f3ff',dark:'#2a6ef0',belt:'#ffc23e',hair:10,hairColor:'#0d2a66',acc:'scarf',accColor:'#ffffff',beam:['#ff3f55','#36a9ff','#ffffff']}
 ];
 // Farben mischen (#rrggbb), einmalig beim Start: mid = Oberkörper (zwischen vorn/hinten), bootDark = hinterer Stiefel
@@ -1095,7 +1095,7 @@ function addGhost(f) {
   if(fxLevel===0&&f.dashTime<=0&&!f.spec)return null;
   const g=ghosts[ghostCursor];ghostCursor=(ghostCursor+1)%MAX_GHOSTS;
   g.active=true;g.x=f.x;g.y=f.y;g.life=g.max=f.dashTime>0?.28:.2;g.color=f.superTime>0?f.supC:f.color;g.lean=clamp(f.vx/2400,-.35,.35);
-  const L=f.look;g.face=f.face||1;g.sz=(L&&L.size)||1;g.hair=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null;
+  const L=f.look;g.face=f.face||1;g.sz=fSize(f);g.hair=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null;
   return g;
 }
 function burst(x,y,color,count,power) {
@@ -1137,6 +1137,8 @@ const rocks=Array.from({length:MAX_ROCKS},()=>({active:false,x:0,y:0,vx:0,vy:0,a
 let rockCursor=0;
 // Super-Verwandlung: Lichtsäule, Schrei-Pose, schwebende Steine (nur Optik, Spiel läuft weiter)
 const TRANS_T=.9;
+// Zeichengröße: look.size, mit supGrow (TORAK) im Super größer – wächst während der Verwandlung, schrumpft in den letzten .4 s (nur Optik, Trefferzonen gleich)
+function fSize(f){const L=f.look,s=(L&&L.size)||1;if(!L||!L.supGrow||!(f.superTime>0))return s;const k=Math.min(f.transT>0?1-f.transT/TRANS_T:1,f.superTime/.4,1);return s*(1+(L.supGrow-1)*k);}
 // Steine schweben vom Boden unter x langsam hoch (nur wenn der Boden nah genug am Kämpfer ist), s = Stärke
 function floatRocks(x,n,s) {
   n=fxLevel===0?Math.ceil(n*.4):fxLevel===1?Math.ceil(n*.7):n;
@@ -3824,7 +3826,7 @@ function drawFighter(f,alpha) {
   // Ladekugel an der Hand: Kamehameha (R2)
   const charge=clamp(f.beamCharge/.8,0,1);
   const floor=terrainY(x);
-  const ssj=f.superTime>0,L=f.look,sz=L.size||1;
+  const ssj=f.superTime>0,L=f.look,sz=fSize(f);
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0));
   ctx.lineCap='round';ctx.lineJoin='round';
@@ -4477,7 +4479,7 @@ function render(alpha) {
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
     const f=fighters[i],sp=f.specShow>0,show=sp?f.specShow:f.beamShow,nm=sp?TXT.specNames[f.style]:TXT.beamNames[f.style];if(!f.active||!(show>0)||!nm)continue;  // Name von Spezialangriff oder Strahl
-    const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*((f.look&&f.look.size)||1));  // nie über/in der HUD-Zone
+    const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
   // Verfolgung frei (nach CHASE_DELAY): pulsierender Ring um den weggeschleuderten Gegner + Taste (nur Spieler); zu wenig Ki: grauer Ring + „KI!“
