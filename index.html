@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07g</p>
+        <p class="version">v2026-12-07h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4126,8 +4126,7 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=1.6;ctx.stroke();
     ctx.save();ctx.clip();
     ctx.globalAlpha=gold?.22:.3;ctx.fillStyle='#000';ctx.fillRect(hx-40,hy-5,80,24);  // Schatten unten = Tiefe
-    ctx.globalAlpha=gold?.6:.32;ctx.strokeStyle='#fff';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.moveTo(hx-17,hy-6);ctx.quadraticCurveTo(hx-5,hy-17,hx+7,hy-18);ctx.stroke();ctx.restore();ctx.globalAlpha=1;
+    ctx.restore();ctx.globalAlpha=1;  // Glanzstreifen entfernt (v2026-12-07h: wirkte wie ein Kopfumriss im Haar)
   }
   if(L.acc==='band'){ctx.strokeStyle=ssj?'#fff2b0':L.accColor;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-8.2,hy-4.2);ctx.lineTo(hx+8.2,hy-4.8);ctx.stroke();}
   if(L.horns) {
