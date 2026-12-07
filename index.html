@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07e</p>
+        <p class="version">v2026-12-07f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -295,7 +295,7 @@ const TXT={
 const CHARS=[
   {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
   {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
-  {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:2,hairColor:'#1a0f2e',beam:['#ff8a10','#ffa82a','#fff6d8']},
+  {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:8,hairColor:'#1a0f2e',beam:['#ff8a10','#ffa82a','#fff6d8']},
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:3,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#e6e0ff',dark:'#8f78d8',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,cross:true,horns:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
@@ -3693,9 +3693,9 @@ const HAIR=[
   // 7 Kopftuch (SAGE)
   [[7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5],
    [7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5]],
-  // 8 spitz mit Strähne vorn (nur Editor, v2026-12-07e): steile Stacheln nach hinten oben, eine Locke hängt vor der Stirn
-  [[5,-7, 7.5,-2, 10.5,5, 11.5,-1, 10,-6, 15,-13, 6,-12.5, 9,-25, 1,-15.5, -1,-29, -5,-15, -12,-26, -9,-10.5, -21,-15, -11,-4, -17,2, -8,2],
-   [5,-7, 7.5,-2, 10.5,5.5, 11.5,-1, 10,-6, 16,-16, 6,-14, 9,-32, 1,-17, -2,-37, -6,-16, -16,-33, -10,-10, -26,-17, -12,-2, -20,6, -8,3]]
+  // 8 spitz mit Strähnen vorn (ZAP seit v2026-12-07f, auch im Editor): steile Stacheln nach oben/hinten, drei spitze Strähnen hängen über die Stirn
+  [[2,-6, 4.5,0, 6.5,-4, 9.5,3, 10.5,-3.5, 13.5,1, 12,-7.5, 16,-15, 7,-13, 10,-27, 2,-16, 0,-31, -4,-16, -11,-29, -8,-12, -19,-21, -11,-6, -21,-6, -11,0, -15,5, -8,2],
+   [2,-6, 4.5,.5, 6.5,-4, 9.5,3.5, 10.5,-3.5, 14,1.5, 12,-8, 17,-18, 7,-15, 10,-34, 2,-18, -1,-39, -5,-18, -15,-36, -9,-13, -24,-24, -12,-6, -27,-6, -12,1, -19,7, -8,3]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
 function drawAura(level,color,core,seed) {
