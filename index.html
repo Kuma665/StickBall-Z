@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zd</p>
+        <p class="version">v2026-12-07ze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -728,11 +728,11 @@ let ARENA_SHADE=true;
 // sky = Verlauf oben/Mitte/unten, glow = Lichtschein, stars = Sternen-Deckkraft, far/farStyle = Silhouette (0 Hügel, 1 Tafelberge, 2 Skyline, 3 Eisgipfel, 4 Vulkane),
 // ground = Boden-Verlauf, line = Bodenlinie, grid = Schichtlinien, rock = Brocken, prop = Objektart (0 keine, 1 Felssäule, 2 Hochhaus, 3 Eisspitze, 4 Lavasäule), pc = Objektfarben
 const ARENAS=[
-  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8'],lit:'#8fe8ff',dk:'#060b16',rim:.22},
-  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c'],lit:'#ffe6b8',dk:'#4a2414',sun:1},
-  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a'],lit:'#ffb27a',dk:'#0c0a16'},
-  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',dk:'#2a5878'},
-  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303'}
+  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8'],lit:'#8fe8ff',dk:'#060b16',rim:.22,soil:1},
+  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c'],lit:'#ffe6b8',dk:'#4a2414',sun:1,soil:5},
+  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a'],lit:'#ffb27a',dk:'#0c0a16',soil:2},
+  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',dk:'#2a5878',soil:3},
+  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303',soil:4}
 ];
 for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
 let arena=ARENAS[0],arenaIdx=0;
@@ -3724,23 +3724,64 @@ function drawTerrain() {
   for(let k=1;k<tbN;k++)ctx.lineTo(left+k*step,TB[k]);
   ctx.lineWidth=3/renderZoom;ctx.strokeStyle=arena.line;ctx.stroke();
 }
-// Boden-Licht (in der Bodenfläche beschnitten): heller Streifen unter der Oberkante, Steinchen im Erdreich mit Schatten unten + Glanz oben rechts.
-// Steinchen fest in der Welt (Zelle SOIL_CELL, Lage aus crackRnd), Tiefe ab dem unbeschädigten Boden -> Krater schneiden sie an
-const SOIL_CELL=52;
+// Boden-Licht (in der Bodenfläche beschnitten): heller Streifen unter der Oberkante, weiche Erdschicht, Besonderheit je Arena (arena.soil):
+// 0 Kiesel, 1 glimmende Kristalle, 2 Stadt (Fahrbahnmarkierung + Rohre), 3 Luftblasen im Eis, 4 Glutbrocken, 5 Sandschichten + wenige Kiesel.
+// Alles fest in der Welt (Zelle SOIL_CELL, Lage aus crackRnd), Tiefe ab dem unbeschädigten Boden -> Krater schneiden es an
+const SOIL_CELL=52,SOIL_SKIP=[.25,.55,.8,.35,.45,.82],ROAD_SP=96;
+let soilX=0,soilY=0,soilR=0;
+function soilAt(k){soilX=k*SOIL_CELL+crackRnd(k,8)*SOIL_CELL;const d=crackRnd(k,9);soilY=terrainBase(soilX)+20+d*d*190;soilR=3+crackRnd(k,10)*7;}
 function drawSoilLight(left,right) {
   ctx.beginPath();ctx.moveTo(left,TB[0]);for(let k=1;k<tbN;k++)ctx.lineTo(left+k*tbStep,TB[k]);
   if(fxLevel>0){ctx.strokeStyle=arena.dk;ctx.globalAlpha=.035;for(let lw=36;lw<=108;lw+=18){ctx.lineWidth=lw;ctx.stroke();}}ctx.strokeStyle=arena.lit;ctx.globalAlpha=.22;ctx.lineWidth=26;ctx.stroke();ctx.globalAlpha=.4;ctx.lineWidth=9;ctx.stroke();
   if(renderZoom<.3){ctx.globalAlpha=1;return;}
-  const k0=Math.floor(left/SOIL_CELL),k1=Math.ceil(right/SOIL_CELL),n=fxLevel===0?.6:.25;
-  for(let pass=0;pass<2;pass++) {
+  const T=arena.soil|0,k0=Math.floor(left/SOIL_CELL),k1=Math.ceil(right/SOIL_CELL),n=1-(1-SOIL_SKIP[T])*(fxLevel===0?.55:1),P2=Math.PI*2;
+  if(T===2) {
+    // Fahrbahnmarkierung: gestrichelt 14 px unter dem unbeschädigten Boden, folgt der Neigung
+    ctx.beginPath();
+    for(let k=Math.floor(left/ROAD_SP);k<=Math.ceil(right/ROAD_SP);k++){const a=k*ROAD_SP,b=a+48,ya=terrainBase(a)+14,yb=terrainBase(b)+14;ctx.moveTo(a,ya);ctx.lineTo(b,yb);ctx.lineTo(b,yb+4.5);ctx.lineTo(a,ya+4.5);ctx.closePath();}
+    ctx.fillStyle=arena.pc[2];ctx.globalAlpha=.75;ctx.fill();
+  }
+  if(T===5) {
+    // Sandschichten: wellige Bänder parallel zum unbeschädigten Boden, hell/dunkel abwechselnd (Raster fest in der Welt)
+    const x0=Math.floor(left/24)*24;
+    for(let j=0;j<4;j++){const d=34+j*48,ph=j*1.7;ctx.beginPath();
+      for(let x=x0;x<=right+24;x+=24){const y=terrainBase(x)+d+Math.sin(x*.006+ph)*7+Math.sin(x*.017+ph*2)*3;if(x===x0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+      ctx.strokeStyle=j&1?arena.dk:arena.lit;ctx.globalAlpha=j&1?.12:.18;ctx.lineWidth=14-j*2;ctx.stroke();}
+  }
+  const pulse=.5+.5*Math.sin(clock*2.4);
+  for(let pass=0;pass<3;pass++) {
+    if(pass===2&&(T===0||T===5||fxLevel===0))break;
     ctx.beginPath();
     for(let k=k0;k<=k1;k++) {
       if(crackRnd(k,7)<n)continue;
-      const d=crackRnd(k,9),x=k*SOIL_CELL+crackRnd(k,8)*SOIL_CELL,y=terrainBase(x)+20+d*d*190,r=3+crackRnd(k,10)*7;
-      if(pass===0){ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.62,0,0,Math.PI*2);}
-      else{const q=r*.45;ctx.moveTo(x+r*.3+q,y-r*.22);ctx.ellipse(x+r*.3,y-r*.22,q,q*.6,0,0,Math.PI*2);}
+      soilAt(k);const x=soilX,y=soilY,r=soilR;
+      if(T===1){  // Kristall: Schein, Raute, Glanzpunkt
+        if(pass===0){ctx.moveTo(x+r*1.5,y);ctx.arc(x,y,r*1.5,0,P2);}
+        else if(pass===1){ctx.moveTo(x,y-r*1.35);ctx.lineTo(x+r*.6,y);ctx.lineTo(x,y+r*.75);ctx.lineTo(x-r*.6,y);ctx.closePath();}
+        else{ctx.moveTo(x+r*.18+1.2,y-r*.4);ctx.arc(x+r*.18,y-r*.4,1.2,0,P2);}
+      } else if(T===2){  // Rohr im Querschnitt: dunkle Öffnung, Lichtbogen oben rechts
+        const R=r*1.4;
+        if(pass===0){ctx.moveTo(x+R,y);ctx.arc(x,y,R,0,P2);}
+        else if(pass===1){ctx.moveTo(x+R*Math.cos(-2.6),y+R*Math.sin(-2.6));ctx.arc(x,y,R,-2.6,.4);}
+        else{ctx.moveTo(x+R*.55,y);ctx.arc(x,y,R*.55,0,P2);}
+      } else if(T===3){  // Luftblase: helle Füllung, Rand, Glanzpunkt
+        if(pass===0){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,P2);}
+        else if(pass===1){const q=r*.3;ctx.moveTo(x+r*.35+q,y-r*.35);ctx.arc(x+r*.35,y-r*.35,q,0,P2);}
+        else{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,P2);}
+      } else if(T===4){  // Glutbrocken: dunkler Stein, glühender Kern, Schein
+        if(pass===0){ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.7,0,0,P2);}
+        else if(pass===1){ctx.moveTo(x+r*.55,y);ctx.ellipse(x,y,r*.55,r*.38,0,0,P2);}
+        else{ctx.moveTo(x+r*2,y);ctx.arc(x,y,r*2,0,P2);}
+      } else {  // Kiesel: Stein mit Glanz oben rechts
+        if(pass===0){ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.62,0,0,P2);}
+        else{const q=r*.45;ctx.moveTo(x+r*.3+q,y-r*.22);ctx.ellipse(x+r*.3,y-r*.22,q,q*.6,0,0,P2);}
+      }
     }
-    ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=pass?.5:.5;ctx.fill();
+    if(T===1){ctx.fillStyle=arena.lit;ctx.globalAlpha=pass===0?.04+.04*pulse:pass===1?.75:1;ctx.fillStyle=pass===2?'#ffffff':arena.lit;ctx.fill();}
+    else if(T===2){if(pass===1){ctx.strokeStyle=arena.lit;ctx.lineWidth=2;ctx.globalAlpha=.45;ctx.stroke();}else{ctx.fillStyle=arena.dk;ctx.globalAlpha=pass?.55:.45;ctx.fill();}}
+    else if(T===3){if(pass===2){ctx.strokeStyle=arena.dk;ctx.lineWidth=1.3;ctx.globalAlpha=.3;ctx.stroke();}else{ctx.fillStyle='#ffffff';ctx.globalAlpha=pass?.9:.35;ctx.fill();}}
+    else if(T===4){if(pass===2){ctx.fillStyle=arena.lit;ctx.globalAlpha=.07+.05*pulse;ctx.fill();}else{ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=pass?.55+.35*pulse:.6;ctx.fill();}}
+    else{ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=.5;ctx.fill();}
   }
   ctx.globalAlpha=1;
 }
