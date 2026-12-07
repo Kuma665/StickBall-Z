@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07b</p>
+        <p class="version">v2026-12-07c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -188,7 +188,7 @@ html.touch-ui .touch:not([hidden]){display:block}
       <div class="sel-btns ed-btns"><button type="button" class="set-back secondary" id="edRandom" data-t="edRandom"></button><button type="button" class="set-back secondary" id="edDelete" data-t="edDelete"></button><button type="button" class="set-back" id="edDone" data-t="edDone"></button></div>
     </div></div>
     <div class="name-ed" id="nameEd" hidden><div class="ne-card"><h2 data-t="neTitle"></h2><div class="ne-boxes" id="neBoxes"></div>
-      <input class="ne-in" id="neIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Name">
+      <input class="ne-in" id="neIn" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Name">
       <div class="sel-btns"><button type="button" class="set-back secondary ne-kb" id="neKb" data-t="neKb"></button><button type="button" class="set-back" id="neOk" data-t="neOk"></button><button type="button" class="set-back secondary" id="neBack" data-t="back"></button></div>
     </div></div>
     <button class="mute-btn" id="fsBtn" type="button">⛶</button>
@@ -1781,7 +1781,15 @@ function neDone(ok) {
   nameEdOpen=false;neLayer.hidden=true;if(document.activeElement===neIn)neIn.blur();
   const cb=neCb;neCb=null;if(ok&&cb)cb(neVal.replace(/ +/g,' ').trim());
 }
-neIn.addEventListener('input',()=>{neVal=nameNew(neIn.value);nePos=clamp(neIn.selectionStart|0,0,neMax());neSync();});
+// Tippen überschreibt das markierte Feld und rückt weiter (wie am Automaten); Rücktaste löscht davor; sonst (Einfügen, Handy-Wortvorschlag) ganzer Text
+neIn.addEventListener('input',e=>{
+  const t=e.inputType||'';
+  if(t==='insertText'&&e.data){const a=neVal.split('');let p=nePos;for(const ch of nameNew(e.data)){if(p>=NE_LEN)break;while(a.length<p)a.push(' ');a[p++]=ch;}neVal=a.join('').slice(0,NE_LEN);nePos=Math.min(p,NE_LEN-1,neVal.length);}
+  else if(t==='deleteContentBackward'){if(nePos===NE_LEN-1&&neVal.length===NE_LEN){neVal=neVal.slice(0,nePos);}else if(nePos>0){neVal=neVal.slice(0,nePos-1)+neVal.slice(nePos);nePos--;}}
+  else if(t==='deleteContentForward')neVal=neVal.slice(0,nePos)+neVal.slice(nePos+1);
+  else{neVal=nameNew(neIn.value);nePos=clamp(neIn.selectionStart|0,0,neMax());}
+  nePos=clamp(nePos,0,neMax());neSync();
+});
 neIn.addEventListener('keydown',e=>{
   if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();neDone(e.code==='Enter');}
   else if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();neCycle(e.code==='ArrowUp'?1:-1);}
