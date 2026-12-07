@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07u</p>
+        <p class="version">v2026-12-07v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -259,7 +259,7 @@ const TXT={
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
-  edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE','SCHEITEL','FLAMME'],
+  edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE','SCHEITEL'],
   edHairC:'Haarfarbe',edHairSup:'Super-Haare',edHairSups:['GOLD','BLEIBEN'],edAcc:'Kleidung',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Farbe',
   edExtra:'Extra',edExtras:['NICHTS','SCHWERT','SCHWANZ','STACHEL','HÖRNER','ANTENNE','HÖRNER+SCHWANZ'],edSup:'Super-Farbe',edSups:['GOLD','GRÜN','BLAU','ROT','PINK','SILBER'],
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
@@ -294,7 +294,7 @@ const TXT={
 // Extras: sword (Schwert auf dem Rücken), tail ('tail' / 'sting' mit Stachel), horns, antenna, belly (runder Bauch)
 const CHARS=[
   {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
-  {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:10,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
+  {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:8,hairColor:'#1a0f2e',beam:['#ff8a10','#ffa82a','#fff6d8']},
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
@@ -318,7 +318,7 @@ const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'}];
 // Felder: Anzahl Werte und Standard (b Körper, g Gürtel, f Form, e Augen, k Haltung, h Frisur 0 = keine, hc Haarfarbe, hf Super-Haare bleiben,
 // a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), w Siegerpose 0–2)
-const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:7,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3};
+const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:11,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:7,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3};
 const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,bm:0,w:0};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
@@ -1672,7 +1672,7 @@ function rndName(){const s=TXT.edSyl,e=TXT.edEnd;let n=s[rndInt(s.length)]+s[rnd
 function randomCustom() {
   const d={n:rndName()};for(const k in ED_N)d[k]=rndInt(ED_N[k]);
   if(d.g===d.b)d.g=(d.b+6)%PAL.length;if(d.ac===d.b)d.ac=(d.b+9)%PAL.length;
-  d.e=Math.random()<.55?0:1+rndInt(2);d.hf=Math.random()<.25?1:0;d.h=Math.random()<.1?0:1+rndInt(11);d.f=Math.random()<.5?0:rndInt(4);d.x=Math.random()<.4?0:rndInt(7);
+  d.e=Math.random()<.55?0:1+rndInt(2);d.hf=Math.random()<.25?1:0;d.h=Math.random()<.1?0:1+rndInt(10);d.f=Math.random()<.5?0:rndInt(4);d.x=Math.random()<.4?0:rndInt(7);
   return d;
 }
 // Entwurf des aktuellen Platzes laden (leer -> zufälliger Vorschlag, noch nicht gespeichert)
@@ -3698,10 +3698,7 @@ const HAIR=[
    [5,-7, 10,-2, 15,2.5, 11,-10.5, 8.5,-12, 8,-17, 7.5,-32, 1.5,-16, -1.5,-32, -6,-15, -10.5,-30, -9,-12, -17,-23, -11,-6, -21,-11, -11,0, -18,6, -8,3]],
   // 9 glatt mit Scheitel, Pony vorn bis über die Augen, hinten bis in den Nacken (RAZOR seit v2026-12-07t, Wunsch: wie Trunks; Super = stachelig wie Frisur 3)
   [[3,-7.5, 6,-4, 8.5,1, 10,-3, 10.5,-7, 9,-10.5, 6,-13, 2,-14.5, -3,-14.5, -7.5,-13, -11,-10, -13,-6, -13.5,-1, -13,4, -11.5,8.5, -9.5,6, -8.5,2],
-   [7,-3, 10,-15, 3,-13, 1,-26, -4,-14, -9,-24, -9,-11, -16,-17, -11,-4, -15,3, -8,2]],
-  // 10 Flamme mit spitzem Haaransatz (VOLT seit v2026-12-07u, Wunsch: Vegeta-Haare besser): vorn fast senkrecht, schmale hohe Stacheln, Mitte am höchsten
-  [[6.5,-4.5, 5,-8, 8,-12, 9,-20, 5,-17, 5,-29, 1,-19, -2,-32, -4,-19, -8,-29, -8,-15, -13,-24, -11,-9, -15,-13, -11,-3, -9,1],
-   [6.5,-4.5, 5,-8, 8.5,-13, 10,-23, 5.5,-19, 6,-35, 1,-21, -2,-39, -4.5,-21, -9.5,-35, -8.5,-16, -15,-28, -11.5,-10, -17,-16, -11,-3, -9,1]]
+   [7,-3, 10,-15, 3,-13, 1,-26, -4,-14, -9,-24, -9,-11, -16,-17, -11,-4, -15,3, -8,2]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
 function drawAura(level,color,core,seed) {
