@@ -123,7 +123,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 .ne-box i{font-style:normal;font-size:12px;line-height:16px;height:16px;width:30px;color:var(--cyan);visibility:hidden}.ne-box.on i{visibility:visible}
 .ne-in{position:absolute;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
 .ne-card .sel-btns .set-back{min-width:90px}.ne-card .sel-btns .ne-kb{min-width:44px}
-.sel-char{flex:1;min-width:0}.sel-ctrl{min-width:84px;flex-shrink:0;color:#c7d3ea}
+.sel-char{flex:1;min-width:0;white-space:nowrap;overflow:hidden;padding-left:4px;padding-right:4px}.sel-char.long{font-size:10.5px}.sel-char,.sel-ctrl{line-height:16px}.sel-ctrl{min-width:84px;flex-shrink:0;color:#c7d3ea}
 .sel-btns{display:flex;justify-content:center;gap:8px;margin-top:7px}.sel-btns .set-back{width:auto;min-width:120px;margin:0}
 .sel-btns .set-back.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}.sel-btns .set-back.pad-focus{outline:2px solid var(--cyan);outline-offset:2px}
 .editor{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#050914d4}.editor[hidden]{display:none}
@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07c</p>
+        <p class="version">v2026-12-07d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -321,8 +321,9 @@ const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{ante
 const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:9,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:7,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3};
 const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,bm:0,w:0};
 const customs=new Array(CUSTOM_MAX).fill(null);
-const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,8);
-const nameNew=s=>String(s).toUpperCase().replace(/[^A-ZÄÖÜ\- ]/g,'').slice(0,8);  // neue Eingaben: ohne Zahlen (alte Namen mit Zahl bleiben)
+const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
+const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,NAME_MAX);
+const nameNew=s=>String(s).toUpperCase().replace(/[^A-ZÄÖÜ\- ]/g,'').slice(0,NAME_MAX);  // neue Eingaben: ohne Zahlen (alte Namen mit Zahl bleiben)
 function cleanCustom(d,i) {
   if(!d||typeof d!=='object')return null;
   const o={n:typeof d.n==='string'?cleanName(d.n).trim():''};
@@ -1595,7 +1596,7 @@ function renderSelect() {
     const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;
     if(!show)continue;
     const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s];
-    sl.charBtn.textContent='◀ '+(c>=BUILTIN_N?'★':'')+TXT.charNames[c]+' ▶';sl.charBtn.style.color=CHARS[c].color;
+    sl.charBtn.textContent='◀ '+(c>=BUILTIN_N?'★':'')+TXT.charNames[c]+' ▶';sl.charBtn.classList.toggle('long',TXT.charNames[c].length+(c>=BUILTIN_N?1:0)>=8);sl.charBtn.style.color=CHARS[c].color;
     sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:TXT.ctrlNames[k];
     drawPortrait(sl.pic,c);
   }
@@ -1658,7 +1659,7 @@ function edValBtn(row){const b=document.createElement('button');b.type='button';
 const edCol0=document.getElementById('edCol0');
 const edSlotRow=edRowEl(edCol0),edSlotBtn=edValBtn(edSlotRow);
 const edNameRow=edRowEl(edCol0),edNameIn=document.createElement('input'),edDice=document.createElement('button');
-edNameIn.className='ed-name';edNameIn.maxLength=8;edNameIn.autocomplete='off';edNameIn.spellcheck=false;edNameIn.placeholder=TXT.edNamePh;edNameIn.setAttribute('aria-label',TXT.edNamePh);
+edNameIn.className='ed-name';edNameIn.maxLength=NAME_MAX;edNameIn.autocomplete='off';edNameIn.spellcheck=false;edNameIn.placeholder=TXT.edNamePh;edNameIn.setAttribute('aria-label',TXT.edNamePh);
 edDice.type='button';edDice.className='ed-dice';edDice.textContent='🎲';edDice.setAttribute('aria-label',TXT.edRndName);
 edNameRow.append(edNameIn,edDice);
 const edViewRow=edRowEl(edCol0),edViewBtn=edValBtn(edViewRow);
@@ -1747,7 +1748,7 @@ edNameIn.addEventListener('blur',()=>{if(customs[edSlot])edDraft.n=customs[edSlo
 edDice.addEventListener('click',e=>{e.stopPropagation();edFocusCell(edGrid[0][1]);edDraft.n=rndName();edCommit();renderEditor();});
 // ---- Namenseingabe (Auswahl: △ / Taste N / Bild antippen; Editor: Controller ✕ auf „Name“): 8 Felder wie am Automaten.
 // ↑/↓ Buchstabe (gehalten schneller), ←/→ Stelle, ✕/Enter OK, □/Entf löschen, ○/Esc zurück; Tippen über unsichtbares Eingabefeld (⌨). Leer = Originalname.
-const NE_RING=' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ-',NE_LEN=8;
+const NE_RING=' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ-',NE_LEN=NAME_MAX;
 const neLayer=document.getElementById('nameEd'),neBoxes=document.getElementById('neBoxes'),neIn=document.getElementById('neIn');
 let nameEdOpen=false,neVal='',nePos=0,neDef='',neCb=null,neRepT=0;
 const neBox=[];
