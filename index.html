@@ -111,6 +111,18 @@ html.touch-ui .touch:not([hidden]){display:block}
 .sel-slot{display:flex;align-items:center;gap:6px;margin:2px 0;padding:1px 5px;border-radius:5px}.sel-slot[hidden]{display:none}
 .sel-slot .set-val.pad-focus,.sel-size.pad-focus{outline:2px solid var(--cyan);outline-offset:1px}
 .sel-pic{width:34px;height:44px;flex-shrink:0;cursor:pointer}
+.sel-slot{position:relative}.sel-ren{position:absolute;left:31px;top:0;font-size:9px;font-style:normal;color:var(--muted);opacity:.75;pointer-events:none}
+/* Namenseingabe: 8 Felder, aktives mit ▲/▼ */
+.name-ed{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#050914e0}.name-ed[hidden]{display:none}
+.ne-card{padding:10px 18px 12px;border:1px solid #46536e;border-radius:8px;background:#0c1323f8;text-align:center}
+.ne-card h2{margin:0 0 4px;font-size:16px;letter-spacing:.08em}
+.ne-boxes{display:flex;justify-content:center;gap:5px}
+.ne-box{display:flex;flex-direction:column;align-items:center;width:30px;cursor:pointer}
+.ne-box b{display:flex;align-items:center;justify-content:center;width:30px;height:36px;border:1px solid #46536e;border-radius:5px;background:#151e30;color:var(--white);font-size:20px;font-weight:900}
+.ne-box.ghost b{color:#5c6a86}.ne-box.on b{border-color:var(--cyan);outline:2px solid var(--cyan);outline-offset:0}
+.ne-box i{font-style:normal;font-size:12px;line-height:16px;height:16px;width:30px;color:var(--cyan);visibility:hidden}.ne-box.on i{visibility:visible}
+.ne-in{position:absolute;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
+.ne-card .sel-btns .set-back{min-width:90px}.ne-card .sel-btns .ne-kb{min-width:44px}
 .sel-char{flex:1;min-width:0}.sel-ctrl{min-width:84px;flex-shrink:0;color:#c7d3ea}
 .sel-btns{display:flex;justify-content:center;gap:8px;margin-top:7px}.sel-btns .set-back{width:auto;min-width:120px;margin:0}
 .sel-btns .set-back.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}.sel-btns .set-back.pad-focus{outline:2px solid var(--cyan);outline-offset:2px}
@@ -142,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07</p>
+        <p class="version">v2026-12-07b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -174,6 +186,10 @@ html.touch-ui .touch:not([hidden]){display:block}
     <div class="editor" id="editor" hidden><div class="ed-card"><h2 data-t="edTitle"></h2>
       <div class="ed-main"><div class="ed-col ed-left" id="edCol0"><canvas class="ed-pic" id="edPic" width="264" height="330"></canvas></div><div class="ed-col" id="edCol1"></div><div class="ed-col" id="edCol2"></div></div>
       <div class="sel-btns ed-btns"><button type="button" class="set-back secondary" id="edRandom" data-t="edRandom"></button><button type="button" class="set-back secondary" id="edDelete" data-t="edDelete"></button><button type="button" class="set-back" id="edDone" data-t="edDone"></button></div>
+    </div></div>
+    <div class="name-ed" id="nameEd" hidden><div class="ne-card"><h2 data-t="neTitle"></h2><div class="ne-boxes" id="neBoxes"></div>
+      <input class="ne-in" id="neIn" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Name">
+      <div class="sel-btns"><button type="button" class="set-back secondary ne-kb" id="neKb" data-t="neKb"></button><button type="button" class="set-back" id="neOk" data-t="neOk"></button><button type="button" class="set-back secondary" id="neBack" data-t="back"></button></div>
     </div></div>
     <button class="mute-btn" id="fsBtn" type="button">⛶</button>
     <button class="mute-btn" id="muteBtn" type="button">🔊</button>
@@ -241,7 +257,7 @@ const TXT={
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
   beamNames:['FLAMMENWELLE','DONNERKANONE','WIRBELSTRAHL','KLINGENSTRAHL','BOHRSTRAHL','NADELLASER','KEGELSTOSS','WABBELWELLE','RIESEN-KI-KUGEL','STERNENSTRAHL'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
-  menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',
+  menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
   edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH'],
   edHairC:'Haarfarbe',edHairSup:'Super-Haare',edHairSups:['GOLD','BLEIBEN'],edAcc:'Kleidung',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Farbe',
@@ -295,6 +311,7 @@ for(const L of CHARS){L.mid=mixHex(L.color,L.dark,.55);L.bootDark=mixHex(L.belt,
 // Gespeichert unter CUSTOM_KEY als Liste kurzer Zahlen-Felder (Indizes in Paletten/Listen), robust gelesen über cleanCustom.
 // In gespeicherten Teams steht ein eigener Kämpfer als CUSTOM_ID + Platz (toStable/fromStable), damit neue eingebaute Figuren hinten dazukommen können.
 const BUILTIN_N=CHARS.length,CUSTOM_MAX=6,CUSTOM_ID=100,CUSTOM_KEY='stickballz.custom.v1';
+const CHAR_DEF=TXT.charNames.slice(0,BUILTIN_N);  // Originalnamen; eigene Namen in settings.names (leer = Original)
 const PAL=['#ff3f55','#ff8a2a','#ffd34d','#c2ea5a','#2fbf6a','#22c9b5','#4fd8ff','#36a9ff','#6a7bff','#a46bff','#e05cff','#ff7fc8','#f2f0e6','#b8c4d6','#5c6178','#2b3a4e','#a0683a','#6b4226'];  // Braun hell/dunkel (v2026-12-05l, nur hinten anhängen: Index steht in gespeicherten Kämpfern)
 const HAIR_PAL=['#14161f','#2a0c14','#0c1a33','#3a1208','#7a4a24','#f2f0e6','#ffd34d','#ff8a2a','#ff3f55','#36a9ff','#2fbf6a','#b04cff','#ff7fc8'];
 const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0ff','#e0f6ff','#2a78c0','#4aa6e6','#2a6aa0'],['#ff6a5a','#ffe0d8','#b02a2a','#e04a40','#a02a24'],['#ff8ad8','#ffe6f6','#b03a8a','#e060b8','#9a3478'],['#e8eef8','#ffffff','#8a96aa','#c0cad8','#7c8698']];
@@ -305,6 +322,7 @@ const ED_N={b:PAL.length,g:PAL.length,f:4,e:3,k:2,h:9,hc:HAIR_PAL.length,hf:2,a:
 const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,bm:0,w:0};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,8);
+const nameNew=s=>String(s).toUpperCase().replace(/[^A-ZÄÖÜ\- ]/g,'').slice(0,8);  // neue Eingaben: ohne Zahlen (alte Namen mit Zahl bleiben)
 function cleanCustom(d,i) {
   if(!d||typeof d!=='object')return null;
   const o={n:typeof d.n==='string'?cleanName(d.n).trim():''};
@@ -372,7 +390,7 @@ const koFx={on:false,ph:0,t:0,w:0,cam:0};
 let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_LEVELS=TXT.gfxLevels,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
-const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
+const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,names:[],teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
 // Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
 function defaultTeams(m){return {size:1,p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
@@ -429,8 +447,11 @@ try {
     else if(d.lastMode==='local')settings.lastMode='bot';  // alter Modus 2–4 Spieler (Freiflug -> Vorgabe train)
     if(d.train&&typeof d.train==='object'){const t=d.train;if(Number.isInteger(t.bot)&&t.bot>=0&&t.bot<=2)settings.train.bot=t.bot;if(typeof t.hp==='boolean')settings.train.hp=t.hp;if(typeof t.ki==='boolean')settings.train.ki=t.ki;}
     if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot','train'])settings.teams[m]=readTeams(d.teams[m],m);
+    if(Array.isArray(d.names))settings.names=d.names.slice(0,BUILTIN_N).map(v=>typeof v==='string'?cleanName(v).trim():'');
   }
 }catch(e){}
+function applyNames(){for(let i=0;i<BUILTIN_N;i++)TXT.charNames[i]=settings.names[i]||CHAR_DEF[i];}
+applyNames();
 // Team-Figuren stabil speichern (eigene Kämpfer als CUSTOM_ID + Platz)
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings,(k,v)=>k==='p'&&Array.isArray(v)?v.map(a=>Array.isArray(a)?a.map(toStable):a):v));}catch(e){}}
 // Grafik: 0 niedrig · 1 mittel · 2 hoch; Auto startet hoch und stuft bei Ruckeln herunter
@@ -623,7 +644,9 @@ function updateCornerUI() {
   let txt='';
   if(padKind&&inMenu&&!helpOpen) {
     const s=k=>padBadge(padKind,k);
-    txt=selectOpen||editorOpen?s('a')+' '+TXT.change+' · '+s('b')+' '+TXT.hintBack:settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
+    txt=nameEdOpen?s('a')+' '+TXT.ok+' · '+s('x')+' '+TXT.neDel+' · '+s('b')+' '+TXT.hintBack:
+      selectOpen&&selCell().k==='char'?s('a')+' '+TXT.change+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack:
+      selectOpen||editorOpen?s('a')+' '+TXT.change+' · '+s('b')+' '+TXT.hintBack:settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
   }
   const key=(inMenu?'1':'0')+(creditsOpen?'c':'')+txt;
   if(key===cornerKey)return;
@@ -1548,13 +1571,13 @@ for(let t=0;t<2;t++) {
   const col=document.getElementById('selT'+t);
   for(let s=0;s<4;s++) {
     const el=document.createElement('div');el.className='sel-slot';
-    el.innerHTML='<canvas class="sel-pic" width="68" height="88"></canvas><button type="button" class="set-val sel-char"></button><button type="button" class="set-val sel-ctrl"></button>';
+    el.innerHTML='<canvas class="sel-pic" width="68" height="88"></canvas><i class="sel-ren">✎</i><button type="button" class="set-val sel-char"></button><button type="button" class="set-val sel-ctrl"></button>';
     col.appendChild(el);
     const slot={t,s,el,pic:el.querySelector('canvas'),charBtn:el.querySelector('.sel-char'),ctrlBtn:el.querySelector('.sel-ctrl')};
     slot.cells=[{k:'char',el:slot.charBtn,sl:slot},{k:'ctrl',el:slot.ctrlBtn,sl:slot}];
     selSlots.push(slot);
     slot.charBtn.addEventListener('click',e=>{focusSelCell(slot.cells[0]);changeChar(slot,clickDir(e));});
-    slot.pic.addEventListener('click',()=>{focusSelCell(slot.cells[0]);changeChar(slot,1);});
+    slot.pic.addEventListener('click',()=>{focusSelCell(slot.cells[0]);renderSelect();renameChar(selCfg().p[slot.t][slot.s],false);});  // Bild antippen = Namen ändern
     slot.ctrlBtn.addEventListener('click',()=>{focusSelCell(slot.cells[1]);cycleCtrl(slot);});
   }
 }
@@ -1707,7 +1730,7 @@ function edButton(k) {
 function edChange(d,key) {
   const cell=edGrid[edCol][edRow];
   if(cell.k==='slot'){edSlot=(edSlot+d+CUSTOM_MAX)%CUSTOM_MAX;loadDraft();}
-  else if(cell.k==='name'){if(key){edNameIn.focus();return;}edDraft.n=rndName();edCommit();}
+  else if(cell.k==='name'){if(key){edNameIn.focus();return;}openNameEd(edDraft.n,TXT.edDefName+' '+(edSlot+1),n=>{edDraft.n=n;edCommit();if(editorOpen)renderEditor();},true);return;}
   else if(cell.k==='view')edSuper=!edSuper;
   else if(cell.list){const n=ED_N[cell.k];edDraft[cell.k]=(edDraft[cell.k]+d+n)%n;edCommit();}
   else if(d>0){edButton(cell.k);if(!editorOpen)return;}
@@ -1719,9 +1742,62 @@ for(const col of edGrid)for(const cell of col) {
   cell.el.addEventListener('pointerdown',()=>{if(cell.k!=='name'&&document.activeElement===edNameIn)edNameIn.blur();});
 }
 edNameIn.addEventListener('focus',()=>{edCol=0;edRow=1;renderEditor();});
-edNameIn.addEventListener('input',()=>{const v=cleanName(edNameIn.value);if(v!==edNameIn.value)edNameIn.value=v;edDraft.n=v.trim();edCommit();edSlotBtn.textContent='◀ '+fmt(TXT.edSlot,{n:edSlot+1})+' ▶';});
+edNameIn.addEventListener('input',()=>{const v=nameNew(edNameIn.value).replace(/^ +/,'');if(v!==edNameIn.value)edNameIn.value=v;edDraft.n=v.trim();edCommit();edSlotBtn.textContent='◀ '+fmt(TXT.edSlot,{n:edSlot+1})+' ▶';});
 edNameIn.addEventListener('blur',()=>{if(customs[edSlot])edDraft.n=customs[edSlot].n;if(editorOpen)renderEditor();});
 edDice.addEventListener('click',e=>{e.stopPropagation();edFocusCell(edGrid[0][1]);edDraft.n=rndName();edCommit();renderEditor();});
+// ---- Namenseingabe (Auswahl: △ / Taste N / Bild antippen; Editor: Controller ✕ auf „Name“): 8 Felder wie am Automaten.
+// ↑/↓ Buchstabe (gehalten schneller), ←/→ Stelle, ✕/Enter OK, □/Entf löschen, ○/Esc zurück; Tippen über unsichtbares Eingabefeld (⌨). Leer = Originalname.
+const NE_RING=' ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ-',NE_LEN=8;
+const neLayer=document.getElementById('nameEd'),neBoxes=document.getElementById('neBoxes'),neIn=document.getElementById('neIn');
+let nameEdOpen=false,neVal='',nePos=0,neDef='',neCb=null,neRepT=0;
+const neBox=[];
+const neMax=()=>Math.min(neVal.length,NE_LEN-1);
+for(let i=0;i<NE_LEN;i++) {
+  const b=document.createElement('div');b.className='ne-box';b.innerHTML='<i class="ne-up">▲</i><b></b><i class="ne-dn">▼</i>';neBoxes.appendChild(b);neBox.push(b);
+  b.querySelector('.ne-up').addEventListener('click',e=>{e.stopPropagation();nePos=Math.min(i,neMax());neCycle(1);});
+  b.querySelector('.ne-dn').addEventListener('click',e=>{e.stopPropagation();nePos=Math.min(i,neMax());neCycle(-1);});
+  b.querySelector('b').addEventListener('click',()=>{nePos=Math.min(i,neMax());neSync();});
+}
+function neSync() {
+  if(neIn.value!==neVal)neIn.value=neVal;
+  if(document.activeElement===neIn)try{neIn.setSelectionRange(nePos,nePos);}catch(e){}
+  const ghost=!neVal.trim();
+  for(let i=0;i<NE_LEN;i++){const b=neBox[i];b.classList.toggle('on',i===nePos);b.classList.toggle('ghost',ghost);b.querySelector('b').textContent=(ghost?neDef[i]:neVal[i])||'';}
+}
+function neCycle(d){const a=neVal.padEnd(nePos+1,' ').split(''),i=NE_RING.indexOf(a[nePos]);a[nePos]=NE_RING[(Math.max(i,0)+d+NE_RING.length)%NE_RING.length];neVal=a.join('');nePos=Math.min(nePos,NE_LEN-1);neSync();}
+function neMove(d){nePos=clamp(nePos+d,0,neMax());neSync();}
+function neDel() {
+  if(nePos<neVal.length)neVal=neVal.slice(0,nePos)+neVal.slice(nePos+1);
+  else if(nePos>0)neVal=neVal.slice(0,nePos-1);
+  nePos=clamp(nePos,0,neMax());neSync();
+}
+function neFocusIn(){neIn.focus();neSync();}
+function openNameEd(cur,def,cb,viaPad) {
+  nameEdOpen=true;neVal=nameNew(cur).trimEnd();neDef=def;neCb=cb;nePos=neMax();neLayer.hidden=false;neIn.value=neVal;
+  if(!viaPad&&!touchUI)neFocusIn();else neSync();
+}
+function neDone(ok) {
+  if(!nameEdOpen)return;
+  nameEdOpen=false;neLayer.hidden=true;if(document.activeElement===neIn)neIn.blur();
+  const cb=neCb;neCb=null;if(ok&&cb)cb(neVal.replace(/ +/g,' ').trim());
+}
+neIn.addEventListener('input',()=>{neVal=nameNew(neIn.value);nePos=clamp(neIn.selectionStart|0,0,neMax());neSync();});
+neIn.addEventListener('keydown',e=>{
+  if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();neDone(e.code==='Enter');}
+  else if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();neCycle(e.code==='ArrowUp'?1:-1);}
+  else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();neMove(e.code==='ArrowRight'?1:-1);}
+  e.stopPropagation();
+});
+document.getElementById('neKb').addEventListener('click',neFocusIn);
+document.getElementById('neOk').addEventListener('click',()=>neDone(true));
+document.getElementById('neBack').addEventListener('click',()=>neDone(false));
+// Namen speichern: eingebaute Kämpfer in settings.names (Original = leer), eigene im Kämpfer selbst
+function setCharName(c,n) {
+  if(c<BUILTIN_N){settings.names[c]=n===CHAR_DEF[c]?'':n;applyNames();saveSettings();}
+  else{const i=c-BUILTIN_N;if(customs[i]){setCustom(i,cleanCustom(Object.assign({},customs[i],{n}),i));saveCustoms();}}
+}
+function renameChar(c,viaPad){if(!charOk(c))return;openNameEd(TXT.charNames[c],c<BUILTIN_N?CHAR_DEF[c]:TXT.edDefName+' '+(c-BUILTIN_N+1),n=>{setCharName(c,n);if(selectOpen)renderSelect();},viaPad);}
+function selRename(viaPad){const cell=selCell();if(cell.k==='char')renameChar(selCfg().p[cell.sl.t][cell.sl.s],viaPad);}
 function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
 // Pause als Raster: Zeile 1 WEITER/EINSTELLUNGEN/MENÜ, Zeile 2 (nur Training) Gegner/Leben/Ki/Neustart; ←/→ in der Zeile, ↑/↓ zum nächstgelegenen Knopf der anderen Zeile
 function pauseRows(){  // Zeilen nach Lage auf dem Bildschirm (gleiche Oberkante), je Zeile von links nach rechts
@@ -1749,6 +1825,14 @@ function handlePadUI() {
       if(padPressed(st,0)||padPressed(st,1)||padPressed(st,9)){closeHelp();return;}
       continue;
     }
+    if(nameEdOpen) {
+      if(dirY){const now=performance.now();if(navY){neCycle(-dirY);neRepT=now+380;}else if(now>=neRepT){neCycle(-dirY);neRepT=now+75;}}
+      else if(nav)neMove(nav);
+      else if(padPressed(st,0)||padPressed(st,9)){neDone(true);return;}
+      else if(padPressed(st,1)){neDone(false);return;}
+      else if(padPressed(st,2))neDel();
+      continue;
+    }
     if(editorOpen) {
       // Editor: Steuerkreuz bewegt, ✕ nächster Wert, □/L1 voriger, R1 nächster, ○/Options fertig (alles ist schon gespeichert)
       if(document.activeElement===edNameIn)continue;
@@ -1771,6 +1855,7 @@ function handlePadUI() {
       else if(nav)selLeftRight(nav);
       else if(padPressed(st,0)){selActivate();return;}
       else if(padPressed(st,2))selCharStep(-1);
+      else if(padPressed(st,3)){selRename(true);return;}
       else if(padPressed(st,4))selCharStep(-1);
       else if(padPressed(st,5))selCharStep(1);
       else if(padPressed(st,1)){closeSelect();return;}
@@ -4461,6 +4546,17 @@ function frame(now) {
   render(accumulator/DT);requestAnimationFrame(frame);
 }
 window.addEventListener('keydown',e=>{
+  if(nameEdOpen) {
+    // Namensfeld ohne Fokus (Touch/Controller geöffnet): Tasten wie im Feld, Buchstabe öffnet das Feld
+    if(e.target===neIn)return;
+    if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.altKey&&!e.metaKey){neFocusIn();return;}
+    e.preventDefault();
+    if(e.code==='Enter'||e.code==='Escape')neDone(e.code==='Enter');
+    else if(e.code==='ArrowUp'||e.code==='ArrowDown')neCycle(e.code==='ArrowUp'?1:-1);
+    else if(e.code==='ArrowLeft'||e.code==='ArrowRight')neMove(e.code==='ArrowRight'?1:-1);
+    else if(e.code==='Backspace'||e.code==='Delete')neDel();
+    return;
+  }
   if(editorOpen) {
     // Editor per Tastatur: im Namensfeld tippen (Enter/Esc schließt das Feld), sonst Pfeile bewegen, Enter ändert, Esc zurück, M stumm
     if(e.target===edNameIn){if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();edNameIn.blur();}return;}
@@ -4492,6 +4588,7 @@ window.addEventListener('keydown',e=>{
     if(e.code==='ArrowUp')moveSelFocus(-1);else if(e.code==='ArrowDown')moveSelFocus(1);
     else if(e.code==='ArrowLeft'||e.code==='ArrowRight')selLeftRight(e.code==='ArrowRight'?1:-1);
     else if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))selActivate();
+    else if(!e.repeat&&e.code==='KeyN')selRename(false);
     else if(!e.repeat&&e.code==='Escape')closeSelect();
     return;
   }
@@ -4562,7 +4659,8 @@ window.addEventListener('keydown',onUserInput,true);
 // Zurück: Spiel -> Pause, Pause bleibt, Ergebnis -> Menü, Hauptmenü -> nichts
 window.addEventListener('popstate',()=>{
   try{history.pushState({sbz:1},'');}catch(e){}
-  if(helpOpen)closeHelp();
+  if(nameEdOpen)neDone(false);
+  else if(helpOpen)closeHelp();
   else if(settingsOpen)closeSettings();
   else if(selectOpen)closeSelect();
   else if(editorOpen)closeEditor();
