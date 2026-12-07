@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07ze</p>
+        <p class="version">v2026-12-07zf</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2194,7 +2194,8 @@ const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_IMM=
 const BEAM_BREAK=.85;
 const DAZE_T=2.2,DAZE_MIN=1,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
-function shotAim(f,input){let aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09){aimX=f.face;aimY=0;}const l=Math.hypot(aimX,aimY)||1;return [aimX/l,aimY/l];}
+// Schussrichtung (Einzelschuss, Salve): nur nach vorn wie Kamehameha/TORAK-Kugel (±1,2 rad relativ zur Blickrichtung, nach hinten zielen = steil), ohne Zielrichtung geradeaus
+function shotAim(f,input){const aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09)return [f.face,0];const a=clamp(Math.atan2(aimY,Math.max(.25,aimX*f.face)),-1.2,1.2);return [Math.cos(a)*f.face,Math.sin(a)];}
 function spawnShot(f,index,input) {
   if(f.ki<SHOT_KI)return;
   f.ki-=SHOT_KI;f.fire=.24;f.shotAnim=.26;f.volHand=0;
