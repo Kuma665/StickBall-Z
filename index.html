@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zb</p>
+        <p class="version">v2026-12-07zc</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -723,15 +723,18 @@ const skyGlow=skyCtx.createRadialGradient(W*.72,H*.24,3,W*.72,H*.24,390);
 skyGlow.addColorStop(0,'rgba(39,87,136,.24)');skyGlow.addColorStop(1,'rgba(8,13,27,0)');
 skyCtx.fillStyle=skyGlow;skyCtx.fillRect(0,0,W,H);
 // ---- Arenen: Himmel, Hintergrund, Boden und zerstörbare Deko-Objekte (Index = settings.arena, -1 = Zufall) ----
+// Licht und Schatten passend zu den Figuren (ARENA_SHADE): lit = Lichtfarbe (Licht vom Himmelsschein oben rechts), dk = Umriss/Schatten, sun = Sonnenscheibe, rim = Stärke der Lichtkante am Hintergrund (Vorgabe .5)
+let ARENA_SHADE=true;
 // sky = Verlauf oben/Mitte/unten, glow = Lichtschein, stars = Sternen-Deckkraft, far/farStyle = Silhouette (0 Hügel, 1 Tafelberge, 2 Skyline, 3 Eisgipfel, 4 Vulkane),
 // ground = Boden-Verlauf, line = Bodenlinie, grid = Schichtlinien, rock = Brocken, prop = Objektart (0 keine, 1 Felssäule, 2 Hochhaus, 3 Eisspitze, 4 Lavasäule), pc = Objektfarben
 const ARENAS=[
-  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8']},
-  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c']},
-  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a']},
-  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff']},
-  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a']}
+  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8'],lit:'#8fe8ff',dk:'#060b16',rim:.22},
+  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c'],lit:'#ffe6b8',dk:'#4a2414',sun:1},
+  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a'],lit:'#ffb27a',dk:'#0c0a16'},
+  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',dk:'#2a5878'},
+  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303'}
 ];
+for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
 let arena=ARENAS[0],arenaIdx=0;
 const propGone=new Map();  // zerstörte Objekte: Platz-Nummer -> true (bis zum nächsten Kampf)
 function applyArena(i) {
@@ -740,7 +743,10 @@ function applyArena(i) {
   skyCtx.fillStyle=g;skyCtx.fillRect(0,0,skyCanvas.width,H);
   const gl=skyCtx.createRadialGradient(skyCanvas.width*.72,H*.24,3,skyCanvas.width*.72,H*.24,390);gl.addColorStop(0,A.glow);gl.addColorStop(1,'rgba(0,0,0,0)');
   skyCtx.fillStyle=gl;skyCtx.fillRect(0,0,skyCanvas.width,H);
-  rockGradient=null;
+  if(ARENA_SHADE&&A.sun){const sx=skyCanvas.width*.72,sy=H*.24,s=skyCtx.createRadialGradient(sx,sy,0,sx,sy,34);  // Sonnenscheibe mit weichem Rand
+    s.addColorStop(0,'#fffdf2');s.addColorStop(.62,'#fff4d0');s.addColorStop(.75,'rgba(255,236,190,.35)');s.addColorStop(1,'rgba(255,236,190,0)');
+    skyCtx.fillStyle=s;skyCtx.fillRect(sx-40,sy-40,80,80);}
+  rockGradient=null;farHaze=null;
 }
 // Hintergrund-Silhouette je Arena (Höhe in Bildschirm-Pixeln aus Welt-x)
 const tri=v=>{const f=v-Math.floor(v);return 1-Math.abs(f*2-1);};
@@ -759,6 +765,16 @@ function drawSkyline(oy) {
   ctx.fillStyle=arena.far;ctx.beginPath();
   for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130,x=k*46-off;ctx.rect(x,oy+330-h,40,h+300);}
   ctx.fill();
+  if(ARENA_SHADE) {
+    // Dunst nach unten (auf die Häuser beschnitten), Schattenseite links, Lichtkante rechts + oben
+    ctx.save();ctx.clip();
+    if(fxLevel>0){if(!farHaze){farHaze=ctx.createLinearGradient(0,H*.3,0,H*.75);farHaze.addColorStop(0,'rgba(0,0,0,0)');farHaze.addColorStop(1,arena.sky[2]);}
+    ctx.globalAlpha=.4;ctx.fillStyle=farHaze;ctx.fillRect(0,0,W,H);}
+    ctx.beginPath();for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130,x=k*46-off;ctx.rect(x,oy+330-h,9,h+300);}
+    ctx.globalAlpha=.3;ctx.fillStyle=arena.dk;ctx.fill();
+    ctx.beginPath();for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130,x=k*46-off;ctx.rect(x+37,oy+330-h,3,h+300);ctx.rect(x,oy+330-h,40,2.5);}
+    ctx.globalAlpha=.8;ctx.fillStyle=arena._fl0;ctx.fill();ctx.globalAlpha=1;ctx.restore();
+  }
   ctx.fillStyle='#ffcf7a';ctx.globalAlpha=.35;ctx.beginPath();
   for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130,x=k*46-off;for(let r=0;r<6;r++)for(let c=0;c<3;c++)if(crackRnd(k*31+r,c)>.72)ctx.rect(x+5+c*12,oy+342-h+r*16,5,7);}
   ctx.fill();ctx.globalAlpha=1;
@@ -829,6 +845,20 @@ function cratersBreakProps(x,w) {
   if(!arena.prop)return;
   for(let k=Math.floor((x-w)/PROP_SP);k<=Math.ceil((x+w)/PROP_SP);k++){if(propGone.has(k))continue;const P=propAt(k);if(P&&Math.abs(P.x-x)<w*.5+P.w*.5)breakProp(P,P.x-x);}
 }
+// Licht und Schatten für Deko-Objekte (ARENA_SHADE), aktueller Pfad = schon gefüllter Umriss: dunkler Umriss, Schattenstreifen links
+// (Breite sw), Lichtkante rechts + oben, beides auf den Umriss beschnitten. iceLight: Eis-Dreieck, linke Hälfte im Schatten, Lichtkante rechte Flanke
+function propLight(xl,xr,yb,yt,sw,ow) {
+  ctx.lineWidth=ow;ctx.strokeStyle=arena.dk;ctx.stroke();ctx.save();ctx.clip();
+  ctx.fillStyle=arena._ps;ctx.fillRect(xl-4,yt-30,sw+4,yb-yt+60);
+  ctx.beginPath();ctx.moveTo(xr,yb+20);ctx.lineTo(xr,yt);ctx.lineTo(xl,yt);ctx.strokeStyle=arena._pl;ctx.lineWidth=8;ctx.stroke();
+  ctx.restore();
+}
+function iceLight(x,w,tw,gy,top,dl) {
+  ctx.lineWidth=2.5;ctx.strokeStyle=arena.dk;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;ctx.save();ctx.clip();
+  ctx.fillStyle=arena._ps;ctx.globalAlpha=.75;ctx.fillRect(x-w,top-60,w,gy-top+80);ctx.globalAlpha=1;
+  ctx.beginPath();ctx.moveTo(x+w*.5,gy);ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x-tw*.5,top-dl);ctx.strokeStyle=arena._pl;ctx.lineWidth=7;ctx.stroke();
+  ctx.restore();
+}
 function drawProps(left,right) {
   if(!arena.prop)return;
   const t=arena.prop,pc=arena.pc,detail=renderZoom>.3;
@@ -844,7 +874,13 @@ function drawProps(left,right) {
       const tw=w*.62;ctx.moveTo(x-w*.5,gy);ctx.lineTo(x-tw*.5,gy-h);
       if(gone){for(let j=1;j<=4;j++)ctx.lineTo(x-tw*.5+tw*j/4,gy-h+(j&1?10:-4)*crackRnd(s,j));}else ctx.lineTo(x+tw*.5,gy-h);
       ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
-      ctx.beginPath();ctx.moveTo(x+w*.12,gy);ctx.lineTo(x+tw*.12,gy-h);ctx.lineTo(x+tw*.5,gy-h);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();
+      if(ARENA_SHADE) {
+        // wie die Figuren: dunkler Umriss, Schattenseite links, Lichtkante rechts/oben (auf die Säule beschnitten)
+        ctx.lineWidth=3;ctx.strokeStyle=arena.dk;ctx.stroke();ctx.save();ctx.clip();
+        ctx.beginPath();ctx.moveTo(x-w*.6,gy+20);ctx.lineTo(x-tw*.6,gy-h-20);ctx.lineTo(x-tw*.1,gy-h-20);ctx.lineTo(x-w*.12,gy+20);ctx.closePath();ctx.fillStyle=arena._ps;ctx.fill();
+        ctx.beginPath();ctx.moveTo(x+w*.5,gy);ctx.lineTo(x+tw*.5,gy-h);ctx.lineTo(x-tw*.5,gy-h);ctx.strokeStyle=arena._pl;ctx.lineWidth=9;ctx.stroke();
+        ctx.restore();
+      } else {ctx.beginPath();ctx.moveTo(x+w*.12,gy);ctx.lineTo(x+tw*.12,gy-h);ctx.lineTo(x+tw*.5,gy-h);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();}
       if(detail) {
         ctx.beginPath();
         if(t===1){for(let y=gy-18;y>gy-h+8;y-=26){const q=(gy-y)/h,hw=(w*.5)*(1-q)+(tw*.5)*q;ctx.moveTo(x-hw,y);ctx.lineTo(x+hw,y);}ctx.lineWidth=3;ctx.strokeStyle=pc[2];ctx.globalAlpha=.5;ctx.stroke();ctx.globalAlpha=1;}
@@ -855,7 +891,7 @@ function drawProps(left,right) {
       ctx.moveTo(x-w*.5,gy);ctx.lineTo(x-w*.5,gy-h);
       if(gone){for(let j=1;j<=5;j++)ctx.lineTo(x-w*.5+w*j/5,gy-h+(j&1?14:-6)*crackRnd(s,j));}else ctx.lineTo(x+w*.5,gy-h);
       ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
-      ctx.fillStyle=pc[1];ctx.fillRect(x+w*.3,gy-h,w*.2,h);
+      if(ARENA_SHADE)propLight(x-w*.5,x+w*.5,gy,gy-h,w*.2,3);else{ctx.fillStyle=pc[1];ctx.fillRect(x+w*.3,gy-h,w*.2,h);}
       if(!gone){ctx.fillStyle=pc[0];ctx.fillRect(x-2,gy-h-18,4,18);}
       if(detail) {
         ctx.beginPath();const cols=Math.floor((w-12)/16),rows=Math.floor((h-16)/22);
@@ -868,7 +904,8 @@ function drawProps(left,right) {
       if(gone){tw=w*(1-h/P.h);dl=propGone.get(k)*tw*.5*ICE_SLOPE;}
       ctx.moveTo(x-w*.5,gy);ctx.lineTo(x-tw*.5,top-dl);ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x+w*.5,gy);ctx.closePath();
       ctx.globalAlpha=.88;ctx.fillStyle=pc[0];ctx.fill();
-      ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,top);if(gone)ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;
+      if(ARENA_SHADE){ctx.globalAlpha=1;iceLight(x,w,tw,gy,top,dl);}
+      else{ctx.beginPath();ctx.moveTo(x,gy);ctx.lineTo(x,top);if(gone)ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x+w*.5,gy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;}
       if(detail){ctx.beginPath();ctx.moveTo(x-w*.22,gy-6);ctx.lineTo(x-tw*.3,top+6-dl*.6);ctx.lineWidth=2.5;ctx.strokeStyle=pc[2];ctx.stroke();}
     }
   }
@@ -947,7 +984,7 @@ function drawFalls() {
         const w=F.w;ctx.beginPath();ctx.moveTo(x-w*.5,top);ctx.lineTo(x+w*.5,top);
         for(let j=5;j>=1;j--)ctx.lineTo(x-w*.5+w*j/5,cy+(j&1?14:-6)*crackRnd(F.s,j));
         ctx.lineTo(x-w*.5,cy);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
-        ctx.fillStyle=pc[1];ctx.fillRect(x+w*.3,top,w*.2,cy-top-6);
+        if(ARENA_SHADE)propLight(x-w*.5,x+w*.5,cy+20,top,w*.2,3);else{ctx.fillStyle=pc[1];ctx.fillRect(x+w*.3,top,w*.2,cy-top-6);}
         ctx.fillStyle=pc[0];ctx.fillRect(x-2,top-18,4,18);
         if(detail) {
           ctx.beginPath();const cols=Math.floor((w-12)/16),rows=Math.floor((F.h-16)/22);
@@ -958,7 +995,8 @@ function drawFalls() {
         // Eis-Gipfel: Dreieck über der schrägen Bruchkante (passt auf den Stumpf in drawProps)
         const tw=F.tw,dl=F.dl;
         ctx.globalAlpha=.88;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+tw*.5,cy+dl);ctx.lineTo(x-tw*.5,cy-dl);ctx.closePath();ctx.fillStyle=pc[0];ctx.fill();
-        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+tw*.5,cy+dl);ctx.lineTo(x,cy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;
+        if(ARENA_SHADE){ctx.globalAlpha=1;iceLight(x,tw,0,cy+dl,top,0);}else{
+        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x+tw*.5,cy+dl);ctx.lineTo(x,cy);ctx.closePath();ctx.fillStyle=pc[1];ctx.fill();ctx.globalAlpha=1;}
         if(detail){ctx.beginPath();ctx.moveTo(x-tw*.3,cy-dl*.6-3);ctx.lineTo(x,top+6);ctx.lineWidth=2.5;ctx.strokeStyle=pc[2];ctx.stroke();}
       }
       ctx.restore();
@@ -3630,12 +3668,26 @@ function drawBackground() {
   if(arena.farStyle===2)drawSkyline(-renderCameraY*.1+5);else {
   // Messpunkte fest in der Welt (Zweierpotenz-Raster wie drawTerrain), sonst springen spitze Gipfel (Eisberge) beim Bewegen
   const sp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)/sp)-1,k1=Math.ceil((renderCameraX+hw)/sp)+1,oy=35-renderCameraY*.1;
-  if(arena.far2){ctx.fillStyle=arena.far2;ctx.beginPath();ctx.moveTo((k0*sp-renderCameraX)*renderZoom+W/2,H);  // blassere zweite Reihe dahinter (Wüste)
-    for(let k=k0;k<=k1;k++){const wx=k*sp;ctx.lineTo((wx-renderCameraX)*renderZoom+W/2,farY(wx*.57+7300)+oy-34);}
-    ctx.lineTo((k1*sp-renderCameraX)*renderZoom+W/2,H);ctx.closePath();ctx.fill();ctx.fillStyle=arena.far;}
-  ctx.beginPath();ctx.moveTo((k0*sp-renderCameraX)*renderZoom+W/2,H);
-  for(let k=k0;k<=k1;k++){const wx=k*sp;ctx.lineTo((wx-renderCameraX)*renderZoom+W/2,farY(wx)+oy);}
-  ctx.lineTo((k1*sp-renderCameraX)*renderZoom+W/2,H);ctx.closePath();ctx.fill();}
+  if(arena.far2)farShade(k0,k1,sp,oy,1,arena.far2,arena._fl1);  // blassere zweite Reihe dahinter (Wüste)
+  farShade(k0,k1,sp,oy,0,arena.far,arena._fl0);}
+}
+// Silhouetten-Pfad (row 1 = zweite Reihe), um dx/dy verschoben
+function farPath(k0,k1,sp,oy,row,dx,dy,add) {
+  if(!add)ctx.beginPath();ctx.moveTo((k0*sp-renderCameraX)*renderZoom+W/2+dx,H+10);
+  for(let k=k0;k<=k1;k++){const wx=k*sp;ctx.lineTo((wx-renderCameraX)*renderZoom+W/2+dx,(row?farY(wx*.57+7300)-34:farY(wx))+oy+dy);}
+  ctx.lineTo((k1*sp-renderCameraX)*renderZoom+W/2+dx,H+10);ctx.closePath();
+}
+// Silhouette füllen; mit ARENA_SHADE (auf die Form beschnitten, je ein evenodd-Pfad aus Form + verschobener Form = nur der Rand):
+// Lichtkante oben/rechts (Form minus Form nach links unten), Schattenseite an links abgewandten Hängen (Form minus Form nach rechts), Dunst nach unten
+let farHaze=null;
+function farShade(k0,k1,sp,oy,row,col,lit) {
+  farPath(k0,k1,sp,oy,row,0,0);ctx.fillStyle=col;ctx.fill();
+  if(!ARENA_SHADE)return;
+  ctx.save();ctx.clip();
+  farPath(k0,k1,sp,oy,row,0,0);farPath(k0,k1,sp,oy,row,16,2,1);ctx.fillStyle=arena.dk;ctx.globalAlpha=row?.12:.2;ctx.fill('evenodd');
+  farPath(k0,k1,sp,oy,row,0,0);farPath(k0,k1,sp,oy,row,-3,4,1);ctx.fillStyle=lit;ctx.globalAlpha=1;ctx.fill('evenodd');
+  if(fxLevel>0){if(!farHaze){farHaze=ctx.createLinearGradient(0,H*.3,0,H*.75);farHaze.addColorStop(0,'rgba(0,0,0,0)');farHaze.addColorStop(1,arena.sky[2]);}
+  ctx.globalAlpha=row?.25:.4;ctx.fillStyle=farHaze;ctx.fillRect(0,0,W,H);}ctx.globalAlpha=1;ctx.restore();
 }
 // Bodenhöhen einmal je Bild in einen Puffer (Füllung, Linie und Krater-Glut nutzen ihn)
 const TB=new Float32Array(1600);let tbN=0,tbLeft=0,tbStep=6;
@@ -3661,11 +3713,32 @@ function drawTerrain() {
     ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
   }
   ctx.globalAlpha=1;
+  if(ARENA_SHADE)drawSoilLight(left,right);
   drawCraterFx(left,right,step,0);ctx.restore();
   drawCraterFx(left,right,step,1);
   ctx.beginPath();ctx.moveTo(left,TB[0]);
   for(let k=1;k<tbN;k++)ctx.lineTo(left+k*step,TB[k]);
   ctx.lineWidth=3/renderZoom;ctx.strokeStyle=arena.line;ctx.stroke();
+}
+// Boden-Licht (in der Bodenfläche beschnitten): heller Streifen unter der Oberkante, Steinchen im Erdreich mit Schatten unten + Glanz oben rechts.
+// Steinchen fest in der Welt (Zelle SOIL_CELL, Lage aus crackRnd), Tiefe ab dem unbeschädigten Boden -> Krater schneiden sie an
+const SOIL_CELL=52;
+function drawSoilLight(left,right) {
+  ctx.beginPath();ctx.moveTo(left,TB[0]);for(let k=1;k<tbN;k++)ctx.lineTo(left+k*tbStep,TB[k]);
+  if(fxLevel>0){ctx.strokeStyle=arena.dk;ctx.globalAlpha=.035;for(let lw=36;lw<=108;lw+=18){ctx.lineWidth=lw;ctx.stroke();}}ctx.strokeStyle=arena.lit;ctx.globalAlpha=.22;ctx.lineWidth=26;ctx.stroke();ctx.globalAlpha=.4;ctx.lineWidth=9;ctx.stroke();
+  if(renderZoom<.3){ctx.globalAlpha=1;return;}
+  const k0=Math.floor(left/SOIL_CELL),k1=Math.ceil(right/SOIL_CELL),n=fxLevel===0?.6:.25;
+  for(let pass=0;pass<2;pass++) {
+    ctx.beginPath();
+    for(let k=k0;k<=k1;k++) {
+      if(crackRnd(k,7)<n)continue;
+      const d=crackRnd(k,9),x=k*SOIL_CELL+crackRnd(k,8)*SOIL_CELL,y=terrainBase(x)+20+d*d*190,r=3+crackRnd(k,10)*7;
+      if(pass===0){ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.62,0,0,Math.PI*2);}
+      else{const q=r*.45;ctx.moveTo(x+r*.3+q,y-r*.22);ctx.ellipse(x+r*.3,y-r*.22,q,q*.6,0,0,Math.PI*2);}
+    }
+    ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=pass?.5:.5;ctx.fill();
+  }
+  ctx.globalAlpha=1;
 }
 const ease=t=>1-(1-t)*(1-t);
 let jointX=0,jointY=0;
