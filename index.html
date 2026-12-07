@@ -4149,7 +4149,7 @@ function drawFighter(f,alpha) {
   if(L.hair>=0) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
-    const gold=ssj&&!L.fixHair,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:gold?1.18:1.1,hsY=hsX;
+    const gold=ssj&&!L.fixHair,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
     // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
     const hwx=L.fixHair?0:-clamp(f.vx*f.face/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-f.vy/900,-1,1)*3;
