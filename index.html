@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zc</p>
+        <p class="version">v2026-12-07zd</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1329,7 +1329,7 @@ function resetFighter(f,index) {
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
-  f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
+  f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
@@ -2982,7 +2982,8 @@ const SPECIALS=[
 function updateKamehameha(f,index,enemy,input,dt) {
   f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);
   // Eigener Knopf für den Spezialangriff: Controller L1, Tastatur E/N, Touch SPEZ (nur beim Drücken, Halten löst nicht erneut aus)
-  if(input.spec&&!f.specBtn)startSpecial(f,index,enemy);
+  if(input.spec&&!f.specBtn){f.specBuf=INPUT_BUF;f.punchBuffer=0;f.heavyBuffer=0;}
+  if(f.specBuf>0&&startSpecial(f,index,enemy))f.specBuf=0;
   f.specBtn=!!input.spec;
   // Kurzer Druck (< 0,24 s, darunter startet kein Kamehameha) = Druckwelle
   if(input.beam){if(!f.r2Held)f.r2Time=0;f.r2Time+=dt;}
@@ -3168,6 +3169,12 @@ function startPunch(f,step,type=0) {
   else if(type===5)f.vy=Math.min(f.vy,-150);
   else if(type===6&&f.y<terrainY(f.x)-28)f.vy=Math.max(f.vy,180);
 }
+// Eingabepuffer (wie in Kampfspielen): ein Druck während einer anderen Aktion wird INPUT_BUF s gemerkt und ausgeführt, sobald es geht.
+// Früher gedrückt verfällt (kein verspätetes Hämmern). Gilt für Schlag, Stark, Spezial (L1) und Ausweichen (○); CPU wie bisher (.14 bzw. ohne Puffer).
+const INPUT_BUF=.3;
+function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborne=f.y<terrainY(f.x)-28;f.bufferedAttackType=input.up?1:input.down?2:airborne&&forward?4:0;f.punchBuffer=f.bot?.14:INPUT_BUF;f.specBuf=0;}
+// Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
+function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 function updateFighter(f,index,dt) {
   if(!f.active)return;
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
@@ -3175,7 +3182,7 @@ function updateFighter(f,index,dt) {
   f.dashTime=Math.max(0,f.dashTime-dt);f.cancelWindow=Math.max(0,f.cancelWindow-dt);f.chaseWindow=Math.max(0,f.chaseWindow-dt);f.dashInvuln=Math.max(0,f.dashInvuln-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);
   const previousPunch=f.punch;
   f.punch=Math.max(0,f.punch-dt);f.punchCooldown=Math.max(0,f.punchCooldown-dt);f.shotAnim=Math.max(0,f.shotAnim-dt);
-  f.punchBuffer=Math.max(0,f.punchBuffer-dt);f.heavyBuffer=Math.max(0,f.heavyBuffer-dt);
+  f.punchBuffer=Math.max(0,f.punchBuffer-dt);f.heavyBuffer=Math.max(0,f.heavyBuffer-dt);f.specBuf=Math.max(0,(f.specBuf||0)-dt);f.dashBuf=Math.max(0,(f.dashBuf||0)-dt);
   f.comboWindow=Math.max(0,f.comboWindow-dt);f.comboDisplay=Math.max(0,f.comboDisplay-dt);
   if(f.punch<=0&&f.comboQueued)startPunch(f,f.queuedAttack,f.queuedAttackType);
   if(f.comboWindow<=0&&f.punch<=0&&!f.comboQueued){f.attackStep=0;f.attackType=0;f.heavyPowered=false;}
@@ -3236,7 +3243,7 @@ function updateFighter(f,index,dt) {
     f.escapeT-=dt;
     const esc=f.bot?(f.escBot>0&&(f.escBot-=dt)<=0):(input.dash&&!f.dashBtnHeld)||(input.guard&&!f.escGuardHeld)||(input.down&&!f.escDownHeld);
     if(esc&&f.ki>=CHASE_ESC_KI&&enemy.active) {
-      f.escapeT=0;f.escBot=0;f.ki-=CHASE_ESC_KI;f.stun=0;f.comboCount=0;
+      f.escapeT=0;f.escBot=0;f.ki-=CHASE_ESC_KI;f.stun=0;f.comboCount=0;f.dashBuf=0;
       enemy.punchHit=true;enemy.chaseN=0;enemy.chaseWindow=0;
       startDash(f,enemy.x>f.x?-1:1,-.4);f.dashInvuln=.3;f.escShow=1;
       spawnRing(f.x,f.y-40,90,'#fff',4,.25);flash(.1,'#fff');playSfx('block');rumble(index,.3,.5,70);
@@ -3245,6 +3252,7 @@ function updateFighter(f,index,dt) {
   f.escGuardHeld=input.guard;f.escDownHeld=input.down;
   // Verfolgung: nach einem Finisher nochmal Stark (nur △, Wunsch 28.11.) -> vor den weggeschleuderten Gegner teleportieren und automatisch zuschlagen, bis 3× hintereinander.
   // Erst nach CHASE_DELAY frei (Gegner fliegt sichtbar weg); früher gedrückt wird gemerkt (chaseBuf) und genau bei Freigabe ausgeführt
+  const dashPress=input.dash&&!f.dashBtnHeld;if(dashPress&&!f.bot)f.dashBuf=INPUT_BUF;  // ○ gedrückt: merken (Eingabepuffer)
   const chaseKi=CHASE_KI[Math.min(2,f.chaseN)];
   const chasePress=input.heavy&&!f.heavyHeld,canChase=!stunned&&!f.spec&&f.chaseWindow>0&&enemy.active;
   if(f.chaseWindow<=0)f.chaseBuf=false;
@@ -3264,7 +3272,8 @@ function updateFighter(f,index,dt) {
     const kiWas=f.ki;startPunch(f,4,type);f.ki=kiWas;f.ultra=false;f.heavyPowered=true;f.chasePunch=true;  // Schlag in der Kette ohne Extra-Ki, nie ULTRA
     enemy.escapeT=CHASE_ESC_T;enemy.escBot=enemy.bot&&Math.random()<(BOT_LVL[settings.bot]||BOT_LVL[0]).esc?Math.min((BOT_LVL[settings.bot]||BOT_LVL[0]).react,CHASE_ESC_T-.04):0;
     spawnRing(f.x,f.y-40,70,'#fff',3,.2);burst(f.x,f.y-40,'rgb(255,255,255)',12,140);playSfx('dash');rumble(index,.2,.4,60);
-  } else if(!chaseEarly&&!(f.chaseBuf&&f.chaseWindow>0)&&input.dash&&!f.dashBtnHeld&&!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0) {
+  } else if(!chaseEarly&&!(f.chaseBuf&&f.chaseWindow>0)&&(dashPress||(f.dashBuf>0&&!(input.dash&&(input.left||input.right||input.up||input.down))))&&!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0) {
+    f.dashBuf=0;
     // ○ antippen: Ausweichen in alle 8 Richtungen (ohne Richtung: vom Gegner weg)
     const dashAx=(input.right?1:0)-(input.left?1:0),dashAy=(input.down?1:0)-(input.up?1:0);
     startDash(f,dashAx||dashAy?dashAx:(enemy.active?-f.face:f.face),dashAx||dashAy?dashAy:0);
@@ -3352,17 +3361,8 @@ function updateFighter(f,index,dt) {
     f.shotHeld=input.shot;
     updateKamehameha(f,index,enemy,input,dt);
     const punchPressed=input.punch&&!f.punchHeld&&!f.smashHolding,heavyPressed=input.heavy&&!f.heavyHeld&&!f.smashHolding;
-    if(punchPressed) {
-      const forward=f.face>0?input.right:input.left;
-      const airborne=f.y<terrainY(f.x)-28;
-      f.bufferedAttackType=input.up?1:input.down?2:airborne&&forward?4:0;
-      f.punchBuffer=.14;
-    }
-    if(heavyPressed) {
-      // Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
-      f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;
-      f.heavyBuffer=.14;f.ultraWant=!!input.ultra;
-    }
+    if(punchPressed)bufPunch(f,input);
+    if(heavyPressed)bufHeavy(f,input);
     if(punchPressed) {
       const specialType=f.bufferedAttackType;
       if(specialType) {
@@ -3481,6 +3481,10 @@ function updateFighter(f,index,dt) {
     f.punchHeld=input.punch;f.heavyHeld=input.heavy;
   } else if(f.dazed>0&&f.dazeE>.3){f.vx*=Math.pow(.9,dt*60);f.vy+=(45-f.vy)*Math.min(1,dt*4);updateKamehameha(f,index,enemy,input,dt);}  // ausgepowert: ausrollen, in der Luft langsam absacken
   else {f.vx*=.985;f.vy+=260*dt;updateKamehameha(f,index,enemy,input,dt);}
+  if((f.spec||f.stun>0)&&!(f.dazed>0)&&!f.bot) {
+    if(input.punch&&!f.punchHeld){f.punchHeld=true;bufPunch(f,input);}
+    if(input.heavy&&!f.heavyHeld){f.heavyHeld=true;bufHeavy(f,input);}
+  }
   if(!input.punch)f.punchHeld=false;
   if(!input.heavy)f.heavyHeld=false;
   if(!enemy.active&&Math.abs(f.vx)>6&&!f.spec)f.face=f.vx>0?1:-1;
