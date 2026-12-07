@@ -3816,6 +3816,8 @@ function drawSpeedLines(f,alpha){
   }
   ctx.restore();
 }
+// Licht und Schatten an Körper/Gliedern (Licht von vorn oben; Farben je Figur zwischengespeichert in f._sh*)
+let SHADE=true;
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?SPECIALS[f.style]:null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -3922,6 +3924,8 @@ function drawFighter(f,alpha) {
   const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
   const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
   const lineColor=ssj?f.supC:f.color,backColor=ssj?f.supDark:f.dark;
+  if(f._shK!==lineColor){f._shK=lineColor;const lt=(c,t)=>mixHex(c,'#ffffff',t);f._shL=lt(lineColor,.55);f._shB=lt(backColor,.38);f._shM=lt(ssj?f.supMid:L.mid,.5);
+    f._shA=lt(ssj?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssj?'#fff2b0':f.belt,.5);f._shBt=lt(ssj?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
   // Kraft-Pose: Ki-Laden oder Super-Verwandlung (nur wenn gerade nichts anderes läuft)
   const pwr=f.charging||(f.transT>0&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
@@ -4039,43 +4043,64 @@ function drawFighter(f,alpha) {
   ctx.lineWidth=3.8;ctx.fillStyle='#060a14';ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
   // Wehendes Accessoire (hinter dem Kopf)
   const wind=Math.max(clamp(speed/520,0,1),.16+.08*Math.sin(f.t*1.9+f.style)),wave=Math.sin(f.t*15)*(1.5+wind*3),lift=clamp(-f.vy/420,-1,1)*5;
+  for(let sp=0;sp<(SHADE&&L.acc?2:1);sp++){
+  if(sp){ctx.save();ctx.translate(.8,-.8);ctx.globalAlpha=.85;}
   ctx.beginPath();
   if(L.acc==='band') {
     const kx=hx-7,ky=hy-4.2,len=11+wind*15;
-    ctx.strokeStyle=ssj?'#fff2b0':L.accColor;ctx.lineWidth=2.6;
+    ctx.strokeStyle=sp?f._shA:ssj?'#fff2b0':L.accColor;ctx.lineWidth=sp?1.1:2.6;
     ctx.moveTo(kx,ky);ctx.quadraticCurveTo(kx-len*.5,ky+wave,kx-len,ky+3+lift-wave);
     ctx.moveTo(kx,ky+1);ctx.quadraticCurveTo(kx-len*.4,ky+5-wave,kx-len*.8,ky+8+lift+wave);
   } else if(L.acc==='scarf') {
     const kx=sx-1,ky=sy-3,len=16+wind*20;
-    ctx.strokeStyle=ssj?'#fff2b0':L.accColor;ctx.lineWidth=3.6;
+    ctx.strokeStyle=sp?f._shA:ssj?'#fff2b0':L.accColor;ctx.lineWidth=sp?1.4:3.6;
     ctx.moveTo(kx+4,ky);ctx.lineTo(kx-2,ky);ctx.quadraticCurveTo(kx-len*.5,ky+2+wave,kx-len,ky+5+lift-wave*1.3);
   } else if(L.acc==='cape') {
     // Umhang: hängt von den Schultern, weht bei Tempo nach hinten
     const my=(sy+hipY)*.5,bx=-12-wind*30,by=hipY+10-wind*16+lift;
     ctx.fillStyle=ssj?'#fff2b0':L.accColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.2;
-    ctx.moveTo(sx+2,sy-3);ctx.lineTo(sx-3,sy-4);ctx.quadraticCurveTo(sx-11-wind*14,my+wave,bx,by-wave);
-    ctx.lineTo(bx+9+wind*6,by+3+wave*.5);ctx.quadraticCurveTo(sx-4,my,sx+2,sy-3);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();
+    // 2. Durchgang: auf den Umhang beschneiden, verschobene Form hell nachziehen = Lichtkante oben/vorn
+    for(let q=0;q<(sp?2:1);q++){
+      if(q){ctx.clip();ctx.translate(-2.2,2.2);ctx.beginPath();}
+      ctx.moveTo(sx+2,sy-3);ctx.lineTo(sx-3,sy-4);ctx.quadraticCurveTo(sx-11-wind*14,my+wave,bx,by-wave);
+      ctx.lineTo(bx+9+wind*6,by+3+wave*.5);ctx.quadraticCurveTo(sx-4,my,sx+2,sy-3);ctx.closePath();
+    }
+    if(sp){ctx.strokeStyle=f._shA;ctx.lineWidth=2;ctx.stroke();}else{ctx.fill();ctx.stroke();}ctx.beginPath();
   }
   ctx.stroke();
+  if(sp)ctx.restore();
+  }
   // Hintere Glieder dunkler (mit Stiefel und Faust), dann Oberkörper, dann vordere Glieder hell
   ctx.lineWidth=4.2;ctx.strokeStyle=backColor;ctx.beginPath();
   limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();
+  if(SHADE){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.65;ctx.strokeStyle=f._shB;ctx.lineWidth=1.6;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
   ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
+  if(SHADE){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.6;ctx.strokeStyle=f._shBt;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
   ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=ssj?f.supMid:L.mid;ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
+  if(SHADE) {
+    // Rücken dunkler, helle Kante vorn an der Brust (auf den Oberkörper beschnitten), danach Rand neu
+    const my=(hipY+neckY)*.5,mx=1+neckX*.5;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();
+    ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(-30,hipY+5);ctx.lineTo(-1.2,hipY+5);ctx.quadraticCurveTo(mx-3.2,my,neckX-2.2,neckY-5);ctx.lineTo(-30,neckY-5);ctx.fill();
+    ctx.globalAlpha=.9;ctx.strokeStyle=f._shM;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(neckX+3.6,neckY+3.2);ctx.quadraticCurveTo(mx+5.6,my-2,3,hipY);ctx.stroke();ctx.restore();
+    ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.stroke();
+  }
   ctx.strokeStyle=backColor;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(neckX-2.5,neckY+3);ctx.lineTo(neckX+1,neckY+8);ctx.lineTo(neckX+4.5,neckY+3.2);ctx.stroke();
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   ctx.strokeStyle='#060a14';ctx.lineWidth=6.6;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
   ctx.strokeStyle=lineColor;ctx.lineWidth=4.2;ctx.beginPath();
   limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
+  if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.9;ctx.strokeStyle=f._shL;ctx.lineWidth=1.9;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.lineWidth=5.4;ctx.stroke();
+  if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=lineColor;
   if(L.belly){ctx.fillStyle='#0b1120';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(neckX*.5+2,(hipY+neckY)*.5+3,7.5,9.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
   // Gürtel mit wehenden Enden
   // Schärpe: breiter, Knoten hinten, zwei Enden
   ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-5,hipY+1);ctx.lineTo(5,hipY);ctx.stroke();
+  if(SHADE){ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-4.5,hipY-.2);ctx.lineTo(4.5,hipY-1.1);ctx.stroke();ctx.restore();}
   ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-7-wind*5,hipY+3+wave*.6,-11-wind*10,hipY+8+lift*.4-wave);
   ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-5-wind*3,hipY+6-wave*.4,-7-wind*6,hipY+12+lift*.3+wave*.6);ctx.stroke();
   ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();
@@ -4090,6 +4115,7 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
   }
   ctx.fillStyle=f.guarding?'#9cefff':lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(SHADE&&!f.guarding){ctx.globalAlpha=.9;ctx.fillStyle=f._shL;ctx.beginPath();ctx.arc(fhX+1.1,fhY-1.3,1.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
   if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
     const p=.5+.5*Math.sin(clock*9);
@@ -4136,6 +4162,12 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=1.6;ctx.stroke();
     ctx.save();ctx.clip();
     ctx.globalAlpha=gold?.22:.3;ctx.fillStyle='#000';ctx.fillRect(hx-40,hy-5,80,24);  // Schatten unten = Tiefe
+    if(SHADE) {
+      // Lichtkante oben/vorn: Haarform nach hinten-unten verschoben hell nachziehen (auf die Haarform beschnitten)
+      ctx.globalAlpha=gold?.75:.7;ctx.strokeStyle=gold?f._shH1:f._shH0;ctx.lineWidth=2.4;ctx.beginPath();
+      for(let i=0;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+(hair[i]+tip*.5)*hsX+hwx*h-1.6,py=hy+yy*(yy<0?hsY:hsX)+hwy*h+1.8;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+      ctx.closePath();ctx.stroke();
+    }
     ctx.restore();ctx.globalAlpha=1;  // Glanzstreifen entfernt (v2026-12-07h: wirkte wie ein Kopfumriss im Haar)
   }
   if(L.acc==='band'){ctx.strokeStyle=ssj?'#fff2b0':L.accColor;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-8.2,hy-4.2);ctx.lineTo(hx+8.2,hy-4.8);ctx.stroke();}
