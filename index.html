@@ -3664,10 +3664,8 @@ function update(dt) {
   const focus=fighters[1].active?(fighters[0].x+fighters[1].x)*.5:fighters[0].x;
   const secondActive=fighters[1].active;
   const highY=secondActive?Math.min(fighters[0].y,fighters[1].y):fighters[0].y;
-  const floorY=secondActive?Math.min(terrainY(fighters[0].x),terrainY(fighters[1].x)):terrainY(fighters[0].x);
-  const grounded0=Math.abs(fighters[0].y-terrainY(fighters[0].x))<1.5;
-  const grounded1=!secondActive||Math.abs(fighters[1].y-terrainY(fighters[1].x))<1.5;
-  const bothGrounded=grounded0&&grounded1;
+  // Kamera-Boden: nur die sanften Bodenwellen ohne Krater, kein Umschalten Boden/Luft (sonst sprang die Kamera hoch)
+  const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
   const horizontalZoom=secondActive?W/(Math.abs(fighters[0].x-fighters[1].x)+560):1;
   const floorScreen=H*.62,topMargin=86;
   const flightZoom=(floorScreen-topMargin)/Math.max(1,floorY-highY+50);
@@ -3677,7 +3675,7 @@ function update(dt) {
     const targetZoom=clamp(Math.min(horizontalZoom,flightZoom),.035,1);
     zoom+=(targetZoom-zoom)*Math.min(1,dt*1.8);
     cameraX+=(focus-cameraX)*Math.min(1,dt*4);
-    const targetCameraY=(bothGrounded?GROUND:floorY)-(floorScreen-H/2)/zoom;
+    const targetCameraY=floorY-(floorScreen-H/2)/zoom;
     cameraY+=(targetCameraY-cameraY)*Math.min(1,dt*1.1);
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
