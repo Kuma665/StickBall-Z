@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07zi</p>
+        <p class="version">v2026-12-07zj</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2295,7 +2295,7 @@ function fireKamehameha(f,input) {
   const B=beamOf(f);
   if(f.beamCharge<(B.min||.24)||f.ki<BEAM_COST){f.beamCharge=0;return;}
   f.beamShow=.9;
-  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);playSfx('beam');return;}
+  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);playSfx('beam');return true;}
   f.beamK=clamp((f.beamCharge-(B.min||.24))/(.8-(B.min||.24)),0,1);  // Ladung 0..1: Dicke 0,7–1,3×, Trefferbreite 0,85–1,15× (CPU lässt bei ~.5 los = wie früher)
   f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(f.beamCharge-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=1.05;f.beamHitCooldown=0;f.beamTerrainHit=false;
@@ -2304,11 +2304,17 @@ function fireKamehameha(f,input) {
   burst(f.x+f.face*28,f.y-52,(f.beamC||[f.color])[1],24,170);
   screenShake=Math.max(screenShake,5);
   playSfx('beam');
+  return true;
 }
 // R2 antippen: Ki-Druckwelle – stößt Gegner weg, wehrt Ki-Schüsse ab, befreit aus Combos (auch im Taumeln)
 const KIAI_COST = 20, KIAI_RADIUS = 135;
-function kiai(f,index,enemy) {
-  if(f.ki<KIAI_COST||f.kiaiCooldown>0)return;
+// R2 kürzer als KIAI_TAP = immer Druckwelle (kein Kamehameha, auch bei schnell ladendem VOLT); losgelassen ohne Kamehameha (zu kurz, zu wenig Ki, Abklingzeit) bis KIAI_LATE = auch Druckwelle (v2026-12-07zj, vorher passierte dann gar nichts)
+const KIAI_TAP=.24,KIAI_LATE=.5;
+function kiai(f,index,enemy,fb) {
+  if(f.ki<KIAI_COST||f.kiaiCooldown>0) {  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
+    if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);if(audioEnabled&&audioContext)playSweep(260,140,.12,'triangle',.07,audioContext.currentTime,sfxBus);}
+    return;
+  }
   f.ki-=KIAI_COST;f.kiaiCooldown=2.5;
   f.stun=0;f.hitFlash=0;f.dashInvuln=Math.max(f.dashInvuln,.2);f.smashHolding=false;f.cannonHolding=false;
   const cx=f.x,cy=f.y-40,c=f.superTime>0?f.supC:f.color;
@@ -2996,9 +3002,9 @@ function updateKamehameha(f,index,enemy,input,dt) {
   if(input.spec&&!f.specBtn){f.specBuf=INPUT_BUF;f.punchBuffer=0;f.heavyBuffer=0;}
   if(f.specBuf>0&&startSpecial(f,index,enemy))f.specBuf=0;
   f.specBtn=!!input.spec;
-  // Kurzer Druck (< 0,24 s, darunter startet kein Kamehameha) = Druckwelle
+  // R2: kurzer Druck (< KIAI_TAP) = Druckwelle, länger = Kamehameha laden; ohne Kamehameha losgelassen (< KIAI_LATE) ebenfalls Druckwelle (unten)
   if(input.beam){if(!f.r2Held)f.r2Time=0;f.r2Time+=dt;}
-  else if(f.r2Held&&f.r2Time<.24)kiai(f,index,enemy);
+  const r2Rel=f.r2Held&&!input.beam,r2T=f.r2Time;let fired=false;
   f.r2Held=input.beam;
   f.beamCooldown=Math.max(0,f.beamCooldown-dt);
   f.beamHitCooldown=Math.max(0,f.beamHitCooldown-dt);
@@ -3007,8 +3013,9 @@ function updateKamehameha(f,index,enemy,input,dt) {
     if(!f.beamHeld&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
     if(f.beamHeld)f.beamCharge=Math.min(.8,f.beamCharge+dt*(beamOf(f).chg||1));
   } else if(f.beamHeld) {
-    f.beamHeld=false;fireKamehameha(f,input);
+    f.beamHeld=false;if(r2Rel&&r2T<KIAI_TAP)f.beamCharge=0;else fired=!!fireKamehameha(f,input);  // kurz getippt: nur Druckwelle
   }
+  if(r2Rel&&(r2T<KIAI_TAP||(!fired&&!f.bot&&r2T<KIAI_LATE)))kiai(f,index,enemy,!f.bot);
   if(f.beam>0) {
     if(input.rAim){const ta=rAimAng(f,input),d=ta-f.beamAngle,mx=3.5*dt;f.beamAngle+=d>mx?mx:d<-mx?-mx:d;}  // rechter Stick: Strahl dreht langsam zur Zielrichtung
     else f.beamAngle=clamp(f.beamAngle+((aimDown(input)?1:0)-(aimUp(input)?1:0))*1.6*dt,-1.2,1.2);
