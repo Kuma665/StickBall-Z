@@ -735,6 +735,8 @@ const ARENAS=[
   {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',dk:'#2a5878',soil:3},
   {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303',soil:4}
 ];
+const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
+for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
 for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
 let arena=ARENAS[0],arenaIdx=0;
 const propGone=new Map();  // zerstörte Objekte: Platz-Nummer -> true (bis zum nächsten Kampf)
@@ -2589,7 +2591,7 @@ function updSickleShot(p,enemy,dt) {
   }
 }
 // NOVA · Fusionsstrahl: rote und blaue Kugel an den Händen laden (Phase 0), dann zwei Strahlen, die sich umeinander zu einem drehen (1),
-// Abschluss-Explosion am Ende, kurze Nachwirkung (2). Kürzer als das Kamehameha (FUSION_LEN), aber mehr Schaden je Sekunde.
+// Abschluss-Explosion am Ende, kurze Nachwirkung (2). Reicht bis zum Bildrand wie das Kamehameha (FUSION_LEN nur noch alter Wert), mehr Schaden je Sekunde.
 // specY = Winkel (in Blickrichtung, + = nach unten), specX = Länge bis Boden/Ende, ghostTimer = Treffer-Takt, specN = Krater gerissen
 const FUSION_CHARGE=.38,FUSION_T=.58,FUSION_REC=.24,FUSION_LEN=440,FUSION_TICK=.09,FUSION_DMG=13,FUSION_END=16,FUSION_W=40;
 const FUSION_RED='#ff3f55',FUSION_BLUE='#36a9ff';
@@ -2600,9 +2602,11 @@ function startFusion(f,index,enemy) {
 }
 function traceFusion(f) {
   const sx=f.x+f.face*21,sy=f.y-40,ux=Math.cos(f.specY)*f.face,uy=Math.sin(f.specY);
-  let len=FUSION_LEN;
-  for(let d=16;d<=FUSION_LEN;d+=16)if(sy+uy*d>=terrainY(sx+ux*d)){len=d;break;}
-  f.specX=len;return len<FUSION_LEN;
+  // bis zum Bildrand wie das Kamehameha (Wunsch 07.12., vorher fest FUSION_LEN 440)
+  const hw=W/(2*zoom),hh=H/(2*zoom),tX=((f.face>0?cameraX+hw:cameraX-hw)-sx)/ux,tY=uy>0?(cameraY+hh-sy)/uy:uy<0?(cameraY-hh-sy)/uy:Infinity;
+  const max=Math.max(0,Math.min(tX,tY));let len=max;
+  for(let d=16;d<=max;d+=16)if(sy+uy*d>=terrainY(sx+ux*d)){len=d;break;}
+  f.specX=len;return len<max;
 }
 function fusionInBeam(f,v) {
   const sx=f.x+f.face*21,sy=f.y-40,ux=Math.cos(f.specY)*f.face,uy=Math.sin(f.specY);
@@ -4381,7 +4385,7 @@ function drawFighter(f,alpha) {
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
       const cx=punchX+3,cy=punchY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
-      ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+      ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
       if(charge>0&&f.beam<=0){const n=fxLevel>0?8:4;ctx.strokeStyle=oc;ctx.lineWidth=1.7;ctx.globalAlpha=.9;ctx.beginPath();
         for(let i=0;i<n;i++){const v=clock*sp+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=orb*1.25+(1-u)*(24+charge*24),l=3+(1-u)*7;
           ctx.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d);ctx.lineTo(cx+Math.cos(a)*(d+l),cy+Math.sin(a)*(d+l));}
@@ -4389,9 +4393,9 @@ function drawFighter(f,alpha) {
       ctx.fillStyle=oc;ctx.globalAlpha=.13*glow;ctx.beginPath();ctx.arc(cx,cy,orb*2.3,0,TAU);ctx.fill();
       ctx.globalAlpha=.2;ctx.beginPath();ctx.arc(cx,cy,orb*1.55,0,TAU);ctx.fill();
       const N=10;for(let i=0;i<N;i++){const a=i/N*TAU+clock*2,k=orb*(1.1+(i%2?.08:.3)+.15*Math.sin(clock*30+i*2.7));P[i*2]=cx+Math.cos(a)*k;P[i*2+1]=cy+Math.sin(a)*k;}
-      ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo((P[0]+P[2*N-2])/2,(P[1]+P[2*N-1])/2);
+      ctx.globalAlpha=arena._br?.4:.6;ctx.beginPath();ctx.moveTo((P[0]+P[2*N-2])/2,(P[1]+P[2*N-1])/2);
       for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(P[i*2],P[i*2+1],(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2);}
-      ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,orb,0,TAU);ctx.fill();
+      ctx.fill();ctx.globalAlpha=arena._br?.7:1;ctx.beginPath();ctx.arc(cx,cy,orb,0,TAU);ctx.fill();
       ctx.fillStyle='#fff';ctx.globalAlpha=.4;ctx.beginPath();ctx.arc(cx,cy,orb*.62,0,TAU);ctx.fill();
       ctx.globalAlpha=1;ctx.beginPath();ctx.arc(cx,cy,orb*.36,0,TAU);ctx.fill();
       ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+3,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
@@ -4583,7 +4587,7 @@ function drawProjectile(p,alpha) {
 function drawKiOrb(p,x,y,ux,uy) {
   const t=p.t,vol=p.kind===5,big=p.big||p.r>14,nx=-uy,ny=ux,TAU=Math.PI*2;
   const R=p.r*Math.min(1,.45+t*9);  // kurz aufblühen nach dem Abschuss
-  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';  // helle Arena: farbig statt additiv
   // Schweif: Tropfenform, wackelt leicht
   const L=R*(vol?7.5:big?2.8:5.6),w=R*(vol?1:big?1.05:1.3),wb=Math.sin(t*38+p.r)*R*.14;
   const tx=x-ux*L+nx*wb,ty=y-uy*L+ny*wb,mx=x-ux*L*.42,my=y-uy*L*.42;
@@ -4597,7 +4601,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   ctx.globalAlpha=big?.2:.15;ctx.beginPath();ctx.arc(x,y,R*(big?2.2:2.5),0,TAU);ctx.fill();
   ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(x,y,R*1.6,0,TAU);ctx.fill();
   // Flammenrand: Zacken flackern, hinten länger (Fahrtwind)
-  const N=vol?6:big?14:10,P=ORB_PT;ctx.globalAlpha=.75;ctx.beginPath();
+  const N=vol?6:big?14:10,P=ORB_PT;ctx.globalAlpha=arena._br?.5:.75;ctx.beginPath();
   for(let i=0;i<N;i++){const a=i/N*TAU,c=Math.cos(a),s=Math.sin(a),o=i%2?.1:.34;
     const k=R*(1.06+o+.14*Math.sin(t*36+i*2.7))*(1+Math.max(0,-c)*(big?.35:.6));
     P[i*2]=x+(ux*c+nx*s)*k;P[i*2+1]=y+(uy*c+ny*s)*k;}
@@ -4605,7 +4609,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(P[i*2],P[i*2+1],(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2);}
   ctx.fill();
   // Körper + heißer weißer Kern (leicht nach vorn)
-  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();
+  ctx.globalAlpha=arena._br&&big?.75:1;ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();
   ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x+ux*R*.12,y+uy*R*.12,R*.78,0,TAU);ctx.fill();
   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x+ux*R*.2,y+uy*R*.2,R*.5,0,TAU);ctx.fill();
   // Energiebögen kreisen um die Kugel (nicht bei der Salve, nicht auf NIEDRIG)
