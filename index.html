@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07l</p>
+        <p class="version">v2026-12-07m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3694,12 +3694,12 @@ const HAIR=[
   [[7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5],
    [7,-4, 6,-9, 2,-12, -3,-13, -8,-11, -10,-6, -9,-1, -6,-4, 0,-6, 5,-5]],
   // 8 spitz mit Strähnen vorn (ZAP seit v2026-12-07f, auch im Editor): steile Stacheln nach oben/hinten, drei spitze Strähnen hängen über die Stirn
-  [[4,-8, 10.5,-5.5, 14,-10, 6,-11.5, 8,-21, 1,-14, -1,-24, -5,-14, -11,-22, -8,-10, -17,-14, -10,-5, -18,-6, -10,-1, -15,4, -8,2],
-   [4,-8, 10.5,-5.5, 15,-12, 6,-13, 8,-27, 1,-15, -2,-31, -6,-15, -14,-28, -9,-11, -21,-18, -11,-5, -23,-6, -11,0, -18,6, -8,3]]
+  [[4,-8, 10,-6.5, 10.5,-9.5, 6,-11.5, 8,-21, 1,-14, -1,-24, -5,-14, -11,-22, -8,-10, -17,-14, -10,-5, -18,-6, -10,-1, -15,4, -8,2],
+   [4,-8, 10,-6.5, 11,-10, 6,-13, 8,-27, 1,-15, -2,-31, -6,-15, -14,-28, -9,-11, -21,-18, -11,-5, -23,-6, -11,0, -18,6, -8,3]]
 ];
 // Einzelne Strähne je Frisur (nur 8): dünne Sichel vor dem Gesicht, getrennt gezeichnet (im Umriss der Haarform wurde sie durch den dicken Rand klobig)
 // [Ansatz außen x,y, Kontrolle außen, Spitze, Kontrolle innen, Ansatz innen] relativ zur Kopfmitte (Blick nach rechts)
-const HAIR_STRAND={8:[11,-6, 14,-1, 11.8,5, 11.6,-1.2, 9.2,-5.5]};
+const HAIR_STRAND={8:[11.5,-8, 15.5,-3, 12.5,5.5, 11.5,-1, 7.5,-6.5]};
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
 function drawAura(level,color,core,seed) {
   const N=22,cy=-36,rx=16+level*10,ry=32+level*15;
@@ -4135,7 +4135,7 @@ function drawFighter(f,alpha) {
       const P=(i)=>[hx+st[i]*hsX,hy+st[i+1]*(st[i+1]<0?hsY:hsX)];
       const a=P(0),b=P(2),c=P(4),d=P(6),e=P(8);
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(b[0],b[1],c[0],c[1]);ctx.quadraticCurveTo(d[0],d[1],e[0],e[1]);ctx.closePath();
-      ctx.fillStyle=gold?f.supC:L.hairColor;ctx.fill();ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.stroke();ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=.8;ctx.stroke();
+      ctx.fillStyle=gold?f.supC:L.hairColor;ctx.fill();ctx.strokeStyle='#060a14';ctx.lineWidth=2.4;ctx.stroke();ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=1.1;ctx.stroke();
     }
   }
   if(L.acc==='band'){ctx.strokeStyle=ssj?'#fff2b0':L.accColor;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-8.2,hy-4.2);ctx.lineTo(hx+8.2,hy-4.8);ctx.stroke();}
