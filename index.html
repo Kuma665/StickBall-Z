@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-07y</p>
+        <p class="version">v2026-12-07z</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2233,15 +2233,15 @@ const BEAMS=[
 ];
 const beamOf=f=>BEAMS[f.style]||BEAMS[0];
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
-// TORAK-Kugel: langsam und gut sichtbar, dafür hart – geblockt bricht sie den Schild sofort (in damage)
-const TORAK_BALL_DMG=55;
-function throwKiBall(f,input) {
+// TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
+const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[30,46];
+function throwKiBall(f,input,k) {
   const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
-  p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=40;p.speed=290;p.acc=0;
+  p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k;p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-46;p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
-  p.life=3.2;p.power=TORAK_BALL_DMG*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
-  burst(p.x,p.y,p.color,22,200);screenShake=Math.max(screenShake,6);f.vx-=f.face*90;
+  p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
+  burst(p.x,p.y,p.color,14+Math.round(14*k),160+80*k);screenShake=Math.max(screenShake,4+5*k);f.vx-=f.face*(60+60*k);
 }
 // Strahlwinkel aus dem rechten Stick (positiv = nach unten), relativ zur Blickrichtung; nach hinten zielen = fast senkrecht
 function rAimAng(f,input){return clamp(Math.atan2(input.aimY,Math.max(.25,input.aimX*f.face)),-1.2,1.2);}
@@ -2251,7 +2251,7 @@ function fireKamehameha(f,input) {
   const B=beamOf(f);
   if(f.beamCharge<(B.min||.24)||f.ki<BEAM_COST){f.beamCharge=0;return;}
   f.beamShow=.9;
-  if(B.ball){f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input);playSfx('beam');return;}
+  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);playSfx('beam');return;}
   f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(f.beamCharge-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=1.05;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;
@@ -3017,7 +3017,7 @@ function damage(f,from,p) {
     burst(f.x,f.y-38,'rgb(145,220,255)',10,95);
     hitStop=Math.max(hitStop,.025);
     playSfx('block');
-    guardLoad(f,p.kind===0&&p.big?GUARD_LOAD_MAX:p.power,dir);  // TORAK-Kugel bricht sofort; auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
+    guardLoad(f,p.kind===0&&p.big&&p.brk?GUARD_LOAD_MAX:p.power,dir);  // TORAK-Kugel voll geladen bricht sofort; auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
     return;
   }
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
@@ -4208,11 +4208,13 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(ready) {
-    const glow=.55+.35*Math.sin(clock*20),orb=7+charge*10,oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:7+charge*10,oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
     ctx.globalAlpha=.22*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb*2.7,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(punchX+3,punchY,orb*.55,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+4,clock*5,clock*5+Math.PI*1.35);ctx.stroke();ctx.globalAlpha=1;
+    ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+4,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
+    if(isBall&&charge>=1){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}  // TORAK voll geladen: zweiter, schneller Ring (bricht den Schild)
+    ctx.globalAlpha=1;
   }
   if(f.comboDisplay>0&&f.comboHits>1) {
     // Spiegelung aufheben (sonst bei Blick nach links spiegelverkehrt)
