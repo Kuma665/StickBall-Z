@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11t</p>
+        <p class="version">v2026-12-11u</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1333,7 +1333,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -3092,6 +3092,7 @@ function kiArmor(f){return (f.smashHolding&&f.smashCharge>=ARMOR_SMASH)||(f.punc
 function damage(f,from,p) {
   const blocked=f.guarding&&f.face===-from.face,dir=Math.sign(f.x-from.x||1);
   if(p.kind===5) {
+  if(!blocked&&f.charging){f.charging=false;f.chargeLock=true;}  // Ki-Geschoss bricht L2-Laden ab, neu laden erst nach Loslassen
     // Ki-Salve: kleiner Treffer ohne Betäubung/Combo, nur Schubs; geblockt rutscht der Blocker zurück
     f.hp-=p.power*(blocked?.1:1);f.hitFlash=Math.max(f.hitFlash,.06);
     burst(p.x,p.y,blocked?'rgb(145,220,255)':p.color,4,90);
@@ -3184,6 +3185,7 @@ function updateBot(f,target,input,index) {
   input.aimX=mem.aimX;input.aimY=mem.aimY;
   for(const k of BOT_KEYS)input[k]=mem[k];
   // R1: Einzelschuss = genau einen Schritt drücken (feuert beim Loslassen), Salve = volT Sekunden halten; in der Pause sofort aufhören
+  if(f.chargeLock)input.charge=false;  // CPU lässt L2 nach Treffer kurz los
   if(mem.ph===1)mem.volT=0;
   input.shot=mem.tap||mem.volT>0;mem.tap=false;if(mem.volT>0)mem.volT-=DT;
   // Wegschlagen: je anfliegendem Einzelschuss einmal würfeln (lv.swat), dann kurz bevor er die Faust erreicht zuschlagen
@@ -3256,7 +3258,8 @@ function updateFighter(f,index,dt) {
   }
   if(koFx.on)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Ki-Salve, Strahl, Spezial, Ausweichen, betäubt)
-  f.charging=input.charge&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
+  if(!input.charge)f.chargeLock=false;
+  f.charging=input.charge&&!f.chargeLock&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
   f.transT=Math.max(0,(f.transT||0)-dt);
   if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
   if(input.super&&!f.superHeld&&f.ki>=100&&f.superTime<=0) {
