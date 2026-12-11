@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11q</p>
+        <p class="version">v2026-12-11r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -255,7 +255,7 @@ const TXT={
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
-  beamNames:['FLAMMENWELLE','DONNERKANONE','WIRBELSTRAHL','KLINGENSTRAHL','BOHRSTRAHL','NADELLASER','KEGELSTOSS','WABBELWELLE','RIESEN-KI-KUGEL','STERNENSTRAHL'],
+  beamNames:['FLAMMENWELLE','DONNERKANONE','WIRBELSTRAHL','KLINGENSTRAHL','BOHRSTRAHL','NADELLASER','RINGSTRAHL','WABBELWELLE','RIESEN-KI-KUGEL','STERNENSTRAHL'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
@@ -299,7 +299,7 @@ const CHARS=[
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#e6e0ff',dark:'#8f78d8',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,cross:true,horns:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
-  {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,tail:'sting',evil:true,beam:['#e0c000','#ffe02a','#fffbe0']},
+  {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,tail:'sting',evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#5a2a7a',hair:-1,antenna:true,belly:true,size:1.05,evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
   {color:'#e4f3ff',dark:'#2a6ef0',belt:'#ffc23e',hair:10,hairColor:'#0d2a66',acc:'scarf',accColor:'#ffffff',beam:['#ff3f55','#36a9ff','#ffffff']}
@@ -2278,7 +2278,7 @@ const BEAMS=[
   {st:'blade',w:30,dmg:1.2},             // RAZOR Klingenstrahl: dünn, stärker
   {st:'drill',w:32,blk:.55,min:.42},     // SAGE Bohrstrahl: bohrt durch den Block, braucht mehr Ladung
   {st:'laser',w:26,dmg:1.5,dur:.5,tick:.1},  // VEXA Nadellaser: kurz, dünn, hart
-  {st:'cone',w:80,len:300},              // KRYX Kegelstoß: kurz und breit
+  {st:'ring',w:60,dmg:.85},              // KRYX Ringstrahl: dick (breiter Treffer), dafür etwas schwächer
   {st:'wobble',dmg:.6,slow:1.6},         // BLOBB Wabbelwelle: schwach, verlangsamt
   {st:'ball',ball:true},                 // TORAK Riesen-Ki-Kugel: langsam, groß, Krater
   {st:'star',dur:1.35}                   // NOVA Sternenstrahl: hält länger
@@ -4512,30 +4512,20 @@ function drawKamehameha(f) {
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
   const sx=f.x+f.face*21,sy=f.y-40,ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
-  const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:1;
+  const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
-  if(st==='cone') {
-    // Kegel: an der Hand schmal, zum Ende breit (drei Schichten)
-    const w1=Math.min(150,30+len*.42)*pulse;
-    for(let k=0;k<3;k++) {
-      const a=k===0?.25:k===1?.7:.9,m=k===0?1:k===1?.6:.22;
-      ctx.globalAlpha=a;ctx.fillStyle=k===0?bc[0]:k===1?bc[1]:bc[2];ctx.beginPath();
-      ctx.moveTo(sx+nx*8*m,sy+ny*8*m);ctx.lineTo(ex+nx*w1*m*.5,ey+ny*w1*m*.5);ctx.lineTo(ex-nx*w1*m*.5,ey-ny*w1*m*.5);ctx.lineTo(sx-nx*8*m,sy-ny*8*m);ctx.closePath();ctx.fill();
-    }
+  if(st==='wobble') {
+    // Gummi-Welle: dick, schlängelt sich langsam (nur Optik, Treffer bleibt gerade)
+    ctx.beginPath();ctx.moveTo(sx,sy);
+    for(let t=8;t<len;t+=8){const o=Math.sin(t*.04-clock*10)*16*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
+    ctx.lineTo(ex,ey);
+    ctx.globalAlpha=.25;ctx.strokeStyle=bc[0];ctx.lineWidth=74*pulse;ctx.stroke();
+    ctx.globalAlpha=.82;ctx.strokeStyle=bc[1];ctx.lineWidth=42*pulse;ctx.stroke();
+    ctx.globalAlpha=.92;ctx.strokeStyle=bc[2];ctx.lineWidth=15*pulse;ctx.stroke();
   } else {
-    if(st==='wobble') {
-      // Welle: Strahl schlängelt sich (nur Optik, Treffer bleibt gerade)
-      ctx.beginPath();ctx.moveTo(sx,sy);
-      for(let t=8;t<len;t+=8){const o=Math.sin(t*.045-clock*14)*13*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
-      ctx.lineTo(ex,ey);
-      ctx.globalAlpha=.23;ctx.strokeStyle=bc[0];ctx.lineWidth=60*pulse;ctx.stroke();
-      ctx.globalAlpha=.82;ctx.strokeStyle=bc[1];ctx.lineWidth=32*pulse;ctx.stroke();
-      ctx.globalAlpha=.92;ctx.strokeStyle=bc[2];ctx.lineWidth=11*pulse;ctx.stroke();
-    } else {
-      ctx.globalAlpha=.23;ctx.strokeStyle=bc[0];ctx.lineWidth=68*pulse*sc;beamLine(sx,sy,ex,ey);
-      ctx.globalAlpha=.82;ctx.strokeStyle=bc[1];ctx.lineWidth=38*pulse*sc;beamLine(sx,sy,ex,ey);
-      ctx.globalAlpha=.92;ctx.strokeStyle=bc[2];ctx.lineWidth=14*pulse*Math.max(sc,.5);beamLine(sx,sy,ex,ey);
-    }
+    ctx.globalAlpha=.23;ctx.strokeStyle=bc[0];ctx.lineWidth=68*pulse*sc;beamLine(sx,sy,ex,ey);
+    ctx.globalAlpha=.82;ctx.strokeStyle=bc[1];ctx.lineWidth=38*pulse*sc;beamLine(sx,sy,ex,ey);
+    ctx.globalAlpha=.92;ctx.strokeStyle=bc[2];ctx.lineWidth=14*pulse*Math.max(sc,.5);beamLine(sx,sy,ex,ey);
   }
   // Extras je Form
   if(st==='flame') {
@@ -4561,6 +4551,18 @@ function drawKamehameha(f) {
     // helle Schneide-Blitzer laufen den Strahl entlang
     ctx.lineWidth=4;ctx.strokeStyle=f.color;ctx.globalAlpha=.95;ctx.beginPath();
     for(let i=0;i<4;i++){const t=(i*len/4+clock*900)%len;ctx.moveTo(sx+ux*t+nx*6,sy+uy*t+ny*6);ctx.lineTo(sx+ux*Math.min(len,t+40)+nx*6,sy+uy*Math.min(len,t+40)+ny*6);}
+    ctx.stroke();
+  } else if(st==='ring') {
+    // Energie-Ringe laufen den Strahl entlang nach vorn (an der Hand kleiner)
+    const step=Math.max(64,len/16),n=Math.floor(len/step)+1,rot=Math.atan2(uy,ux);ctx.lineWidth=3;ctx.strokeStyle=bc[2];ctx.globalAlpha=.75;ctx.beginPath();
+    for(let i=0;i<n;i++){const t=(i*step+clock*480)%len,r=(34+5*Math.sin(clock*30+i*1.7))*pulse*Math.min(1,.35+t/90),cx=sx+ux*t,cy=sy+uy*t;
+      ctx.moveTo(cx+ux*7,cy+uy*7);ctx.ellipse(cx,cy,7,r,rot,0,Math.PI*2);}
+    ctx.stroke();
+  } else if(st==='wobble') {
+    // Bläschen steigen von der Welle auf und werden kleiner
+    const n=Math.min(18,Math.floor(len/50));ctx.lineWidth=2.5;ctx.strokeStyle="#ffffff";ctx.globalAlpha=.75;ctx.beginPath();
+    for(let i=0;i<n;i++){const ph=(clock*.9+i*.618)%1,t=(i*53+clock*120)%len,o=Math.sin(t*.04-clock*10)*16*Math.min(1,t/50),r=(5.5+(i%3)*2.5)*(1-ph*.45);
+      const cx=sx+ux*t+nx*o+Math.sin(ph*9+i)*4,cy=sy+uy*t+ny*o-14-ph*46;ctx.moveTo(cx+r,cy);ctx.arc(cx,cy,r,0,Math.PI*2);}
     ctx.stroke();
   } else if(st==='laser') {
     ctx.globalAlpha=.9;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(sx,sy,9+Math.sin(clock*60)*2,0,Math.PI*2);ctx.fill();
