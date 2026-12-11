@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11za</p>
+        <p class="version">v2026-12-11zb</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -276,8 +276,8 @@ const TXT={
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Kamehameha, hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
     ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
-  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','a'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
-    ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','l1'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Kamehameha','r2'],
+  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
+    ['Ausweichen · halten: Turbo','a'],['Spezialangriff (je Figur, 40–50 Ki)','b'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Kamehameha','r2'],
     ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln (Team)','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
@@ -287,7 +287,7 @@ const TXT={
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
   hintTouch:'Stick links fliegen · DASH tippen: Ausweichen, halten: Turbo · ✊ Combo · H Heavy · KI! Schuss · KAME tippen: Druckwelle, halten: Kamehameha · KI laden · SSJ Super',
-  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Kamehameha) · {a} Hoch · {b} Ausweichen (halten: Turbo, nach Finisher: verfolgen) · {l1} Block · {l2} Laden · {l3} Super · {r3} Wechseln'
+  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Kamehameha) · {a} Ausweichen (halten: Turbo) · {b} Spezial · {l1} Block · {l2} Laden · {l3} Super · {r3} Wechseln'
 };
 // ---- Kämpfer (Namen in TXT.charNames): Farben, Frisur (HAIR-Index, -1 = keine), fixHair = bleibt im Super-Modus gleich,
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
@@ -1392,15 +1392,15 @@ function readInput(f,index) {
   if(f.bot||c<0)return out;
   const st=padStates[c];
   if(st.connected) {
-    // Belegung: Stick/D-Pad bewegen · ✕ Block · ○ Dash · □ leicht · △ stark (Stick hoch/neutral/runter) · L1 Spezialangriff · R1 Ki-Schuss · R2 Kamehameha · L2 Laden · L3 Super · R3 Wechseln (pollPads)
+    // Belegung (v2026-12-11zb): Stick/D-Pad bewegen · ✕ Ausweichen/Dash · ○ Spezialangriff · □ leicht · △ stark (Stick hoch/neutral/runter) · L1 Block · R1 Ki-Schuss · R2 Kamehameha · L2 Laden · L3 Super · R3 Wechseln (pollPads)
     // Kurze Drücke (z. B. während Hit-Stop) gehen nicht verloren: gemerkte Drücke zählen bis zum nächsten Physikschritt
     out.padAim=true;
     const b=st.eff;
     for(let k=0;k<PAD_BUTTONS;k++){b[k]=st.btn[k]|st.latch[k];st.latch[k]=0;}
     out.left=out.left||st.ax<-.35||b[14]===1;out.right=out.right||st.ax>.35||b[15]===1;
     out.up=out.up||st.ay<-.4||b[12]===1;out.down=out.down||st.ay>.4||b[13]===1;
-    out.dash=b[1]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
-    out.guard=b[0]===1;out.spec=out.spec||b[4]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
+    out.dash=b[0]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
+    out.guard=b[4]===1;out.spec=out.spec||b[1]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
     out.beam=out.beam||b[7]===1;out.super=out.super||b[10]===1;
     out.ultra=out.ultra||(b[3]===1&&b[6]===1);  // L2 halten + △
   }
