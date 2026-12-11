@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11l</p>
+        <p class="version">v2026-12-11m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1334,7 +1334,7 @@ function resetFighter(f,index) {
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
-  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
+  f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
@@ -2187,7 +2187,7 @@ function processTags(dt) {
 // R1 (v2026-12-05i, ersetzt die Ki-Kanone): antippen = Einzelschuss, halten = Ki-Salve (Projektil kind 5) aus beiden Händen.
 // Salven-Treffer betäuben nicht und zählen keine Combo (nur Schubs), damit niemand festhängt.
 const SMASH_MOVE=90,BEAM_MOVE=.5,SHOT_MOVE=.5;  // Tempo beim △-Aufladen (px/s), Faktor während Kamehameha bzw. Salve/Einzelschuss
-const SHOT_KI=5,SHOT_DMG=10,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
+const SHOT_KI=6,SHOT_DMG=13,SHOT_CD=.45,SHOT_R=10,VOLLEY_STEER=.5,VOLLEY_TURN=.6,VOLLEY_HOLD=.18,VOLLEY_GAP=.1,VOLLEY_KI=2.5,VOLLEY_DMG=4.5,VOLLEY_SPREAD=.18;
 // Schild-Belastung: geblockter Energie-Schaden (Salve, Kamehameha, Spezial, Spezial-/große Kugeln, Schläge abgeschwächt; nicht Einzelschuss)
 // sammelt sich in f.gLoad (voller Schaden, als wäre nicht geblockt). Ab GUARD_LOAD_MAX bricht der Block; danach ausgepowert (DAZE_T).
 // Schläge (v2026-12-06y): leicht PUNCH_LOAD, Combo-Ende/hoch/tief PUNCH_LOAD_FIN, stark PUNCH_LOAD_HEAVY je geblocktem Treffer.
@@ -2206,9 +2206,9 @@ const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, 
 function shotAim(f,input){const aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09)return [f.face,0];const a=clamp(Math.atan2(aimY,Math.max(.25,aimX*f.face)),-1.2,1.2);return [Math.cos(a)*f.face,Math.sin(a)];}
 function spawnShot(f,index,input) {
   if(f.ki<SHOT_KI)return;
-  f.ki-=SHOT_KI;f.fire=.24;f.shotAnim=.26;f.volHand=0;
+  f.ki-=SHOT_KI;f.fire=SHOT_CD;f.shotAnim=.26;f.volHand=0;
   const p=takeProjectile(),[ux,uy]=shotAim(f,input);
-  p.r=8;p.speed=560;
+  p.r=SHOT_R;p.speed=560;
   p.active=true;p.owner=index;p.x=f.x+ux*30;p.y=f.y-42+uy*12;p.px=p.x;p.py=p.y;
   p.vx=ux*p.speed;p.vy=uy*p.speed;
   p.life=2.1;p.power=SHOT_DMG*(f.superTime>0?1.4:1);p.color=f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
@@ -2217,8 +2217,13 @@ function spawnShot(f,index,input) {
 }
 function spawnVolley(f,index,input) {
   f.ki-=VOLLEY_KI;f.shotAnim=.14;f.volHand=f.volHand?0:1;
-  const p=takeProjectile(),e=fighters[1-index];let [ux,uy]=shotAim(f,input);
-  if(input.aimX*input.aimX+input.aimY*input.aimY<.09&&e.active){const a0=clamp(Math.atan2(e.y-f.y,Math.max(30,(e.x-f.x)*f.face)),-.6,.6);ux=Math.cos(a0)*f.face;uy=Math.sin(a0);}  // ohne Zielrichtung: auf den Gegner (max. ±0,6 rad)
+  const p=takeProjectile(),e=fighters[1-index];
+  if(f.volA==null) {  // Richtung nur beim Start der Salve festlegen (Stick, sonst auf den Gegner max. ±0,6 rad), danach nur langsam lenken (VOLLEY_STEER/TURN)
+    const [sx,sy]=shotAim(f,input);let a0=Math.atan2(sy,sx*f.face);
+    if(input.aimX*input.aimX+input.aimY*input.aimY<.09&&e.active)a0=clamp(Math.atan2(e.y-f.y,Math.max(30,(e.x-f.x)*f.face)),-.6,.6);
+    f.volA=f.volA0=a0;
+  }
+  const ux=Math.cos(f.volA)*f.face,uy=Math.sin(f.volA);
   const a=Math.atan2(uy,ux)+(Math.random()-.5)*VOLLEY_SPREAD,back=f.volHand===1;
   p.r=5.5;p.speed=640;p.acc=0;p.ph=0;p.t=0;
   p.active=true;p.owner=index;p.x=f.x+Math.cos(a)*(back?20:28);p.y=f.y-(back?38:44)+Math.sin(a)*12;p.px=p.x;p.py=p.y;
@@ -3394,10 +3399,15 @@ function updateFighter(f,index,dt) {
     if(input.shot&&!f.shotHeld)f.shotQueued=true;
     if(f.fire<=0&&!f.cannonHolding&&f.shotQueued) {
       f.shotQueued=false;
-      if(input.shot){f.cannonHolding=true;f.cannonCharge=0;f.volT=0;}else spawnShot(f,index,input);
+      if(input.shot){f.cannonHolding=true;f.cannonCharge=0;f.volT=0;f.volA=null;}else spawnShot(f,index,input);
     }
     if(f.cannonHolding) {
       f.cannonCharge+=dt;
+      if(f.volA!=null) {  // Salve nachlenken wie Kamehameha: nur ±VOLLEY_STEER um die Startrichtung, langsam
+        const lo=Math.max(-1.2,f.volA0-VOLLEY_STEER),hi=Math.min(1.2,f.volA0+VOLLEY_STEER),mx=VOLLEY_TURN*dt;
+        const ta=input.rAim?clamp(rAimAng(f,input),lo,hi):clamp(f.volA+((aimDown(input)?1:0)-(aimUp(input)?1:0))*mx,lo,hi),d=ta-f.volA;
+        f.volA+=d>mx?mx:d<-mx?-mx:d;
+      }
       if(!input.shot) {
         f.cannonHolding=false;
         if(f.cannonCharge<VOLLEY_HOLD)spawnShot(f,index,input);else f.fire=.2;
