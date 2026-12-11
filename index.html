@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11c</p>
+        <p class="version">v2026-12-11d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -376,7 +376,7 @@ let gameSpeed=1,slowT=0;
 let slowMo=0,shakeKX=0,shakeKY=0,zoomKick=0,fistCd=0;  // fistCd: Sperrzeit nach Faust gegen Faust
 const SHAKE_MAX=16,impactFx={t:0,max:.2,x:0,y:0,color:'#fff',big:false,seed:0};
 // Verfolgung: Ki je Glied der Kette (1./2./3.), Wartezeit nach dem Treffer + offenes Fenster danach, Ausbrech-Fenster des Opfers + Kosten
-const CHASE_KI=[4,8,12],CHASE_DELAY=.25,CHASE_OPEN=.8,CHASE_ESC_T=.17,CHASE_ESC_KI=15;
+const CHASE_KI=[10,15,20],CHASE_DELAY=.25,CHASE_OPEN=.8,CHASE_ESC_T=.17,CHASE_ESC_KI=15;
 const PERFECT_T=.15,PERFECT_CD=.3,PERFECT_STUN=.45;  // Perfekt-Block: Fenster, Sperre nach Loslassen, Erstarren des Angreifers
 function slowHit(t){if(ultra.on||koFx.on||state!=='playing')return;gameSpeed=Math.min(gameSpeed,.35);slowMo=Math.max(slowMo,t);}
 function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-14,14);}
@@ -3069,6 +3069,9 @@ function updateKamehameha(f,index,enemy,input,dt) {
 // Combo: zählt nur, solange das Opfer noch taumelt. Gibt den Schadensfaktor zurück (sinkt pro Treffer, min. 45 %).
 function registerCombo(a,v){v.comboCount=v.stun>0?v.comboCount+1:1;a.comboHits=v.comboCount;a.comboDisplay=1.05;return Math.max(.45,1-(v.comboCount-1)*.08);}
 function comboStun(v,s){return s*Math.max(.5,1-(v.comboCount-1)*.05);}
+// Kraft-Rüstung: wer auflädt oder einen starken Angriff ausführt, wird von kleinen Ki-Schüssen nicht unterbrochen (Schaden kommt trotzdem)
+const ARMOR_SMASH=.4;  // △ ab so vielen Sekunden geladen
+function kiArmor(f){return (f.smashHolding&&f.smashCharge>=ARMOR_SMASH)||(f.punch>0&&f.attackType===4&&f.smashPower>=1+ARMOR_SMASH)||(f.beamHeld&&f.beamCharge>0)||f.beam>0||!!f.spec||!!f.ultra;}
 function damage(f,from,p) {
   const blocked=f.guarding&&f.face===-from.face,dir=Math.sign(f.x-from.x||1);
   if(p.kind===5) {
@@ -3090,6 +3093,7 @@ function damage(f,from,p) {
     guardLoad(f,p.kind===0&&p.big&&p.brk?GUARD_LOAD_MAX:p.power,dir);  // TORAK-Kugel voll geladen bricht sofort; auch Einzelschuss: voller Schaden (mehr als eine Salven-Kugel)
     return;
   }
+  if(p.kind===0&&!p.big&&kiArmor(f)){f.hitFlash=Math.max(f.hitFlash,.12);burst(p.x,p.y,p.color,6,100);hurt(f,Math.sign(p.vx)||1,p.power*scale,false);hitStop=Math.max(hitStop,.02);playSfx('hit',false);return;}  // Kraft-Rüstung: kein Abbruch
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
   f.vx+=Math.sign(f.x-from.x||1)*(p.big?260:150);f.vy=p.big?-250:-110;
   impactBurst(f.x,f.y-38,p.color,p.big);
