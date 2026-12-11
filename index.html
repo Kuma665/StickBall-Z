@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11p</p>
+        <p class="version">v2026-12-11q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1333,7 +1333,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -3029,14 +3029,14 @@ function updateKamehameha(f,index,enemy,input,dt) {
   if(f.specBuf>0&&startSpecial(f,index,enemy))f.specBuf=0;
   f.specBtn=!!input.spec;
   // R2: kurzer Druck (< KIAI_TAP) = Druckwelle, länger = Kamehameha laden; ohne Kamehameha losgelassen (< KIAI_LATE) ebenfalls Druckwelle (unten)
-  if(input.beam){if(!f.r2Held)f.r2Time=0;f.r2Time+=dt;}
+  if(input.beam){if(!f.r2Held)f.r2Time=0;f.r2Time+=dt;}else f.beamLock=false;  // beamLock: nach Abbruch durch Treffer erst R2 loslassen (r2Time 99 = keine Druckwelle beim Loslassen)
   const r2Rel=f.r2Held&&!input.beam,r2T=f.r2Time;let fired=false;
   f.r2Held=input.beam;
   f.beamCooldown=Math.max(0,f.beamCooldown-dt);
   f.beamHitCooldown=Math.max(0,f.beamHitCooldown-dt);
   f.beam=Math.max(0,f.beam-dt);
   if(input.beam) {
-    if(!f.beamHeld&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
+    if(!f.beamHeld&&!f.beamLock&&f.stun<=0&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
     if(f.beamHeld)f.beamCharge=Math.min(.8,f.beamCharge+dt*(beamOf(f).chg||1));
   } else if(f.beamHeld) {
     f.beamHeld=false;if(r2Rel&&r2T<KIAI_TAP)f.beamCharge=0;else fired=!!fireKamehameha(f,input);  // kurz getippt: nur Druckwelle
@@ -3281,7 +3281,7 @@ function updateFighter(f,index,dt) {
   if(f.stun>0)f.stun-=dt;
   const stunned=f.stun>0;
   if(stunned&&f.spec)endSpecial(f);
-  if(stunned){f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;}  // betäubt (z. B. von Kamehameha oder großer Kugel getroffen): Laden bricht ab, Ki bleibt
+  if(stunned){if(input.beam||f.beamHeld){f.beamLock=true;f.r2Time=99;}f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;}  // betäubt (z. B. von Kamehameha oder großer Kugel getroffen): Laden bricht ab, Ki bleibt
   const backingAway=f.face>0?input.left:input.right;
   f.guarding=enemy.active&&(input.guard||(input.down&&backingAway&&!input.padAim))&&!f.charging&&!stunned&&!input.punch&&!input.heavy&&!f.spec
     &&!input.beam&&!input.shot&&!input.spec&&!f.beamHeld&&!(f.beam>0)&&!f.cannonHolding&&!(f.shotAnim>0);  // Angriff (Kamehameha, Druckwelle, Schuss, L1) hebt den Block auf, wie Schläge
