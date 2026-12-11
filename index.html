@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11g</p>
+        <p class="version">v2026-12-11h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2348,6 +2348,7 @@ function kiai(f,index,enemy,fb) {
 // Nur bestehende Pools: Projektile (kind 1 Klingenwelle, 2 Bodenwelle), Partikel, Ringe, Nachbilder, Krater. Läuft nur im Physikschritt (Pause = Standbild).
 const COMET_POW=60,BLADE_POW=56,QUAKE_POW=72,QUAKE_DIVE_POW=45;  // L1-Schaden (Balance 11.12.b: ~1,5 je Ki wie Kamehameha, dmg.sh)
 const COMET_WIND=.16,COMET_DIVE=.42,COMET_SPEED=1250,BLADE_WIND=.16,BLADE_DUR=.42,QUAKE_WIND=.2,QUAKE_REC=.26,QUAKE_DIVE=1300;
+const QUAKE_PILLAR_H=300,QUAKE_AIR_K=.85;  // Beben: läuft die Welle unter einem fliegenden Gegner durch, schießt bis QUAKE_PILLAR_H eine Felssäule hoch (Schaden ×QUAKE_AIR_K)
 const FIRE_COLORS=['#fff3a0','#ffb23e','#ff6a1a','#e8331a'];
 let spK=0,spA=-1,spId="";  // Pose des Spezialangriffs für drawFighter (spK wie kind, spA wie atkT), gesetzt von specPose()
 function startSpecial(f,index,enemy) {
@@ -3583,6 +3584,14 @@ function updateProjectiles(dt) {
       p.y=terrainY(p.x);p.acc+=Math.abs(p.vx)*dt;smashShots(p.owner,p.x,p.y-30,46);
       if(p.acc>=230){p.acc-=230;makeCrater(p.x,false);p.y=terrainY(p.x);p.py=p.y;}
       if(Math.random()<.7)addParticle(p.x+(Math.random()-.5)*30,p.y-4,(Math.random()-.5)*120,-160-Math.random()*200,Math.random()<.5?'#8c96a8':'#ffd29a',2+Math.random()*2.5,.55);
+      if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<44&&enemy.y<=terrainY(enemy.x)-85&&enemy.y>terrainY(enemy.x)-QUAKE_PILLAR_H) {  // Felssäule gegen Fliegende
+        if(parry(enemy,p.owner)){p.active=false;continue;}
+        p.hit=true;const dir=p.vx>=0?1:-1,gy=terrainY(enemy.x);
+        spawnRocks(enemy.x,gy,5,620,0);spawnRing(enemy.x,gy-6,90,'#ffd29a',5,.3);
+        for(let i=0;i<12;i++){const k=i/12;addParticle(enemy.x+(Math.random()-.5)*34,gy-k*(gy-enemy.y+40),(Math.random()-.5)*40,-520-Math.random()*240,i&1?'#8c96a8':'#ffd29a',3+Math.random()*3,.5);}
+        screenShake=Math.max(screenShake,8);playSfx('stomp');
+        specHit(fighters[p.owner],p.owner,enemy,p.power*QUAKE_AIR_K,dir,dir*120,-560,.6,'#ffd34d');
+      }
       if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<44&&enemy.y>terrainY(enemy.x)-85) {
         if(parry(enemy,p.owner)){p.active=false;continue;}
         p.hit=true;const dir=p.vx>=0?1:-1;
