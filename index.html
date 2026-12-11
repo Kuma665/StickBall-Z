@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11ze</p>
+        <p class="version">v2026-12-11zf</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -740,6 +740,7 @@ const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
+const STANCE_K=1;  // Kampfhaltung im Stand (0 = alte Haltung)
 const LAND_T=.3,LAND_VMIN=120;  // Landepose: Dauer, ab Fallgeschwindigkeit
 const KO_BODY=true,KO_FALL_T=.6,KO_LIE_T=.55,KO_FADE_T=.9;  // K.o.-Hülle: fällt, liegt, löst sich auf (false = aus)
 const koBodies=[{on:false},{on:false}];
@@ -4203,6 +4204,7 @@ function drawFighter(f,alpha) {
     // Im Stand Kampfhaltung: Füße weiter, Knie gebeugt, Körper atmet
     const idle=kind||f.guarding?0:1-w;
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+breathe*.6);neckY+=idle*breathe*.5;
+    if(!L.cross&&STANCE_K){const fs=idle*STANCE_K,bn=Math.abs(Math.sin(f.t*4.2))*1.5;ffX+=fs*4;bfX-=fs*4;hipY+=fs*(3+bn);neckY+=fs*(2.4+bn*.8);neckX+=fs*3;}  // Kampfhaltung: tiefer, breiter, vorgelehnt, federt
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
   }
@@ -4246,7 +4248,7 @@ function drawFighter(f,alpha) {
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}
   else if(L.cross&&!airborne&&walking<.08){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}
-  else {const sw=Math.sin(f.t*12)*walking*4;beX=-2-sw;beY=-39;bhX=6-sw;bhY=-47;feX=9+sw;feY=-38;fhX=15+sw;fhY=-46+breathe*.5;}
+  else {const sw=Math.sin(f.t*12)*walking*4;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
     // leuchtend: breiter farbiger Schein + heller Kern, Geraden mit zwei Tempo-Strichen
