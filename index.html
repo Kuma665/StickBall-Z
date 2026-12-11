@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11n</p>
+        <p class="version">v2026-12-11o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2496,7 +2496,7 @@ function salvoShot(f,index,enemy,big) {
   if(enemy.active){ax=enemy.x-f.x;ay=enemy.y-f.y;if(Math.abs(ax)>8)f.face=ax>0?1:-1;}  // dreht sich mit, wenn der Gegner vorbeifliegt
   let a=Math.atan2(ay,ax*f.face);a=clamp(a,-.75,.75)+(big?0:(Math.random()-.5)*.16);
   const back=!big&&(f.specN&1),p=takeProjectile(),c=f.superTime>0?f.supC:big?'#e8f6ff':'#7fd4ff';
-  p.active=true;p.kind=3;p.hit=false;p.owner=index;p.big=big;p.r=big?19:6;p.speed=big?520:660;p.acc=0;p.ph=0;p.t=0;
+  p.active=true;p.kind=3;p.hit=false;p.owner=index;p.big=big;p.r=big?19:7.5;p.speed=big?520:660;p.acc=0;p.ph=0;p.t=0;
   p.x=f.x+f.face*(big?34:back?18:26);p.y=f.y-(back?38:44);p.px=p.x;p.py=p.y;
   p.vx=Math.cos(a)*f.face*p.speed;p.vy=Math.sin(a)*p.speed;p.life=big?2.2:1.5;p.power=big?SALVO_BIGPOW:SALVO_POW;p.color=c;
   f.vx-=f.face*(big?90:14);
