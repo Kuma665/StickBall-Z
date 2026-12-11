@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11s</p>
+        <p class="version">v2026-12-11t</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3224,7 +3224,8 @@ function startPunch(f,step,type=0) {
 // Eingabepuffer (wie in Kampfspielen): ein Druck während einer anderen Aktion wird INPUT_BUF s gemerkt und ausgeführt, sobald es geht.
 // Früher gedrückt verfällt (kein verspätetes Hämmern). Gilt für Schlag, Stark, Spezial (L1) und Ausweichen (○); CPU wie bisher (.14 bzw. ohne Puffer).
 const INPUT_BUF=.3;
-function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborne=f.y<terrainY(f.x)-28;f.bufferedAttackType=input.up?1:input.down?2:airborne&&forward?4:0;f.punchBuffer=f.bot?.14:INPUT_BUF;f.specBuf=0;}
+// Rush in der Luft nur, wenn der Gegner außer Reichweite ist (v2026-12-11t); nah = normale Combo mit Kick am Ende
+function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborne=f.y<terrainY(f.x)-28,e=fighters[f===fighters[0]?1:0],near=!!e&&e.active&&Math.abs(e.x-f.x)<130&&Math.abs(e.y-f.y)<90;f.bufferedAttackType=input.up?1:input.down?2:airborne&&forward&&!near?4:0;f.punchBuffer=f.bot?.14:INPUT_BUF;f.specBuf=0;}
 // Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 // Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
