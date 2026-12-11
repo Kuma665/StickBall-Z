@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11zk</p>
+        <p class="version">v2026-12-11zl</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4469,7 +4469,7 @@ function drawFighter(f,alpha) {
   }
   if(shout) {
     // Schrei-Mund: eckig, vorn unten, öffnet sich nach vorn (Unterkiefer zittert leicht), rot mit weißer Zahnreihe oben, ohne Rand (Rand in Figurfarbe wirkte wie ein zweites Grinsen)
-    const o=Math.sin(clock*30)*.45,bx=hx+.3,by=hy+2.9,tx=hx+6.9,ty=hy+1.7,dx=hx+4.4,dy=hy+6.8+o;
+    const o=Math.sin(clock*30)*.45,bx=hx+.1,by=hy+3.5,tx=hx+7.1,ty=hy+2.2,dx=hx+4.5,dy=hy+7.6+o;
     ctx.fillStyle='#d42a44';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.lineTo(dx,dy);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.lineTo(tx,ty+1.4);ctx.lineTo(bx,by+1);ctx.closePath();ctx.fill();ctx.restore();
   }
