@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11y</p>
+        <p class="version">v2026-12-11z</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -739,6 +739,7 @@ const ARENAS=[
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
+const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
 const FIG_LIT=true,FIG_LIT_K=.9;  // Lichtkante der Figuren in Arenafarbe (false = weiß wie vorher)
 for(const A of ARENAS)A._fig=FIG_LIT?mixHex('#ffffff',A.figLit||A.lit,FIG_LIT_K):'#ffffff';
 for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
@@ -4150,7 +4151,7 @@ function drawFighter(f,alpha) {
   if(smashing)ctx.translate(Math.sin(clock*70)*smashC*1.3,0);
   // Beim Aufladen in der Aushol-Pose verharren (atkT .15 = volles Ausholen, noch keine Wischspur)
   const atkT=spK?spA:smashing?.15:!stunned&&f.punch>0&&f.attackDuration>0?1-f.punch/f.attackDuration:-1;
-  const ext=atkT<0?0:atkT<.18?-.4*ease(atkT/.18):atkT<.4?-.4+1.4*ease((atkT-.18)/.22):atkT<.68?1:1-(atkT-.68)/.32;
+  const ext=atkT<0?0:atkT<.18?-.4*ease(atkT/.18):atkT<.4?-.4+1.4*ease((atkT-.18)/.22):atkT<.68?1+(spK?0:PUNCH_OVER*Math.sin(clamp((atkT-.4)/.2,0,1)*Math.PI)):1-(atkT-.68)/.32;  // PUNCH_OVER: kurz über die Endposition hinaus (Durchschlag)
   const k=clamp(ext,0,1),u=clamp((ext+.4)/1.4,0,1);
   // 1 Gerade hinten · 2 Kick · 3 Uppercut · 4 Hammer · 5 Heavy · 6 Rush · 7 Jab · 8 Stark tief · 9 Stark hoch
   const kind=spK?spK:atkT<0?0:smashing?(f.bufferedHeavyType===6?8:f.bufferedHeavyType===5?9:5):f.attackType===6?8:f.attackType===5?9:f.attackType===4?6:f.attackType===3?5:f.attackType===2?4:f.attackType===1?3:f.attackStep===3?2:f.attackStep===2?1:7;
@@ -4175,25 +4176,25 @@ function drawFighter(f,alpha) {
     if(!airborne){bkX=-4;bkY=-11;bfX=-9;bfY=0;}
     neckX=2-k*7;
   } else if(kind===6){bkX=-9;bkY=-15;bfX=-21;bfY=-11;fkX=-3;fkY=-17;ffX=-15;ffY=-15;neckX=2+k*4;}
-  else if(kind===5){if(!airborne){ffX+=k*9;fkX+=k*6;bfX-=k*4;}neckX=2+ext*8;hipY+=k*2;}
+  else if(kind===5){if(!airborne){ffX+=k*12;fkX+=k*8;bfX-=k*7;bkX-=k*3;}neckX=2+ext*11;hipY+=k*4;neckY+=k*2;}
   else if(kind===3||kind===9){const c=kind===9?1.6:1;neckY+=(1-u)*5*c;hipY+=(1-u)*3*c;neckX=2-u*3*c;}
   else if(kind===8){neckY+=k*9;hipY+=k*5;neckX=2+ext*9;if(!airborne){ffX+=k*8;fkX+=k*5;fkY+=k*3;bfX-=k*5;}}
-  else if(kind===4){neckX=2+ext*6;neckY+=k*3;}
-  else if(kind===1||kind===7)neckX=2+ext*(kind===1?6:4);
+  else if(kind===4){neckX=2+ext*6;neckY+=k*3;if(!airborne)hipY+=k*2;}
+  else if(kind===1||kind===7){neckX=2+ext*(kind===1?10:7);if(!airborne){const st=kind===1?1:.75;ffX+=k*11*st;fkX+=k*7*st;bfX-=k*4*st;bkX-=k*2*st;hipY+=k*3*st;neckY+=k*2*st;}}  // Schritt in den Schlag
   if(dz&&!airborne){hipY=-20;neckX=9;neckY=-40+Math.sin(clock*10)*1.2;fkX+=2;bkX+=2;}  // vorgebeugt, keucht
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
   let pfX=0,pfY=0;
   if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
   else if(stunned){beX=-9;beY=-46;bhX=-17;bhY=-55;feX=8;feY=-44;fhX=16;fhY=-53;}
   else if(kind) {
-    if(kind===7){fhX=sx+4+ext*22;fhY=sy+2-k;bhX=sx+7;bhY=sy-1;pfX=fhX;pfY=fhY;}
-    else if(kind===1){bhX=sx+6+ext*24;bhY=sy+1;fhX=sx+9;fhY=sy+1;pfX=bhX;pfY=bhY;}
+    if(kind===7){fhX=sx+4+ext*22;fhY=sy+2-k;bhX=sx+7-k*7;bhY=sy-1+k*4;pfX=fhX;pfY=fhY;}
+    else if(kind===1){bhX=sx+6+ext*24;bhY=sy+1;fhX=sx+9-k*12;fhY=sy+1+k*6;pfX=bhX;pfY=bhY;}
     else if(kind===2){fhX=sx+12;fhY=sy-2;bhX=sx-15;bhY=sy+9;pfX=ffX;pfY=ffY;}
     else if(kind===3){fhX=sx+9+Math.sin(u*Math.PI)*6;fhY=sy+18-u*42;bhX=sx-4;bhY=sy+16;pfX=fhX;pfY=fhY;}
     else if(kind===9){fhX=sx+8+Math.sin(u*Math.PI)*9;fhY=sy+22-u*50;bhX=sx-14;bhY=sy+12;pfX=fhX;pfY=fhY;}
     else if(kind===8){fhX=sx-10+u*32;fhY=sy-8+u*32;bhX=sx-16;bhY=sy-2;pfX=fhX;pfY=fhY;}
     else if(kind===4){const tx=sx+2+u*16,ty=sy-21+u*39;fhX=tx+2;fhY=ty;bhX=tx-1;bhY=ty-1;pfX=fhX;pfY=fhY;}
-    else if(kind===5){fhX=sx+6+ext*30;fhY=sy+(ext<0?4:0);bhX=sx-16;bhY=sy+2;pfX=fhX;pfY=fhY;}
+    else if(kind===5){fhX=sx+6+ext*30;fhY=sy+(ext<0?4:0);bhX=sx-16-k*4;bhY=sy+2+k*3;pfX=fhX;pfY=fhY;}
     else {fhX=sx+8+k*22;fhY=sy-1;bhX=sx-18;bhY=sy+6;pfX=fhX;pfY=fhY;}
     bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;
     bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
