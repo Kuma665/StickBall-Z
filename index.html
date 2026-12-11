@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11zf</p>
+        <p class="version">v2026-12-11zg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -741,6 +741,7 @@ for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle 
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
 const STANCE_K=1;  // Kampfhaltung im Stand (0 = alte Haltung)
+const RUN_LEAN=4,RUN_SWING=9;  // Laufen: Vorneigung, Armschwung (alt: 0 und 4)
 const LAND_T=.3,LAND_VMIN=120;  // Landepose: Dauer, ab Fallgeschwindigkeit
 const KO_BODY=true,KO_FALL_T=.6,KO_LIE_T=.55,KO_FADE_T=.9;  // K.o.-Hülle: fällt, liegt, löst sich auf (false = aus)
 const koBodies=[{on:false},{on:false}];
@@ -4199,6 +4200,7 @@ function drawFighter(f,alpha) {
     fkX=6-st*3;fkY=-14+st*3;ffX=-1-st*7;ffY=-4-st*4-sway;
   } else {
     const ph=f.t*12,w=walking;
+    if(!kind&&!f.guarding){neckX+=w*RUN_LEAN;hipY+=w*1.2+Math.abs(Math.sin(ph))*w*1.5;}  // Laufen: vorgeneigt, leichtes Auf und Ab
     ffX=10*(1-w)+Math.sin(ph)*13*w;ffY=-Math.max(0,Math.cos(ph))*6*w;
     bfX=-9*(1-w)-Math.sin(ph)*13*w;bfY=-Math.max(0,-Math.cos(ph))*6*w;
     // Im Stand Kampfhaltung: Füße weiter, Knie gebeugt, Körper atmet
@@ -4220,6 +4222,8 @@ function drawFighter(f,alpha) {
   else if(kind===1||kind===7){neckX=2+ext*(kind===1?10:7);if(!airborne){const st=kind===1?1:.75;ffX+=k*11*st;fkX+=k*7*st;bfX-=k*4*st;bkX-=k*2*st;hipY+=k*3*st;neckY+=k*2*st;}}  // Schritt in den Schlag
   if(dz&&!airborne){hipY=-20;neckX=9;neckY=-40+Math.sin(clock*10)*1.2;fkX+=2;bkX+=2;}  // vorgebeugt, keucht
   if(stunned&&!dz&&!kind){const sr=clamp(f.stun/.3,0,1);neckX-=6*sr;neckY+=2.5*sr;if(!airborne){hipY+=2.5*sr;ffX+=3*sr;}}  // Treffer-Reaktion: Oberkörper nach hinten geworfen
+  const lie=(f.koRot||0)<-.6;  // K.o. liegend: flach, schlaff (Pose im aufrechten Bezug, Rotation legt sie hin; +x zeigt nach oben)
+  if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
   let pfX=0,pfY=0;
   if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
@@ -4248,7 +4252,8 @@ function drawFighter(f,alpha) {
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}
   else if(L.cross&&!airborne&&walking<.08){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}
-  else {const sw=Math.sin(f.t*12)*walking*4;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
+  else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
+  if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
     // leuchtend: breiter farbiger Schein + heller Kern, Geraden mit zwei Tempo-Strichen
