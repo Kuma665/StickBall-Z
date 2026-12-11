@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11u</p>
+        <p class="version">v2026-12-11v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -738,6 +738,7 @@ const ARENAS=[
 ];
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
+const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const FIG_LIT=true,FIG_LIT_K=.9;  // Lichtkante der Figuren in Arenafarbe (false = weiß wie vorher)
 for(const A of ARENAS)A._fig=FIG_LIT?mixHex('#ffffff',A.figLit||A.lit,FIG_LIT_K):'#ffffff';
 for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
@@ -3231,7 +3232,7 @@ function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborn
 // Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 // Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
-const SUPER_T=15,SUPER_KI=50;
+const SUPER_T=15,SUPER_KI=75;  // 11.12.: 75 statt 50 (Wunsch: nur ein Viertel Ki weg)
 // Ki durch Schläge (v2026-12-07zi, wie in Kampfspielen): ungeblockter Schlag-Treffer gibt dem Angreifer KI_HIT_ATK und dem Getroffenen KI_HIT_VIC des Schadens als Ki.
 // Nur Schläge (keine Strahlen/Schüsse, sonst lädt ein Kamehameha den nächsten mit auf), nicht beim ULTRA (eigene Ki-Rechnung).
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
@@ -3904,7 +3905,7 @@ const HAIR=[
    [7,-3, 12,-15, 5,-13, 6,-29, -0.5,-15, -5,-32.5, -7,-14, -15.5,-27, -10.5,-8, -21,-12.5, -11,0, -19,6, -8,3]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
-function drawAura(level,color,core,seed) {
+function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer)
   const N=22,cy=-36,rx=16+level*10,ry=32+level*15;
   for(let layer=0;layer<2;layer++) {
     const s=layer?.7:1;
@@ -3917,8 +3918,8 @@ function drawAura(level,color,core,seed) {
       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
     ctx.closePath();
-    ctx.globalAlpha=(layer?.22:.15)*(.55+level*.45);ctx.fillStyle=layer?core:color;ctx.fill();
-    if(!layer){ctx.globalAlpha=.5+.25*level;ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();}
+    ctx.globalAlpha=(layer?.22:.15)*(.55+level*.45)*k;ctx.fillStyle=layer?core:color;ctx.fill();
+    if(!layer){ctx.globalAlpha=(.5+.25*level)*k;ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();}
   }
   ctx.globalAlpha=1;
 }
@@ -4094,6 +4095,18 @@ function drawFighter(f,alpha) {
         ctx.moveTo(-18,-66);ctx.lineTo(-11+j,-55);ctx.lineTo(-19,-47);ctx.lineTo(-12-j,-36);
         ctx.moveTo(17,-30);ctx.lineTo(11-j,-20);ctx.lineTo(19,-12);ctx.lineTo(12+j,-3);ctx.stroke();ctx.globalAlpha=1;
       }
+    }
+    // Kraft-Ausstrahlung (nicht beim Ki-Laden, das hat eigene Funken): ab KI_GLOW_MIN aufsteigende Funken, volle Ki mehr + Knistern; Super kleine Blitze am Körper
+    if(KI_GLOW&&!f.charging&&f.hp>0&&f.stun<=0) {
+      if(f.ki>=KI_GLOW_MIN)drawAura(f.ki>=100?.4:.1,auraColor,auraCore,seed,(f.ki>=100?1.6:.7)+.3*Math.sin(clock*5+seed));
+      const n=f.ki>=100?10:f.ki>=KI_GLOW_MIN?5:0;
+      for(let i=0;i<n;i++){const u=clock*.9+i/n+seed*.13,t=u%1,x=(i&1?1:-1)*(10+Math.abs(Math.sin(i*2.7+seed+Math.floor(u)*1.9))*11);
+        const r=2.6-t*1.4,py=-10-t*62;ctx.globalAlpha=(1-t)*(t<.15?t/.15:1);ctx.fillStyle=auraColor;ctx.beginPath();ctx.arc(x,py,r+1.3,0,6.283);ctx.fill();ctx.fillStyle=auraCore;ctx.beginPath();ctx.arc(x,py,r,0,6.283);ctx.fill();}
+      const zap=(ssj&&Math.sin(clock*19+seed)>.55)||(f.ki>=100&&Math.sin(clock*23+seed*2)>.45);
+      if(zap){const k=Math.floor(clock*7+seed)%4,bx=[-12,11,-9,13][k],by=[-52,-40,-24,-58][k],s=bx<0?-1:1,j=Math.sin(clock*53+seed)*2.5;
+        ctx.globalAlpha=.85;ctx.strokeStyle=ssj?'#fff':auraCore;ctx.lineWidth=1.3;ctx.beginPath();
+        ctx.moveTo(bx,by);ctx.lineTo(bx+s*4,by+4+j);ctx.lineTo(bx+s*1,by+8);ctx.lineTo(bx+s*6,by+13-j);ctx.stroke();}
+      ctx.globalAlpha=1;
     }
   }
   if(f.transT>0) {
@@ -4414,6 +4427,7 @@ function drawFighter(f,alpha) {
   else {
     const ex=hx+4.4,ey=hy+.8,blink=!fierce&&(f.t+f.style*.73)%3.6<.12;
     if(ssj){ctx.globalAlpha=.35+.2*Math.sin(clock*12);ctx.fillStyle='#fff6c4';ctx.beginPath();ctx.arc(ex,ey,4.6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    else if(KI_GLOW&&(ready||smashing||f.spec)&&!blink){ctx.globalAlpha=.65+.15*Math.sin(clock*14);ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ex,ey,5.6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // leuchtendes Auge bei starken Angriffen
     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,2.4,blink?.35:fierce?1.25:1.8,0,0,Math.PI*2);ctx.fill();
     if(!blink&&!ssj){ctx.fillStyle='#0b1120';ctx.beginPath();ctx.arc(ex+.9,ey+.1,fierce?.9:1.05,0,Math.PI*2);ctx.fill();}
     ctx.strokeStyle=lineColor;ctx.lineWidth=1.5;ctx.beginPath();
