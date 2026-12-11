@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11e</p>
+        <p class="version">v2026-12-11f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3266,7 +3266,7 @@ function updateFighter(f,index,dt) {
   if(f.stun>0)f.stun-=dt;
   const stunned=f.stun>0;
   if(stunned&&f.spec)endSpecial(f);
-  if(stunned){f.smashHolding=false;f.cannonHolding=false;}
+  if(stunned){f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;}  // betäubt (z. B. von Kamehameha oder großer Kugel getroffen): Laden bricht ab, Ki bleibt
   const backingAway=f.face>0?input.left:input.right;
   f.guarding=enemy.active&&(input.guard||(input.down&&backingAway&&!input.padAim))&&!f.charging&&!stunned&&!input.punch&&!input.heavy&&!f.spec;
   // Perfekt-Block: Fenster PERFECT_T ab Blockbeginn; nach dem Loslassen erst nach PERFECT_CD wieder (kein Dauer-Tippen)
