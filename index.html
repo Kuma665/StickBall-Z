@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11f</p>
+        <p class="version">v2026-12-11g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2346,7 +2346,7 @@ function kiai(f,index,enemy,fb) {
 // SPECIALS[c] (Index wie CHARS, null = keiner → normale Druckwelle): cost Ki, cd Abklingzeit ab Start (s),
 // ai = KI-Hinweis (Abstand min/max, Höhenunterschied dy, low = Ziel muss bodennah sein), start/update/pose je Figur.
 // Nur bestehende Pools: Projektile (kind 1 Klingenwelle, 2 Bodenwelle), Partikel, Ringe, Nachbilder, Krater. Läuft nur im Physikschritt (Pause = Standbild).
-const COMET_POW=42,BLADE_POW=38,QUAKE_POW=48,QUAKE_DIVE_POW=30;  // L1-Schaden (Balance 11.12.: ~1 Schaden je Ki)
+const COMET_POW=60,BLADE_POW=56,QUAKE_POW=72,QUAKE_DIVE_POW=45;  // L1-Schaden (Balance 11.12.b: ~1,5 je Ki wie Kamehameha, dmg.sh)
 const COMET_WIND=.16,COMET_DIVE=.42,COMET_SPEED=1250,BLADE_WIND=.16,BLADE_DUR=.42,QUAKE_WIND=.2,QUAKE_REC=.26,QUAKE_DIVE=1300;
 const FIRE_COLORS=['#fff3a0','#ffb23e','#ff6a1a','#e8331a'];
 let spK=0,spA=-1,spId="";  // Pose des Spezialangriffs für drawFighter (spK wie kind, spA wie atkT), gesetzt von specPose()
@@ -2483,7 +2483,7 @@ function specTick(a,ai,v,dmg,dir,color) {
 }
 // VOLT · Blitz-Salve: bleibt stehen/schweben, feuert abwechselnd aus beiden Händen kleine Blitzkugeln (Projektil kind 3), zum Schluss eine große.
 // Phase 0 Ausholen, 1 Salve (specN = abgefeuerte Kugeln), 2 große Kugel laden, 3 Nachwirkung
-const SALVO_WIND=.14,SALVO_GAP=.075,SALVO_N=8,SALVO_BIG=.18,SALVO_REC=.22,SALVO_POW=5.5,SALVO_BIGPOW=22;
+const SALVO_WIND=.14,SALVO_GAP=.075,SALVO_N=8,SALVO_BIG=.18,SALVO_REC=.22,SALVO_POW=7,SALVO_BIGPOW=29;
 function startSalvo(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,50,'#bfe8ff',3,.2);playSfx('dash');}
 function salvoShot(f,index,enemy,big) {
   let ax=f.face,ay=0;
@@ -2540,7 +2540,7 @@ function drawZap(x,y,r,s,color) {
 }
 // VEXA · Sichelscheibe: Scheibe über dem erhobenen Arm aufbauen (Phase 0), werfen (1). Die Scheibe (Projektil kind 4) fliegt im Bogen
 // zum Gegner, kehrt nach SICKLE_OUT s um und fliegt zu VEXA zurück; trifft hin und zurück je einmal (Bogen über die begrenzte Drehrate)
-const SICKLE_WIND=.32,SICKLE_REC=.24,SICKLE_OUT=.75,SICKLE_SPEED=600,SICKLE_POW=30,SICKLE_R=24;
+const SICKLE_WIND=.32,SICKLE_REC=.24,SICKLE_OUT=.75,SICKLE_SPEED=600,SICKLE_POW=58,SICKLE_R=24;
 function startSickle(f){f.vx*=.3;f.vy*=.3;playSfx('dash');}
 function updSickle(f,index,enemy,dt) {
   f.vx*=Math.pow(.8,dt*60);f.vy*=Math.pow(.8,dt*60);
@@ -2609,7 +2609,7 @@ function updSickleShot(p,enemy,dt) {
 // NOVA · Fusionsstrahl: rote und blaue Kugel an den Händen laden (Phase 0), dann zwei Strahlen, die sich umeinander zu einem drehen (1),
 // Abschluss-Explosion am Ende, kurze Nachwirkung (2). Reicht bis zum Bildrand wie das Kamehameha (FUSION_LEN nur noch alter Wert), mehr Schaden je Sekunde.
 // specY = Winkel (in Blickrichtung, + = nach unten), specX = Länge bis Boden/Ende, ghostTimer = Treffer-Takt, specN = Krater gerissen
-const FUSION_CHARGE=.38,FUSION_T=.58,FUSION_REC=.24,FUSION_LEN=440,FUSION_TICK=.09,FUSION_DMG=13,FUSION_END=24,FUSION_W=40;
+const FUSION_CHARGE=.24,FUSION_T=.58,FUSION_REC=.24,FUSION_LEN=440,FUSION_TICK=.09,FUSION_DMG=15.3,FUSION_END=28,FUSION_W=40;
 const FUSION_RED='#ff3f55',FUSION_BLUE='#36a9ff';
 function startFusion(f,index,enemy) {
   f.vx*=.2;f.vy*=.2;f.specY=0;
@@ -2700,7 +2700,7 @@ function drawFusion(f,alpha) {
 }
 // ZAP · Blinkschlag: flackert und verschwindet (Phase 0, unverwundbar), taucht hinter dem Gegner auf (1) und schlägt ihn weg (2 Nachwirkung).
 // Fehlschlag (Gegner ausgewichen/zu weit) → Phase 3: lange Nachwirkung, verwundbar
-const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=30,BLINK_REACH=100,BLINK_BEHIND=58;
+const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=44,BLINK_REACH=100,BLINK_BEHIND=58;
 function startBlink(f){f.vx*=.2;f.vy*=.2;f.dashInvuln=Math.max(f.dashInvuln,BLINK_OUT+.04);spawnRing(f.x,f.y-40,40,'#ffffff',2,.2);playSfx('blink');}
 function updBlink(f,index,enemy,dt) {
   if(f.specPh===0) {
@@ -2743,7 +2743,7 @@ function drawBlink(f,alpha) {
 }
 // SAGE · Umhang-Konter: Konterhaltung (Phase 0, COUNTER_T). Trifft ihn darin ein Angriff (parry), bleibt ein Umhang-Nachbild an der alten
 // Stelle (specX/specY), SAGE taucht hinter dem Angreifer auf (1) und kontert (2). Ohne Treffer verpufft die Haltung (3, kurz verwundbar).
-const COUNTER_T=.6,COUNTER_IN=.16,COUNTER_REC=.26,COUNTER_MISS=.32,COUNTER_POW=34;
+const COUNTER_T=.6,COUNTER_IN=.16,COUNTER_REC=.26,COUNTER_MISS=.32,COUNTER_POW=46;
 function startCounter(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,46,'#f2f0e6',3,.25);playSfx('block');}
 // Perfekt-Block (nur Schläge): Block gerade erst begonnen (pbT) -> kein Schaden, Blocker taucht hinter dem Angreifer auf, Angreifer erstarrt kurz.
 // Nicht gegen den ULTRA-SCHLAG; KI schafft es nur mit BOT_LVL.perfect. true = Schlag abgefangen
@@ -2885,7 +2885,7 @@ function swatShot(f,index,prog) {
 }
 // KRYX · Panzer-Kuppel: lädt kurz geduckt (Phase 0, Panzerplatten leuchten), dann explodiert eine Energiekuppel rundum (1):
 // wirft nahe Gegner weg und löscht gegnerische Schüsse im Radius DOME_R. Gut, wenn er bedrängt wird.
-const DOME_WIND=.3,DOME_REC=.34,DOME_R=170,DOME_POW=28,DOME_COLOR='#c2ea5a';
+const DOME_WIND=.3,DOME_REC=.34,DOME_R=170,DOME_POW=44,DOME_COLOR='#c2ea5a';
 function startDome(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,40,DOME_COLOR,3,.25);playSfx('dash');}
 function updDome(f,index,enemy,dt) {
   f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
@@ -2933,7 +2933,7 @@ function drawDome(f,alpha) {
 }
 // BLOBB · Gummibauch: rollt sich zur Kugel (Phase 0), springt schräg auf den Gegner zu und prallt von Boden und Gegner ab
 // (1, specN = Abpraller bis BALL_BOUNCES, specX = Drehwinkel, specY = letzte Fallgeschwindigkeit, specS = Quetschen), danach wackelt er lustig (2, verwundbar).
-const BALL_WIND=.18,BALL_SPEED=640,BALL_GRAV=1700,BALL_BOUNCES=3,BALL_POW=26,BALL_WOBBLE=.55,BALL_MAX=2.4,BALL_R=24;
+const BALL_WIND=.18,BALL_SPEED=640,BALL_GRAV=1700,BALL_BOUNCES=3,BALL_POW=54,BALL_WOBBLE=.55,BALL_MAX=2.4,BALL_R=24;
 function startBall(f){f.vx*=.2;f.vy*=.2;f.specS=0;playSfx('dash');}
 function ballAim(f,enemy,s){const dx=enemy.active?enemy.x-f.x:f.face*200,dir=Math.abs(dx)>10?Math.sign(dx):f.face;f.face=dir;f.vx=dir*clamp(Math.abs(dx)*1.5*s,220,BALL_SPEED*1.2);}  // etwa beim Gegner landen (Flugzeit ~0,66 s)
 function updBall(f,index,enemy,dt) {
