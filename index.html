@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11k</p>
+        <p class="version">v2026-12-11l</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3971,16 +3971,16 @@ function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
       let x,y;
       if(head){const a=1.9+(w.a+2.6)/3.4*1.6;x=hx+Math.cos(a)*5.6;y=hy+Math.sin(a)*5.6;}
       else {x=neckX*w.s+Math.sin(w.s*3)*1.2;y=hipY+(neckY-hipY)*w.s;}
-      const l=w.len*big*(head?.7:.9),c=Math.cos(w.ang)*l*.5,s=Math.sin(w.ang)*l*.5;
+      const l=w.len*big*(head?.82:1.08),c=Math.cos(w.ang)*l*.5,s=Math.sin(w.ang)*l*.5;
       if(pass===0){const r=l*.55+1;ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.7,w.ang,0,Math.PI*2);continue;}
-      if(pass===1){const d=(2.5+w.drip*(head?9:8))*hurtT,wd=.75;ctx.moveTo(x-wd,y);ctx.quadraticCurveTo(x-.4,y+d*.6,x-.9,y+d);ctx.arc(x,y+d,.95,Math.PI,0,true);ctx.quadraticCurveTo(x+.4,y+d*.6,x+wd,y);continue;}
-      if(pass===2){const k=(head?.75:1)*big,nx=-s/l*1.9*k,ny=c/l*1.9*k;ctx.moveTo(x-c,y-s);ctx.quadraticCurveTo(x+nx,y+ny,x+c,y+s);ctx.quadraticCurveTo(x-nx,y-ny,x-c,y-s);continue;}
+      if(pass===1){const d=(2.5+w.drip*(head?9:8))*hurtT,wd=.85;ctx.moveTo(x-wd,y);ctx.quadraticCurveTo(x-.4,y+d*.6,x-.9,y+d);ctx.arc(x,y+d,1.1,Math.PI,0,true);ctx.quadraticCurveTo(x+.4,y+d*.6,x+wd,y);continue;}
+      if(pass===2){const k=(head?.75:1)*big,nx=-s/l*2.2*k,ny=c/l*2.2*k;ctx.moveTo(x-c,y-s);ctx.quadraticCurveTo(x+nx,y+ny,x+c,y+s);ctx.quadraticCurveTo(x-nx,y-ny,x-c,y-s);continue;}
       ctx.moveTo(x-c*.55,y-s*.55);ctx.lineTo(x+c*.55,y+s*.55);
     }
     if(pass===0){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.12+hurtT*.16);ctx.fillStyle='#3c0a2d';ctx.fill();ctx.globalAlpha=ga;}
     else if(pass===1){ctx.fillStyle='#8e0a17';ctx.fill();}
     else if(pass===2){ctx.fillStyle='#74060f';ctx.fill();ctx.strokeStyle='rgba(40,0,6,.5)';ctx.lineWidth=.5;ctx.stroke();}
-    else {const lc=ctx.lineCap;ctx.strokeStyle='#ff4f5e';ctx.lineWidth=.7;ctx.lineCap='round';ctx.stroke();ctx.lineCap=lc;}
+    else {const lc=ctx.lineCap;ctx.strokeStyle='#ff4f5e';ctx.lineWidth=.8;ctx.lineCap='round';ctx.stroke();ctx.lineCap=lc;}
   }
   // BRUTAL: Blut aus dem Mund bei wenig Leben
   if(head&&gore===2&&hurtT>.45){const d=2.5+(hurtT-.45)*8+Math.sin(clock*3)*.5,x=hx+2.6,y=hy+5.6;ctx.fillStyle='#8e0a17';ctx.beginPath();ctx.moveTo(x-.6,y);ctx.quadraticCurveTo(x-.3,y+d*.6,x-.75,y+d);ctx.arc(x,y+d,.8,Math.PI,0,true);ctx.quadraticCurveTo(x+.3,y+d*.6,x+.6,y);ctx.fill();}
