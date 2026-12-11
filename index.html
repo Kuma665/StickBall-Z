@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11i</p>
+        <p class="version">v2026-12-11j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4252,6 +4252,7 @@ function drawFighter(f,alpha) {
   ctx.lineWidth=4.2;ctx.strokeStyle=backColor;ctx.beginPath();
   limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();
   if(SHADE){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.65;ctx.strokeStyle=f._shB;ctx.lineWidth=1.6;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
+  if(FIG_LIT&&SHADE){ctx.save();ctx.translate(1.6,-1.6);ctx.globalAlpha=.4;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.1;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY); ctx.stroke();ctx.restore();}  // Randlicht in Arenafarbe an Armen/Beinen
   ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
   ctx.strokeStyle=ssj?f.supBoot:L.bootDark;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
   if(SHADE){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.6;ctx.strokeStyle=f._shBt;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
@@ -4275,6 +4276,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=lineColor;ctx.lineWidth=4.2;ctx.beginPath();
   limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
   if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.9;ctx.strokeStyle=f._shL;ctx.lineWidth=1.9;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
+  if(FIG_LIT&&SHADE){ctx.save();ctx.translate(1.6,-1.6);ctx.globalAlpha=.7;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.1;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY); ctx.stroke();ctx.restore();}  // Randlicht in Arenafarbe an Armen/Beinen
   ctx.strokeStyle=ssj?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.lineWidth=5.4;ctx.stroke();
   if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=lineColor;
