@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11h</p>
+        <p class="version">v2026-12-11i</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2602,7 +2602,7 @@ function updSickleShot(p,enemy,dt) {
   const gy=terrainY(p.x)-20;if(p.y>gy){p.y=gy;p.vy=Math.min(0,p.vy);if(Math.random()<.6)addParticle(p.x,gy+16,(Math.random()-.5)*160,-120-Math.random()*120,'#ffd29a',2,.35);}
   if(Math.random()<.5)addParticle(p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*8,-p.vx*.08,-p.vy*.08,Math.random()<.4?'#fff':p.color,1.6,.22);
   if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<34&&Math.abs(p.y-(enemy.y-42))<52) {
-    if(parry(enemy,p.owner)){p.active=false;return;}
+    if(parry(enemy,p.owner,true)){p.active=false;return;}  // Sichel: Umhang fängt sie ab
     p.hit=true;const dir=p.vx>=0?1:-1;
     specHit(o,p.owner,enemy,p.power,dir,dir*300,-220,.4,p.color);
   }
@@ -2651,12 +2651,12 @@ function updFusion(f,index,enemy,dt) {
     screenShake=Math.max(screenShake,2.5);
     if((f.ghostTimer-=dt)<=0) {
       f.ghostTimer=FUSION_TICK;
-      if(enemy.active&&enemy.dashInvuln<=0&&fusionInBeam(f,enemy)&&!parry(enemy,index))specTick(f,index,enemy,FUSION_DMG,f.face,'#d8c8ff')&&(enemy.vx=f.face*40,enemy.vy*=.4);  // Gegner bleibt im Strahl (vorher rausgeschoben, nur ~3 Treffer)
+      if(enemy.active&&enemy.dashInvuln<=0&&fusionInBeam(f,enemy))specTick(f,index,enemy,FUSION_DMG,f.face,'#d8c8ff')&&(enemy.vx=f.face*40,enemy.vy*=.4);  // Gegner bleibt im Strahl (vorher rausgeschoben, nur ~3 Treffer)
     }
     if(f.specT>=FUSION_T) {
       const ex=sx+ux*f.specX,ey=sy+uy*f.specX;
       spawnRing(ex,ey,80,'#ffffff',5,.3);burst(ex,ey,FUSION_RED,12,240);burst(ex,ey,FUSION_BLUE,12,240);
-      if(enemy.active&&enemy.dashInvuln<=0&&fusionInBeam(f,enemy)&&!parry(enemy,index))specHit(f,index,enemy,FUSION_END,f.face,f.face*620,-300,.5,'#d8c8ff');
+      if(enemy.active&&enemy.dashInvuln<=0&&fusionInBeam(f,enemy))specHit(f,index,enemy,FUSION_END,f.face,f.face*620,-300,.5,'#d8c8ff');
       f.specPh=2;f.specT=0;
     }
     return;
@@ -2793,10 +2793,19 @@ function fistClash(f,e,fi) {
   playSfx('fist',big);rumble(fi,.7,.6,120);rumble(1-fi,.7,.6,120);
   return true;
 }
-// Wird an jeder Trefferstelle gefragt (v = Getroffener, ai = Index des Angreifers): true = Angriff abgefangen, Treffer fällt aus
-function parry(v,ai) {
+// Wird an Trefferstellen gefragt (v = Getroffener, ai = Index des Angreifers): true = Angriff abgefangen, Treffer fällt aus.
+// Nahangriffe: SAGE taucht hinter dem Angreifer auf und kontert. Geschosse (shot = Projektil oder true): Umhang wirft es zurück bzw. fängt es ab, kein Teleport.
+// Strahlen (Kamehameha, Fusion) und Beben-Welle fragen parry nicht: zu viel Kraft für den Umhang.
+function parry(v,ai,shot) {
   if(!v.spec||v.stun>0||v.specPh!==0)return false;
   const s=SPECIALS[v.style];if(!s||s.id!=='counter')return false;
+  if(shot) {
+    const vi=fighters.indexOf(v);v.specPh=2;v.specT=0;v.face=fighters[ai].x>=v.x?1:-1;
+    if(shot!==true){shot.owner=vi;shot.vx=-shot.vx;shot.vy=-(shot.vy||0);shot.hit=false;if(shot.life!=null)shot.life=Math.max(shot.life,.9);shot.x+=Math.sign(shot.vx)*24;shot.px=shot.x;}
+    spawnRing(v.x+v.face*20,v.y-40,70,'#ffffff',4,.22);burst(v.x+v.face*20,v.y-40,'#f2f0e6',12,180);
+    hitStop=Math.max(hitStop,.04);playSfx('clang');rumble(vi,.3,.5,60);
+    return true;
+  }
   const a=fighters[ai];
   v.specX=v.x;v.specY=v.y;v.specPh=1;v.specT=0;v.specHit=false;
   spawnRing(v.x,v.y-40,80,'#ffffff',5,.25);burst(v.x,v.y-40,'#f2f0e6',14,200);
@@ -3040,7 +3049,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       const lengthSq=dx*dx+dy*dy;
       const t=clamp(((enemy.x-sx)*dx+(enemy.y-45-sy)*dy)/lengthSq,0,1);
       const ex=sx+dx*t,ey=sy+dy*t;
-      if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))&&!parry(enemy,index)) {
+      if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
         enemy.hp=Math.max(0,enemy.hp-(f.superTime>0?23:16)*(B.dmg||1)*(blocked?(B.blk||.2):scale));
@@ -3572,7 +3581,7 @@ function updateProjectiles(dt) {
       }
       if(Math.random()<.5)addParticle(p.x-Math.sign(p.vx)*20,p.y+(Math.random()-.5)*70,-p.vx*.1,(Math.random()-.5)*30,Math.random()<.4?'#fff':p.color,1.5+Math.random()*1.5,.25);
       if(enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<32&&Math.abs(p.y-(enemy.y-42))<66) {
-        if(parry(enemy,p.owner)){p.active=false;continue;}
+        if(parry(enemy,p.owner,p))continue;  // Umhang wirft die Klingenwelle zurück
         const dir=p.vx>=0?1:-1;
         specHit(fighters[p.owner],p.owner,enemy,p.power,dir,dir*380,-170,.45,p.color);p.active=false;
       }
@@ -3585,7 +3594,6 @@ function updateProjectiles(dt) {
       if(p.acc>=230){p.acc-=230;makeCrater(p.x,false);p.y=terrainY(p.x);p.py=p.y;}
       if(Math.random()<.7)addParticle(p.x+(Math.random()-.5)*30,p.y-4,(Math.random()-.5)*120,-160-Math.random()*200,Math.random()<.5?'#8c96a8':'#ffd29a',2+Math.random()*2.5,.55);
       if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<44&&enemy.y<=terrainY(enemy.x)-85&&enemy.y>terrainY(enemy.x)-QUAKE_PILLAR_H) {  // Felssäule gegen Fliegende
-        if(parry(enemy,p.owner)){p.active=false;continue;}
         p.hit=true;const dir=p.vx>=0?1:-1,gy=terrainY(enemy.x);
         spawnRocks(enemy.x,gy,5,620,0);spawnRing(enemy.x,gy-6,90,'#ffd29a',5,.3);
         for(let i=0;i<12;i++){const k=i/12;addParticle(enemy.x+(Math.random()-.5)*34,gy-k*(gy-enemy.y+40),(Math.random()-.5)*40,-520-Math.random()*240,i&1?'#8c96a8':'#ffd29a',3+Math.random()*3,.5);}
@@ -3593,7 +3601,6 @@ function updateProjectiles(dt) {
         specHit(fighters[p.owner],p.owner,enemy,p.power*QUAKE_AIR_K,dir,dir*120,-560,.6,'#ffd34d');
       }
       if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<44&&enemy.y>terrainY(enemy.x)-85) {
-        if(parry(enemy,p.owner)){p.active=false;continue;}
         p.hit=true;const dir=p.vx>=0?1:-1;
         specHit(fighters[p.owner],p.owner,enemy,p.power,dir,dir*160,-760,.7,'#ffd34d');
       }
@@ -3604,7 +3611,7 @@ function updateProjectiles(dt) {
     if(p.big)smashShots(p.owner,p.x,p.y,p.r);  // große Kugel schluckt kleine Ki-Schüsse
     if(enemy.active&&enemy.dashInvuln<=0&&!(p.kind===5&&enemy.brkImm>0)&&Math.abs(p.x-enemy.x)<p.r+20&&Math.abs(p.y-(enemy.y-42))<p.r+35) {
       if(smallShot(p,1-p.owner)&&shotProof(enemy)){popShot(p);continue;}
-      if(!parry(enemy,p.owner))damage(enemy,fighters[p.owner],p);p.active=false;continue;
+      if(parry(enemy,p.owner,p))continue;damage(enemy,fighters[p.owner],p);p.active=false;continue;  // SAGE-Umhang wirft Schüsse zurück
     }
     if(p.y+p.r>=terrainY(p.x)) {
       if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
