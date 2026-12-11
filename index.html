@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11m</p>
+        <p class="version">v2026-12-11n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2225,7 +2225,7 @@ function spawnVolley(f,index,input) {
   }
   const ux=Math.cos(f.volA)*f.face,uy=Math.sin(f.volA);
   const a=Math.atan2(uy,ux)+(Math.random()-.5)*VOLLEY_SPREAD,back=f.volHand===1;
-  p.r=5.5;p.speed=640;p.acc=0;p.ph=0;p.t=0;
+  p.r=6.5;p.speed=640;p.acc=0;p.ph=0;p.t=0;
   p.active=true;p.owner=index;p.x=f.x+Math.cos(a)*(back?20:28);p.y=f.y-(back?38:44)+Math.sin(a)*12;p.px=p.x;p.py=p.y;
   p.vx=Math.cos(a)*p.speed;p.vy=Math.sin(a)*p.speed;
   p.life=1.4;p.power=VOLLEY_DMG*(f.superTime>0?1.4:1);p.color=f.superTime>0?f.supC:f.color;p.big=false;p.kind=5;p.hit=false;
