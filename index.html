@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11v</p>
+        <p class="version">v2026-12-11w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3232,7 +3232,7 @@ function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborn
 // Richtung über Stick/Tasten (✕ zählt nicht): hoch = Aufwärtshaken, runter = Tiefschlag
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 // Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
-const SUPER_T=15,SUPER_KI=75;  // 11.12.: 75 statt 50 (Wunsch: nur ein Viertel Ki weg)
+const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung kostet mehr Ki)
 // Ki durch Schläge (v2026-12-07zi, wie in Kampfspielen): ungeblockter Schlag-Treffer gibt dem Angreifer KI_HIT_ATK und dem Getroffenen KI_HIT_VIC des Schadens als Ki.
 // Nur Schläge (keine Strahlen/Schüsse, sonst lädt ein Kamehameha den nächsten mit auf), nicht beim ULTRA (eigene Ki-Rechnung).
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
