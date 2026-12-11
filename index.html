@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11zc</p>
+        <p class="version">v2026-12-11zd</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -741,6 +741,8 @@ for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle 
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
 const LAND_T=.3,LAND_VMIN=120;  // Landepose: Dauer, ab Fallgeschwindigkeit
+const KO_BODY=true,KO_FALL_T=.6,KO_LIE_T=.55,KO_FADE_T=.9;  // K.o.-Hülle: fällt, liegt, löst sich auf (false = aus)
+const koBodies=[{on:false},{on:false}];
 const FIG_LIT=true,FIG_LIT_K=.9;  // Lichtkante der Figuren in Arenafarbe (false = weiß wie vorher)
 for(const A of ARENAS)A._fig=FIG_LIT?mixHex('#ffffff',A.figLit||A.lit,FIG_LIT_K):'#ffffff';
 for(const A of ARENAS){A._fl0=mixHex(A.far,A.lit,A.rim||.5);A._fl1=A.far2?mixHex(A.far2,A.lit,.35):A._fl0;A._pl=mixHex(A.pc[0],A.lit,.6);A._ps=mixHex(A.pc[1],A.dk,.35);}  // Lichtfarben einmalig
@@ -1338,7 +1340,7 @@ function resetFighter(f,index) {
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
-  f.tagShow=0;f.landT=0;f.landK=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
+  f.tagShow=0;f.landT=0;f.landK=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
@@ -1353,7 +1355,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
   propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
-  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
+  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
@@ -1955,6 +1957,7 @@ function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
     f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;f.dazed=0;}
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
+  koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
   screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
@@ -2161,8 +2164,34 @@ function knockOut(t) {
   spawnRing(f.x,f.y-44,200,'#fff',6,.5);burst(f.x,f.y-44,f.color,26,280);
   if(settings.gore)bloodSpray(f.x,f.y-44,Math.sign(f.x-fighters[1-t].x)||1,40,360);
   flash(.3,'#fff');screenShake=Math.max(screenShake,10);hitStop=Math.max(hitStop,.18);rumble(t,.9,.7,260);
-  tagIn(t,k,true);
+  makeKoBody(t);tagIn(t,k,true);
   return true;
+}
+// K.o.-Hülle: reine Grafik-Kopie des Besiegten (keine Treffer, keine Steuerung); fliegt mit dem Schwung, prallt auf, kippt nach hinten, löst sich in Ki-Funken auf
+function makeKoBody(t) {
+  if(!KO_BODY)return;
+  const f=fighters[t],b=Object.assign(koBodies[t],f);
+  b.on=true;b.koT=0;b.koRot=0;b.koBounce=0;b.active=true;b.hp=0;b.ki=0;b.stun=9;b.dazed=0;b.spec=null;b.punch=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;
+  b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;
+  b.vx=f.vx*.55;b.vy=Math.min(f.vy,-260);b.px=f.x;b.py=f.y;
+}
+function updateKoBodies(dt) {
+  for(const b of koBodies) {
+    if(!b.on)continue;
+    b.px=b.x;b.py=b.y;b.koT+=dt;b.t+=dt;
+    const fl=terrainY(b.x);b.vy+=1200*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    const g=b.y>=fl;
+    if(g){b.y=fl;if(b.vy>260&&b.koBounce<1){b.vy*=-.3;b.koBounce++;burst(b.x,fl-3,'rgb(170,180,195)',4,140);}else b.vy=0;b.vx*=Math.pow(.0005,dt);}
+    b.koRot=Math.max(-1.5,b.koRot-dt*(g?6:1.6));
+    const ft=b.koT-KO_FALL_T-KO_LIE_T;
+    if(ft>0) {
+      // Auflösen: Ki-Funken steigen aus dem liegenden Körper (liegt hinter den Füßen)
+      if((b.koN=(b.koN|0)+1)&1)addParticle(b.x-b.face*Math.random()*48,fl-4-Math.random()*8,(Math.random()-.5)*30,-90-Math.random()*120,Math.random()<.35?'#ffffff':b.color,2+Math.random()*2,.6+Math.random()*.4);
+      if(ft>=KO_FADE_T)b.on=false;
+    }
+  }
+  // Letzter Schlag: Verlierer kippt im Finale am Boden um und bleibt liegen
+  if(KO_BODY&&koFx.on){const l=fighters[1-koFx.w];if(l.y>=terrainY(l.x)-2)l.koRot=Math.max(-1.5,(l.koRot||0)-dt*6);}
 }
 // Wechsel-Wünsche: der Spieler des aktiven Kämpfers holt den nächsten; ein anderer Spieler im Team holt seinen eigenen Kämpfer
 function processTags(dt) {
@@ -3681,6 +3710,7 @@ function update(dt) {
     // Verlierer (nach dem K.o.-Finale oft noch in der Luft) fällt zu Boden: starke Schwerkraft + Luftbremse, Kamera steht
     const l=fighters[1-winner];
     if(winner>=0&&l.active){const fl=terrainY(l.x);if(l.y<fl-.5||Math.abs(l.vx)>5){l.vx*=Math.pow(l.y<fl-1?.95:.85,dt*60);l.vy+=900*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;const f2=terrainY(l.x);if(l.y>=f2){l.y=f2;l.vy=Math.min(0,l.vy)*-.15;}}}
+    if(KO_BODY&&winner>=0&&l.active&&l.hp<=0&&l.y>=terrainY(l.x)-2)l.koRot=Math.max(-1.5,(l.koRot||0)-dt*6);  // K.o.: Verlierer kippt am Boden um und bleibt liegen
     if(koFx.cam>0){koFx.cam-=dt;koCam(dt);}
     if(slowT>0){slowT-=dt;if(slowT<=0)gameSpeed=1;}clock+=dt;updateEffects(dt);return;}  // clock läuft weiter (Siegerpose, Aura)
   if(state!=='playing') {
@@ -3708,6 +3738,7 @@ function update(dt) {
   for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
   for(let t=0;t<2;t++)if(fighters[t].specShow>0)fighters[t].specShow-=dt;
   for(let t=0;t<2;t++)if(fighters[t].beamShow>0)fighters[t].beamShow-=dt;
+  updateKoBodies(dt);
   clock+=dt;updateFighter(fighters[0],0,dt);
   if(fighters[1].active) {
     updateFighter(fighters[1],1,dt);
@@ -4040,7 +4071,7 @@ function drawFighter(f,alpha) {
   const floor=terrainY(x);
   const ssj=f.superTime>0,L=f.look,sz=fSize(f);
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0));
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0));
   ctx.lineCap='round';ctx.lineJoin='round';
   specPose(f);
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
@@ -4828,6 +4859,7 @@ function render(alpha) {
     ctx.globalAlpha=1;
   }
   drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
+  for(const b of koBodies)if(b.on&&(b.koT<KO_FALL_T+KO_LIE_T||Math.sin(clock*44)>(b.koT-KO_FALL_T-KO_LIE_T)/KO_FADE_T*2-1))drawFighter(b,alpha);  // K.o.-Hülle (flackert beim Auflösen)
   drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
