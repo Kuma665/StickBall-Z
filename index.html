@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11zg</p>
+        <p class="version">v2026-12-11zh</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -742,6 +742,7 @@ const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false 
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
 const STANCE_K=1;  // Kampfhaltung im Stand (0 = alte Haltung)
 const RUN_LEAN=4,RUN_SWING=9;  // Laufen: Vorneigung, Armschwung (alt: 0 und 4)
+const FLY_TILT=.6;  // Superhelden-Flug: Vorkippen in rad (0 = aus)
 const LAND_T=.3,LAND_VMIN=120;  // Landepose: Dauer, ab Fallgeschwindigkeit
 const KO_BODY=true,KO_FALL_T=.6,KO_LIE_T=.55,KO_FADE_T=.9;  // K.o.-Hülle: fällt, liegt, löst sich auf (false = aus)
 const koBodies=[{on:false},{on:false}];
@@ -4073,7 +4074,8 @@ function drawFighter(f,alpha) {
   const floor=terrainY(x);
   const ssj=f.superTime>0,L=f.look,sz=fSize(f);
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0));
+  const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   specPose(f);
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
@@ -4198,6 +4200,7 @@ function drawFighter(f,alpha) {
     const sway=Math.sin(f.t*7)*2,st=flyFast?1:0;
     bkX=-5-st*3;bkY=-12+st*2;bfX=-12-st*9;bfY=-3-st*6+sway;
     fkX=6-st*3;fkY=-14+st*3;ffX=-1-st*7;ffY=-4-st*4-sway;
+    if(flyK>0){const k=flyK,fl=Math.sin(f.t*14)*1.2;bkX+=(-3-bkX)*k;bkY+=(-12-bkY)*k;bfX+=(-6-bfX)*k;bfY+=(-1+fl-bfY)*k;fkX+=(0-fkX)*k;fkY+=(-12.5-fkY)*k;ffX+=(-2-ffX)*k;ffY+=(1-fl-ffY)*k;}  // Beine gestreckt nach hinten
   } else {
     const ph=f.t*12,w=walking;
     if(!kind&&!f.guarding){neckX+=w*RUN_LEAN;hipY+=w*1.2+Math.abs(Math.sin(ph))*w*1.5;}  // Laufen: vorgeneigt, leichtes Auf und Ab
@@ -4250,7 +4253,7 @@ function drawFighter(f,alpha) {
     if(ready){beX=8;beY=-40;bhX=16;bhY=-38;}
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
-  } else if(flyFast){feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}
+  } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
   else if(L.cross&&!airborne&&walking<.08){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}
   else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
