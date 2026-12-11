@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11d</p>
+        <p class="version">v2026-12-11e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -677,7 +677,7 @@ const keyMaps = [
 const NO_KEYS={};  // Spieler 3/4 und KI: keine Tastatur
 const MAX_HP = 250;
 const BEAM_COST = 45;
-const BEAM_STEER = .18, BEAM_TURN = .45;  // Kamehameha: nach dem Abfeuern nur ±0,18 rad (~10°) nachlenken, langsam (rad/s)
+const BEAM_STEER = .35, BEAM_TURN = .45;  // Kamehameha: nach dem Abfeuern nur ±0,35 rad (~20°) nachlenken, langsam (rad/s)
 const fighters = [
   { name:'BLAZE', style:0, color:'#ff3f55', dark:'#a9233b', belt:'#ffb23e', hair:'#090b12', x:-100, y:GROUND, vx:0, vy:0, px:-100, py:GROUND, face:1, hp:MAX_HP, ki:65, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:true, bot:false, ctrl:0, look:CHARS[0], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 },
   { name:'VOLT', style:1, color:'#36a9ff', dark:'#155fb6', belt:'#e8f6ff', hair:'#090b12', x:150, y:GROUND, vx:0, vy:0, px:150, py:GROUND, face:-1, hp:MAX_HP, ki:65, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:false, bot:false, ctrl:1, look:CHARS[1], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 }
