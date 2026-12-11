@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-11x</p>
+        <p class="version">v2026-12-11y</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2880,9 +2880,10 @@ function swatShot(f,index,prog) {
     const p=projectiles[i];if(!swatable(p,index)||!swatZone(f,p))continue;
     f.swatLock=true;
     const c=f.superTime>0?f.supC:f.color;
-    if(p.kind===5||p.ph>=SWAT_MAX) {
-      // Salven-Kugel verpufft; Einzelschuss nach SWAT_MAX Rückschlägen explodiert zwischen beiden
-      const big=p.kind===0;p.active=false;
+    const heavySwat=f.attackType===3||f.attackType>=5;  // △ (11.12.): zerstört nur, Zurückschlagen bleibt dem □
+    if(p.kind===5||p.ph>=SWAT_MAX||heavySwat) {
+      // Salven-Kugel / mit △ getroffener Schuss verpufft; Einzelschuss nach SWAT_MAX Rückschlägen explodiert zwischen beiden
+      const big=p.kind===0&&!heavySwat;p.active=false;
       burst(p.x,p.y,big?'#ffffff':p.color,big?22:8,big?260:140);spawnRing(p.x,p.y,big?80:34,big?'#ffffff':c,big?5:2,big?.3:.16);
       if(big){impactLines(p.x,p.y,'#ffffff',false);screenShake=Math.max(screenShake,7);hitStop=Math.max(hitStop,.07);playSfx('crater');}
       else playSfx('block');
