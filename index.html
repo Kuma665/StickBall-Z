@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12b</p>
+        <p class="version">v2026-12-12c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4460,7 +4460,7 @@ function drawFighter(f,alpha) {
   }
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
-  const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||(kind&&atkT>.12&&atkT<.62));
+  const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const low=!shout&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
   if(low&&!stunned) {
     // Schweißtropfen am Hinterkopf: rutscht am Spieltakt nach unten und verblasst
