@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12zi</p>
+        <p class="version">v2026-12-12zj</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3120,11 +3120,13 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
-// ======== FINISHER (v2026-12-12zi): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
+// ======== FINISHER (v2026-12-12zj): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
 const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
 // Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
+// Hält gerade den Gegner fest (BLOBB kaut, TORAK hat gepackt): kein Auseinanderschieben, sonst rutscht der Haltende weg
+function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(f.style===7?f.specPh<=3:f.style===8&&f.specPh===2);}
 function finArmor(f){if(!f.active||!f.spec||!f.fin)return;if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
 let finP='';  // Finisher-Pose für drawFighter (in specPose gesetzt)
 const curSpec=f=>f.fin?FINISHERS[f.style]:SPECIALS[f.style];
@@ -3236,8 +3238,8 @@ function drawSpiritGhost(f) {
   ctx.globalAlpha*=.6;ctx.lineWidth=16;ctx.strokeStyle='#ffe6b0';ctx.beginPath();ctx.arc(x+fc*4,y-70,14,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
-// SAGE Höllen-Granaten: Ausholen, 8 Kugeln erscheinen rund um den Gegner (Mitte fest), kreisen, schließen sich -> Treffer, wenn er noch drin ist
-const HZ_WIND=.45,HZ_HOLD=1,HZ_CLOSE=.25,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35;
+// SAGE Höllen-Granaten: Ausholen, 8 Kugeln erscheinen rund um den Gegner (Ring verfolgt ihn), kreisen, schließen sich -> Treffer, wenn er noch drin ist
+const HZ_WIND=.45,HZ_HOLD=1,HZ_CLOSE=.25,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35,HZ_FOLLOW=380,HZ_SNAP=700;  // Kugelring folgt dem Gegner (px/s), beim Zuschnappen schneller
 function startHz(f){f.vx*=.2;f.vy*=.2;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
@@ -3247,6 +3249,7 @@ function updHz(f,index,enemy,dt) {
     for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R,'#ffe066',5,120);}
     playSfx('shot');playSfx('zap',true);return;
   }
+  if(f.specPh<=2&&enemy.active){const sp=(f.specPh===2?HZ_SNAP:HZ_FOLLOW)*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring verfolgt den Gegner
   if(f.specPh===1){if(f.specT>=HZ_HOLD){f.specPh=2;f.specT=0;playSfx('whir');}return;}
   if(f.specPh===2) {
     if(f.specT<HZ_CLOSE)return;
@@ -3411,16 +3414,17 @@ function drawCandy(f,alpha) {
   ctx.globalAlpha=fade;ctx.strokeStyle='#fff0fa';ctx.lineWidth=3.5;ctx.stroke();
   ctx.restore();
 }
-// Süßigkeit statt Figur (f.candy > 0): Bonbon in der Figurenfarbe mit Streifen und Wickel-Enden
+// Süßigkeit statt Figur (f.candy > 0): kleines rundes Pfefferminz-Bonbon (Windrad in Figurenfarbe/Weiß) mit kurzen Wickel-Enden
 function drawCandyBody(f,x,y) {
-  const c=f.look?f.look.color:f.color,w=Math.sin(clock*20)*.15;
+  const c=f.look?f.look.color:f.color,w=Math.sin(clock*20)*.15,TAU=Math.PI*2,R=11;
   ctx.save();ctx.translate(x,y-40);ctx.rotate(w);ctx.lineJoin='round';
-  ctx.fillStyle=c;ctx.strokeStyle='#060a14';ctx.lineWidth=2.5;
-  ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-34,-12);ctx.lineTo(-32,12);ctx.closePath();ctx.moveTo(20,0);ctx.lineTo(34,-12);ctx.lineTo(32,12);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.ellipse(0,0,21,15,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.save();ctx.clip();ctx.strokeStyle='#fff';ctx.globalAlpha=.75;ctx.lineWidth=4;ctx.beginPath();
-  for(let i=-3;i<=3;i++){ctx.moveTo(i*9-10,-16);ctx.lineTo(i*9+10,16);}ctx.stroke();ctx.restore();
-  ctx.fillStyle='#fff';ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(-7,-6,5,3,-.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=c;ctx.strokeStyle='#060a14';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-R+2,0);ctx.lineTo(-R-8,-6);ctx.lineTo(-R-7,6);ctx.closePath();ctx.moveTo(R-2,0);ctx.lineTo(R+8,-6);ctx.lineTo(R+7,6);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();
+  ctx.fillStyle=c;ctx.beginPath();
+  for(let i=0;i<8;i+=2){const a=i/8*TAU+clock*3;ctx.moveTo(0,0);ctx.arc(0,0,R,a,a+TAU/8);ctx.closePath();}ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-4,-5,3,1.8,-.5,0,TAU);ctx.fill();
   ctx.restore();
 }
 // TORAK Berserker-Ansturm: Brüllen, dann unaufhaltsamer Ansturm (kleine Schüsse zerplatzen, shotProof); packt (nicht blockbar), schmettert zweimal in den Boden, wirft
@@ -4219,7 +4223,7 @@ function update(dt) {
   if(fighters[1].active) {
     updateFighter(fighters[1],1,dt);
     const dx=fighters[1].x-fighters[0].x;
-    if(Math.abs(dx)<42&&Math.abs(fighters[1].y-fighters[0].y)<66) {
+    if(Math.abs(dx)<42&&Math.abs(fighters[1].y-fighters[0].y)<66&&!finHolds(fighters[0])&&!finHolds(fighters[1])) {
       const direction=dx>=0?1:-1,push=(42-Math.abs(dx))*.5;
       fighters[0].x-=direction*push;fighters[1].x+=direction*push;
     }
