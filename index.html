@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13</p>
+        <p class="version">v2026-12-13c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -280,7 +280,7 @@ const TXT={
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln (Team)','r3']],
+    ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki: {l2} halten +','r3'],['Kämpfer wechseln · nächster','r3'],['Kämpfer wechseln · vorheriger','l3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
@@ -289,7 +289,7 @@ const TXT={
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
   hintTouch:'Stick links fliegen · DASH tippen: Ausweichen, halten: Turbo · ✊ Combo · H Heavy · KI! Schuss · KAME tippen: Druckwelle, halten: Strahl (je Figur) · KI laden · SSJ Super',
-  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Strahl (je Figur)) · {b} Ausweichen (halten: Turbo) · {a} Spezial · {l1} Block · {l2} Laden · {l3} Super · {r3} Wechseln'
+  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Strahl (je Figur)) · {b} Ausweichen (halten: Turbo) · {a} Spezial · {l1} Block · {l2} Laden · {l2}+{r3} Super · {l3}/{r3} Wechseln'
 };
 // ---- Kämpfer (Namen in TXT.charNames): Farben, Frisur (HAIR-Index, -1 = keine), fixHair = bleibt im Super-Modus gleich,
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
@@ -1430,7 +1430,7 @@ function readInput(f,index) {
   if(f.bot||c<0)return out;
   const st=padStates[c];
   if(st.connected) {
-    // Belegung (v2026-12-11ze): Stick/D-Pad bewegen · ○ Ausweichen/Dash · ✕ Spezialangriff · □ leicht · △ stark (Stick hoch/neutral/runter) · L1 Block · R1 Ki-Schuss · R2 Kamehameha · L2 Laden · L3 Super · R3 Wechseln (pollPads)
+    // Belegung (v2026-12-11ze): Stick/D-Pad bewegen · ○ Ausweichen/Dash · ✕ Spezialangriff · □ leicht · △ stark (Stick hoch/neutral/runter) · L1 Block · R1 Ki-Schuss · R2 Kamehameha · L2 Laden · L2+R3 Super · L3/R3 Wechseln zurück/vor (pollPads)
     // Kurze Drücke (z. B. während Hit-Stop) gehen nicht verloren: gemerkte Drücke zählen bis zum nächsten Physikschritt
     out.padAim=true;
     const b=st.eff;
@@ -1439,7 +1439,7 @@ function readInput(f,index) {
     out.up=out.up||st.ay<-.4||b[12]===1;out.down=out.down||st.ay>.4||b[13]===1;
     out.dash=b[1]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
     out.guard=b[4]===1;out.spec=out.spec||b[0]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
-    out.beam=out.beam||b[7]===1;out.super=out.super||b[10]===1;
+    out.beam=out.beam||b[7]===1;out.super=out.super||(b[6]===1&&b[11]===1);  // L2 halten + R3
     out.ultra=out.ultra||(b[3]===1&&b[6]===1);  // L2 halten + △
   }
   // Zielrichtung für Ki-Schüsse: Tasten/Touch-Joystick; mit Controller nur der rechte Stick (Mitte = geradeaus)
@@ -1523,7 +1523,9 @@ function pollPads() {
     st.ax=padFocus?g.axes[0]||0:0;st.ay=padFocus?g.axes[1]||0:0;st.rx=padFocus?g.axes[2]||0:0;st.ry=padFocus?g.axes[3]||0:0;
     // Rechter Stick zielt; kurz nach dem Zielen zählt R3 nicht (sonst Wechsel aus Versehen beim festen Drücken)
     if(st.rx*st.rx+st.ry*st.ry>.2)st.rCool=15;else if(st.rCool>0)st.rCool--;
-    if(state==='playing'&&st.btn[11]&&!st.prev[11]&&!st.rCool)tagReq[s]=1;  // R3: Kämpfer wechseln
+    if(state==='playing'&&!st.btn[6]) {  // R3: nächster, L3: vorheriger Kämpfer (mit L2 gehalten = Super)
+      if(st.btn[11]&&!st.prev[11]&&!st.rCool)tagReq[s]=1;else if(st.btn[10]&&!st.prev[10])tagReq[s]=2;
+    }
   }
   // Symbole nach Spieler-1-Controller (sonst dem ersten verbundenen); sofort umschalten bei Wechsel
   let kind='';for(let s=0;s<PAD_MAX&&!kind;s++)if(padStates[s].connected)kind=padStates[s].kind;
@@ -1913,7 +1915,7 @@ function handlePadUI() {
     const nav=dir!==0&&dir!==st.navDir?dir:0;st.navDir=dir;
     const dirY=st.ay>.55||st.btn[13]?1:st.ay<-.55||st.btn[12]?-1:0;
     const navY=dirY!==0&&dirY!==st.navY?dirY:0;st.navY=dirY;
-    // L3 = Stumm, R3 = Vollbild – nur in Menü/Pause (im Spiel lösen beide Super aus)
+    // L3 = Stumm, R3 = Vollbild – nur in Menü/Pause (im Spiel: Kämpfer wechseln, L2+R3 Super)
     if((state==='menu'||state==='paused')&&padPressed(st,10)){toggleMute();return;}
     if((state==='menu'||state==='paused')&&padPressed(st,11)){toggleFullscreen();return;}
     if(helpOpen) {
@@ -2196,7 +2198,7 @@ function drawClash() {
 }
 // ---- Team-Wechsel: nur ein Kämpfer je Team auf dem Platz; Leben/Ki der Wartenden bleiben gespeichert ----
 const TAG_COOLDOWN=1.2;
-function nextMember(tm){for(let i=1;i<tm.size;i++){const k=(tm.cur+i)%tm.size;if(!tm.m[k].out)return k;}return -1;}
+function nextMember(tm,back){for(let i=1;i<tm.size;i++){const k=(tm.cur+(back?tm.size-i:i))%tm.size;if(!tm.m[k].out)return k;}return -1;}
 function tagIn(t,k,ko) {
   const f=fighters[t],tm=teams[t],old=tm.m[tm.cur];
   if(!ko){old.hp=f.hp;old.ki=f.ki;}
@@ -2250,12 +2252,12 @@ function updateKoBodies(dt) {
 function processTags(dt) {
   for(let t=0;t<2;t++)if(teams[t].cd>0)teams[t].cd-=dt;
   for(let s=0;s<4;s++) {
-    if(!tagReq[s])continue;tagReq[s]=0;
+    if(!tagReq[s])continue;const back=tagReq[s]===2;tagReq[s]=0;
     for(let t=0;t<2;t++) {
       const f=fighters[t],tm=teams[t];
       if(!f.active||tm.size<2||tm.cd>0||f.stun>0||f.spec)continue;
       let k=-1;
-      if(f.ctrl===s)k=nextMember(tm);
+      if(f.ctrl===s)k=nextMember(tm,back);
       else for(let i=0;i<tm.size;i++)if(i!==tm.cur&&!tm.m[i].out&&tm.m[i].ctrl===s){k=i;break;}
       if(k>=0)tagIn(t,k,false);
     }
@@ -3162,7 +3164,7 @@ function updOrb(f,index,enemy,dt) {
     if(f.specT>=s.T) {
       f.specPh=1;f.specT=0;
       let dx=f.face,dy=.5;
-      if(enemy.active){dx=enemy.x-bx;dy=enemy.y-44-by;if(Math.abs(dx)<30)dx=f.face*30;}
+      if(enemy.active){dx=enemy.x-bx;dy=Math.min(enemy.y-44,terrainY(enemy.x)-s.R-6)-by;if(Math.abs(dx)<30)dx=f.face*30;}
       const l=Math.hypot(dx,dy)||1;
       finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG,s.col);projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES].look=s.id;
       playSfx('beam');playSfx('crater');flash(.25,'#fff');
@@ -3479,7 +3481,7 @@ function poseBrk(f) {
   else if(f.specPh===3){spK=5;spA=.55;}
 }
 // NOVA Geist-Schwert: Ki-Klinge wächst nach oben, dann ein großer Hieb von oben nach vorn-unten (Reichweite SPS_LEN), zerschneidet Schüsse
-const SPS_WIND=.55,SPS_SWING=.3,SPS_LEN=360,SPS_REC=.4,SPS_A0=-1.35,SPS_A1=1;
+const SPS_WIND=.7,SPS_SWING=.35,SPS_LEN=700,SPS_W=50,SPS_REC=.4,SPS_A0=-1.35,SPS_A1=1;  // SPS_W: Trefferbreite
 function startSps(f){f.vx*=.2;f.vy*=.2;playSfx('shing');}
 const spsAng=f=>f.specPh===0?SPS_A0:f.specPh===1?SPS_A0+(SPS_A1-SPS_A0)*ease(Math.min(1,f.specT/SPS_SWING)):SPS_A1;
 const spsLen=f=>f.specPh===0?SPS_LEN*ease(Math.min(1,f.specT/SPS_WIND)):SPS_LEN;
@@ -3489,8 +3491,7 @@ function updSps(f,index,enemy,dt) {
   if(f.specPh===1) {
     const a=spsAng(f),hx=f.x+f.face*Math.cos(a)*18,hy=f.y-46+Math.sin(a)*18,tx=hx+f.face*Math.cos(a)*SPS_LEN,ty=hy+Math.sin(a)*SPS_LEN;
     smashShotsLine(index,hx,hy,tx,ty,20);
-    if(!f.specHit&&enemy.active&&enemy.dashInvuln<=0&&segPointDist(enemy.x,enemy.y-44,hx,hy,tx,ty)<38) {
-      f.specHit=true;specHit(f,index,enemy,FIN_DMG,f.face,f.face*720,-200,.8,'#9fd8ff');
+    if(!f.specHit&&enemy.active&&enemy.dashInvuln<=0&&segPointDist(enemy.x,enemy.y-44,hx,hy,tx,ty)<SPS_W) {      f.specHit=true;specHit(f,index,enemy,FIN_DMG,f.face,f.face*720,-200,.8,'#9fd8ff');
       spawnRing(enemy.x,enemy.y-44,140,'#fff',6,.4);flash(.3,'#fff');
     }
     if(f.specT>=SPS_SWING){f.specPh=2;f.specT=0;screenShake=Math.max(screenShake,6);}
@@ -3507,9 +3508,9 @@ function drawSps(f,alpha) {
   if(f.specPh===1){ctx.globalAlpha=.25;ctx.fillStyle='#9fd8ff';ctx.beginPath();ctx.moveTo(hx,hy);const a0=SPS_A0;  // Wischspur des Hiebs
     for(let s=0;s<=8;s++){const b=a0+(a-a0)*s/8;ctx.lineTo(hx+f.face*Math.cos(b)*len,hy+Math.sin(b)*len);}ctx.closePath();ctx.fill();}
   const p=.85+.15*Math.sin(clock*50);
-  ctx.globalAlpha=.3*fade;ctx.strokeStyle='#7fc8ff';ctx.lineWidth=26*p;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
-  ctx.globalAlpha=.8*fade;ctx.strokeStyle='#bfeaff';ctx.lineWidth=12*p;ctx.stroke();
-  ctx.globalAlpha=fade;ctx.strokeStyle='#ffffff';ctx.lineWidth=4.5;ctx.stroke();
+  ctx.globalAlpha=.3*fade;ctx.strokeStyle='#7fc8ff';ctx.lineWidth=40*p;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
+  ctx.globalAlpha=.8*fade;ctx.strokeStyle='#bfeaff';ctx.lineWidth=18*p;ctx.stroke();
+  ctx.globalAlpha=fade;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.stroke();
   ctx.restore();
 }
 // FINISHERS[c] (Index wie CHARS): T Ladezeit, ai = Abstand für die CPU (min/max)
@@ -3523,7 +3524,7 @@ const FINISHERS=[
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk},   // TORAK Berserker-Ansturm
-  {id:'spirit',ai:{min:60,max:330},start:startSps,update:updSps,pose:poseSps,draw:drawSps}   // NOVA Geist-Schwert
+  {id:'spirit',ai:{min:60,max:680},start:startSps,update:updSps,pose:poseSps,draw:drawSps}   // NOVA Geist-Schwert
 ];
 // Burning Attack (BEAMS[].boom): Explosion am Strahlende, wenn der Strahl normal ausklingt (nicht nach Duell/Abbruch); geblockt ×.2 + Schild-Belastung
 const BURN_R=72;
@@ -4155,6 +4156,7 @@ function updateProjectiles(dt) {
       if(smallShot(p,1-p.owner)&&shotProof(enemy)){popShot(p);continue;}
       if(parry(enemy,p.owner,p))continue;damage(enemy,fighters[p.owner],p);p.active=false;continue;  // SAGE-Umhang wirft Schüsse zurück
     }
+    if(p.fin&&p.y+p.r>=terrainY(p.x)){p.y=terrainY(p.x)-p.r-1;if(p.vy>0)p.vy=0;}  // Finisher-Kugel gleitet über den Boden statt zu verpuffen
     if(p.y+p.r>=terrainY(p.x)) {
       if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
@@ -5386,7 +5388,7 @@ function drawHud() {
       } else if(f.ki>=100) {
         ctx.textAlign=i===0?'left':'right';ctx.font='800 9px system-ui';ctx.fillStyle='#ffe66d';
         const ps=f.ctrl>=0?padStates[f.ctrl]:null;
-        ctx.fillText(f.bot?TXT.superReady:(ps.connected?padSym(ps.kind,'l3'):f.ctrl===0?(touchUI&&!padKind?TXT.keyTouchSuper:TXT.keySuper1):f.ctrl===1?TXT.keySuper2:'')+' '+TXT.superReady,i===0?x+84:x+106,y+41);
+        ctx.fillText(f.bot?TXT.superReady:(ps.connected?padSym(ps.kind,'l2')+'+'+padSym(ps.kind,'r3'):f.ctrl===0?(touchUI&&!padKind?TXT.keyTouchSuper:TXT.keySuper1):f.ctrl===1?TXT.keySuper2:'')+' '+TXT.superReady,i===0?x+84:x+106,y+41);
       }
   }
   ctx.textAlign='center';ctx.font='700 10px system-ui';ctx.fillStyle='#c4d2e8';
