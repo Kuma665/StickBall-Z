@@ -2421,7 +2421,7 @@ function fireKamehameha(f,input) {
   f.beamShow=.9;
   if(B.ball){f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,bk,over);beamSfx(f);return true;}
   f.beamK=bk+over*.85;f.beamDmg=over>0?1+BEAM_OVER*.4*over:.6+.4*bk;  // Ladung 0..1 (+ Überladung bis 1,85): Dicke 0,7–1,8×, Trefferbreite 0,85–1,4×; Schaden je Treffer 60–110 % (breiterer Strahl hält länger fest: gesamt ~125 %)
-  f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(Math.min(f.beamCharge,BEAM_FULL_T)-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
+  f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+(.18+.21*bk))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=f.beam+BEAM_REST;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;f.beamA0=f.beamAngle;
   f.beamCharge=0;traceBeam(f);
@@ -2433,9 +2433,9 @@ function fireKamehameha(f,input) {
 // R2 antippen: Ki-Druckwelle – stößt Gegner weg, wehrt Ki-Schüsse ab, befreit aus Combos (auch im Taumeln)
 const KIAI_COST = 20, KIAI_RADIUS = 135;
 // R2 kürzer als KIAI_TAP = immer Druckwelle (kein Kamehameha, auch bei schnell ladendem VOLT); losgelassen ohne Kamehameha (zu kurz, zu wenig Ki, Abklingzeit) bis KIAI_LATE = auch Druckwelle (v2026-12-07zj, vorher passierte dann gar nichts)
-const KIAI_TAP=.24,KIAI_LATE=.5;
+const KIAI_TAP=.24,KIAI_LATE=.9;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam ladenden Figuren (VOLT chg .7) ab
 // R2-Laden gegen Dauerfeuer (13.12.): Strahl erst ab BEAM_MIN_T (sonst Druckwelle), Schaden 60 % -> 100 % bei BEAM_FULL_T, Überladung bis BEAM_MAX_T (+BEAM_OVER Größe/Schaden), danach BEAM_REST s Pause
-const BEAM_MIN_T=.5,BEAM_FULL_T=.8,BEAM_MAX_T=1.6,BEAM_OVER=.25,BEAM_REST=1;
+const BEAM_MIN_T=.6,BEAM_FULL_T=1.1,BEAM_MAX_T=2,BEAM_OVER=.25,BEAM_REST=1;
 function kiai(f,index,enemy,fb) {
   if(f.ki<KIAI_COST||f.kiaiCooldown>0) {  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
     if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);if(audioEnabled&&audioContext)playSweep(260,140,.12,'triangle',.07,audioContext.currentTime,sfxBus);}
@@ -3738,7 +3738,7 @@ function updateBot(f,target,input,index) {
   else mem.cr=false;
   // Kamehameha halten/loslassen jeden Schritt (sonst würde die Verzögerung die Ladung verändern)
   {const fs=FINISHERS[f.style],d=Math.abs(target.x-f.x);if(mem.wantFin&&fs&&f.ki>=100&&!f.spec&&d>=fs.ai.min&&d<=fs.ai.max)input.fin=true;}
-  if(f.beamHeld){if(f.botBT==null)f.botBT=BEAM_MIN_T+.1+Math.random()*(.3+.4*settings.bot);input.beam=f.beamCharge<f.botBT;}else f.botBT=null;  // CPU lädt unterschiedlich lange (Schwer öfter überladen)
+  if(f.beamHeld){if(f.botBT==null)f.botBT=BEAM_MIN_T+.15+Math.random()*(.4+.5*settings.bot);input.beam=f.beamCharge<f.botBT;}else f.botBT=null;  // CPU lädt unterschiedlich lange (Schwer öfter überladen)
   // KI befreit sich manchmal aus langen Combos mit der Druckwelle
   if(f.stun>0&&f.comboCount>=3&&!f.beamHeld&&Math.random()<lv.kiai)kiai(f,index,target);
 }
