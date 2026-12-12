@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12q</p>
+        <p class="version">v2026-12-12r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -265,7 +265,7 @@ const TXT={
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
-  botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
+  botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
   overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
@@ -382,7 +382,21 @@ function slowHit(t){if(ultra.on||koFx.on||state!=='playing')return;gameSpeed=Mat
 function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-14,14);}
 // Manga-Standbild: bei schweren Treffern (≥ MANGA_DMG in einem Takt) und K.o. kurz Negativ in Graustufen + Speedlines (updateManga, Zeichnen am Ende von render)
 const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp:[0,0]};
-let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für die schwarzen Silhouetten (einmal angelegt)
+let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für Silhouetten/farbigen Sieger (einmal angelegt)
+// FIGHT!-Einblendung zum Kampfstart (nur KAMPF) und Siegerbild (Ergebnis friert nach PANEL_T als Graustufen-Panel ein, Sieger farbig, Spruch in Sprechblase)
+const FIGHT_T=1.1,PANEL_T=1.9;let fightT=0,overT=0,fightSeed=0;
+// Kämpfer auf die Zweit-Leinwand zeichnen (ctx kurz geliehen, Welt-Matrix m), optional schwarz einfärben, dann über das Bild legen
+function fxLayerDraw(m,f0,f1,alpha,black){
+  if(!mangaCv){mangaCv=document.createElement('canvas');mangaCx=mangaCv.getContext('2d');}
+  if(mangaCv.width!==canvas.width||mangaCv.height!==canvas.height){mangaCv.width=canvas.width;mangaCv.height=canvas.height;}
+  const mc=mangaCx,old=ctx;
+  mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.globalAlpha=1;mc.clearRect(0,0,mangaCv.width,mangaCv.height);
+  mc.setTransform(m);mc.lineCap='round';mc.lineJoin='round';
+  ctx=mc;try{if(f0)drawFighter(f0,alpha);if(f1)drawFighter(f1,alpha);}finally{ctx=old;}
+  mc.setTransform(1,0,0,1,0,0);mc.globalAlpha=1;
+  if(black){mc.globalCompositeOperation='source-in';mc.fillStyle='#000';mc.fillRect(0,0,mangaCv.width,mangaCv.height);mc.globalCompositeOperation='source-over';}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(mangaCv,0,0);ctx.restore();
+}
 function mangaHit(x,y,force){if(mangaFx.cd>0&&!force)return;mangaFx.t=MANGA_T;mangaFx.cd=MANGA_CD;mangaFx.x=x;mangaFx.y=y;mangaFx.seed=Math.random()*100;}
 function updateManga(dt){
   mangaFx.t=Math.max(0,mangaFx.t-dt);mangaFx.cd=Math.max(0,mangaFx.cd-dt);
@@ -566,6 +580,12 @@ function getDrive() {
 function playSfx(kind,heavy=false) {
   if(!audioEnabled||!audioContext||settings.sfx<=0)return;
   const t=audioContext.currentTime,b=sfxBus;
+  if(kind==='fight') {
+    // FIGHT!: Luftzug hoch, dann tiefer Schlag + kurzer Akkord
+    playNoise(.3,.45,'bandpass',500,3800,t,b);
+    playNoise(.3,.8,'lowpass',500,70,t+.12,b);playTone(98,.55,'sawtooth',.22,t+.12,b);playTone(147,.5,'sawtooth',.16,t+.12,b);playTone(196,.45,'square',.09,t+.12,b);
+    return;
+  }
   if(kind==='hit') {
     // Schlag wie aufgenommen: Knack (sehr kurzes hohes Rauschen) + Körper-Thump (tief, schnell abfallend, verzerrt) + Klatsch (Mitten-Rauschen); Tonhöhe leicht zufällig
     const v=.9+Math.random()*.2,d=getDrive();
@@ -1388,7 +1408,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   if(mode==='free')status.textContent=TXT.stFree;
   else status.textContent=mode==='train'?TXT.stTrain:TXT.stBot;
   refreshInputTexts();
-  winner=-1;
+  winner=-1;overT=0;fightT=mode==='bot'?FIGHT_T:0;fightSeed=Math.random()*100;if(fightT)playSfx('fight');
 }
 // Eingabe kommt vom Spieler, dem der aktive Kämpfer gehört (f.ctrl): Spieler 1 = WASD/Touch + Controller 1, Spieler 2 = Pfeile + Controller 2, Spieler 3/4 = nur Controller
 function readInput(f,index) {
@@ -3720,6 +3740,8 @@ function update(dt) {
     for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;}
     for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
+    if(overT>=PANEL_T)return;  // Siegerbild: alles steht (auch clock/Effekte)
+    overT+=dt;if(overT>=PANEL_T)playSfx('stomp');
     // Verlierer (nach dem K.o.-Finale oft noch in der Luft) fällt zu Boden: starke Schwerkraft + Luftbremse, Kamera steht
     const l=fighters[1-winner];
     if(winner>=0&&l.active){const fl=terrainY(l.x);if(l.y<fl-.5||Math.abs(l.vx)>5){l.vx*=Math.pow(l.y<fl-1?.95:.85,dt*60);l.vy+=900*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;const f2=terrainY(l.x);if(l.y>=f2){l.y=f2;l.vy=Math.min(0,l.vy)*-.15;}}}
@@ -3733,7 +3755,7 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
-  updateManga(dt);
+  updateManga(dt);if(fightT>0)fightT=Math.max(0,fightT-dt);
   if(koFx.on&&updateKoFinal(dt))return;
   if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
   if(ultra.on){updateUltra(dt);return;}
@@ -4835,7 +4857,7 @@ function render(alpha) {
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
-  const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),mangaM=mangaOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
+  const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),panelOn=state==='over'&&winner>=0&&overT>=PANEL_T,mangaM=mangaOn||panelOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
@@ -4973,15 +4995,29 @@ function render(alpha) {
       ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);ctx.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);ctx.closePath();
     }
     ctx.fill();
-    // Kämpfer als schwarze Silhouetten: auf eigene Leinwand zeichnen (ctx kurz geliehen), dort schwarz einfärben, dann drüberlegen
-    if(!mangaCv){mangaCv=document.createElement('canvas');mangaCx=mangaCv.getContext('2d');}
-    if(mangaCv.width!==canvas.width||mangaCv.height!==canvas.height){mangaCv.width=canvas.width;mangaCv.height=canvas.height;}
-    const mc=mangaCx,old=ctx;
-    mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.globalAlpha=1;mc.clearRect(0,0,mangaCv.width,mangaCv.height);
-    mc.setTransform(mangaM);mc.lineCap='round';mc.lineJoin='round';
-    ctx=mc;try{for(let i=0;i<2;i++)if(fighters[i].active)drawFighter(fighters[i],alpha);}finally{ctx=old;}
-    mc.setTransform(1,0,0,1,0,0);mc.globalAlpha=1;mc.globalCompositeOperation='source-in';mc.fillStyle='#000';mc.fillRect(0,0,mangaCv.width,mangaCv.height);mc.globalCompositeOperation='source-over';
-    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(mangaCv,0,0);ctx.restore();
+    fxLayerDraw(mangaM,fighters[0].active?fighters[0]:null,fighters[1].active?fighters[1]:null,alpha,true);  // Kämpfer als schwarze Silhouetten
+  }
+  if(panelOn) {
+    // Siegerbild: alles grau, Sieger farbig obendrauf, schwarzer Panel-Rahmen
+    ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
+    fxLayerDraw(mangaM,fighters[winner],null,alpha,false);
+    ctx.strokeStyle='#000';ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(11,11,W-22,H-22);
+  }
+  if(fightT>0&&state==='playing') {
+    // FIGHT!: schräges schwarzes Band mit Speedlines, Wort springt groß rein und blendet aus
+    const e=FIGHT_T-fightT,k=Math.min(1,e/.12),a=Math.min(1,fightT/.3),y0=H*.36,y1=H*.58,hw=W/2*k;
+    ctx.globalAlpha=a*.88;ctx.fillStyle='#000';ctx.beginPath();
+    ctx.moveTo(W/2-hw,y0+16);ctx.lineTo(W/2+hw,y0-16);ctx.lineTo(W/2+hw,y1-16);ctx.lineTo(W/2-hw,y1+16);ctx.closePath();ctx.fill();ctx.save();ctx.clip();  // Speedlines nur im Band
+    ctx.fillStyle='#fff';
+    for(let i=0;i<18;i++){const r=crackRnd(fightSeed,i),len=60+crackRnd(fightSeed,i+30)*200,sp=900+r*900,
+      x=((crackRnd(fightSeed,i+60)*(W+len)-e*sp)%(W+len)+W+len)%(W+len)-len,y=y0+8+r*(y1-y0-16)-(x/W-.5)*-32;
+      ctx.globalAlpha=a*(.25+r*.5);ctx.fillRect(x,y,len,2);}
+    ctx.restore();
+    ctx.globalAlpha=a;ctx.save();ctx.translate(W/2,(y0+y1)/2+26);const s=1+(1-k)*.9;ctx.scale(s,s);
+    ctx.textAlign='center';ctx.lineJoin='round';ctx.font='italic 900 82px system-ui';
+    ctx.strokeStyle='#000';ctx.lineWidth=12;ctx.strokeText(TXT.fight,0,0);ctx.fillStyle='#ffd23a';ctx.fillText(TXT.fight,0,0);
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeText(TXT.fight,0,0);
+    ctx.restore();ctx.globalAlpha=1;
   }
   if(state==='playing'||state==='over')drawHud();
   if(state==='over'&&winner>=0) {
@@ -4989,8 +5025,20 @@ function render(alpha) {
     const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
     if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
     const by=overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus
-    ctx.fillStyle='#050914c0';ctx.fillRect(0,by-46,W,88);
-    if(winQuote){ctx.textAlign="center";ctx.font="italic 700 14px system-ui";ctx.fillStyle="#f2f6ff";ctx.fillText(fmt(TXT.quote,{x:winQuote}),W/2,by-22);}
+    ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,64);
+    if(winQuote&&panelOn) {
+      // Siegerspruch als Sprechblase neben dem Kopf, weicht dem Banner aus; Schwanz zeigt zum Kopf
+      const wx=(wf.px+(wf.x-wf.px)*alpha-renderCameraX)*renderZoom+W/2,side=wx<W/2?1:-1;
+      ctx.font='italic 800 16px system-ui';const bw=ctx.measureText(winQuote).width+28,bh=34;
+      const bx=clamp(side>0?wx+34:wx-34-bw,16,W-16-bw);let qy=clamp(wy-62,22,H-bh-22);
+      if(overBan===-1)qy=Math.max(qy,by+48);else qy=Math.min(qy,by-22-bh-8);
+      const up=qy>wy,tb=up?qy:qy+bh,tx=clamp(wx+side*8,bx+16,bx+bw-16),t0=clamp(tx-side*6,bx+10,bx+bw-10);
+      ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
+      ctx.beginPath();ctx.moveTo(t0-8,tb);ctx.lineTo(wx+side*4,wy+(up?6:-8));ctx.lineTo(t0+8,tb);ctx.closePath();ctx.stroke();
+      ctx.beginPath();const r=12;ctx.moveTo(bx+r,qy);ctx.arcTo(bx+bw,qy,bx+bw,qy+bh,r);ctx.arcTo(bx+bw,qy+bh,bx,qy+bh,r);ctx.arcTo(bx,qy+bh,bx,qy,r);ctx.arcTo(bx,qy,bx+bw,qy,r);ctx.closePath();ctx.stroke();ctx.fill();
+      ctx.beginPath();ctx.moveTo(t0-8,tb);ctx.lineTo(wx+side*4,wy+(up?6:-8));ctx.lineTo(t0+8,tb);ctx.closePath();ctx.fill();
+      ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(winQuote,bx+bw/2,qy+bh/2+6);
+    }
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
     ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{n:winner+1}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
     ctx.font='700 10px system-ui';ctx.fillStyle='#c4d2e8';
