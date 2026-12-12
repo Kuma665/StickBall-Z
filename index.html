@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12v</p>
+        <p class="version">v2026-12-12w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -255,7 +255,7 @@ const TXT={
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
-  beamNames:['FLAMMENWELLE','DONNERKANONE','WIRBELSTRAHL','KLINGENSTRAHL','BOHRSTRAHL','NADELLASER','RINGSTRAHL','WABBELWELLE','RIESEN-KI-KUGEL','STERNENSTRAHL'],
+  beamNames:['MASENKO','FINAL FLASH','KAMEHAMEHA','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTER STRAHL','ANTENNEN-STRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
@@ -273,21 +273,21 @@ const TXT={
     ['Heavy · nach Treffer nochmal: Verfolgen · 100 Ki + <kbd>H</kbd> halten: ULTRA','<kbd>V</kbd>'],['Hoch + Schlag: Uppercut · Runter + Schlag: Slam','<kbd>W/S</kbd> + <kbd>F</kbd>'],
     ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
-    ['Antippen: Ki-Druckwelle (20 Ki) · halten: Kamehameha, hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
+    ['Antippen: Ki-Druckwelle (20 Ki) · halten: Strahl (je Figur), hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
     ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
-    ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Kamehameha','r2'],
+    ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],
     ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln (Team)','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
-    ['Antippen: Ki-Druckwelle · halten: Kamehameha','<kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
+    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
-  hintTouch:'Stick links fliegen · DASH tippen: Ausweichen, halten: Turbo · ✊ Combo · H Heavy · KI! Schuss · KAME tippen: Druckwelle, halten: Kamehameha · KI laden · SSJ Super',
-  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Kamehameha) · {b} Ausweichen (halten: Turbo) · {a} Spezial · {l1} Block · {l2} Laden · {l3} Super · {r3} Wechseln'
+  hintTouch:'Stick links fliegen · DASH tippen: Ausweichen, halten: Turbo · ✊ Combo · H Heavy · KI! Schuss · KAME tippen: Druckwelle, halten: Strahl (je Figur) · KI laden · SSJ Super',
+  hintPad:'{x} Leicht · {y} Stark (halten: aufladen, +↑/↓) · {r1} Ki (halten: Salve) · {r2} Druckwelle (halten: Strahl (je Figur)) · {b} Ausweichen (halten: Turbo) · {a} Spezial · {l1} Block · {l2} Laden · {l3} Super · {r3} Wechseln'
 };
 // ---- Kämpfer (Namen in TXT.charNames): Farben, Frisur (HAIR-Index, -1 = keine), fixHair = bleibt im Super-Modus gleich,
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
@@ -2337,12 +2337,13 @@ function traceBeam(f) {
 }
 // Strahl je Figur (Index wie CHARS). st = Form in drawKamehameha. Besonderheiten (fehlend = Standard): w Trefferbreite (46), dmg Schadensfaktor (1),
 // len max. Länge in px (0 = bis Bildrand), dur Dauer-Faktor (1), min Mindest-Ladung in s (.24), blk Restschaden beim Blocken (.2),
-// tick Trefferabstand in s (.16), pull zieht heran statt wegzustoßen, slow verlangsamt den Gegner (s), chg Ladetempo (1), ball = Riesen-Kugel statt Strahl
+// tick Trefferabstand in s (.16), pull zieht heran statt wegzustoßen, slow verlangsamt den Gegner (s), chg Ladetempo (1), ball = Riesen-Kugel statt Strahl,
+// boom = Explosion am Strahlende beim Ausklingen (Schaden, Radius BURN_R). Namen in TXT.beamNames, Lade-Haltung je st in drawFighter (bPose)
 const BEAMS=[
-  {st:'flame'},                          // BLAZE Flammenwelle: Bezugswert
-  {st:'bolt',chg:1.6,dmg:.85},           // VOLT Donnerkanone: lädt schneller, etwas schwächer
-  {st:'spiral',w:38,pull:true},          // ZAP Wirbelstrahl: schmaler, zieht heran
-  {st:'blade',w:30,dmg:1.2},             // RAZOR Klingenstrahl: dünn, stärker
+  {st:'flame'},                          // BLAZE Masenko: Bezugswert
+  {st:'bolt',chg:.7,dmg:1.15,w:54},      // VOLT Final Flash: lädt langsam, dafür dick und stark (bis 12.12.: chg 1.6, dmg .85)
+  {st:'kame'},                           // ZAP Kamehameha: klassisch gerade, dicker Kopf (bis 12.12.: Wirbel, zieht heran)
+  {st:'blade',w:30,dmg:.95,boom:30},     // RAZOR Burning Attack: dünn, explodiert am Ende (bis 12.12.: dmg 1.2 ohne Explosion)
   {st:'drill',w:32,blk:.55,min:.42},     // SAGE Bohrstrahl: bohrt durch den Block, braucht mehr Ladung
   {st:'laser',w:26,dmg:1.5,dur:.5,tick:.1},  // VEXA Nadellaser: kurz, dünn, hart
   {st:'ring',w:60,dmg:.85},              // KRYX Ringstrahl: dick (breiter Treffer), dafür etwas schwächer
@@ -2366,11 +2367,14 @@ function throwKiBall(f,input,k) {
 function rAimAng(f,input){return clamp(Math.atan2(input.aimY,Math.max(.25,input.aimX*f.face)),-1.2,1.2);}
 // Strahl/Kugel hoch/runter ohne rechten Stick: mit Controller nicht über den linken Stick (der fliegt), sonst Tasten/Touch bzw. KI
 const aimUp=i=>i.padAim?i.aU:i.up,aimDown=i=>i.padAim?i.aD:i.down;
+// Abfeuer-Klang je Strahlform: Grundklang 'beam' + eigener Zusatz (Todesstrahl nur kurzes Knistern, Kamehameha nur Grundklang)
+const BEAM_SFX={flame:'fire',bolt:'crater',blade:'shing',drill:'whir',laser:'zap',ring:'dome',wobble:'boing',ball:'stomp',star:'fusion'};
+function beamSfx(f){const st=beamOf(f).st,s=BEAM_SFX[st];if(st!=='laser')playSfx('beam');if(s)playSfx(s,st==='laser');}
 function fireKamehameha(f,input) {
   const B=beamOf(f);
   if(f.beamCharge<(B.min||.24)||f.ki<BEAM_COST){f.beamCharge=0;return;}
   f.beamShow=.9;
-  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);playSfx('beam');return true;}
+  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);beamSfx(f);return true;}
   f.beamK=clamp((f.beamCharge-(B.min||.24))/(.8-(B.min||.24)),0,1);  // Ladung 0..1: Dicke 0,7–1,3×, Trefferbreite 0,85–1,15× (CPU lässt bei ~.5 los = wie früher)
   f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(f.beamCharge-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=1.05;f.beamHitCooldown=0;f.beamTerrainHit=false;
@@ -2378,7 +2382,7 @@ function fireKamehameha(f,input) {
   f.beamCharge=0;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,(f.beamC||[f.color])[1],24,170);
   screenShake=Math.max(screenShake,5);
-  playSfx('beam');
+  beamSfx(f);
   return true;
 }
 // R2 antippen: Ki-Druckwelle – stößt Gegner weg, wehrt Ki-Schüsse ab, befreit aus Combos (auch im Taumeln)
@@ -3090,6 +3094,20 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
+// Burning Attack (BEAMS[].boom): Explosion am Strahlende, wenn der Strahl normal ausklingt (nicht nach Duell/Abbruch); geblockt ×.2 + Schild-Belastung
+const BURN_R=72;
+function burnBoom(f,enemy) {
+  const B=beamOf(f),x=f.beamEndX,y=f.beamEndY,c=f.beamC||[f.color,f.color,'#fff'];
+  impactBurst(x,y,c[1],true);spawnRing(x,y,BURN_R*1.3,c[2],4,.35);
+  screenShake=Math.max(screenShake,7);playSfx('crater');
+  if(f.beamHitsGround)makeCrater(x,false,[c[1],c[2]]);
+  if(!enemy.active||enemy.dashInvuln>0||enemy.brkImm>0||Math.hypot(enemy.x-x,enemy.y-45-y)>BURN_R)return;
+  const dmg=B.boom*(f.superTime>0?1.35:1);
+  if(enemy.guarding&&enemy.face===-f.face){enemy.hp=Math.max(0,enemy.hp-dmg*.2);enemy.hitFlash=.1;guardLoad(enemy,GUARD_LOAD_MAX*.3,f.face);playSfx('block');return;}
+  const scale=registerCombo(f,enemy);
+  enemy.hp=Math.max(0,enemy.hp-dmg*scale);enemy.stun=comboStun(enemy,.35);enemy.hitFlash=.2;enemy.vx+=f.face*260;enemy.vy-=160;
+  hurt(enemy,f.face,dmg*scale,true);hitStop=Math.max(hitStop,.06);
+}
 function updateKamehameha(f,index,enemy,input,dt) {
   f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);
   // Eigener Knopf für den Spezialangriff: Controller L1, Tastatur E/N, Touch SPEZ (nur beim Drücken, Halten löst nicht erneut aus)
@@ -3102,7 +3120,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
   f.r2Held=input.beam;
   f.beamCooldown=Math.max(0,f.beamCooldown-dt);
   f.beamHitCooldown=Math.max(0,f.beamHitCooldown-dt);
-  f.beam=Math.max(0,f.beam-dt);
+  {const was=f.beam;f.beam=Math.max(0,f.beam-dt);if(was>0&&f.beam<=0&&beamOf(f).boom&&!clash.on)burnBoom(f,enemy);}
   if(input.beam) {
     if(!f.beamHeld&&!f.beamLock&&f.stun<=0&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
     if(f.beamHeld)f.beamCharge=Math.min(.8,f.beamCharge+dt*(beamOf(f).chg||1));
@@ -4207,6 +4225,9 @@ function drawFighter(f,alpha) {
   }
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
+  // R2-Haltung je Strahlform (BEAM_POSE, v2026-12-12w): beim Laden eigene Haltung, beim Feuern Hände vorn (Todesstrahl: ein Finger); orbX/orbY = Ladekugel
+  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(beamOf(f).st==='laser'?'laser':''):beamOf(f).st;
+  let orbX=punchX+3,orbY=punchY;
   if(f.attackType===4&&f.punch>0&&attack>.22) {
     ctx.globalAlpha=.22*(1-attack);ctx.strokeStyle=f.color;ctx.lineWidth=7;
     ctx.beginPath();ctx.moveTo(-2,-39);ctx.lineTo(-30-attack*32,-40);ctx.stroke();ctx.globalAlpha=1;
@@ -4286,7 +4307,19 @@ function drawFighter(f,alpha) {
   else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
-    if(ready){beX=8;beY=-40;bhX=16;bhY=-38;}
+    if(ready){beX=8;beY=-40;bhX=16;bhY=-38;
+      const w=Math.sin(clock*26);
+      switch(bPose){
+        case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
+        case 'bolt':feX=14;feY=-47;fhX=26;fhY=-49;beX=-10;beY=-47;bhX=-22;bhY=-49;orbX=28;orbY=-49;break;   // Final Flash: Arme weit auseinander
+        case 'kame':feX=-4;feY=-37;fhX=-11;fhY=-31;beX=-9;beY=-39;bhX=-14;bhY=-33;orbX=-14;orbY=-30;break;   // Kamehameha: Hände hinten an der Hüfte
+        case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
+        case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
+        case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
+        case 'wobble':if(L.antenna){feX=8;feY=-36;fhX=10;fhY=-26;beX=-3;beY=-36;bhX=-5;bhY=-26;}break;   // Antennen-Strahl: Arme hängen (Kugel an der Antenne)
+        case 'ball':feX=11;feY=-58;fhX=6;fhY=-71;beX=-6;beY=-38;bhX=-8;bhY=-29;orbX=6;orbY=-80-charge*14;break;   // Gigant-Kugel: eine Hand hoch
+      }
+    }
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
@@ -4487,9 +4520,10 @@ function drawFighter(f,alpha) {
     ctx.fill();ctx.stroke();
   }
   if(L.antenna) {
-    const aw=Math.sin(f.t*8)*2;
-    ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(hx-2,hy-18,hx-9+aw,hy-20);ctx.stroke();
-    ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx-9+aw,hy-20,2.6,0,Math.PI*2);ctx.fill();
+    const aw=Math.sin(f.t*8)*2,af=bPose==='wobble',ax=af?hx+14:hx-9+aw,ay=af?hy-15:hy-20;  // Antennen-Strahl: Antenne zielt nach vorn
+    ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(af?hx+4:hx-2,hy-18,ax,ay);ctx.stroke();
+    ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(ax,ay,2.6,0,Math.PI*2);ctx.fill();
+    if(af){orbX=ax+3;orbY=ay;}
   }
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
@@ -4570,10 +4604,14 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(ready) {
-    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:7+charge*10,oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:1),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
+      if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
+      ctx.stroke();ctx.lineCap='butt';}
+    if(bPose==='bolt'){ctx.globalAlpha=.75*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(bhX-2,bhY,4+charge*6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // Final Flash: Kugel auch in der hinteren Hand
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
-      const cx=punchX+3,cy=punchY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
+      const cx=orbX,cy=orbY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
       ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
       if(charge>0&&f.beam<=0){const n=fxLevel>0?8:4;ctx.strokeStyle=oc;ctx.lineWidth=1.7;ctx.globalAlpha=.9;ctx.beginPath();
         for(let i=0;i<n;i++){const v=clock*sp+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=orb*1.25+(1-u)*(24+charge*24),l=3+(1-u)*7;
@@ -4594,11 +4632,11 @@ function drawFighter(f,alpha) {
         if(isBall){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}}  // TORAK voll: zweiter, schneller Ring (bricht den Schild)
       ctx.restore();
     } else {
-    ctx.globalAlpha=.22*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb*2.7,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(punchX+3,punchY,orb*.55,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=oc;ctx.beginPath();ctx.arc(punchX+3,punchY,orb,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+4,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
-    if(isBall&&charge>=1){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(punchX+3,punchY,orb+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}  // TORAK voll geladen: zweiter, schneller Ring (bricht den Schild)
+    ctx.globalAlpha=.22*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(orbX,orbY,orb*2.7,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(orbX,orbY,orb*.55,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=oc;ctx.beginPath();ctx.arc(orbX,orbY,orb,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.8;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(orbX,orbY,orb+4,clock*5,clock*5+Math.PI*1.35);ctx.stroke();
+    if(isBall&&charge>=1){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(orbX,orbY,orb+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}  // TORAK voll geladen: zweiter, schneller Ring (bricht den Schild)
     ctx.globalAlpha=1;
     }
   }
@@ -4638,7 +4676,7 @@ function drawKamehameha(f) {
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
   const sx=f.x+f.face*21,sy=f.y-40,ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
-  const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:1;
+  const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.18:1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
   if(st==='wobble') {
     // Gummi-Welle: dick, schlängelt sich langsam (nur Optik, Treffer bleibt gerade)
@@ -4690,6 +4728,12 @@ function drawKamehameha(f) {
     for(let i=0;i<n;i++){const ph=(clock*.9+i*.618)%1,t=(i*53+clock*120)%len,o=Math.sin(t*.04-clock*10)*16*Math.min(1,t/50),r=(5.5+(i%3)*2.5)*(1-ph*.45);
       const cx=sx+ux*t+nx*o+Math.sin(ph*9+i)*4,cy=sy+uy*t+ny*o-14-ph*46;ctx.moveTo(cx+r,cy);ctx.arc(cx,cy,r,0,Math.PI*2);}
     ctx.stroke();
+  } else if(st==='kame') {
+    // Kamehameha: runder, pulsierender Kopf am Strahlende + Glanz an der Hand
+    const r=(26+4*Math.sin(clock*38))*pulse;
+    ctx.globalAlpha=.3;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,r*1.6,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(ex,ey,r,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(ex,ey,r*.55,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sx,sy,15*pulse,0,Math.PI*2);ctx.fill();
   } else if(st==='laser') {
     ctx.globalAlpha=.9;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(sx,sy,9+Math.sin(clock*60)*2,0,Math.PI*2);ctx.fill();
   } else if(st==='star') {
