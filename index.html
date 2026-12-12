@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12w</p>
+        <p class="version">v2026-12-12x</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -255,7 +255,7 @@ const TXT={
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
-  beamNames:['MASENKO','FINAL FLASH','KAMEHAMEHA','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTER STRAHL','ANTENNEN-STRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
+  beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTER STRAHL','ANTENNEN-STRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
@@ -2340,9 +2340,9 @@ function traceBeam(f) {
 // tick Trefferabstand in s (.16), pull zieht heran statt wegzustoßen, slow verlangsamt den Gegner (s), chg Ladetempo (1), ball = Riesen-Kugel statt Strahl,
 // boom = Explosion am Strahlende beim Ausklingen (Schaden, Radius BURN_R). Namen in TXT.beamNames, Lade-Haltung je st in drawFighter (bPose)
 const BEAMS=[
-  {st:'flame'},                          // BLAZE Masenko: Bezugswert
+  {st:'kame'},                           // BLAZE (Goku) Kamehameha: klassisch gerade, dicker Kopf; Bezugswert (bis 12.12.: Flammenwelle)
   {st:'bolt',chg:.7,dmg:1.15,w:54},      // VOLT Final Flash: lädt langsam, dafür dick und stark (bis 12.12.: chg 1.6, dmg .85)
-  {st:'kame'},                           // ZAP Kamehameha: klassisch gerade, dicker Kopf (bis 12.12.: Wirbel, zieht heran)
+  {st:'flame'},                          // ZAP (Gohan) Masenko: Hände über dem Kopf (bis 12.12.: Wirbel, zieht heran)
   {st:'blade',w:30,dmg:.95,boom:30},     // RAZOR Burning Attack: dünn, explodiert am Ende (bis 12.12.: dmg 1.2 ohne Explosion)
   {st:'drill',w:32,blk:.55,min:.42},     // SAGE Bohrstrahl: bohrt durch den Block, braucht mehr Ladung
   {st:'laser',w:26,dmg:1.5,dur:.5,tick:.1},  // VEXA Nadellaser: kurz, dünn, hart
