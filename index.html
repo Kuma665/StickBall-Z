@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12r</p>
+        <p class="version">v2026-12-12s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3316,14 +3316,14 @@ function updateFighter(f,index,dt) {
   f.superTime=Math.max(0,f.superTime-dt);f.specCd=Math.max(0,f.specCd-dt);
   const enemy=fighters[1-index];
   let input=readInput(f,index);
-  if(f.bot&&enemy.active) {
+  if(f.bot&&enemy.active&&fightT<=0) {  // während FIGHT! denkt die CPU nicht (startet sonst selbst Spezialangriffe)
     if(mode==='train'&&settings.train.bot<2){for(const k in input)if(input[k]===true)input[k]=false;input.guard=settings.train.bot===1;}  // Trainingspuppe: steht still oder blockt dauernd
     else {
     updateBot(f,enemy,input,index);
     input.super=f.ki>=100&&f.superTime<=0&&!BOT_MEM[index].wantUltra;input.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
     }
   }
-  if(koFx.on)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
+  if(koFx.on||fightT>0)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Ki-Salve, Strahl, Spezial, Ausweichen, betäubt)
   if(!input.charge)f.chargeLock=false;
   f.charging=input.charge&&!f.chargeLock&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
