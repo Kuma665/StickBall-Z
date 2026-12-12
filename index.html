@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12zf</p>
+        <p class="version">v2026-12-12zg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2464,7 +2464,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.specPh=0;f.fin=false;}
 function specPose(f){spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -3119,7 +3119,7 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
-// ======== FINISHER (v2026-12-12zf): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
+// ======== FINISHER (v2026-12-12zg): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
 const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
@@ -3161,7 +3161,7 @@ function updOrb(f,index,enemy,dt) {
       let dx=f.face,dy=.5;
       if(enemy.active){dx=enemy.x-bx;dy=enemy.y-44-by;if(Math.abs(dx)<30)dx=f.face*30;}
       const l=Math.hypot(dx,dy)||1;
-      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG,s.col);
+      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG,s.col);projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES].look=s.id;
       playSfx('beam');playSfx('crater');flash(.25,'#fff');
     }
     return;
@@ -3172,7 +3172,8 @@ function poseOrb(f){const s=curSpec(f);finP=f.specPh===0?s.fp:'throw';}
 function drawOrb(f,alpha) {
   if(f.specPh!==0)return;
   const s=curSpec(f),[x,y]=finPos(f,alpha),k=Math.min(1,f.specT/s.T);
-  FIN_ORB.r=8+(s.R-8)*k;FIN_ORB.color=s.col;FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x,y-s.orbH-s.R*k*.5,0,-1);
+  FIN_ORB.r=8+(s.R-8)*k;if(s.id==='dball'){drawDeathBall(x,y-s.orbH-s.R*k*.5,FIN_ORB.r,clock);return;}
+  FIN_ORB.color=s.col;FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x,y-s.orbH-s.R*k*.5,0,-1);
 }
 // VOLT Final Explosion: leuchtet auf, dann Explosion rund um sich (FEXP_R), kostet ihn selbst FEXP_SELF Leben (nie unter 1)
 const FEXP_T=1.1,FEXP_R=240,FEXP_SELF=.2;
@@ -3501,7 +3502,7 @@ const FINISHERS=[
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Schwert-Ansturm
   {id:'hellzone',ai:{min:120,max:700},start:startHz,update:updHz,pose:poseHz,draw:drawHz},   // SAGE Höllen-Granaten
-  {id:'dball',T:1,R:56,speed:170,orbH:104,col:'#ff6a3a',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
+  {id:'dball',T:1.1,R:100,speed:170,orbH:145,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk},   // TORAK Berserker-Ansturm
@@ -5272,6 +5273,7 @@ function drawProjectile(p,alpha) {
   if(p.kind===2){drawQuakeWave(p,x,y);return;}
   if(p.kind===4){drawSickle(p,x,y);return;}
   const speed=Math.hypot(p.vx,p.vy)||1,ux=p.vx/speed,uy=p.vy/speed;
+  if(p.look==='dball'){drawDeathBall(x,y,p.r,clock);return;}
   if(KI_ORB){drawKiOrb(p,x,y,ux,uy);return;}
   const tk=p.r/8;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
@@ -5287,6 +5289,20 @@ function drawProjectile(p,alpha) {
 }
 // Ki-Kugel (Einzelschuss, Salve, große Kugeln, Blitzkugeln): spitz zulaufender Kometenschweif, flackernder Flammenrand
 // (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
+// Todesball (VEXA-Finisher): massive orange-rote Sonne, flackernder dunkelroter Rand, gelber Kern; deckend statt additiv
+function drawDeathBall(x,y,r,t) {
+  ctx.save();ctx.globalCompositeOperation='source-over';const TAU=Math.PI*2;
+  ctx.fillStyle='#ff4a14';ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(x,y,r*1.55,0,TAU);ctx.fill();
+  ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(x,y,r*1.22,0,TAU);ctx.fill();
+  ctx.globalAlpha=1;ctx.fillStyle='#c42a12';ctx.beginPath();
+  for(let i=0;i<24;i++){const a=i/24*TAU,q=r*(1.02+.06*Math.sin(t*11+i*2.3)+.03*Math.sin(t*23+i*5.1));i?ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):ctx.moveTo(x+q,y);}
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ff5a1e';ctx.beginPath();ctx.arc(x,y,r*.9,0,TAU);ctx.fill();
+  ctx.fillStyle='#ff8a2e';ctx.beginPath();ctx.arc(x-r*.06,y-r*.06,r*.66,0,TAU);ctx.fill();
+  ctx.fillStyle='#ffc05a';ctx.beginPath();ctx.arc(x-r*.12,y-r*.12,r*.4,0,TAU);ctx.fill();
+  ctx.fillStyle='#fff0b0';ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x-r*.18,y-r*.18,r*.17,0,TAU);ctx.fill();
+  ctx.restore();
+}
 function drawKiOrb(p,x,y,ux,uy) {
   const t=p.t,vol=p.kind===5,big=p.big||p.r>14,nx=-uy,ny=ux,TAU=Math.PI*2;
   const R=p.r*Math.min(1,.45+t*9);  // kurz aufblühen nach dem Abschuss
