@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13f</p>
+        <p class="version">v2026-12-13g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1183,7 +1183,12 @@ function clearWounds(f) {
   f.woundAcc=0;f.woundNext=0;f.bleedTimer=0;
 }
 // Ausweichen (8 Richtungen): kurz unverwundbar, Ring + Nachbilder
+// Ausweichen/Turbo gesperrt, solange der Strahl feuert oder der Einzelschuss abgeht (Salve und R2-Laden werden stattdessen abgebrochen)
+function noDash(f){return f.beam>0||(f.shotAnim>0&&!f.cannonHolding);}
+// Ausweichen bricht R2-Laden (Ki bleibt, keine Druckwelle beim Loslassen) und die Salve (neu erst nach Loslassen) ab
+function dashCancel(f){if(f.beamHeld){f.beamHeld=false;f.beamCharge=0;f.beamLock=true;f.r2Time=99;}if(f.cannonHolding){f.cannonHolding=false;f.fire=.2;}}
 function startDash(f,dx,dy) {
+  dashCancel(f);
   const len=Math.hypot(dx,dy)||1;
   f.dashDir=dx/len;f.dashDirY=dy/len;f.dashTime=.17;f.dashInvuln=.16;f.dashCooldown=.55;f.ghostTimer=0;
   spawnRing(f.x,f.y-40,55,f.superTime>0?f.supC:f.color,3,.22);
@@ -3877,14 +3882,14 @@ function updateFighter(f,index,dt) {
     const kiWas=f.ki;startPunch(f,4,type);f.ki=kiWas;f.ultra=false;f.heavyPowered=true;f.chasePunch=true;  // Schlag in der Kette ohne Extra-Ki, nie ULTRA
     enemy.escapeT=CHASE_ESC_T;enemy.escBot=enemy.bot&&Math.random()<(BOT_LVL[settings.bot]||BOT_LVL[0]).esc?Math.min((BOT_LVL[settings.bot]||BOT_LVL[0]).react,CHASE_ESC_T-.04):0;
     spawnRing(f.x,f.y-40,70,'#fff',3,.2);burst(f.x,f.y-40,'rgb(255,255,255)',12,140);playSfx('dash');rumble(index,.2,.4,60);
-  } else if(!chaseEarly&&!(f.chaseBuf&&f.chaseWindow>0)&&(dashPress||(f.dashBuf>0&&!(input.dash&&(input.left||input.right||input.up||input.down))))&&!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0) {
+  } else if(!chaseEarly&&!(f.chaseBuf&&f.chaseWindow>0)&&(dashPress||(f.dashBuf>0&&!(input.dash&&(input.left||input.right||input.up||input.down))))&&!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!noDash(f)) {
     f.dashBuf=0;
     // ○ antippen: Ausweichen in alle 8 Richtungen (ohne Richtung: vom Gegner weg)
     const dashAx=(input.right?1:0)-(input.left?1:0),dashAy=(input.down?1:0)-(input.up?1:0);
     startDash(f,dashAx||dashAy?dashAx:(enemy.active?-f.face:f.face),dashAx||dashAy?dashAy:0);
   }
   f.dashBtnHeld=input.dash;
-  if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!input.stick&&!input.padAim) {  // Doppeltipp nur Tastatur (Joystick/Controller-Stick: versehentliches Ausweichen, Controller hat ○)
+  if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!noDash(f)&&!input.stick&&!input.padAim) {  // Doppeltipp nur Tastatur (Joystick/Controller-Stick: versehentliches Ausweichen, Controller hat ○)
     if(input.left&&!f.dashLeftHeld) {
       if(f.dashTapLeft>0){startDash(f,-1,0);f.dashTapLeft=0;f.boostKey=-1;}
       else f.dashTapLeft=.27;
@@ -3899,7 +3904,8 @@ function updateFighter(f,index,dt) {
   if(f.boostKey&&!(f.boostKey<0?input.left:input.right))f.boostKey=0;
   const bAx=(input.right?1:0)-(input.left?1:0),bAy=(input.down?1:0)-(input.up?1:0);
   const wasBoosting=f.boosting;
-  f.boosting=(input.dash||f.boostKey!==0)&&(bAx!==0||bAy!==0)&&!stunned&&!f.charging&&!f.guarding&&!f.smashHolding&&!f.spec;
+  f.boosting=(input.dash||f.boostKey!==0)&&(bAx!==0||bAy!==0)&&!stunned&&!f.charging&&!f.guarding&&!f.smashHolding&&!f.spec&&!noDash(f);
+  if(f.boosting)dashCancel(f);
   if(f.boosting&&!wasBoosting&&f.dashTime<=0){spawnRing(f.x,f.y-40,70,f.superTime>0?f.supC:f.color,3,.25);playSfx('dash');}
   if(f.spec)updateSpecial(f,index,enemy,dt);  // Spezialangriff steuert die Bewegung selbst
   else if(!stunned) {
