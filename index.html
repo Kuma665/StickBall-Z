@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12zg</p>
+        <p class="version">v2026-12-12zh</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2089,6 +2089,7 @@ function updateUltra(dt) {
 }
 // ---- STRAHL-DUELL: treffen sich zwei Strahlen, drücken beide schnell (Kamehameha/Schlag/Schuss). Die Kugel wandert zum Verlierer. ----
 // clash.pos −1..1 (positiv = Kugel bei Kämpfer 1, Kämpfer 0 gewinnt). Szene läuft in Spielzeit, Kämpfer/Schüsse eingefroren (wie ULTRA).
+const CLASH_FIN=2;  // Finisher (Kugel mit p.fin oder f.finBeam) drückt im Duell doppelt so stark
 const CLASH_T=4.5,CLASH_PUSH=.04,CLASH_TOUCH=1.3,CLASH_DIST=60,CLASH_BOT=[5,8,11],CLASH_EDGE=.12;  // Höchstdauer s, Schub je Druck, Schub-Faktor Touch, Abstand der Strahlen, KI-Drücke/s je Stärke, Zeit um: darunter unentschieden
 function segPointDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/l,0,1);return Math.hypot(px-x1-dx*t,py-y1-dy*t);}
 function beamsCross(a,b) {
@@ -2136,7 +2137,7 @@ function updateClash(dt) {
       let nw=bits&~clash.btn[i],n=0;clash.btn[i]=bits;while(nw){n+=nw&1;nw>>=1;}
       if(n)press=n*(m==='touch'?CLASH_TOUCH:1);
     }
-    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1);rumble(i,.25,.35,40);}
+    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1)*((i===clash.ball?projectiles[clash.pi].fin:f.finBeam)?CLASH_FIN:1);rumble(i,.25,.35,40);}
   }
   clashPoint();
   if(clash.ball>=0){const p=projectiles[clash.pi];p.x=p.px=clash.x;p.y=p.py=clash.y;}  // Kugel sitzt am Treffpunkt
@@ -3119,7 +3120,7 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
-// ======== FINISHER (v2026-12-12zg): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
+// ======== FINISHER (v2026-12-12zh): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
 const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
@@ -3502,7 +3503,7 @@ const FINISHERS=[
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Schwert-Ansturm
   {id:'hellzone',ai:{min:120,max:700},start:startHz,update:updHz,pose:poseHz,draw:drawHz},   // SAGE Höllen-Granaten
-  {id:'dball',T:1.1,R:100,speed:170,orbH:145,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
+  {id:'dball',T:1.2,R:125,speed:170,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk},   // TORAK Berserker-Ansturm
