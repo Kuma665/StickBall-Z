@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12n</p>
+        <p class="version">v2026-12-12o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2214,6 +2214,7 @@ function processTags(dt) {
   const lv=BOT_LVL[settings.bot]||BOT_LVL[0];
   for(let t=0;t<2;t++) {
     const f=fighters[t],tm=teams[t];
+    if(mode==='train'&&settings.train.bot<2)continue;  // Trainingspuppe (STEHT/BLOCKT) wechselt nie selbst
     if(!f.active||!f.bot||tm.size<2||tm.cd>0||f.stun>0||f.spec||f.beam>0||f.hp>=MAX_HP*.3||Math.random()>=lv.tag)continue;
     let k=-1;for(let i=0;i<tm.size;i++)if(i!==tm.cur&&!tm.m[i].out&&tm.m[i].hp>f.hp+60&&(k<0||tm.m[i].hp>tm.m[k].hp))k=i;
     if(k>=0)tagIn(t,k,false);
