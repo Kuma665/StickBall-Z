@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12x</p>
+        <p class="version">v2026-12-12y</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4311,7 +4311,8 @@ function drawFighter(f,alpha) {
       const w=Math.sin(clock*26);
       switch(bPose){
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
-        case 'bolt':feX=14;feY=-47;fhX=26;fhY=-49;beX=-10;beY=-47;bhX=-22;bhY=-49;orbX=28;orbY=-49;break;   // Final Flash: Arme weit auseinander
+        case 'bolt':{const k=ease(clamp(charge/.3,0,1));  // Final Flash: Arme kurz auseinander, dann beide Hände gestreckt vorn zusammen
+          feX=14-k;feY=-47;fhX=26-k;fhY=-49+k*2;beX=-10+k*21;beY=-47+k*2;bhX=-22+k*45;bhY=-49+k*5;orbX=28;orbY=-47;break;}
         case 'kame':feX=-4;feY=-37;fhX=-11;fhY=-31;beX=-9;beY=-39;bhX=-14;bhY=-33;orbX=-14;orbY=-30;break;   // Kamehameha: Hände hinten an der Hüfte
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
         case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
@@ -4608,7 +4609,7 @@ function drawFighter(f,alpha) {
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
-    if(bPose==='bolt'){ctx.globalAlpha=.75*glow;ctx.fillStyle=oc;ctx.beginPath();ctx.arc(bhX-2,bhY,4+charge*6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // Final Flash: Kugel auch in der hinteren Hand
+    if(bPose==='bolt'&&charge<.3){ctx.globalAlpha=.75*glow*(1-charge/.3);ctx.fillStyle=oc;ctx.beginPath();ctx.arc(bhX-2,bhY,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // Final Flash: Funke in der hinteren Hand, solange die Arme auseinander sind
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
       const cx=orbX,cy=orbY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
