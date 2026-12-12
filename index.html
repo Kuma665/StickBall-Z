@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12d</p>
+        <p class="version">v2026-12-12e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4487,7 +4487,7 @@ function drawFighter(f,alpha) {
     if(ssj){ctx.strokeStyle='#060a14';ctx.lineWidth=1;ctx.stroke();}  // dunkler Rand: sonst hell auf hellen Super-Haaren unsichtbar
     if(!ssj){ctx.save();ctx.clip();ctx.fillStyle='#d0142a';ctx.beginPath();ctx.arc(ex+.5,ey+.5,1.5,0,Math.PI*2);ctx.fill();ctx.restore();}  // Pupille auf die Augenform beschnitten (ragte sonst unten heraus)
     ctx.fillStyle=lineColor;ctx.beginPath();  // Braue als Keil: dick hinten, spitz zur Nase
-    if(fierce||shout){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
+    if(fierce||shout||low){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
     ctx.closePath();ctx.fill();
     if(low){drawTeeth(hx,hy);}
     else if(!shout){ctx.strokeStyle=lineColor;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.8,hy+4.2);ctx.quadraticCurveTo(hx+3.6,hy+6,hx+5.6,hy+3);ctx.stroke();ctx.lineCap='butt';}
@@ -4502,8 +4502,7 @@ function drawFighter(f,alpha) {
       if(ry>1.5){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.5,ey-.5,.55,0,Math.PI*2);ctx.fill();}  // Glanzpunkt
     }
     ctx.fillStyle=lineColor;ctx.beginPath();  // Braue als Keil in Figurfarbe
-    if(fierce||shout){ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-2.2);ctx.lineTo(ex-3.6,ey-2.9);}
-    else if(low){ctx.moveTo(ex-3.6,ey-3.2);ctx.lineTo(ex+3.2,ey-4.6);ctx.lineTo(ex+3.2,ey-3);ctx.lineTo(ex-3.6,ey-1.9);}  // sorgenvoll: innen hochgezogen
+    if(fierce||shout||low){ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-2.2);ctx.lineTo(ex-3.6,ey-2.9);}
     else{ctx.moveTo(ex-3.6,ey-4);ctx.lineTo(ex+3.2,ey-3.6);ctx.lineTo(ex+3,ey-2.6);ctx.lineTo(ex-3.6,ey-2.6);}
     ctx.closePath();ctx.fill();
     if(low)drawTeeth(hx,hy);
