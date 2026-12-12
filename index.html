@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12o</p>
+        <p class="version">v2026-12-12p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -380,6 +380,14 @@ const CHASE_KI=[10,15,20],CHASE_DELAY=.25,CHASE_OPEN=.8,CHASE_ESC_T=.17,CHASE_ES
 const PERFECT_T=.15,PERFECT_CD=.3,PERFECT_STUN=.45;  // Perfekt-Block: Fenster, Sperre nach Loslassen, Erstarren des Angreifers
 function slowHit(t){if(ultra.on||koFx.on||state!=='playing')return;gameSpeed=Math.min(gameSpeed,.35);slowMo=Math.max(slowMo,t);}
 function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-14,14);}
+// Manga-Standbild: bei schweren Treffern (≥ MANGA_DMG in einem Takt) und K.o. kurz Negativ in Graustufen + Speedlines (updateManga, Zeichnen am Ende von render)
+const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp:[0,0]};
+function mangaHit(x,y,force){if(mangaFx.cd>0&&!force)return;mangaFx.t=MANGA_T;mangaFx.cd=MANGA_CD;mangaFx.x=x;mangaFx.y=y;mangaFx.seed=Math.random()*100;}
+function updateManga(dt){
+  mangaFx.t=Math.max(0,mangaFx.t-dt);mangaFx.cd=Math.max(0,mangaFx.cd-dt);
+  for(let i=0;i<2;i++){const f=fighters[i],d=mangaFx.hp[i]-f.hp;  // Strahl-Takte zählen nicht (sonst flackert jedes Kamehameha)
+    if(d>=MANGA_DMG&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0))mangaHit(f.x,f.y-44,false);mangaFx.hp[i]=f.hp;}
+}
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
 const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
@@ -1963,7 +1971,7 @@ function calmScene(){
   koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
-  screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;
+  screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;mangaFx.t=0;mangaFx.cd=0;
 }
 function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;status.textContent=TXT.stArea;}
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
@@ -1984,7 +1992,7 @@ function endMatch(w) {
 // ---- K.o.-Finale beim letzten K.o.: Treffer-Effekte, Standbild, Zeitlupe mit Kamera-Zoom, dann endMatch (updateKoFinal) ----
 function startKoFinal(w) {
   const a=fighters[w],l=fighters[1-w],dir=Math.sign(l.x-a.x)||1;
-  koFx.on=true;koFx.ph=0;koFx.t=0;koFx.w=w;
+  koFx.on=true;koFx.ph=0;koFx.t=0;koFx.w=w;mangaHit(l.x,l.y-44,true);
   ultra.on=false;clash.on=false;slowMo=0;slowT=0;gameSpeed=1;hitStop=0;
   // Verlierer: alles abbrechen, bleibt betäubt (fliegt mit dem Rückstoß weiter); seine Schüsse verschwinden
   if(l.spec)endSpecial(l);
@@ -2166,7 +2174,7 @@ function knockOut(t) {
   const k=nextMember(tm);if(k<0)return false;
   spawnRing(f.x,f.y-44,200,'#fff',6,.5);burst(f.x,f.y-44,f.color,26,280);
   if(settings.gore)bloodSpray(f.x,f.y-44,Math.sign(f.x-fighters[1-t].x)||1,40,360);
-  flash(.3,'#fff');screenShake=Math.max(screenShake,10);hitStop=Math.max(hitStop,.18);rumble(t,.9,.7,260);
+  flash(.3,'#fff');screenShake=Math.max(screenShake,10);hitStop=Math.max(hitStop,.18);rumble(t,.9,.7,260);mangaHit(f.x,f.y-44,true);
   makeKoBody(t);tagIn(t,k,true);
   return true;
 }
@@ -3724,6 +3732,7 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
+  updateManga(dt);
   if(koFx.on&&updateKoFinal(dt))return;
   if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
   if(ultra.on){updateUltra(dt);return;}
@@ -4950,6 +4959,19 @@ function render(alpha) {
     ctx.strokeStyle='#050914';ctx.lineWidth=6;ctx.strokeText(tx,W/2,H*.24);ctx.fillStyle=f?f.color:'#fff';ctx.fillText(tx,W/2,H*.24);ctx.globalAlpha=1;
   }
   if(screenFlash>0){ctx.globalAlpha=Math.min(.6,screenFlash);ctx.fillStyle=flashColor;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+  if(mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over')) {
+    // Manga-Standbild: Szene invertieren + entsättigen, dann schwarze Speedlines vom Treffpunkt (HUD bleibt normal)
+    ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+    const e=mangaFx,cx=W/2+(e.x-renderCameraX)*renderZoom,cy=H/2+(e.y-renderCameraY)*renderZoom,n=fxLevel===0?26:44,r1=W*1.3;
+    ctx.fillStyle='#000';ctx.beginPath();
+    for(let i=0;i<n;i++) {
+      const a=(i/n)*Math.PI*2+crackRnd(e.seed,i)*.3,w=.006+crackRnd(e.seed,i+40)*.014,r0=60+crackRnd(e.seed,i+80)*110;
+      ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);ctx.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);ctx.closePath();
+    }
+    ctx.fill();
+  }
   if(state==='playing'||state==='over')drawHud();
   if(state==='over'&&winner>=0) {
     const wf=fighters[winner];
