@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13c</p>
+        <p class="version">v2026-12-13d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2382,12 +2382,12 @@ function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
 const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
-function throwKiBall(f,input,k) {
+function throwKiBall(f,input,k,over=0) {
   const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
-  p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k;p.speed=290;p.acc=0;p.brk=k>=.999;
+  p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
-  p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
+  p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(1+BEAM_OVER*over)*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
   burst(p.x,p.y,p.color,14+Math.round(14*k),160+80*k);screenShake=Math.max(screenShake,4+5*k);f.vx-=f.face*(60+60*k);
 }
 // Strahlwinkel aus dem rechten Stick (positiv = nach unten), relativ zur Blickrichtung; nach hinten zielen = fast senkrecht
@@ -2399,12 +2399,13 @@ const BEAM_SFX={flame:'fire',bolt:'crater',blade:'shing',drill:'whir',laser:'zap
 function beamSfx(f){const st=beamOf(f).st,s=BEAM_SFX[st];if(st!=='laser')playSfx('beam');if(s)playSfx(s,st==='laser');}
 function fireKamehameha(f,input) {
   const B=beamOf(f);
-  if(f.beamCharge<(B.min||.24)||f.ki<BEAM_COST){f.beamCharge=0;return;}
+  const mn=Math.max(B.min||.24,BEAM_MIN_T),bk=clamp((f.beamCharge-mn)/(BEAM_FULL_T-mn),0,1),over=clamp((f.beamCharge-BEAM_FULL_T)/(BEAM_MAX_T-BEAM_FULL_T),0,1);
+  if(f.beamCharge<mn||f.ki<BEAM_COST){f.beamCharge=0;return;}
   f.beamShow=.9;
-  if(B.ball){const m=B.min||.24,k=clamp((f.beamCharge-m)/(.8-m),0,1);f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,k);beamSfx(f);return true;}
-  f.beamK=clamp((f.beamCharge-(B.min||.24))/(.8-(B.min||.24)),0,1);  // Ladung 0..1: Dicke 0,7–1,3×, Trefferbreite 0,85–1,15× (CPU lässt bei ~.5 los = wie früher)
-  f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(f.beamCharge-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
-  f.beamCooldown=1.05;f.beamHitCooldown=0;f.beamTerrainHit=false;
+  if(B.ball){f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,bk,over);beamSfx(f);return true;}
+  f.beamK=bk+over*.85;f.beamDmg=over>0?1+BEAM_OVER*.4*over:.6+.4*bk;  // Ladung 0..1 (+ Überladung bis 1,85): Dicke 0,7–1,8×, Trefferbreite 0,85–1,4×; Schaden je Treffer 60–110 % (breiterer Strahl hält länger fest: gesamt ~125 %)
+  f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+Math.min(.5,(Math.min(f.beamCharge,BEAM_FULL_T)-.24)*.7))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
+  f.beamCooldown=f.beam+BEAM_REST;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;f.beamA0=f.beamAngle;
   f.beamCharge=0;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,(f.beamC||[f.color])[1],24,170);
@@ -2416,6 +2417,8 @@ function fireKamehameha(f,input) {
 const KIAI_COST = 20, KIAI_RADIUS = 135;
 // R2 kürzer als KIAI_TAP = immer Druckwelle (kein Kamehameha, auch bei schnell ladendem VOLT); losgelassen ohne Kamehameha (zu kurz, zu wenig Ki, Abklingzeit) bis KIAI_LATE = auch Druckwelle (v2026-12-07zj, vorher passierte dann gar nichts)
 const KIAI_TAP=.24,KIAI_LATE=.5;
+// R2-Laden gegen Dauerfeuer (13.12.): Strahl erst ab BEAM_MIN_T (sonst Druckwelle), Schaden 60 % -> 100 % bei BEAM_FULL_T, Überladung bis BEAM_MAX_T (+BEAM_OVER Größe/Schaden), danach BEAM_REST s Pause
+const BEAM_MIN_T=.5,BEAM_FULL_T=.8,BEAM_MAX_T=1.6,BEAM_OVER=.25,BEAM_REST=1;
 function kiai(f,index,enemy,fb) {
   if(f.ki<KIAI_COST||f.kiaiCooldown>0) {  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
     if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);if(audioEnabled&&audioContext)playSweep(260,140,.12,'triangle',.07,audioContext.currentTime,sfxBus);}
@@ -3219,7 +3222,7 @@ function updFsk(f,index,enemy,dt) {
   if(f.specT<FSK_T)return;
   endSpecial(f);
   let a=0;if(enemy.active)a=clamp(Math.atan2(enemy.y-f.y,(enemy.x-f.x)*f.face),-.5,.9);
-  f.finBeam=FSK_BEAM;f.beamK=1;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
+  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
   f.beamCooldown=1.5;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamAngle=a;f.beamA0=a;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,'#ffd27a',30,260);flash(.35,'#fff');screenShake=Math.max(screenShake,9);playSfx('beam');playSfx('crater');rumble(index,.8,.7,200);
 }
@@ -3557,7 +3560,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
   {const was=f.beam;f.beam=Math.max(0,f.beam-dt);if(was>0&&f.beam<=0&&beamOf(f).boom&&!clash.on)burnBoom(f,enemy);if(f.beam<=0)f.finBeam=null;}
   if(input.beam) {
     if(!f.beamHeld&&!f.beamLock&&f.stun<=0&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
-    if(f.beamHeld)f.beamCharge=Math.min(.8,f.beamCharge+dt*(beamOf(f).chg||1));
+    if(f.beamHeld){const c0=f.beamCharge;f.beamCharge=Math.min(BEAM_MAX_T,f.beamCharge+dt*(beamOf(f).chg||1));if(c0<BEAM_MAX_T&&f.beamCharge>=BEAM_MAX_T){spawnRing(f.x+f.face*14,f.y-50,80,'#fff',4,.25);playSfx('zap',true);rumble(index,.4,.5,90);}}  // voll überladen: Aufblitzen
   } else if(f.beamHeld) {
     f.beamHeld=false;if(r2Rel&&r2T<KIAI_TAP)f.beamCharge=0;else fired=!!fireKamehameha(f,input);  // kurz getippt: nur Druckwelle
   }
@@ -3578,7 +3581,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
-        enemy.hp=Math.max(0,enemy.hp-(f.superTime>0?23:16)*(B.dmg||1)*(blocked?(B.blk||.2):scale));
+        enemy.hp=Math.max(0,enemy.hp-(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale));
         if(blocked) {
           enemy.hitFlash=.08;enemy.vx+=f.face*110;  // geblockter Strahl schiebt (Füße ziehen eine Furche)
           if(enemy.y>terrainY(enemy.x)-6&&Math.random()<.5)gouge(enemy.x-f.face*8,6,34);
@@ -3718,7 +3721,7 @@ function updateBot(f,target,input,index) {
   else mem.cr=false;
   // Kamehameha halten/loslassen jeden Schritt (sonst würde die Verzögerung die Ladung verändern)
   {const fs=FINISHERS[f.style],d=Math.abs(target.x-f.x);if(mem.wantFin&&fs&&f.ki>=100&&!f.spec&&d>=fs.ai.min&&d<=fs.ai.max)input.fin=true;}
-  if(f.beamHeld)input.beam=f.beamCharge<.52;
+  if(f.beamHeld){if(f.botBT==null)f.botBT=BEAM_MIN_T+.1+Math.random()*(.3+.4*settings.bot);input.beam=f.beamCharge<f.botBT;}else f.botBT=null;  // CPU lädt unterschiedlich lange (Schwer öfter überladen)
   // KI befreit sich manchmal aus langen Combos mit der Druckwelle
   if(f.stun>0&&f.comboCount>=3&&!f.beamHeld&&Math.random()<lv.kiai)kiai(f,index,target);
 }
@@ -4566,7 +4569,7 @@ function drawFighter(f,alpha) {
   const attack=f.punch>0?(attackTime<.18?attackTime/.18*.08:attackTime<.55?.08+.92*(attackTime-.18)/.37:clamp(1-(attackTime-.55)/.45,0,1)):0;
   const shot=clamp(f.shotAnim/.18,0,1);
   // Ladekugel an der Hand: Kamehameha (R2)
-  const charge=clamp(f.beamCharge/.8,0,1);
+  const charge=clamp(f.beamCharge/BEAM_FULL_T,0,1),bOver=clamp((f.beamCharge-BEAM_FULL_T)/(BEAM_MAX_T-BEAM_FULL_T),0,1);  // bOver: Überladung lässt die Ladekugel weiter wachsen
   const floor=terrainY(x);
   const ssj=f.superTime>0,L=f.look,sz=fSize(f);
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -5082,7 +5085,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(ready) {
-    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
