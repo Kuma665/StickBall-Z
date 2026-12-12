@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13d</p>
+        <p class="version">v2026-12-13e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -405,7 +405,25 @@ function mangaHit(x,y,force){if(mangaFx.cd>0&&!force)return;mangaFx.t=MANGA_T;ma
 function updateManga(dt){
   mangaFx.t=Math.max(0,mangaFx.t-dt);mangaFx.cd=Math.max(0,mangaFx.cd-dt);
   for(let i=0;i<2;i++){const f=fighters[i],d=mangaFx.hp[i]-f.hp;  // Strahl-Takte zählen nicht (sonst flackert jedes Kamehameha)
-    if(d>=MANGA_DMG&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0))mangaHit(f.x,f.y-44,false);mangaFx.hp[i]=f.hp;}
+    const hit=d>0&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0);
+    if(hit&&d>=MANGA_DMG)mangaHit(f.x,f.y-44,false);
+    if(hit&&d>=WUCHT[0]&&!ultra.on&&!koFx.on)bigImpact(f,i,d);
+    // Lebensbalken-Nachlauf: verlorener Teil bleibt HPLAG_HOLD s weiß stehen, schrumpft dann; Sprünge ohne Treffer (Wechsel, Neustart) sofort
+    if(f.hp>=hpLag[i]||(d>0&&f.hitFlash<=0)){hpLag[i]=f.hp;hpLagT[i]=0;}
+    else if(d>0)hpLagT[i]=HPLAG_HOLD;else if(hpLagT[i]>0)hpLagT[i]-=dt;else hpLag[i]=Math.max(f.hp,hpLag[i]-HPLAG_SPD*dt);
+    mangaFx.hp[i]=f.hp;}
+}
+// Wucht-Stufen (v2026-12-13e): viel Schaden in einem Takt (alle Quellen außer Strahl-Takten) → längere Trefferpause, Wackeln, Zoom,
+// Kamera-Ruck, Vibration, Klang 'wumms'; ab Stufe 2 Zeitlupe, Weißblitz und längeres Manga-Standbild. Ändert keine Physik/Schaden.
+// Ab Stufe 2 läuft die Pause in Zeitlupe (Spielzeit ×.35): WUCHT_STOP .07/.09 ≈ .2/.26 s echt.
+const WUCHT=[25,45,70],WUCHT_STOP=[0,.13,.07,.09],WUCHT_ZOOM=[0,.06,.08,.1],WUCHT_MANGA=[0,0,1.6,2.2];
+const HPLAG_HOLD=.45,HPLAG_SPD=140,hpLag=[0,0],hpLagT=[0,0];
+function bigImpact(f,i,d){
+  const k=d>=WUCHT[2]?3:d>=WUCHT[1]?2:1,dir=Math.sign(f.vx)||-f.face;
+  hitStop=Math.max(hitStop,WUCHT_STOP[k]);screenShake=Math.max(screenShake,12+k*1.5);
+  zoomKick=Math.max(zoomKick,WUCHT_ZOOM[k]);camKick(dir*(4+k*3),-2*k);
+  if(k>=2){slowHit(k===3?.32:.2);flash(k===3?.35:.22,'#fff');mangaHit(f.x,f.y-44,true);mangaFx.t=MANGA_T*WUCHT_MANGA[k];}
+  playSfx('wumms',k===3);rumble(i,1,.9,140+k*60);rumble(1-i,.5,.5,80+k*40);
 }
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
@@ -617,6 +635,7 @@ function playSfx(kind,heavy=false) {
   else if(kind==='fusion'){playSweep(55,85,.7,'sawtooth',.35,t,b);playSweep(57,88,.7,'sawtooth',.3,t,b);playSweep(220,660,.5,'triangle',.18,t,b);playNoise(.7,.45,'lowpass',1200,400,t,b);}  // NOVA: Strahl brummt
   else if(kind==='blink'){playNoise(.14,.6,'highpass',1500,9000,t,b);playSweep(400,2400,.1,'sine',.22,t,b);}  // ZAP: Zisch
   else if(kind==='fist'){const d=getDrive(),k=heavy?1.2:1;playNoise(.015,1,'highpass',3000,0,t,b);playSweep(95,30,.38*k,'sine',1,t,d);playSweep(62,26,.5*k,'sine',.9,t+.02,d);playNoise(.4*k,.95,'lowpass',1300,140,t,b);playNoise(.13,.75,'bandpass',900,380,t,b);[640,1510].forEach((f,i)=>playSweep(f,f*.99,.35-i*.1,'sine',.14-i*.05,t,b));}  // Faust gegen Faust: dumpfer Knall + kurzes Nachklingen
+  else if(kind==='wumms'){const d=getDrive(),k=heavy?1.35:1;playNoise(.02,1,'highpass',2500,0,t,b);playSweep(80,22,.65*k,'sine',1.1,t,d);playSweep(150,38,.22*k,'square',.3,t,d);playNoise(.7*k,.95,'lowpass',900,45,t+.01,b);playNoise(.16,.6,'bandpass',1400,350,t,b);}  // Wucht-Stufen: tiefer Schlag + Knacken + Grollen
   else if(kind==='clang'){playNoise(.01,.8,'highpass',3000,0,t,b);[520,1370,2210,3150].forEach((f,i)=>playSweep(f,f*.995,.7-i*.12,'sine',.22-i*.04,t,b));playSweep(180,90,.1,'triangle',.4,t,b);}  // SAGE: Konter klirrt
   else if(kind==='dome'){playSweep(60,30,.7,'sine',1,t,getDrive());playNoise(.5,.6,'lowpass',600,100,t,b);playSweep(300,900,.35,'triangle',.18,t,b);playNoise(.35,.35,'bandpass',2000,4000,t+.03,b);}  // KRYX: Kuppel-Wumms
   else if(kind==='boing'){const v=.9+Math.random()*.25;playSweep(140*v,520*v,.13,'sine',.5,t,b);playSweep(520*v,260*v,.18,'sine',.4,t+.13,b);playSweep(70,40,.12,'sine',.5,t,getDrive());}  // BLOBB: Boing
@@ -5369,6 +5388,7 @@ function drawHud() {
     const f=fighters[i],x=i===0?22:W-212,y=18;
     ctx.fillStyle='#08101dcc';ctx.fillRect(x,y,190,43);
     ctx.fillStyle='#24334c';ctx.fillRect(x+8,y+9,174,8);
+    if(hpLag[i]>f.hp){ctx.fillStyle='#ffffffdd';ctx.fillRect(x+8,y+9,174*clamp(hpLag[i]/MAX_HP,0,1),8);}  // Nachlauf (updateManga)
     ctx.fillStyle=f.color;ctx.fillRect(x+8,y+9,174*clamp(f.hp/MAX_HP,0,1),8);
     ctx.fillStyle='#263048';ctx.fillRect(x+8,y+24,174,5);
       ctx.fillStyle='#c5f36b';ctx.fillRect(x+8,y+24,174*clamp(f.ki/100,0,1),5);
