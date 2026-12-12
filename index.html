@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12m</p>
+        <p class="version">v2026-12-12n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4060,9 +4060,9 @@ function drawSpeedLines(f,alpha){
 }
 // Licht und Schatten an Körper/Gliedern (Licht von vorn oben; Farben je Figur zwischengespeichert in f._sh*)
 let SHADE=true;
-// Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): verbissener Mund (drawTeeth)
+// Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
 const FACE_LOW=.3;
-function drawTeeth(hx,hy,c){ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(hx+1.6,hy+5.4);ctx.lineTo(hx+2.4,hy+4.6);ctx.lineTo(hx+5.2,hy+3.9);ctx.stroke();ctx.lineCap="butt";}  // wenig Leben: verbissener geschlossener Mund, Winkel hinten nach unten
+function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?SPECIALS[f.style]:null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
