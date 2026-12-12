@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12za</p>
+        <p class="version">v2026-12-12zb</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -291,7 +291,7 @@ const TXT={
 };
 // ---- Kämpfer (Namen in TXT.charNames): Farben, Frisur (HAIR-Index, -1 = keine), fixHair = bleibt im Super-Modus gleich,
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
-// Extras: sword (Schwert auf dem Rücken), tail ('tail' / 'sting' mit Stachel), horns, antenna, belly (runder Bauch)
+// Extras: sword (Schwert auf dem Rücken), tail ('tail' / 'sting' mit Stachel), horns, antenna, belly (runder Bauch), wings (Rücken-Flügel), spots (Flecken)
 const CHARS=[
   {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
   {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
@@ -299,14 +299,16 @@ const CHARS=[
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#e6e0ff',dark:'#8f78d8',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,cross:true,horns:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
-  {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,tail:'sting',evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
+  {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#5a2a7a',hair:-1,antenna:true,belly:true,size:1.05,evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
   {color:'#e4f3ff',dark:'#2a6ef0',belt:'#ffc23e',hair:10,hairColor:'#0d2a66',acc:'scarf',accColor:'#ffffff',beam:['#ff3f55','#36a9ff','#ffffff']}
 ];
 // Farben mischen (#rrggbb), einmalig beim Start: mid = Oberkörper (zwischen vorn/hinten), bootDark = hinterer Stiefel
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);let o='#';for(let s=16;s>=0;s-=8){const v=Math.round(((pa>>s)&255)*(1-t)+((pb>>s)&255)*t);o+=(v<16?'0':'')+v.toString(16);}return o;}
-for(const L of CHARS){L.mid=mixHex(L.color,L.dark,.55);L.bootDark=mixHex(L.belt,'#05080f',.45);}
+for(const L of CHARS){L.mid=mixHex(L.color,L.dark,.55);L.bootDark=mixHex(L.belt,'#05080f',.45);L.wingD=mixHex(L.dark,'#05080f',.35);}
+// KRYX-Flecken auf dem Oberkörper: [x, y relativ zur Rumpfmitte, Radius]
+const SPOTS=[[-3,-7,1.8],[3,-3,1.5],[-1,2,2],[4,5,1.4],[-4,8,1.6],[2,-10,1.3]];
 // ---- Eigene Kämpfer (Editor): CUSTOM_MAX feste Plätze hinten an CHARS (Index BUILTIN_N + Platz), leerer Platz = Platzhalter mit none.
 // Gespeichert unter CUSTOM_KEY als Liste kurzer Zahlen-Felder (Indizes in Paletten/Listen), robust gelesen über cleanCustom.
 // In gespeicherten Teams steht ein eigener Kämpfer als CUSTOM_ID + Platz (toStable/fromStable), damit neue eingebaute Figuren hinten dazukommen können.
@@ -3980,9 +3982,9 @@ const HAIR=[
   // 4 wilde Mähne (TORAK)
   [[7,-5, 10,-12, 3,-12, 2,-20, -4,-14, -9,-20, -10,-11, -18,-14, -13,-5, -22,-2, -13,2, -18,9, -9,6],
    [7,-4, 13,-16, 4,-15, 3,-30, -4,-17, -10,-31, -11,-14, -24,-22, -14,-6, -30,-4, -14,3, -24,13, -9,6]],
-  // 5 Panzer-Kamm (KRYX)
-  [[5,-7, 1,-13, -4,-10, -13,-19, -8,-8, -18,-9, -9,-1, -7,3, -4,-3, 2,-5],
-   [5,-7, 1,-13, -4,-10, -13,-19, -8,-8, -18,-9, -9,-1, -7,3, -4,-3, 2,-5]],
+  // 5 Panzer-Kamm mit zwei Spitzen (KRYX, v2026-12-12zb; vorher eine Spitze nach hinten)
+  [[6,-6, 4,-12, 0,-10, -5,-22, -8,-10, -16,-19, -12,-6, -18,-3, -9,1, -7,3, -4,-3, 2,-5],
+   [6,-6, 4,-12, 0,-10, -5,-22, -8,-10, -16,-19, -12,-6, -18,-3, -9,1, -7,3, -4,-3, 2,-5]],
   // 6 glatte Kopfkappe (VEXA)
   [[7,-5, 4,-8, -1,-9, -6,-7, -8.5,-2, -6,-3, -1,-5, 4,-4.5],
    [7,-5, 4,-8, -1,-9, -6,-7, -8.5,-2, -6,-3, -1,-5, 4,-4.5]],
@@ -4353,6 +4355,14 @@ function drawFighter(f,alpha) {
     ctx.restore();
   }
   // Hinter dem Körper: Schwert auf dem Rücken, Schwanz
+  if(L.wings) {  // Rücken-Flügel: zwei schmale, spitze Insektenflügel von den Schulterblättern schräg nach hinten oben (hinter dem Körper)
+    const fl=Math.sin(f.t*3)*1.2+(f.beam>0||f.charging?Math.sin(clock*40)*1.5:0);
+    for(let i=0;i<2;i++){const bx=sx-2,by=sy+3+i*3,tx=sx-(i?24:28),ty=sy-(i?3:16)-fl*(i?.5:1);
+      const mx=(bx+tx)*.5,my=(by+ty)*.5,dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l*5.5,ny=dx/l*5.5;
+      ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(mx+nx,my+ny,tx,ty);ctx.quadraticCurveTo(mx-nx,my-ny,bx,by);
+      ctx.fillStyle=i?L.dark:(L.wingD||L.dark);ctx.strokeStyle='#060a14';ctx.lineWidth=1.8;ctx.fill();ctx.stroke();
+      ctx.strokeStyle=L.color;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(bx-dx*.1,by-dy*.1);ctx.lineTo(bx+dx*.85,by+dy*.85);ctx.stroke();}
+  }
   if(L.sword&&spId!=='blade') {
     ctx.strokeStyle='#060a14';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-5,hipY+4);ctx.lineTo(-9,neckY-5);ctx.lineTo(-11,neckY-14);ctx.stroke();
     ctx.strokeStyle=ssj?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-5,hipY+4);ctx.lineTo(-9,neckY-5);ctx.stroke();
@@ -4424,6 +4434,10 @@ function drawFighter(f,alpha) {
   ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=ssj?f.supMid:L.mid;ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
+  if(L.spots){const my=(hipY+neckY)*.5,mx=1+neckX*.5;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();  // Flecken auf dem Oberkörper
+    ctx.fillStyle=L.dark;ctx.beginPath();
+    for(const [dx,dy,r] of SPOTS){ctx.moveTo(mx+dx+r,my+dy);ctx.arc(mx+dx,my+dy,r,0,Math.PI*2);}
+    ctx.fill();ctx.restore();ctx.strokeStyle=lineColor;}
   if(SHADE) {
     // Rücken dunkler, helle Kante vorn an der Brust (auf den Oberkörper beschnitten), danach Rand neu
     const my=(hipY+neckY)*.5,mx=1+neckX*.5;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();
