@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12l</p>
+        <p class="version">v2026-12-12m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4060,9 +4060,9 @@ function drawSpeedLines(f,alpha){
 }
 // Licht und Schatten an Körper/Gliedern (Licht von vorn oben; Farben je Figur zwischengespeichert in f._sh*)
 let SHADE=true;
-// Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne
+// Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): verbissener Mund (drawTeeth)
 const FACE_LOW=.3;
-function drawTeeth(hx,hy){ctx.strokeStyle="#fff";ctx.lineWidth=1.1;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);for(let i=1;i<=6;i++)ctx.lineTo(hx+1.2+i*.75,hy+(i%2?3.9:4.9)-i*.12);ctx.stroke();ctx.lineJoin="miter";}  // gefletschte Zähne als Zickzack (vorher Kasten mit Gitter)
+function drawTeeth(hx,hy,c){ctx.strokeStyle=c;ctx.lineWidth=1.6;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(hx+1.6,hy+5.4);ctx.lineTo(hx+2.4,hy+4.6);ctx.lineTo(hx+5.2,hy+3.9);ctx.stroke();ctx.lineCap="butt";}  // wenig Leben: verbissener geschlossener Mund, Winkel hinten nach unten
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?SPECIALS[f.style]:null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -4468,12 +4468,10 @@ function drawFighter(f,alpha) {
     const dx=hx-8.6-st*1.5,dy=hy-6+st*7;ctx.beginPath();ctx.moveTo(dx,dy-3.6);ctx.quadraticCurveTo(dx+2.4,dy,dx,dy+1.9);ctx.quadraticCurveTo(dx-2.4,dy,dx,dy-3.6);ctx.fill();ctx.stroke();ctx.globalAlpha=1;
   }
   if(shout) {
-    // Schrei-Mund ("Grrr"): offener dunkelroter Mund mit geraden Kanten (gerade = lächelt nicht), weiße Zickzack-Zähne quer; Unterkante zittert leicht
+    // Schrei-Mund: offener dunkelroter Mund, Mundwinkel hinten tief (= grimmig, kein Lächeln), gerade weiße Zahnkante oben; Unterkante zittert leicht
     const o=Math.sin(clock*30)*.25;
     ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+5.3,hy+5.6+o);ctx.lineTo(hx+1.8,hy+6.5+o);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(hx+1.7,hy+5.6);
-    for(let i=1;i<=6;i++)ctx.lineTo(hx+1.7+i*.68,hy+5.6-i*.3+(i%2?-.55:.25)+(i%2?0:o*.5));
-    ctx.stroke();ctx.lineJoin='miter';
+    ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+6,hy+3.6);ctx.lineTo(hx+1.5,hy+5.4);ctx.closePath();ctx.fill();ctx.restore();
   }
   if(stunned&&f.hp>0&&(f.stun>.6||f.dazed>0)){ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=17;i++){const a=r0+i*.6,r=.2+i*.19;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
   else if(stunned&&f.hp>0){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}  // kurz betäubt: Auge vor Schmerz zugekniffen
@@ -4490,7 +4488,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=lineColor;ctx.beginPath();  // Braue als Keil: dick hinten, spitz zur Nase
     if(fierce||shout||low){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
     ctx.closePath();ctx.fill();
-    if(low){drawTeeth(hx,hy);}
+    if(low){drawTeeth(hx,hy,lineColor);}
     else if(!shout){ctx.strokeStyle=lineColor;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.8,hy+4.2);ctx.quadraticCurveTo(hx+3.6,hy+6,hx+5.6,hy+3);ctx.stroke();ctx.lineCap='butt';}
   }
   else {
@@ -4506,7 +4504,7 @@ function drawFighter(f,alpha) {
     if(fierce||shout||low){ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-2.2);ctx.lineTo(ex-3.6,ey-2.9);}
     else{ctx.moveTo(ex-3.6,ey-4);ctx.lineTo(ex+3.2,ey-3.6);ctx.lineTo(ex+3,ey-2.6);ctx.lineTo(ex-3.6,ey-2.6);}
     ctx.closePath();ctx.fill();
-    if(low)drawTeeth(hx,hy);
+    if(low)drawTeeth(hx,hy,lineColor);
     else if(!shout){ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
   }
   if(xr) {
