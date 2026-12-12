@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12y</p>
+        <p class="version">v2026-12-12z</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -255,7 +255,7 @@ const TXT={
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
-  beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTER STRAHL','ANTENNEN-STRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
+  beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTER STRAHL','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
   edViews:['NORMAL','SUPER'],edBody:'Körper',edBelt:'Gürtel',edForm:'Form',edForms:['NORMAL','GROSS','RUND','KLEIN'],edEyes:'Augen',edEyesN:['HELD','BÖSE','WILD'],
@@ -877,7 +877,7 @@ function updateProps() {
         hit=true;dir=Math.sign(f.vx)||f.face;const o=fighters[1-i];
         if(f.stun>0&&sp>WALL_SPEED&&o.active&&mode!=='free'&&(f.wallN||0)<WALL_MAX&&!ultra.on&&!clash.on)wallSlam(f,o,P,sp,i);
       }
-      if(!hit&&f.beam>0){const sx=f.x+f.face*21,sy=f.y-40;for(let t=0;t<=1;t+=.04){const x=sx+(f.beamEndX-sx)*t,y=sy+(f.beamEndY-sy)*t;if(x>x0&&x<x1&&y>y0&&y<gy){hit=true;dir=Math.sign(f.beamEndX-sx)||f.face;break;}}}
+      if(!hit&&f.beam>0){const sx=beamSX(f),sy=beamSY(f);for(let t=0;t<=1;t+=.04){const x=sx+(f.beamEndX-sx)*t,y=sy+(f.beamEndY-sy)*t;if(x>x0&&x<x1&&y>y0&&y<gy){hit=true;dir=Math.sign(f.beamEndX-sx)||f.face;break;}}}
     }
     for(let i=0;i<MAX_PROJECTILES&&!hit;i++){const p=projectiles[i];if(p.active&&p.x>x0-p.r&&p.x<x1+p.r&&p.y>y0-p.r&&p.y<gy){hit=true;dir=Math.sign(p.vx)||1;}}
     if(hit)breakProp(P,dir);
@@ -2087,12 +2087,12 @@ const CLASH_T=4.5,CLASH_PUSH=.04,CLASH_TOUCH=1.3,CLASH_DIST=60,CLASH_BOT=[5,8,11
 function segPointDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1,t=clamp(((px-x1)*dx+(py-y1)*dy)/l,0,1);return Math.hypot(px-x1-dx*t,py-y1-dy*t);}
 function beamsCross(a,b) {
   if(a.face===b.face||Math.sign(b.x-a.x)!==a.face)return false;  // nur gegeneinander
-  const ax=a.x+a.face*21,ay=a.y-40,bx=b.x+b.face*21,by=b.y-40;
+  const ax=beamSX(a),ay=beamSY(a),bx=beamSX(b),by=beamSY(b);
   for(let k=0;k<=24;k++){const t=k/24,x=ax+(a.beamEndX-ax)*t,y=ay+(a.beamEndY-ay)*t;if(segPointDist(x,y,bx,by,b.beamEndX,b.beamEndY)<CLASH_DIST)return true;}
   return false;
 }
 function clashPoint() {
-  const a=fighters[0],b=fighters[1],ax=a.x+a.face*21,ay=a.y-40,bx=b.x+b.face*21,by=b.y-40,k=.5+.45*clash.pos;
+  const a=fighters[0],b=fighters[1],ax=beamSX(a),ay=beamSY(a),bx=beamSX(b),by=beamSY(b),k=.5+.45*clash.pos;
   clash.x=ax+(bx-ax)*k;clash.y=ay+(by-ay)*k;
 }
 function startClash() {
@@ -2318,7 +2318,7 @@ function guardLoad(v,raw,dir) {
   return true;
 }
 function traceBeam(f) {
-  const sx=f.x+f.face*21,sy=f.y-40;
+  const sx=beamSX(f),sy=beamSY(f);
   const slope=Math.tan(f.beamAngle);  // beamAngle + = nach unten, unabhängig von der Blickrichtung (vorher *face: links hoch/runter vertauscht)
   const left=cameraX-W/(2*zoom),right=cameraX+W/(2*zoom);
   const top=cameraY-H/(2*zoom),bottom=cameraY+H/(2*zoom);
@@ -2347,11 +2347,15 @@ const BEAMS=[
   {st:'drill',w:32,blk:.55,min:.42},     // SAGE Bohrstrahl: bohrt durch den Block, braucht mehr Ladung
   {st:'laser',w:26,dmg:1.5,dur:.5,tick:.1},  // VEXA Nadellaser: kurz, dünn, hart
   {st:'ring',w:60,dmg:.85},              // KRYX Ringstrahl: dick (breiter Treffer), dafür etwas schwächer
-  {st:'wobble',dmg:.6,slow:1.6},         // BLOBB Wabbelwelle: schwach, verlangsamt
+  {st:'wobble',dmg:.6,slow:1.6,src:[13,-57]},  // BLOBB Mundstrahl: aus dem Mund, schwach, verlangsamt (bis 12.12.: aus der Hand)
   {st:'ball',ball:true},                 // TORAK Riesen-Ki-Kugel: langsam, groß, Krater
   {st:'star',dur:1.35}                   // NOVA Sternenstrahl: hält länger
 ];
 const beamOf=f=>BEAMS[f.style]||BEAMS[0];
+// Startstelle des Strahls (Treffer, Zeichnung, Duell): Standard Hand vorn [21,-40], BEAMS[].src = [vor, hoch] (z. B. Mund)
+const BEAM_SRC=[21,-40];
+function beamSX(f){return f.x+f.face*(beamOf(f).src||BEAM_SRC)[0];}
+function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
 const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[30,46];
@@ -3133,10 +3137,10 @@ function updateKamehameha(f,index,enemy,input,dt) {
       const ta=input.rAim?clamp(rAimAng(f,input),lo,hi):clamp(f.beamAngle+((aimDown(input)?1:0)-(aimUp(input)?1:0))*mx,lo,hi),d=ta-f.beamAngle;
       f.beamAngle+=d>mx?mx:d<-mx?-mx:d;}
     traceBeam(f);
-    {const B=beamOf(f);smashShotsLine(index,f.x+f.face*21,f.y-40,f.beamEndX,f.beamEndY,(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK)));}  // Strahl zerstört kleine Ki-Schüsse
+    {const B=beamOf(f);smashShotsLine(index,beamSX(f),beamSY(f),f.beamEndX,f.beamEndY,(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK)));}  // Strahl zerstört kleine Ki-Schüsse
     if(clash.on||(enemy.active&&enemy.beam>0&&beamsCross(f,enemy))){if(!clash.on)startClash();return;}  // Strahl-Duell statt Treffer
     if(f.beamHitCooldown<=0&&enemy.active&&enemy.dashInvuln<=0&&!(enemy.brkImm>0)) {  // brkImm: nach Block-Bruch kurz aus dem Strahl heraus
-      const B=beamOf(f),sx=f.x+f.face*21,sy=f.y-40,dx=f.beamEndX-sx,dy=f.beamEndY-sy;
+      const B=beamOf(f),sx=beamSX(f),sy=beamSY(f),dx=f.beamEndX-sx,dy=f.beamEndY-sy;
       const lengthSq=dx*dx+dy*dy;
       const t=clamp(((enemy.x-sx)*dx+(enemy.y-45-sy)*dy)/lengthSq,0,1);
       const ex=sx+dx*t,ey=sy+dy*t;
@@ -4226,7 +4230,7 @@ function drawFighter(f,alpha) {
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
   // R2-Haltung je Strahlform (BEAM_POSE, v2026-12-12w): beim Laden eigene Haltung, beim Feuern Hände vorn (Todesstrahl: ein Finger); orbX/orbY = Ladekugel
-  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(beamOf(f).st==='laser'?'laser':''):beamOf(f).st;
+  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(/^(laser|wobble)$/.test(beamOf(f).st)?beamOf(f).st:''):beamOf(f).st;
   let orbX=punchX+3,orbY=punchY;
   if(f.attackType===4&&f.punch>0&&attack>.22) {
     ctx.globalAlpha=.22*(1-attack);ctx.strokeStyle=f.color;ctx.lineWidth=7;
@@ -4284,6 +4288,7 @@ function drawFighter(f,alpha) {
   if(stunned&&!dz&&!kind){const sr=clamp(f.stun/.3,0,1);neckX-=6*sr;neckY+=2.5*sr;if(!airborne){hipY+=2.5*sr;ffX+=3*sr;}}  // Treffer-Reaktion: Oberkörper nach hinten geworfen
   const lie=(f.koRot||0)<-.6;  // K.o. liegend: flach, schlaff (Pose im aufrechten Bezug, Rotation legt sie hin; +x zeigt nach oben)
   if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
+  if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
   let pfX=0,pfY=0;
   if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
@@ -4317,7 +4322,7 @@ function drawFighter(f,alpha) {
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
         case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
         case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
-        case 'wobble':if(L.antenna){feX=8;feY=-36;fhX=10;fhY=-26;beX=-3;beY=-36;bhX=-5;bhY=-26;}break;   // Antennen-Strahl: Arme hängen (Kugel an der Antenne)
+        case 'wobble':feX=sx+9;feY=sy+9;fhX=sx+12;fhY=sy+19;beX=sx-8;beY=sy+9;bhX=sx-12;bhY=sy+19;orbX=hx+9;orbY=hy+4;break;   // Mundstrahl: Fäuste unten seitlich, Kugel am Mund
         case 'ball':feX=11;feY=-58;fhX=6;fhY=-71;beX=-6;beY=-38;bhX=-8;bhY=-29;orbX=6;orbY=-80-charge*14;break;   // Gigant-Kugel: eine Hand hoch
       }
     }
@@ -4521,10 +4526,9 @@ function drawFighter(f,alpha) {
     ctx.fill();ctx.stroke();
   }
   if(L.antenna) {
-    const aw=Math.sin(f.t*8)*2,af=bPose==='wobble',ax=af?hx+14:hx-9+aw,ay=af?hy-15:hy-20;  // Antennen-Strahl: Antenne zielt nach vorn
-    ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(af?hx+4:hx-2,hy-18,ax,ay);ctx.stroke();
-    ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(ax,ay,2.6,0,Math.PI*2);ctx.fill();
-    if(af){orbX=ax+3;orbY=ay;}
+    const aw=Math.sin(f.t*8)*2;
+    ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(hx-2,hy-18,hx-9+aw,hy-20);ctx.stroke();
+    ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx-9+aw,hy-20,2.6,0,Math.PI*2);ctx.fill();
   }
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
@@ -4605,7 +4609,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(ready) {
-    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:1),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
+    const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
@@ -4675,7 +4679,7 @@ function drawKamehameha(f) {
   if(f.beam<=0)return;
   if(clash.on){f.beamEndX=clash.x;f.beamEndY=clash.y;}
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
-  const sx=f.x+f.face*21,sy=f.y-40,ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+  const sx=beamSX(f),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
   const sc=st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.18:1;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
