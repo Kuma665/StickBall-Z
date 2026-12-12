@@ -2381,12 +2381,12 @@ function beamSX(f){return f.x+f.face*(beamOf(f).src||BEAM_SRC)[0];}
 function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
-const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[30,46];
+const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
 function throwKiBall(f,input,k) {
   const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k;p.speed=290;p.acc=0;p.brk=k>=.999;
-  p.x=f.x+f.face*50;p.y=f.y-46;p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
+  p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
   p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
   burst(p.x,p.y,p.color,14+Math.round(14*k),160+80*k);screenShake=Math.max(screenShake,4+5*k);f.vx-=f.face*(60+60*k);
 }
