@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12p</p>
+        <p class="version">v2026-12-12q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -382,6 +382,7 @@ function slowHit(t){if(ultra.on||koFx.on||state!=='playing')return;gameSpeed=Mat
 function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-14,14);}
 // Manga-Standbild: bei schweren Treffern (≥ MANGA_DMG in einem Takt) und K.o. kurz Negativ in Graustufen + Speedlines (updateManga, Zeichnen am Ende von render)
 const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp:[0,0]};
+let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für die schwarzen Silhouetten (einmal angelegt)
 function mangaHit(x,y,force){if(mangaFx.cd>0&&!force)return;mangaFx.t=MANGA_T;mangaFx.cd=MANGA_CD;mangaFx.x=x;mangaFx.y=y;mangaFx.seed=Math.random()*100;}
 function updateManga(dt){
   mangaFx.t=Math.max(0,mangaFx.t-dt);mangaFx.cd=Math.max(0,mangaFx.cd-dt);
@@ -4834,6 +4835,7 @@ function render(alpha) {
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
+  const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),mangaM=mangaOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
@@ -4959,7 +4961,7 @@ function render(alpha) {
     ctx.strokeStyle='#050914';ctx.lineWidth=6;ctx.strokeText(tx,W/2,H*.24);ctx.fillStyle=f?f.color:'#fff';ctx.fillText(tx,W/2,H*.24);ctx.globalAlpha=1;
   }
   if(screenFlash>0){ctx.globalAlpha=Math.min(.6,screenFlash);ctx.fillStyle=flashColor;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
-  if(mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over')) {
+  if(mangaOn) {
     // Manga-Standbild: Szene invertieren + entsättigen, dann schwarze Speedlines vom Treffpunkt (HUD bleibt normal)
     ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
@@ -4971,6 +4973,15 @@ function render(alpha) {
       ctx.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);ctx.lineTo(cx+Math.cos(a-w)*r1,cy+Math.sin(a-w)*r1);ctx.lineTo(cx+Math.cos(a+w)*r1,cy+Math.sin(a+w)*r1);ctx.closePath();
     }
     ctx.fill();
+    // Kämpfer als schwarze Silhouetten: auf eigene Leinwand zeichnen (ctx kurz geliehen), dort schwarz einfärben, dann drüberlegen
+    if(!mangaCv){mangaCv=document.createElement('canvas');mangaCx=mangaCv.getContext('2d');}
+    if(mangaCv.width!==canvas.width||mangaCv.height!==canvas.height){mangaCv.width=canvas.width;mangaCv.height=canvas.height;}
+    const mc=mangaCx,old=ctx;
+    mc.setTransform(1,0,0,1,0,0);mc.globalCompositeOperation='source-over';mc.globalAlpha=1;mc.clearRect(0,0,mangaCv.width,mangaCv.height);
+    mc.setTransform(mangaM);mc.lineCap='round';mc.lineJoin='round';
+    ctx=mc;try{for(let i=0;i<2;i++)if(fighters[i].active)drawFighter(fighters[i],alpha);}finally{ctx=old;}
+    mc.setTransform(1,0,0,1,0,0);mc.globalAlpha=1;mc.globalCompositeOperation='source-in';mc.fillStyle='#000';mc.fillRect(0,0,mangaCv.width,mangaCv.height);mc.globalCompositeOperation='source-over';
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(mangaCv,0,0);ctx.restore();
   }
   if(state==='playing'||state==='over')drawHud();
   if(state==='over'&&winner>=0) {
