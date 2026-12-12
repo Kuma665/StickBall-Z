@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12t</p>
+        <p class="version">v2026-12-12u</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -384,7 +384,7 @@ function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-1
 const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp:[0,0]};
 let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für Silhouetten/farbigen Sieger (einmal angelegt)
 // FIGHT!-Einblendung zum Kampfstart (nur KAMPF) und Siegerbild (Ergebnis friert nach PANEL_T als Graustufen-Panel ein, Sieger farbig, Spruch in Sprechblase)
-const FIGHT_T=1.1,PANEL_T=1.1;let fightT=0,overT=0,fightSeed=0;
+const FIGHT_T=1.1,PANEL_T=1;let fightT=0,overT=0,fightSeed=0;
 // Kämpfer auf die Zweit-Leinwand zeichnen (ctx kurz geliehen, Welt-Matrix m), optional schwarz einfärben, dann über das Bild legen
 function fxLayerDraw(m,f0,f1,alpha,black){
   if(!mangaCv){mangaCv=document.createElement('canvas');mangaCx=mangaCv.getContext('2d');}
