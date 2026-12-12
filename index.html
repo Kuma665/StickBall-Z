@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12u</p>
+        <p class="version">v2026-12-12v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5024,20 +5024,24 @@ function render(alpha) {
     const wf=fighters[winner];
     const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
     if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
-    const by=overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus
+    const by=panelOn?H-50:overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus; im Siegerbild ganz unten (Sprechblase über dem Kopf)
     ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,64);
     if(winQuote&&panelOn) {
-      // Siegerspruch als Sprechblase neben dem Kopf, weicht dem Banner aus; Schwanz zeigt zum Kopf
-      const wx=(wf.px+(wf.x-wf.px)*alpha-renderCameraX)*renderZoom+W/2,side=wx<W/2?1:-1;
+      // Siegerspruch als Sprechblase mittig über dem Kopf, kurzer Schwanz nach unten; Sprüche mit „!“ als gezackte Schrei-Blase
+      const wx=(wf.px+(wf.x-wf.px)*alpha-renderCameraX)*renderZoom+W/2,hy=(wf.py+(wf.y-wf.py)*alpha-84-renderCameraY)*renderZoom+H/2,shout=winQuote.slice(-1)==='!';
       ctx.font='italic 800 16px system-ui';const bw=ctx.measureText(winQuote).width+28,bh=34;
-      const bx=clamp(side>0?wx+34:wx-34-bw,16,W-16-bw);let qy=clamp(wy-62,22,H-bh-22);
-      if(overBan===-1)qy=Math.max(qy,by+48);else qy=Math.min(qy,by-22-bh-8);
-      const up=qy>wy,tb=up?qy:qy+bh,tx=clamp(wx+side*8,bx+16,bx+bw-16),t0=clamp(tx-side*6,bx+10,bx+bw-10);
+      const px=shout?(bw/2+10)*1.22-bw/2:0,py=shout?(bh/2+10)*1.22-bh/2:0;  // Zacken ragen über den Textkasten hinaus
+      const cx=clamp(wx,16+px+bw/2,W-16-px-bw/2),cy=clamp(hy-12-py-bh/2,22+py+bh/2,H-80-py-bh/2),tb=cy+bh/2+(shout?10:0),tx=clamp(wx,cx-bw/2+14,cx+bw/2-14);
+      const tail=hy-tb>4;
       ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
-      ctx.beginPath();ctx.moveTo(t0-8,tb);ctx.lineTo(wx+side*4,wy+(up?6:-8));ctx.lineTo(t0+8,tb);ctx.closePath();ctx.stroke();
-      ctx.beginPath();const r=12;ctx.moveTo(bx+r,qy);ctx.arcTo(bx+bw,qy,bx+bw,qy+bh,r);ctx.arcTo(bx+bw,qy+bh,bx,qy+bh,r);ctx.arcTo(bx,qy+bh,bx,qy,r);ctx.arcTo(bx,qy,bx+bw,qy,r);ctx.closePath();ctx.stroke();ctx.fill();
-      ctx.beginPath();ctx.moveTo(t0-8,tb);ctx.lineTo(wx+side*4,wy+(up?6:-8));ctx.lineTo(t0+8,tb);ctx.closePath();ctx.fill();
-      ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(winQuote,bx+bw/2,qy+bh/2+6);
+      for(let pass=0;pass<2;pass++) {  // erst Umrisse, dann Füllungen (decken die inneren Linien von Schwanz und Blase ab)
+        if(tail){ctx.beginPath();ctx.moveTo(tx-9,tb-6);ctx.lineTo(clamp(wx,tx-14,tx+14),hy);ctx.lineTo(tx+9,tb-6);ctx.closePath();if(pass)ctx.fill();else ctx.stroke();}
+        ctx.beginPath();
+        if(shout){const n=26,rx=bw/2+10,ry=bh/2+10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=i&1?1:1.22,x=cx+Math.cos(a)*rx*k,y=cy+Math.sin(a)*ry*k;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}}
+        else{const r=12,x0=cx-bw/2,y0=cy-bh/2;ctx.moveTo(x0+r,y0);ctx.arcTo(x0+bw,y0,x0+bw,y0+bh,r);ctx.arcTo(x0+bw,y0+bh,x0,y0+bh,r);ctx.arcTo(x0,y0+bh,x0,y0,r);ctx.arcTo(x0,y0,x0+bw,y0,r);}
+        ctx.closePath();if(pass)ctx.fill();else ctx.stroke();
+      }
+      ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(winQuote,cx,cy+6);
     }
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
     ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{n:winner+1}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
