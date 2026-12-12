@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12zj</p>
+        <p class="version">v2026-12-13</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3120,7 +3120,7 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
-// ======== FINISHER (v2026-12-12zj): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
+// ======== FINISHER (v2026-12-13): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
 const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
@@ -3428,7 +3428,7 @@ function drawCandyBody(f,x,y) {
   ctx.restore();
 }
 // TORAK Berserker-Ansturm: Brüllen, dann unaufhaltsamer Ansturm (kleine Schüsse zerplatzen, shotProof); packt (nicht blockbar), schmettert zweimal in den Boden, wirft
-const BRK_ROAR=.45,BRK_RUN=1.1,BRK_SPEED=700,BRK_HOLD=1.15,BRK_REC=.45;
+const BRK_ROAR=.45,BRK_RUN=1.1,BRK_SPEED=700,BRK_HOLD=1.15,BRK_REC=.45,BRK_DIVE=1150;  // BRK_DIVE: in der Luft gepackt -> Sturzflug mit dem Gegner (px/s)
 function startBrk(f){f.vx*=.2;f.vy*=.2;playSfx('stomp');}
 function updBrk(f,index,enemy,dt) {
   if(f.specPh===0){finStop(f,dt,.7);screenShake=Math.max(screenShake,3);if(f.specT>=BRK_ROAR){f.specPh=1;f.specT=0;playSfx('dash');}return;}
@@ -3447,7 +3447,19 @@ function updBrk(f,index,enemy,dt) {
     return;
   }
   if(f.specPh===2) {
-    f.vx=0;f.vy=0;
+    const gF=terrainY(f.x);
+    if(f.specN===0&&f.y<gF-2) {  // in der Luft gepackt: mit dem Gegner nach unten rammen, Einschlag = erster Schmetterer
+      f.specT=0;f.vx=0;f.vy=0;f.y=Math.min(gF,f.y+BRK_DIVE*dt);
+      enemy.x=f.x+f.face*30;enemy.y=Math.min(terrainY(enemy.x),f.y+14);enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);enemy.face=-f.face;
+      if((f.ghostTimer-=dt)<=0){f.ghostTimer=.04;const g=addGhost(f);if(g)g.color='#7cff3a';}
+      if(f.y>=gF-2) {
+        f.y=gF;f.specN=1;f.specT=.4;enemy.y=terrainY(enemy.x);makeCrater(enemy.x,true);
+        enemy.hp=Math.max(0,enemy.hp-FIN_DMG*.25*(f.superTime>0?1.35:1));enemy.hitFlash=.2;hurt(enemy,f.face,FIN_DMG*.25,true);
+        impactBurst(enemy.x,enemy.y-10,'#7cff3a',true);spawnRing(enemy.x,enemy.y-10,150,'#fff',6,.35);flash(.25,'#fff');screenShake=Math.max(screenShake,16);hitStop=Math.max(hitStop,.09);playSfx('crater');playSfx('hit',true);rumble(1-index,1,.8,220);
+      }
+      return;
+    }
+    f.vx=0;f.vy=0;if(f.y<gF)f.y=Math.min(gF,f.y+BRK_DIVE*dt);  // nach dem Einschlag in den Krater nachsinken
     const t=f.specT,cyc=t%.4,up=t<1.05&&cyc<.32?ease(cyc/.32):0,g=terrainY(f.x+f.face*30);
     enemy.x=f.x+f.face*30;enemy.y=Math.min(g,f.y-10)-up*70;enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);enemy.face=-f.face;
     if(f.specN<2&&t>=.32+f.specN*.4) {  // in den Boden schmettern
@@ -3463,7 +3475,7 @@ function updBrk(f,index,enemy,dt) {
 }
 function poseBrk(f) {
   if(f.specPh===0)finP='roar';else if(f.specPh===1){spK=6;spA=.5;}
-  else if(f.specPh===2){const cyc=f.specT%.4;if(f.specT<1.05&&cyc>=.28){spK=4;spA=.55;}else finP='grab';}
+  else if(f.specPh===2){const cyc=f.specT%.4;if(f.y<terrainY(f.x)-2||f.specT<1.05&&cyc>=.28){spK=4;spA=.55;}else finP='grab';}
   else if(f.specPh===3){spK=5;spA=.55;}
 }
 // NOVA Geist-Schwert: Ki-Klinge wächst nach oben, dann ein großer Hieb von oben nach vorn-unten (Reichweite SPS_LEN), zerschneidet Schüsse
