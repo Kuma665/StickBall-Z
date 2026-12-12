@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12f</p>
+        <p class="version">v2026-12-12g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4062,7 +4062,7 @@ function drawSpeedLines(f,alpha){
 let SHADE=true;
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne
 const FACE_LOW=.3;
-function drawTeeth(hx,hy){ctx.fillStyle='#fff';ctx.strokeStyle='#060a14';ctx.lineWidth=.8;ctx.beginPath();ctx.rect(hx+1,hy+3.2,4,2.1);ctx.fill();ctx.beginPath();ctx.moveTo(hx+1,hy+4.25);ctx.lineTo(hx+5,hy+4.25);ctx.moveTo(hx+2.35,hy+3.2);ctx.lineTo(hx+2.35,hy+5.3);ctx.moveTo(hx+3.7,hy+3.2);ctx.lineTo(hx+3.7,hy+5.3);ctx.stroke();}
+function drawTeeth(hx,hy){ctx.strokeStyle="#fff";ctx.lineWidth=1.1;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);for(let i=1;i<=6;i++)ctx.lineTo(hx+1.2+i*.75,hy+(i%2?3.9:4.9)-i*.12);ctx.stroke();ctx.lineJoin="miter";}  // gefletschte Zähne als Zickzack (vorher Kasten mit Gitter)
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?SPECIALS[f.style]:null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -4473,7 +4473,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle='#9c1426';ctx.beginPath();ctx.moveTo(hx+1.3,hy+3);ctx.lineTo(hx+6.2,hy+2.6);ctx.lineTo(hx+4,hy+6.6+o);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(hx,hy+2,8,1.6);ctx.restore();
   }
-  if(stunned&&f.hp>0){ctx.strokeStyle="#fff";ctx.lineWidth=1.3;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=24;i++){const a=r0+i*.52,r=.25+i*.12;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betÃ¤ubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
+  if(stunned&&f.hp>0){ctx.strokeStyle="#fff";ctx.lineWidth=1.3;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=24;i++){const a=r0+i*.52,r=.25+i*.12;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
   else if(stunned){ctx.strokeStyle="#fff";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx+1.6,hy-3);ctx.lineTo(hx+6,hy+1.4);ctx.moveTo(hx+6,hy-3);ctx.lineTo(hx+1.6,hy+1.4);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}
   else if(L.evil) {
