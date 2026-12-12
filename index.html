@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-12zd</p>
+        <p class="version">v2026-12-12ze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2060,6 +2060,7 @@ function koCam(rdt) {
 function startUltra(att) {
   const a=fighters[att],v=fighters[1-att];
   ultra.on=true;ultra.t=0;ultra.att=att;ultra.vic=1-att;ultra.hits=0;ultra.dmg=MAX_HP*ULTRA_DMG*(a.superTime>0?1.3:1);
+  if(v.spec)endSpecial(v);
   v.xray=1;v.xrayHits=0;v.stun=Math.max(v.stun,1);v.vx=0;v.vy=0;a.vx=0;a.vy=0;
   gameSpeed=ULTRA_SPEED;slowMo=0;hitStop=0;flash(.25,'#fff');
 }
@@ -2478,7 +2479,7 @@ function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   }
   v.stun=comboStun(v,stun);v.hitFlash=.22;v.vx=kx;v.vy=ky;
   v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.comboWindow=0;v.comboQueued=false;v.comboDisplay=0;
-  v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec)endSpecial(v);
+  v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin)endSpecial(v);
   impactBurst(v.x,v.y-44,color,true);
   if(dmg>=14){camKick(Math.sign(kx)*8,ky>200?7:ky<-400?-6:0);zoomKick=Math.max(zoomKick,.045);impactLines(v.x,v.y-44,color,dmg>=20);}  // Wucht bei kräftigen Spezialtreffern
   hurt(v,dir,d*scale,true);
@@ -2576,7 +2577,7 @@ function specTick(a,ai,v,dmg,dir,color) {
   v.hp=Math.max(0,v.hp-d*(blocked?.2:scale));
   if(blocked){v.hitFlash=.08;v.vx+=dir*45;burst(v.x,v.y-45,'rgb(145,220,255)',9,90);screenShake=Math.max(screenShake,1.5);hitStop=Math.max(hitStop,.02);playSfx('block');guardLoad(v,d,dir);return false;}
   v.stun=comboStun(v,.24);v.hitFlash=.18;v.vx+=dir*90;v.vy-=55;
-  v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec)endSpecial(v);
+  v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin)endSpecial(v);
   impactBurst(v.x,v.y-45,color,false);hurt(v,dir,d*scale,false);
   screenShake=Math.max(screenShake,3.5);hitStop=Math.max(hitStop,.035);playSfx('hit');rumble(1-ai,.4,.3,60);
   return true;
@@ -3117,10 +3118,12 @@ const SPECIALS=[
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
   {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
 ];
-// ======== FINISHER (v2026-12-12zd): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
+// ======== FINISHER (v2026-12-12ze): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
-const FIN_DMG=85;
+const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
+// Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
+function finArmor(f){if(!f.active||!f.spec||!f.fin)return;if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
 let finP='';  // Finisher-Pose für drawFighter (in specPose gesetzt)
 const curSpec=f=>f.fin?FINISHERS[f.style]:SPECIALS[f.style];
 const FIN_ORB={kind:0,big:true,r:10,color:'#fff',t:.5,vx:0,vy:-1};  // Ladekugel über dem Kopf, gezeichnet wie eine große Ki-Kugel
@@ -3128,7 +3131,7 @@ const finPos=(f,alpha)=>[f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha];
 function startFinisher(f,index,enemy) {
   const s=FINISHERS[f.style];
   if(!s||f.spec||f.stun>0||f.ki<100||f.beam>0||f.dazed>0)return false;
-  f.ki=0;f.spec=true;f.fin=true;f.finShow=true;f.specT=0;f.specPh=0;f.specHit=false;f.specN=0;f.specShow=1.5;f.ghostTimer=0;
+  f.ki-=FIN_COST;f.spec=true;f.fin=true;f.fvx=0;f.fvy=0;f.finShow=true;f.specT=0;f.specPh=0;f.specHit=false;f.specN=0;f.specShow=1.5;f.ghostTimer=0;
   f.punch=0;f.attackDuration=0;f.attackStep=0;f.attackType=0;f.comboQueued=false;f.comboWindow=0;f.punchBuffer=0;f.heavyBuffer=0;f.ultra=false;
   f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;f.charging=false;f.guarding=false;f.boosting=false;f.boostKey=0;f.dashTime=0;
   if(enemy.active&&Math.abs(enemy.x-f.x)>4)f.face=enemy.x>f.x?1:-1;
@@ -3736,6 +3739,7 @@ const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung koste
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
 function updateFighter(f,index,dt) {
   if(!f.active)return;
+  finArmor(f);
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
   f.dashTapLeft=Math.max(0,f.dashTapLeft-dt);f.dashTapRight=Math.max(0,f.dashTapRight-dt);
   f.dashTime=Math.max(0,f.dashTime-dt);f.cancelWindow=Math.max(0,f.cancelWindow-dt);f.chaseWindow=Math.max(0,f.chaseWindow-dt);f.dashInvuln=Math.max(0,f.dashInvuln-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);
@@ -4220,6 +4224,7 @@ function update(dt) {
     leash(fighters[0],fighters[1],'x','vx',MAX_SEP_X);
   }
   updateProjectiles(dt);updateProps();
+  finArmor(fighters[0]);finArmor(fighters[1]);
   updateEffects(dt);
   const focus=fighters[1].active?(fighters[0].x+fighters[1].x)*.5:fighters[0].x;
   const secondActive=fighters[1].active;
