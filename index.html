@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13r</p>
+        <p class="version">v2026-12-13s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONS-ANSTURM'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -3227,12 +3227,71 @@ function drawRush(f,alpha) {
     else drawEcho(ex-f.face*26*sz,ey-58*sz,f.face,sz,FUSION_BLUE,ext,fade,hr,.6);  // schräg von oben
   }
 }
+// SAGE · Langer Arm (intern arm, ersetzt den Umhang-Konter, dessen Code ungenutzt bleibt; parry greift damit nie): ausholen (Phase 0), Arm schießt
+// in Richtung Gegner (1, specX = Armlänge, specY = Winkel), packt ihn (2: zieht ihn heran, Gegner hängt an der Hand), Schlag (4).
+// Verfehlt → Arm schnellt zurück (3, verwundbar). Packen geht durch den Block (Griff), nicht durch Ausweichen.
+const ARM_WIND=.16,ARM_SPEED=1700,ARM_LEN=430,ARM_PULL=1150,ARM_BACK=2000,ARM_REC=.3,ARM_POW=56,ARM_GRAB=40;
+function armBase(f){const sz=fSize(f);return [f.x+f.face*6*sz,f.y-42*sz];}
+function startArm(f){f.vx*=.2;f.vy*=.2;f.specX=0;playSfx('dash');}
+function updArm(f,index,enemy,dt) {
+  f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
+  if(f.specPh===0) {
+    if(f.specT<ARM_WIND)return;
+    let a=0;if(enemy.active){if(Math.abs(enemy.x-f.x)>8)f.face=enemy.x>f.x?1:-1;const [bx,by]=armBase(f);a=clamp(Math.atan2(enemy.y-44-by,(enemy.x-bx)*f.face),-.9,.9);}
+    f.specY=a;f.specX=0;f.specPh=1;f.specT=0;playSfx('whir');return;
+  }
+  const [bx,by]=armBase(f),ux=Math.cos(f.specY)*f.face,uy=Math.sin(f.specY);
+  if(f.specPh===1) {
+    f.specX=Math.min(ARM_LEN,f.specX+ARM_SPEED*dt);
+    const hx=bx+ux*f.specX,hy=by+uy*f.specX;
+    if(hy>terrainY(hx)-6||f.specX>=ARM_LEN){f.specPh=3;f.specT=0;burst(hx,hy,'rgb(200,210,230)',6,90);return;}
+    if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-hx,enemy.y-44-hy)<ARM_GRAB) {
+      f.specPh=2;f.specT=0;enemy.stun=Math.max(enemy.stun,.3);enemy.vx=0;enemy.vy=0;
+      enemy.smashHolding=false;enemy.punch=0;enemy.beamHeld=false;enemy.beamCharge=0;enemy.cannonHolding=false;if(enemy.spec&&!enemy.fin)endSpecial(enemy);
+      spawnRing(hx,hy,40,'#ffffff',3,.2);screenShake=Math.max(screenShake,4);playSfx('block');rumble(index,.4,.5,80);rumble(1-index,.6,.5,120);
+    }
+    return;
+  }
+  if(f.specPh===2) {
+    f.specX=Math.max(40,f.specX-ARM_PULL*dt);
+    const hx=bx+ux*f.specX,hy=by+uy*f.specX;
+    if(enemy.active){enemy.stun=Math.max(enemy.stun,.2);enemy.x=clamp(hx,-worldRadius,worldRadius);enemy.y=Math.min(hy+44,terrainY(enemy.x));enemy.vx=0;enemy.vy=0;}
+    if(f.specX<=40||!enemy.active) {
+      f.specPh=4;f.specT=0;f.specX=0;
+      if(enemy.active)specHit(f,index,enemy,ARM_POW,f.face,f.face*680,-320,.55,f.superTime>0?f.supC:'#2ee6a0');
+    }
+    return;
+  }
+  if(f.specPh===3){f.specX=Math.max(0,f.specX-ARM_BACK*dt);if(f.specX<=0&&f.specT>=ARM_REC)endSpecial(f);return;}
+  if(f.specT>=ARM_REC)endSpecial(f);
+}
+function poseArm(f) {
+  if(f.specPh===0){spK=7;spA=.15*Math.min(1,f.specT/ARM_WIND);}
+  else if(f.specPh===4){spK=5;spA=Math.min(1,.45+.55*f.specT/ARM_REC);}
+  else{spK=7;spA=.5;}
+}
+// Gestreckter Arm: von der Schulter zur Hand, mit Querrillen (gedehnt) und offener Hand bzw. Griff
+function drawArm(f,alpha) {
+  if(f.specPh<1||f.specPh>3||f.specX<4)return;
+  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,sz=fSize(f),bx=x+f.face*6*sz,by=y-42*sz;
+  const ux=Math.cos(f.specY)*f.face,uy=Math.sin(f.specY),L=f.specX,hx=bx+ux*L,hy=by+uy*L,nx=-uy,ny=ux;
+  const col=f.superTime>0?f.supC:f.color,dk=f.superTime>0?(f.supDark||f.look.dark):f.look.dark;
+  ctx.save();ctx.lineCap='round';
+  ctx.strokeStyle='#060a14';ctx.lineWidth=9*sz;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(hx,hy);ctx.stroke();
+  ctx.strokeStyle=col;ctx.lineWidth=5.5*sz;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(hx,hy);ctx.stroke();
+  ctx.strokeStyle=dk;ctx.lineWidth=1.6;ctx.beginPath();   // Rillen
+  for(let s=18;s<L-12;s+=16){const px=bx+ux*s,py=by+uy*s;ctx.moveTo(px+nx*3*sz,py+ny*3*sz);ctx.lineTo(px-nx*3*sz,py-ny*3*sz);}ctx.stroke();
+  const grab=f.specPh===2,r=(grab?7:6.5)*sz;
+  ctx.fillStyle=col;ctx.strokeStyle='#060a14';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(!grab){ctx.beginPath();for(let k=-1;k<=1;k++){const a=Math.atan2(uy,ux)+k*.45;ctx.moveTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r);ctx.lineTo(hx+Math.cos(a)*(r+7*sz),hy+Math.sin(a)*(r+7*sz));}ctx.lineWidth=3;ctx.stroke();}   // Finger
+  ctx.restore();
+}
 const SPECIALS=[
   {id:"comet",cost:40,cd:1.3,ai:{min:70,max:430,dy:260,low:false},start:startComet,update:updComet,pose:poseComet,draw:drawCometTrail},   // BLAZE
   {id:"salvo",cost:45,cd:1.3,ai:{min:140,max:560,dy:200,low:false},start:startSalvo,update:updSalvo,pose:poseSalvo,draw:drawSalvo},   // VOLT
   {id:"blink",cost:35,cd:1.3,ai:{min:60,max:520,dy:300,low:false},start:startBlink,update:updBlink,pose:poseBlink,draw:drawBlink,hide:hideBlink},   // ZAP
   {id:"blade",cost:40,cd:1.3,ai:{min:170,max:640,dy:60,low:false},start:startBlade,update:updBlade,pose:poseBlade},   // RAZOR
-  {id:"counter",cost:30,cd:2,ai:{min:0,max:170,dy:120,low:false,counter:true},start:startCounter,update:updCounter,pose:poseCounter,draw:drawCounter},   // SAGE
+  {id:"arm",cost:40,cd:1.6,ai:{min:60,max:400,dy:170,low:false},start:startArm,update:updArm,pose:poseArm,draw:drawArm},   // SAGE
   {id:"sickle",cost:40,cd:1.3,ai:{min:120,max:620,dy:240,low:false},start:startSickle,update:updSickle,pose:poseSickle,draw:drawSickleCharge},   // VEXA
   {id:"dome",cost:40,cd:2,ai:{min:0,max:150,dy:140,low:false,shots:true},start:startDome,update:updDome,pose:poseDome,draw:drawDome},   // KRYX
   {id:"ball",cost:40,cd:1.3,ai:{min:80,max:480,dy:200,low:false},start:startBall,update:updBall,pose:poseBall,draw:drawBall,hide:hideBall},   // BLOBB
