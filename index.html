@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13v</p>
+        <p class="version">v2026-12-13w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -280,7 +280,7 @@ const TXT={
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln · nächster','r3'],['Kämpfer wechseln · vorheriger: {l2} halten +','r3']],
+    ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
@@ -1548,7 +1548,7 @@ function pollPads() {
     st.ax=padFocus?g.axes[0]||0:0;st.ay=padFocus?g.axes[1]||0:0;st.rx=padFocus?g.axes[2]||0:0;st.ry=padFocus?g.axes[3]||0:0;
     // Rechter Stick zielt; kurz nach dem Zielen zählt R3 nicht (sonst Wechsel aus Versehen beim festen Drücken)
     if(st.rx*st.rx+st.ry*st.ry>.2)st.rCool=15;else if(st.rCool>0)st.rCool--;
-    if(state==='playing'&&st.btn[11]&&!st.prev[11]&&!st.rCool)tagReq[s]=st.btn[6]?2:1;  // R3: nächster Kämpfer, L2 halten + R3: vorheriger
+    if(state==='playing'&&st.btn[11]&&!st.prev[11]&&!st.rCool)tagReq[s]=1;  // R3: nächster Kämpfer (L2 + R3 = vorheriger entfernt 13.12.)
   }
   // Symbole nach Spieler-1-Controller (sonst dem ersten verbundenen); sofort umschalten bei Wechsel
   let kind='';for(let s=0;s<PAD_MAX&&!kind;s++)if(padStates[s].connected)kind=padStates[s].kind;
