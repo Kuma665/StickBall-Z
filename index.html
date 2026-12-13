@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zo</p>
+        <p class="version">v2026-12-13zp</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -627,6 +627,8 @@ function playSfx(kind,heavy=false) {
   else if(kind==='crater'){playSweep(110,28,.55,'sine',1,t,b);playNoise(.6,.85,'lowpass',900,120,t,b);playNoise(.15,.5,'bandpass',1800,500,t,b);}
   else if(kind==='kiai'){playSweep(95,70,.32,'sawtooth',.45,t,b);playSweep(480,240,.18,'square',.16,t,b);playNoise(.3,.5,'bandpass',1200,400,t,b);playSweep(160,40,.35,'sine',.7,t+.02,b);}
   else if(kind==='dash'){playNoise(.16,.45,'bandpass',3200,900,t,b);playSweep(680,300,.1,'sine',.25,t,b);}
+  else if(kind==='tele'){playNoise(.08,.5,'highpass',2000,8000,t,b);playSweep(300,1800,.07,'sine',.22,t,b);}  // Teleport: Wegzischen
+  else if(kind==='telepop'){playSweep(1400,500,.06,'triangle',.2,t,b);playNoise(.04,.35,'bandpass',4000,1500,t,b);}  // Auftauchen
   // Eigene Klänge der Spezialangriffe (v2026-11-26o)
   else if(kind==='fire'){playNoise(.55,.8,'lowpass',1800,300,t,b);playNoise(.4,.45,'bandpass',900,2600,t,b);playSweep(70,140,.45,'sawtooth',.3,t,b);playSweep(140,45,.4,'sine',.7,t+.05,getDrive());}  // BLAZE: Feuer faucht
   else if(kind==='shing'){[1320,2480,3710].forEach((f,i)=>playSweep(f,f*.97,.5-i*.1,'sine',.18-i*.04,t,b));playNoise(.18,.6,'highpass',4000,9000,t,b);playNoise(.12,.4,'bandpass',2200,800,t,b);}  // RAZOR: Klinge singt
@@ -1201,6 +1203,8 @@ function startDash(f,dx,dy) {
 // Teleport (Idee des Neffen, 13.12.): Steuerkreuz / C / M / Touch TP halten = Ziel wandert weiter (TP_FULL), loslassen = Teleport.
 // Kosten TP_KI0..TP_KI1 je Weite, Abklingzeit TP_CD, kurz unverwundbar; gesperrt wie Ausweichen + festgehalten/Spezial/Finisher/Laden
 const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=8,TP_KI1=20,TP_CD=1,TP_INV=.15,BOT_TP=[.1,.35,.6],BOT_TP_GO=[.002,.005,.009];
+// Gefühl: TP_VAN s ganz weg, Spur TP_ZIP s. Konter (tpThreat): Fenster TP_PF_T, nur TP_PF_KI der Kosten, halbe Abklingzeit, Pause TP_PF_STOP; CPU-Chance BOT_TP_PF je Schlag
+const TP_VAN=.06,TP_ZIP=.16,TP_PF_T=.15,TP_PF_KI=.5,TP_PF_STOP=.1,BOT_TP_PF=[0,.1,.2];
 function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
 function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
 function canTele(f){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.heldT>0)&&!(f.candy>0)&&f.tpCd<=0&&!noDash(f)&&!koFx.on&&fightT<=0;}
@@ -1210,18 +1214,53 @@ function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden be
   if(e&&e.active&&mode!=='free')tx=clamp(tx,e.x-MAX_SEP_X+1,e.x+MAX_SEP_X-1);  // nicht weiter weg als die Leine erlaubt
   return [tx,clamp(y+dy/len*d,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx))];
 }
+// Konter-Teleport: droht gerade ein Treffer (Schlag/Spezial des Gegners in Reichweite, Geschoss kurz vor dem Einschlag)?
+function tpThreat(f,e,idx) {
+  if(e&&e.active) {
+    const dx=f.x-e.x,dy=f.y-e.y;
+    if(e.punch>0&&!e.punchHit&&Math.abs(dx)<130&&Math.abs(dy)<110&&Math.sign(dx)===e.face)return true;
+    if(e.spec&&Math.hypot(dx,dy)<170)return true;
+  }
+  const cx=f.x,cy=f.y-40;
+  for(const p of projectiles) {
+    if(!p.active||p.owner===idx||p.hit)continue;
+    const rx=cx-p.x,ry=cy-p.y,v=Math.hypot(p.vx,p.vy);
+    if(Math.hypot(rx,ry)<40+(p.r||0)+v*TP_PF_T&&rx*p.vx+ry*p.vy>0)return true;
+  }
+  return false;
+}
 function tryTeleport(f,dx,dy,k) {
   if(!canTele(f))return false;
   const cost=tpCost(k);
   if(f.ki<cost){burst(f.x,f.y-40,'rgb(150,155,165)',6,60);return false;}  // zu wenig Ki: graues Puff
-  dashCancel(f);f.ki-=cost;
+  const idx=fighters[0]===f?0:1,pf=tpThreat(f,fighters[1-idx],idx);
+  dashCancel(f);f.ki-=pf?cost*TP_PF_KI:cost;
   const c=f.superTime>0?f.supC:f.color;
   addGhost(f);burst(f.x,f.y-40,c,10,150);spawnRing(f.x,f.y-40,45,'#fff',3,.18);
   const t=tpTarget(f,f.x,f.y,dx,dy,k);
+  f.tpZx=f.x;f.tpZy=f.y;f.tpZx1=t[0];f.tpZy1=t[1];f.tpZt=TP_ZIP;f.tpVan=TP_VAN;  // kurz ganz weg + Zisch-Spur, Auftauchen in update
   f.x=t[0];f.y=t[1];f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;
   f.dashInvuln=Math.max(f.dashInvuln,TP_INV);f.tpCd=TP_CD;
-  spawnRing(f.x,f.y-40,60,c,3,.25);burst(f.x,f.y-40,'rgb(230,245,255)',12,170);playSfx('blink');
+  playSfx('tele');rumble(idx,.2,.45,60);
+  if(pf){f.tpCd=TP_CD*.5;f.dashInvuln=Math.max(f.dashInvuln,.3);f.perfShow=1.1;f.tpPf=1;
+    flash(.18,'#fff');hitStop=Math.max(hitStop,TP_PF_STOP);playSfx('shing');rumble(idx,.6,.8,120);}
   return true;
+}
+// Auftauchen nach TP_VAN (perfekt: größerer weißer Ring)
+function teleArrive(f) {
+  const c=f.superTime>0?f.supC:f.color;
+  spawnRing(f.x,f.y-40,f.tpPf?95:60,f.tpPf?'#fff':c,f.tpPf?4:3,.25);burst(f.x,f.y-40,'rgb(230,245,255)',f.tpPf?20:12,f.tpPf?230:170);playSfx('telepop');f.tpPf=0;
+}
+// Zisch-Spur vom Start zum Ziel (verblasst in TP_ZIP)
+function drawTeleZip(f) {
+  const a=clamp(f.tpZt/TP_ZIP,0,1),c=f.superTime>0?f.supC:f.color;
+  ctx.save();ctx.lineCap='round';
+  for(let i=0;i<3;i++) {
+    const o=-62+i*22;
+    ctx.globalAlpha=a*.35;ctx.strokeStyle=c;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(f.tpZx,f.tpZy+o);ctx.lineTo(f.tpZx1,f.tpZy1+o);ctx.stroke();
+    ctx.globalAlpha=a*.9;ctx.strokeStyle='#fff';ctx.lineWidth=i===1?3:1.5;ctx.stroke();
+  }
+  ctx.restore();
 }
 // Ziel-Markierung beim Halten (nur Spieler): Ring wächst mit der Ladung, grau = geht gerade nicht / zu wenig Ki
 function drawTeleMark(f,alpha) {
@@ -1432,7 +1471,7 @@ function drawCraterFx(left,right,step,phase) {
   }
 }
 function resetFighter(f,index) {
-  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.tpPf=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -4120,6 +4159,8 @@ function updateBot(f,target,input,index) {
   // Teleport (13.12.): gegnerischem Strahl nach oben/unten ausweichen (einmal je Strahl würfeln, nach Reaktionszeit); in der Angriffsphase große Abstände überbrücken
   const bl=settings.bot|0;
   if(target.beam>0){if(!mem.tpB){mem.tpB=true;mem.tpD=Math.random()<BOT_TP[bl]?lv.react+.05:0;}}else mem.tpB=false;
+  if(target.punch>0){if(!mem.tpP){mem.tpP=true;mem.tpPw=Math.random()<BOT_TP_PF[bl];}}else mem.tpP=mem.tpPw=false;  // Konter-Teleport hinter den SchlÃ¤ger (einmal je Schlag wÃ¼rfeln)
+  if(mem.tpPw&&tpThreat(f,target,index)){mem.tpPw=false;const d=Math.abs(target.x-f.x)+80;tryTeleport(f,target.x>f.x?1:-1,-.15,clamp((d-TP_MIN)/(TP_MAX-TP_MIN),0,1));}
   if(mem.tpD>0&&(mem.tpD-=DT)<=0){mem.tpD=0;tryTeleport(f,0,f.y<GROUND-200?1:-1,.6);}
   else if(mem.ph===0&&!save&&f.ki>=45&&Math.random()<BOT_TP_GO[bl]) {
     const ex=target.x-(target.x>f.x?70:-70),dx=ex-f.x,dy=target.y-f.y,d=Math.hypot(dx,dy);
@@ -4328,7 +4369,7 @@ function updateFighter(f,index,dt) {
   }
   f.dashBtnHeld=input.dash;
   // Teleport: halten lädt die Weite, loslassen springt (Diagonale bleibt, wenn eine Taste zuerst losgelassen wird)
-  f.tpCd=Math.max(0,f.tpCd-dt);
+  f.tpCd=Math.max(0,f.tpCd-dt);if(f.tpZt>0)f.tpZt-=dt;if(f.tpVan>0&&(f.tpVan-=dt)<=0)teleArrive(f);
   if(input.tele) {
     const tx=input.tdx,ty=input.tdy;
     if((tx||ty)&&!(f.tpX&&f.tpY&&((tx===f.tpX&&!ty)||(ty===f.tpY&&!tx)))){f.tpX=tx;f.tpY=ty;}
@@ -5043,6 +5084,7 @@ let SHADE=true;
 const FACE_LOW=.3;
 function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
 function drawFighter(f,alpha) {
+  if(f.tpVan>0)return;  // Teleport: kurz ganz weg
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
   const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;
@@ -6038,7 +6080,7 @@ function render(alpha) {
   drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
   for(const b of koBodies)if(b.on&&(b.koT<KO_FALL_T+KO_LIE_T||Math.sin(clock*44)>(b.koT-KO_FALL_T-KO_LIE_T)/KO_FADE_T*2-1))drawFighter(b,alpha);  // K.o.-Hülle (flackert beim Auflösen)
   drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);
-  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>0&&!f.bot)drawTeleMark(f,alpha);}
+  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>0&&!f.bot)drawTeleMark(f,alpha);if(f.active&&f.tpZt>0)drawTeleZip(f);}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
