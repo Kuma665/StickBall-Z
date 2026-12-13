@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13ze</p>
+        <p class="version">v2026-12-13zf</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2318,19 +2318,44 @@ const DAZE_T=2.2,DAZE_MIN=1,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEY
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 // Schussrichtung (Einzelschuss, Salve): nur nach vorn wie Kamehameha/TORAK-Kugel (±1,2 rad relativ zur Blickrichtung, nach hinten zielen = steil), ohne Zielrichtung geradeaus
 function shotAim(f,input){const aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09)return [f.face,0];const a=clamp(Math.atan2(aimY,Math.max(.25,aimX*f.face)),-1.2,1.2);return [Math.cos(a)*f.face,Math.sin(a)];}
+// R1 je Figur (13.12.): nur Abweichungen vom Standard (SHOT_*/VOLLEY_*); ohne Eintrag (BLAZE, ZAP, RAZOR, SAGE, KRYX, eigene Kämpfer) = normaler Schuss in Figurenfarbe.
+// Schaden je Ki etwa gleich (Einzelschuss ~2,2, Salve ~1,8). Einzelschuss: r, spd, ki, dmg, cd, col; Salve: vr, vspd, vki, vdmg, vgap, vsp (Streuung).
+// boom = VOLT Big Bang (Näherungszünder + Explosion, bangFx), g/lift/bn = BLOBB Gummikugel (Schwerkraft, Abwurf nach oben, Abpraller),
+// push = TORAK Rückstoß-Faktor, twin = NOVA zwei Kugeln rot/blau (col/col2, Salve abwechselnd), needle = VEXA Nadel (drawNeedle).
+const SHOTS=[
+  null,                                                       // BLAZE: Standard (Bezugswert)
+  {st:'bang',r:15,spd:430,ki:9,dmg:19.5,boom:22},             // VOLT Big Bang: langsam, groß, platzt
+  null,null,null,                                             // ZAP, RAZOR, SAGE
+  {st:'needle',r:5,spd:1000,ki:4,dmg:8.5,cd:.32,col:'#d86bff',vr:4,vspd:900,vki:2,vdmg:3.6,vgap:.08,vsp:.08},  // VEXA Todesfinger
+  null,                                                       // KRYX
+  {st:'gum',spd:470,g:950,lift:-260,bn:2,vspd:540},           // BLOBB Gummikugel, Salve etwas langsamer
+  {st:'eraser',r:17,spd:340,ki:9,dmg:19.5,push:2,col:'#7cff3a',vr:9,vspd:520,vki:4,vdmg:7.2,vgap:.16},  // TORAK grüne Wucht-Kugeln
+  {st:'twin',col:'#ff3f55',col2:'#36a9ff',vspd:720}           // NOVA Fusion rot/blau
+];
+const SHOT0={},shotOf=f=>SHOTS[f.style]||SHOT0;
 function spawnShot(f,index,input) {
-  if(f.ki<SHOT_KI)return;
-  f.ki-=SHOT_KI;f.fire=SHOT_CD;f.shotAnim=.26;f.volHand=0;
+  const s=shotOf(f),ki=s.ki||SHOT_KI;
+  if(f.ki<ki)return;
+  f.ki-=ki;f.fire=s.cd||SHOT_CD;f.shotAnim=.26;f.volHand=0;
   const p=takeProjectile(),[ux,uy]=shotAim(f,input);
-  p.r=SHOT_R;p.speed=560;
+  p.r=s.r||SHOT_R;p.speed=s.spd||560;
   p.active=true;p.owner=index;p.x=f.x+ux*30;p.y=f.y-42+uy*12;p.px=p.x;p.py=p.y;
-  p.vx=ux*p.speed;p.vy=uy*p.speed;
-  p.life=2.1;p.power=SHOT_DMG*(f.superTime>0?1.4:1);p.color=f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
-  burst(p.x,p.y,f.color,5,110);spawnRing(p.x,p.y,26,'#fff',2,.13);  // Mündungsblitz
+  p.vx=ux*p.speed;p.vy=uy*p.speed+(s.lift||0);
+  p.life=2.1;p.power=(s.dmg||SHOT_DMG)*(f.superTime>0?1.4:1);p.color=s.col||f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
+  p.st=s.st||'';p.boom=s.boom||0;p.g=s.g||0;p.bn=s.bn||0;p.push=s.push||1;p.col2=s.col2||'';
+  burst(p.x,p.y,p.color,5,110);spawnRing(p.x,p.y,26,'#fff',2,.13);  // Mündungsblitz
   playSfx('shot');
 }
+// VOLT Big Bang: Explosion bei Treffer oder Bodenkontakt
+function bangFx(p) {
+  spawnRing(p.x,p.y,p.boom*3,'#ffffff',4,.26);spawnRing(p.x,p.y,p.boom*2,p.color,6,.2);
+  burst(p.x,p.y,p.color,14,240);burst(p.x,p.y,'#fff',6,280);
+  if(p.y+p.boom*2>=terrainY(p.x))dig(p.x,38,50,70,200,.7,.4,[p.color,'#fff4dc']);
+  screenShake=Math.max(screenShake,5);playSfx('stomp');
+}
 function spawnVolley(f,index,input) {
-  f.ki-=VOLLEY_KI;f.shotAnim=.14;f.volHand=f.volHand?0:1;
+  const s=shotOf(f);
+  f.ki-=s.vki||VOLLEY_KI;f.shotAnim=.14;f.volHand=f.volHand?0:1;
   const p=takeProjectile(),e=fighters[1-index];
   if(f.volA==null) {  // Richtung nur beim Start der Salve festlegen (Stick, sonst auf den Gegner max. ±0,6 rad), danach nur langsam lenken (VOLLEY_STEER/TURN)
     const [sx,sy]=shotAim(f,input);let a0=Math.atan2(sy,sx*f.face);
@@ -2338,11 +2363,12 @@ function spawnVolley(f,index,input) {
     f.volA=f.volA0=a0;
   }
   const ux=Math.cos(f.volA)*f.face,uy=Math.sin(f.volA);
-  const a=Math.atan2(uy,ux)+(Math.random()-.5)*VOLLEY_SPREAD,back=f.volHand===1;
-  p.r=6.5;p.speed=640;p.acc=0;p.ph=0;p.t=0;
+  const a=Math.atan2(uy,ux)+(Math.random()-.5)*(s.vsp||VOLLEY_SPREAD),back=f.volHand===1;
+  p.r=s.vr||6.5;p.speed=s.vspd||640;p.acc=0;p.ph=0;p.t=0;
   p.active=true;p.owner=index;p.x=f.x+Math.cos(a)*(back?20:28);p.y=f.y-(back?38:44)+Math.sin(a)*12;p.px=p.x;p.py=p.y;
   p.vx=Math.cos(a)*p.speed;p.vy=Math.sin(a)*p.speed;
-  p.life=1.4;p.power=VOLLEY_DMG*(f.superTime>0?1.4:1);p.color=f.superTime>0?f.supC:f.color;p.big=false;p.kind=5;p.hit=false;
+  p.life=1.4;p.power=(s.vdmg||VOLLEY_DMG)*(f.superTime>0?1.4:1);p.big=false;p.kind=5;p.hit=false;
+  p.color=f.superTime>0?f.supC:s.col2?(back?s.col2:s.col):s.col||f.color;if(s.st==='needle')p.st='needle';
   addParticle(p.x,p.y,ux*90,uy*90-20,'#ffffff',2,.12);
   screenShake=Math.max(screenShake,.8);rumble(index,.12,.25,25);
   if(f.volN=(f.volN||0)+1,f.volN%2)playSfx('shot');  // nur jeder zweite Schuss klingt (sonst Dauerrauschen)
@@ -2407,7 +2433,7 @@ function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
 const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
 function throwKiBall(f,input,k,over=0) {
-  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;
+  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
@@ -2496,7 +2522,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.specPh=0;f.fin=false;}
 function specPose(f){spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -3977,7 +4003,7 @@ function damage(f,from,p) {
   const scale=blocked?1:registerCombo(from,f);
   f.hp-=p.power*(blocked?.18:scale);
   if(blocked) {
-    f.hitFlash=.08;f.vx+=dir*65;
+    f.hitFlash=.08;f.vx+=dir*65*(p.push||1);
     burst(f.x,f.y-38,'rgb(145,220,255)',10,95);
     hitStop=Math.max(hitStop,.025);
     playSfx('block');
@@ -3986,7 +4012,7 @@ function damage(f,from,p) {
   }
   if(p.kind===0&&!p.big&&kiArmor(f)){f.hitFlash=Math.max(f.hitFlash,.12);burst(p.x,p.y,p.color,6,100);hurt(f,Math.sign(p.vx)||1,p.power*scale,false);hitStop=Math.max(hitStop,.02);playSfx('hit',false);return;}  // Kraft-Rüstung: kein Abbruch
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
-  f.vx+=Math.sign(f.x-from.x||1)*(p.big?260:150);f.vy=p.big?-250:-110;
+  f.vx+=Math.sign(f.x-from.x||1)*(p.big?260:150)*(p.push||1);f.vy=p.big?-250:-110;
   impactBurst(f.x,f.y-38,p.color,p.big);
   hurt(f,Math.sign(p.vx)||1,p.power*scale,p.big);
   screenShake=Math.max(screenShake,p.big?9:3);
@@ -4044,7 +4070,7 @@ function updateBot(f,target,input,index) {
       if(mem.wantUltra&&f.ki>=100)mem.heavy=true;
       else if(!save&&f.ki>=12&&attackPulse>lv.heavy)mem.heavy=true;
       else mem.punch=attackPulse>lv.punch;
-    } else if(!save&&d<590&&f.fire<=0&&!f.cannonHolding&&mem.shotT<=0&&f.ki>=SHOT_KI&&Math.random()<lv.shot) {
+    } else if(!save&&d<590&&f.fire<=0&&!f.cannonHolding&&mem.shotT<=0&&f.ki>=(shotOf(f).ki||SHOT_KI)&&Math.random()<lv.shot) {
       if(d>200&&f.ki>=25&&Math.random()<lv.volley){mem.volT=lv.volT;mem.shotT=lv.gap+lv.volT;}else{mem.tap=true;mem.shotT=lv.gap;}
     }
     mem.charge=(f.ki<(rest?80:35)||save)&&d>220;
@@ -4300,8 +4326,8 @@ function updateFighter(f,index,dt) {
         if(f.cannonCharge<VOLLEY_HOLD)spawnShot(f,index,input);else f.fire=.2;
       } else if(f.cannonCharge>=VOLLEY_HOLD&&(f.volT-=dt)<=0) {
         const busy=f.punch>0||f.spec||f.beam>0||f.beamHeld||f.guarding||f.dashTime>0;
-        if(f.ki<VOLLEY_KI){f.cannonHolding=false;f.fire=.2;}  // Ki leer: Salve endet, neu erst nach Loslassen
-        else if(!busy){spawnVolley(f,index,input);f.volT+=VOLLEY_GAP;}
+        if(f.ki<(shotOf(f).vki||VOLLEY_KI)){f.cannonHolding=false;f.fire=.2;}  // Ki leer: Salve endet, neu erst nach Loslassen
+        else if(!busy){spawnVolley(f,index,input);f.volT+=shotOf(f).vgap||VOLLEY_GAP;}
         else f.volT=0;
       }
     }
@@ -4510,12 +4536,20 @@ function updateProjectiles(dt) {
       continue;
     }
     p.t+=dt;  // Alter (Flackern der Ki-Kugel)
+    if(p.g)p.vy+=p.g*dt;  // BLOBB-Gummikugel fällt im Bogen
     if(p.big)smashShots(p.owner,p.x,p.y,p.r);  // große Kugel schluckt kleine Ki-Schüsse
-    if(enemy.active&&enemy.dashInvuln<=0&&!(p.kind===5&&enemy.brkImm>0)&&Math.abs(p.x-enemy.x)<p.r+20&&Math.abs(p.y-(enemy.y-42))<p.r+35) {
+    const pad=p.boom||0;  // VOLT Big Bang: Näherungszünder
+    if(enemy.active&&enemy.dashInvuln<=0&&!(p.kind===5&&enemy.brkImm>0)&&Math.abs(p.x-enemy.x)<p.r+20+pad&&Math.abs(p.y-(enemy.y-42))<p.r+35+pad) {
       if(smallShot(p,1-p.owner)&&shotProof(enemy)){popShot(p);continue;}
-      if(parry(enemy,p.owner,p))continue;damage(enemy,fighters[p.owner],p);p.active=false;continue;  // SAGE-Umhang wirft Schüsse zurück
+      if(parry(enemy,p.owner,p))continue;if(p.boom)bangFx(p);damage(enemy,fighters[p.owner],p);p.active=false;continue;  // SAGE-Umhang wirft Schüsse zurück
     }
     if(p.fin&&p.y+p.r>=terrainY(p.x)){p.y=terrainY(p.x)-p.r-1;if(p.vy>0)p.vy=0;}  // Finisher-Kugel gleitet über den Boden statt zu verpuffen
+    if(p.bn>0&&p.y+p.r>=terrainY(p.x)) {  // Gummikugel prallt ab (bn = Abpraller übrig)
+      p.bn--;p.y=terrainY(p.x)-p.r-1;p.vy=-Math.max(300,Math.abs(p.vy)*.72);
+      burst(p.x,p.y+p.r,p.color,5,100);spawnRing(p.x,p.y+p.r,22,p.color,2,.15);
+      continue;
+    }
+    if(p.boom&&p.y+p.r>=terrainY(p.x)){bangFx(p);p.active=false;continue;}
     if(p.y+p.r>=terrainY(p.x)) {
       if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
@@ -5702,6 +5736,12 @@ function drawProjectile(p,alpha) {
   if(p.kind===4){drawSickle(p,x,y);return;}
   const speed=Math.hypot(p.vx,p.vy)||1,ux=p.vx/speed,uy=p.vy/speed;
   if(p.look&&BIG_ORB[p.look]){drawBigOrb(x,y,p.r,clock,BIG_ORB[p.look]);return;}
+  if(p.st==='needle'){drawNeedle(p,x,y,ux,uy);return;}
+  if(p.st==='twin'&&KI_ORB) {  // NOVA: zwei kleinere Kugeln umkreisen die Flugbahn (vordere zuletzt)
+    const nx=-uy,ny=ux,a=p.t*24,o=Math.sin(a)*9,q=Math.cos(a)*3,T=TWIN_ORB;T.t=p.t;T.r=p.r*.72;T.kind=0;T.big=false;
+    for(let j=0;j<2;j++){const s=(Math.cos(a)>0)===(j===1)?1:-1;T.color=s>0?p.color:p.col2||p.color;drawKiOrb(T,x+nx*o*s+ux*q*s,y+ny*o*s+uy*q*s,ux,uy);}
+    return;
+  }
   if(KI_ORB){drawKiOrb(p,x,y,ux,uy);return;}
   const tk=p.r/8;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
@@ -5730,6 +5770,17 @@ function drawBigOrb(x,y,r,t,c) {
   ctx.fillStyle=c[3];ctx.beginPath();ctx.arc(x-r*.06,y-r*.06,r*.66,0,TAU);ctx.fill();
   ctx.fillStyle=c[4];ctx.beginPath();ctx.arc(x-r*.12,y-r*.12,r*.4,0,TAU);ctx.fill();
   ctx.fillStyle=c[5];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x-r*.18,y-r*.18,r*.17,0,TAU);ctx.fill();
+  ctx.restore();
+}
+const TWIN_ORB={t:0,r:0,kind:0,big:false,color:''};
+// VEXA Todesfinger: dünne Nadel mit Schein statt Kugel
+function drawNeedle(p,x,y,ux,uy) {
+  const L=p.kind===5?28:44,tx=x-ux*L,ty=y-uy*L;
+  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
+  ctx.strokeStyle=p.color;ctx.globalAlpha=.35;ctx.lineWidth=p.r*2.6;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
+  ctx.globalAlpha=.9;ctx.lineWidth=p.r*1.2;ctx.beginPath();ctx.moveTo(x-ux*L*.7,y-uy*L*.7);ctx.lineTo(x,y);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.globalAlpha=1;ctx.lineWidth=Math.max(1.2,p.r*.5);ctx.beginPath();ctx.moveTo(x-ux*L*.45,y-uy*L*.45);ctx.lineTo(x,y);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,p.r*.75,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
 function drawKiOrb(p,x,y,ux,uy) {
