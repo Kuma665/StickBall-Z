@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzd</p>
+        <p class="version">v2026-12-13zze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6040,55 +6040,80 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// Schräge HUD-Leiste (Parallelogramm, lokale Koordinaten): Grund, Nachlauf lag, Füllung k, Glanz oben, Schatten unten, n Segment-Striche, Rand
+// HUD (v2026-12-13zze): schräge Leisten (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Zellen
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
-function hudBar(x,y,w,h,sl,k,lag,col,n) {
-  const L=w-sl;
-  ctx.fillStyle='#17213a';hudPara(x,y,L,h,sl);ctx.fill();
+// Leiste: dunkler Rahmen fr, Grund, Nachlauf lag, Füllung k (Farbe col) mit Glanz oben/Schatten unten, n Segment-Striche, gl = wandernder Lichtstreif
+function hudBar(x,y,w,h,sl,k,lag,col,n,fr,gl) {
+  const L=w-sl,b=h>8?2:1.5;
+  ctx.fillStyle=fr||'#03060d';hudPara(x-b,y-b,L+b*2,h+b*2,sl*(h+b*2)/h);ctx.fill();
+  ctx.fillStyle='#1a2338';hudPara(x,y,L,h,sl);ctx.fill();
+  ctx.fillStyle='#000';ctx.globalAlpha=.3;hudPara(x+sl*.5,y,L,h*.5,sl*.5);ctx.fill();ctx.globalAlpha=1;  // Grund innen oben dunkler (Rille)
   if(lag>k){ctx.fillStyle='#fff1c8';hudPara(x,y,L*lag,h,sl);ctx.fill();}
   if(k>0) {
+    const hh=h*.42,sh=Math.max(1,h*.28);
     ctx.fillStyle=col;hudPara(x,y,L*k,h,sl);ctx.fill();
-    const hh=Math.max(1,h*.38);ctx.fillStyle='#ffffff';ctx.globalAlpha=.32;hudPara(x+sl*(h-hh)/h,y,L*k,hh,sl*hh/h);ctx.fill();
-    ctx.fillStyle='#000';ctx.globalAlpha=.25;hudPara(x,y+h-Math.max(1,h*.2),L*k,Math.max(1,h*.2),sl*.2);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#fff';ctx.globalAlpha=.3;hudPara(x+sl*(h-hh)/h,y,L*k,hh,sl*hh/h);ctx.fill();
+    ctx.globalAlpha=.55;hudPara(x+sl*(h-1)/h,y,L*k,1,sl/h);ctx.fill();  // helle Oberkante
+    ctx.fillStyle='#000';ctx.globalAlpha=.28;hudPara(x,y+h-sh,L*k,sh,sl*sh/h);ctx.fill();
+    if(gl){const u=((clock*.35)%1.6)*L;if(u<L*k-8){ctx.fillStyle='#fff';ctx.globalAlpha=.4;hudPara(x+u,y,8,h,sl);ctx.fill();}}
+    ctx.globalAlpha=1;
   }
-  if(n>1){ctx.strokeStyle='#08101d';ctx.globalAlpha=.6;ctx.lineWidth=1;ctx.beginPath();for(let j=1;j<n;j++){const u=L*j/n;ctx.moveTo(x+sl+u,y);ctx.lineTo(x+u,y+h);}ctx.stroke();ctx.globalAlpha=1;}
-  ctx.strokeStyle='#ffffff';ctx.globalAlpha=.28;ctx.lineWidth=1;hudPara(x,y,L,h,sl);ctx.stroke();ctx.globalAlpha=1;
+  if(n>1){ctx.strokeStyle='#03060d';ctx.globalAlpha=.55;ctx.lineWidth=1.2;ctx.beginPath();for(let j=1;j<n;j++){const u=L*j/n;ctx.moveTo(x+sl+u,y);ctx.lineTo(x+u,y+h);}ctx.stroke();ctx.globalAlpha=1;}
+}
+// Rundes Kopf-Porträt je Seite (eigene Canvas, nur bei Figuren-/Arenawechsel neu gezeichnet, wie drawPortrait)
+const hudPics=[0,1].map(()=>{const c=document.createElement('canvas');c.width=c.height=96;return c;});
+function hudPortrait(i,c) {
+  const pic=hudPics[i],key=c+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||'');
+  if(pic.dataset.c===key)return pic;
+  pic.dataset.c=key;
+  const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,96,96);
+  const f=portraitF;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:0});
+  f.x=0;f.y=terrainY(0);f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;f.face=1;f.active=true;f.t=.4;f.superTime=0;
+  const fs=fSize(f),sc=96/(46*fs),keep=ctx;
+  ctx=pc;
+  try{ctx.setTransform(sc,0,0,sc,48-4*sc,52-(f.y-50*fs)*sc);drawFighter(f,1);}finally{ctx=keep;}
+  pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='destination-in';pc.beginPath();pc.arc(48,48,47,0,Math.PI*2);pc.fill();pc.globalCompositeOperation='source-over';
+  return pic;
 }
 function drawHud() {
   const count=fighters[1].active?2:1;
   for(let i=0;i<count;i++) {
-    const f=fighters[i],x=i===0?22:W-212,y=18;
+    const f=fighters[i],ox=i===0?22:W-22,y=18,gx=lx=>i===0?ox+lx:ox-lx,tm=teams[i],team=tm.size>1,ph=team?56:46,sup=f.superTime>0;
     // Leisten in eigenem Koordinatensystem: 0 = Außenkante, P2 gespiegelt (beide leeren sich zur Bildmitte hin)
-    ctx.save();ctx.translate(i===0?x:x+190,y);if(i===1)ctx.scale(-1,1);
-    ctx.fillStyle='#08101dd9';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(190,0);ctx.lineTo(176,43);ctx.lineTo(0,43);ctx.closePath();ctx.fill();
-    ctx.fillStyle=f.color;ctx.globalAlpha=.85;ctx.fillRect(0,0,190,2);ctx.globalAlpha=1;  // Farbkante oben
-    const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*12)>0;
-    hudBar(8,7,174,12,5,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,low?'#ff4a4a':f.color,MAX_HP/50);  // Nachlauf (updateManga), Striche je 50 Leben
-    const kk=clamp(f.ki/100,0,1),kFull=f.ki>=100;
-    hudBar(8,23,174,6,2.5,kk,0,kFull?(Math.sin(clock*8)>0?'#ffe66d':'#fff3b0'):'#c5f36b',4);
-    // Team: kleine Lebensleiste je Kämpfer unter dem Kasten (aktiver hell unterstrichen, K.o. ausgegraut)
-    const tm=teams[i];
-    if(tm.size>1)for(let k=0;k<tm.size;k++) {
-      const m=tm.m[k],bx=8+k*44,hp=k===tm.cur?f.hp:m.hp;
-      ctx.fillStyle='#08101dd9';ctx.fillRect(bx-2,45,44,9);
-      hudBar(bx,47,40,5,2,m.out?0:clamp(hp/MAX_HP,0,1),0,CHARS[m.c].color,0);
-      if(k===tm.cur){ctx.fillStyle='#fff';ctx.fillRect(bx,53,40,1);}
+    ctx.save();ctx.translate(ox,y);if(i===1)ctx.scale(-1,1);
+    ctx.fillStyle='#050914';ctx.globalAlpha=.62;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(200,0);ctx.lineTo(200-ph*.25,ph);ctx.lineTo(0,ph);ctx.closePath();ctx.fill();
+    ctx.fillStyle=f.color;ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(200,0);ctx.lineTo(199.5,2);ctx.lineTo(0,2);ctx.fill();ctx.globalAlpha=1;  // Farbkante oben
+    // Porträt mit Ring (Super: gold)
+    const pc=team?tm.m[tm.cur].c:f.style;
+    ctx.fillStyle='#03060d';ctx.beginPath();ctx.arc(25,25,22.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=f.color;ctx.globalAlpha=.28;ctx.beginPath();ctx.arc(25,25,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.drawImage(hudPortrait(i,pc),5,5,40,40);
+    ctx.strokeStyle=sup?'#ffe66d':f.color;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(25,25,20.5,0,Math.PI*2);ctx.stroke();
+    // Leben: Rahmen pulsiert rot bei wenig Leben, Striche je 50
+    const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0,lp=low?.5+.5*Math.sin(clock*10):0;
+    hudBar(54,17,142,14,6,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,f.color,MAX_HP/50,low&&lp>.5?'#ff3048':'#03060d',true);  // Nachlauf (updateManga)
+    // Ki: 4 Zellen je 25, volle Zellen hell, bei 100 pulsiert alles gold
+    const kFull=f.ki>=100,kp=kFull?.5+.5*Math.sin(clock*9):0;
+    for(let j=0;j<4;j++){const kj=clamp(f.ki/25-j,0,1);
+      hudBar(58+j*33,36,31,6,2.5,kj,0,kFull?(kp>.5?'#ffe66d':'#fff6c4'):kj>=1?'#c5f36b':'#7ea33f',0,kFull&&kp>.5?'#a8861a':'#03060d',false);}
+    if(sup){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.fillStyle='#273044';ctx.fillRect(58,44,131,2);ctx.fillStyle='#ffe66d';ctx.fillRect(58,44,131*sk,2);}  // Super-Restzeit
+    // Team: kleine Lebensleiste je Kämpfer (aktiver hell unterstrichen, K.o. leer)
+    if(team)for(let k=0;k<tm.size;k++) {
+      const m=tm.m[k],bx=58+k*33,hp=k===tm.cur?f.hp:m.hp;
+      hudBar(bx,48,29,4,1.5,m.out?0:clamp(hp/MAX_HP,0,1),0,CHARS[m.c].color,0,'#03060d',false);
+      if(k===tm.cur){ctx.fillStyle='#fff';ctx.fillRect(bx,54,28,1);}
     }
     ctx.restore();
-    ctx.font='italic 800 11px system-ui';ctx.textAlign=i===0?'left':'right';
-    const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=i===0?x+8:x+182;
-    ctx.fillStyle='#02050c';ctx.fillText(nm,nx+1,y+42);ctx.fillStyle=f.color;ctx.fillText(nm,nx,y+41);
-      if(f.superTime>0) {
-        ctx.textAlign=i===0?'left':'right';ctx.font='800 9px system-ui';ctx.fillStyle='#ffe66d';
-        ctx.fillText(TXT.superPre+f.superTime.toFixed(1)+TXT.superSuf,i===0?x+84:x+106,y+41);
-        const sk=clamp(f.superTime/SUPER_T,0,1);  // Super-Restzeit unter der Ki-Leiste, P2 gespiegelt
-        ctx.fillStyle='#273044';ctx.fillRect(x+8,y+31,174,2);
-        ctx.fillStyle='#ffe66d';ctx.fillRect(i===0?x+8:x+182-174*sk,y+31,174*sk,2);
-      } else if(f.ki>=100) {
-        ctx.textAlign=i===0?'left':'right';ctx.font='800 9px system-ui';ctx.fillStyle='#ffe66d';
-        const ps=f.ctrl>=0?padStates[f.ctrl]:null;
-        ctx.fillText(f.bot?TXT.superReady:(ps.connected?padSym(ps.kind,'l3'):f.ctrl===0?(touchUI&&!padKind?TXT.keyTouchSuper:TXT.keySuper1):f.ctrl===1?TXT.keySuper2:'')+' '+TXT.superReady,i===0?x+84:x+106,y+41);
-      }
+    // Name über der Leiste, Super-Hinweis bündig am Leistenende
+    ctx.font='italic 900 12px system-ui';ctx.textAlign=i===0?'left':'right';
+    const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
+    ctx.fillStyle='#02050c';ctx.fillText(nm,nx+1,y+14);ctx.fillStyle=f.color;ctx.fillText(nm,nx,y+13);
+    let st='';
+    if(sup)st=TXT.superPre+f.superTime.toFixed(1)+TXT.superSuf;
+    else if(kFull){const ps=f.ctrl>=0?padStates[f.ctrl]:null;st=f.bot?TXT.superReady:(ps.connected?padSym(ps.kind,'l3'):f.ctrl===0?(touchUI&&!padKind?TXT.keyTouchSuper:TXT.keySuper1):f.ctrl===1?TXT.keySuper2:'')+' '+TXT.superReady;}
+    if(st){const nw=ctx.measureText(nm).width;ctx.font='italic 800 9px system-ui';const sw=ctx.measureText(st).width,fit=56+nw+8+sw<=196;  // passt nicht neben den Namen: unter die Platte
+      ctx.textAlign=i===0?(fit?'right':'left'):(fit?'left':'right');const sx=fit?gx(196):gx(56),sy=fit?y+13:y+ph+10;
+      ctx.fillStyle='#02050c';ctx.fillText(st,sx+1,sy+1);ctx.fillStyle='#ffe66d';ctx.fillText(st,sx,sy);}
   }
   ctx.textAlign='center';ctx.font='700 10px system-ui';ctx.fillStyle='#c4d2e8';
   ctx.fillText(TXT.world+(worldRadius/2400).toFixed(1)+TXT.worldSep+(maxDistance/1000).toFixed(1)+TXT.km,W/2,24);
