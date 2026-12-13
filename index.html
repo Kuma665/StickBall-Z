@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13q</p>
+        <p class="version">v2026-12-13r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONSSTRAHL'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -3154,6 +3154,79 @@ function drawBall(f,alpha) {
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(4,-BALL_R-14,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
 }
+// NOVA · Fusions-Ansturm (intern rush, ersetzt den Fusionsstrahl, dessen Code ungenutzt bleibt): kurz laden (Phase 0), auf den Gegner zurasen (1),
+// dann Treffer-Folge (2): rotes Nachbild schlägt von hinten, blaues von oben, zuletzt NOVA selbst (weg). Verfehlt → 3 (verwundbar).
+// specN = gelandete Treffer, specX/specY = Ankerpunkt des Gegners beim Beginn der Folge (für die Nachbilder)
+const RUSH_WIND=.18,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.3;
+const RUSH_HITS=[.06,.2,.36],RUSH_POW=[20,20,40];   // Treffer-Zeitpunkte in Phase 2, Schaden (zusammen 80 bei 60 Ki)
+function startRush(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,50,FUSION_RED,3,.2);spawnRing(f.x,f.y-40,64,FUSION_BLUE,3,.24);playSfx('kiai');}
+function updRush(f,index,enemy,dt) {
+  if(f.specPh===0) {
+    f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
+    if(Math.random()<.7)addParticle(f.x+(Math.random()-.5)*34,f.y-10-Math.random()*60,(Math.random()-.5)*50,-50-Math.random()*70,Math.random()<.5?FUSION_RED:FUSION_BLUE,2,.3);
+    if(f.specT<RUSH_WIND)return;
+    if(enemy.active&&Math.abs(enemy.x-f.x)>8)f.face=enemy.x>f.x?1:-1;
+    f.specPh=1;f.specT=0;burst(f.x,f.y-40,'#ffffff',10,200);playSfx('dash');return;
+  }
+  if(f.specPh===1) {
+    let dx=f.face,dy=0;if(enemy.active){dx=enemy.x-f.x;dy=enemy.y-f.y;}
+    const l=Math.hypot(dx,dy)||1;f.vx=dx/l*RUSH_SPEED;f.vy=dy/l*RUSH_SPEED;
+    if((f.ghostTimer-=dt)<=0){f.ghostTimer=.03;const g=addGhost(f);if(g){g.color=(f.specT*30|0)&1?FUSION_RED:FUSION_BLUE;g.life=g.max=.25;}}
+    if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-f.x,enemy.y-f.y)<RUSH_REACH) {
+      if(parry(enemy,index)){endSpecial(f);return;}
+      f.specPh=2;f.specT=0;f.specN=0;f.vx=0;f.vy=0;f.specX=enemy.x;f.specY=enemy.y;
+      enemy.vx*=.2;enemy.vy*=.2;return;
+    }
+    if(f.specT>=RUSH_DASH){f.specPh=3;f.specT=0;f.vx*=.25;f.vy*=.25;}
+    return;
+  }
+  f.vx*=Math.pow(.75,dt*60);f.vy*=Math.pow(.75,dt*60);
+  if(f.specPh===2) {
+    if(f.specN<3&&f.specT>=RUSH_HITS[f.specN]) {
+      const n=f.specN++;
+      if(!enemy.active||enemy.dashInvuln>0||Math.abs(enemy.x-f.x)>RUSH_REACH*2.2){f.specPh=3;f.specT=0;return;}
+      if(n<2&&parry(enemy,index)){endSpecial(f);return;}
+      const c=n===0?FUSION_RED:n===1?FUSION_BLUE:(f.superTime>0?f.supC:'#ffe66d');
+      if(n===0)specHit(f,index,enemy,RUSH_POW[0],-f.face,-f.face*90,-170,.5,c);        // rot von hinten
+      else if(n===1)specHit(f,index,enemy,RUSH_POW[1],f.face,f.face*40,-60,.5,c);      // blau von oben
+      else{specHit(f,index,enemy,RUSH_POW[2],f.face,f.face*780,-380,.6,c);spawnRing(enemy.x,enemy.y-44,90,FUSION_RED,5,.3);spawnRing(enemy.x,enemy.y-44,70,FUSION_BLUE,5,.26);}
+      if(n<2)playSfx('blink');
+    }
+    if(f.specT>=RUSH_HITS[2]+RUSH_REC)endSpecial(f);
+    return;
+  }
+  if(f.specT>=RUSH_MISS)endSpecial(f);
+}
+function poseRush(f) {
+  if(f.specPh===0){spK=6;spA=.15*Math.min(1,f.specT/RUSH_WIND);}
+  else if(f.specPh===1){spK=6;spA=.15;}
+  else if(f.specPh===2){spK=6;spA=f.specT<RUSH_HITS[2]?.15:Math.min(1,.45+.55*(f.specT-RUSH_HITS[2])/RUSH_REC);}
+  else{spK=6;spA=Math.min(1,.55+.45*f.specT/RUSH_MISS);}
+}
+// Nachbild-Kämpfer (leuchtend, additiv) mit ausgestreckter Faust; ext 0..1 = Arm ausgestreckt, rot/blau = Hälften der Fusion
+function drawEcho(x,y,face,sz,col,ext,fade,hr,tilt) {
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.scale(face*sz,sz);ctx.rotate(tilt);
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5;ctx.globalAlpha=.75*fade;ctx.strokeStyle=col;ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(-12,-2);ctx.lineTo(0,-22);ctx.lineTo(10,-4);ctx.moveTo(0,-22);ctx.lineTo(3,-46);
+  ctx.moveTo(3,-40);ctx.lineTo(-10,-30);ctx.lineTo(-4,-38);   // hinterer Arm angewinkelt
+  ctx.moveTo(3,-40);ctx.lineTo(10+20*ext,-41);ctx.stroke();    // Schlagarm
+  ctx.beginPath();ctx.arc(12+20*ext,-41,5.5,0,Math.PI*2);ctx.fill();   // Faust
+  ctx.beginPath();ctx.arc(5,-56,8.5,0,Math.PI*2);ctx.fill();
+  if(hr){ctx.globalAlpha=.5*fade;ctx.beginPath();ctx.moveTo(5+hr[0]*1.1,-56+hr[1]*1.1);for(let k=2;k<hr.length;k+=2)ctx.lineTo(5+hr[k]*1.1,-56+hr[k+1]*1.1);ctx.closePath();ctx.fill();}
+  ctx.globalAlpha=.9*fade;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(3,-40);ctx.lineTo(10+20*ext,-41);ctx.stroke();
+  ctx.restore();
+}
+function drawRush(f,alpha) {
+  if(f.specPh!==2)return;
+  const e=fighters[f===fighters[0]?1:0],ex=e.px+(e.x-e.px)*alpha,ey=e.py+(e.y-e.py)*alpha,sz=fSize(f),L=f.look;
+  const hr=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null,t=f.specT;
+  for(let n=0;n<2;n++) {
+    const t0=RUSH_HITS[n]-.06,u=(t-t0)/.2;if(u<0||u>1)continue;
+    const ext=clamp((t-t0)/.06,0,1),fade=u<.7?1:(1-u)/.3;
+    if(n===0)drawEcho(ex+f.face*44*sz,ey,-f.face,sz,FUSION_RED,ext,fade,hr,0);      // hinter dem Gegner
+    else drawEcho(ex-f.face*26*sz,ey-58*sz,f.face,sz,FUSION_BLUE,ext,fade,hr,.6);  // schräg von oben
+  }
+}
 const SPECIALS=[
   {id:"comet",cost:40,cd:1.3,ai:{min:70,max:430,dy:260,low:false},start:startComet,update:updComet,pose:poseComet,draw:drawCometTrail},   // BLAZE
   {id:"salvo",cost:45,cd:1.3,ai:{min:140,max:560,dy:200,low:false},start:startSalvo,update:updSalvo,pose:poseSalvo,draw:drawSalvo},   // VOLT
@@ -3164,7 +3237,7 @@ const SPECIALS=[
   {id:"dome",cost:40,cd:2,ai:{min:0,max:150,dy:140,low:false,shots:true},start:startDome,update:updDome,pose:poseDome,draw:drawDome},   // KRYX
   {id:"ball",cost:40,cd:1.3,ai:{min:80,max:480,dy:200,low:false},start:startBall,update:updBall,pose:poseBall,draw:drawBall,hide:hideBall},   // BLOBB
   {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
-  {id:"fusion",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startFusion,update:updFusion,pose:poseFusion,draw:drawFusion}   // NOVA
+  {id:"rush",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startRush,update:updRush,pose:poseRush,draw:drawRush}   // NOVA
 ];
 // ======== FINISHER (v2026-12-13): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
