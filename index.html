@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zb</p>
+        <p class="version">v2026-12-13zc</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2947,7 +2947,9 @@ function fistClash(f,e,fi) {
 function parry(v,ai,shot) {
   if(!v.spec||v.stun>0||v.specPh!==0)return false;
   if(shot&&shot.fin)return false;  // Finisher (auch Kugeln) lassen sich nicht kontern: voller Treffer, Abwehr nur per Block/Ausweichen
-  const s=curSpec(v);if(!s||s.id!=='counter')return false;
+  const s=curSpec(v);if(!s)return false;
+  if(s.id==='rush')return rushCounter(v,ai,shot);   // NOVA: Konter-Haltung am Anfang des Fusions-Ansturms
+  if(s.id!=='counter')return false;
   if(shot) {
     const vi=fighters.indexOf(v);v.specPh=2;v.specT=0;v.face=fighters[ai].x>=v.x?1:-1;
     if(shot!==true){shot.owner=vi;shot.vx=-shot.vx;shot.vy=-(shot.vy||0);shot.hit=false;if(shot.life!=null)shot.life=Math.max(shot.life,.9);shot.x+=Math.sign(shot.vx)*24;shot.px=shot.x;}
@@ -3155,15 +3157,30 @@ function drawBall(f,alpha) {
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(4,-BALL_R-14,3.5,0,Math.PI*2);ctx.fill();ctx.stroke();
   ctx.restore();
 }
-// NOVA · Fusions-Ansturm (intern rush, ersetzt den Fusionsstrahl, dessen Code ungenutzt bleibt): kurz laden (Phase 0), auf den Gegner zurasen (1),
+// NOVA · Fusions-Ansturm (intern rush, ersetzt den Fusionsstrahl, dessen Code ungenutzt bleibt): Konter-Haltung RUSH_WIND (Phase 0, parry → rushCounter:
+// Nachbild bleibt stehen, NOVA taucht hinter dem Angreifer auf, Treffer-Folge sofort), sonst auf den Gegner zurasen (1),
 // dann Treffer-Folge (2): Nachbilder fliegen von außen heran und schlagen abwechselnd (rot hinten, blau oben, rot unten, blau hinten oben),
 // der Gegner hängt dabei in der Luft; Finale: NOVA + beide Nachbilder gleichzeitig, rot-blaues X-Kreuz. Verfehlt → 3 (verwundbar).
 // specN = gelandete Treffer, specX/specY = Ankerpunkt des Gegners beim Beginn der Folge
-const RUSH_WIND=.18,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.38,RUSH_LIFT=34;
+const RUSH_WIND=.36,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.38,RUSH_LIFT=34;
 const RUSH_HITS=[.05,.15,.25,.35,.56],RUSH_POW=[10,10,10,10,40];   // Treffer-Zeitpunkte in Phase 2, Schaden (zusammen 80 bei 60 Ki)
 // Nachbilder je Treffer: Lage zum Gegner (bx hinter dem Gegner in Blickrichtung von NOVA, by oben), Blickrichtung (1 = wie NOVA), Neigung, Farbe
 const RUSH_ECHO=[[44,0,-1,0,0],[-26,-58,1,.6,1],[40,16,-1,-.5,0],[30,-56,-1,.6,1],[48,0,-1,0,0],[-20,-62,1,.7,1]];
 function startRush(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,50,FUSION_RED,3,.2);spawnRing(f.x,f.y-40,64,FUSION_BLUE,3,.24);playSfx('kiai');}
+// Konter (aus parry, nur Phase 0): Angriff verfehlt, rot-blaue Nachbilder bleiben stehen, NOVA taucht hinter dem Angreifer auf → Treffer-Folge (Phase 2).
+// Geschosse: verpuffen, NOVA taucht trotzdem beim Schützen auf. true = Treffer fällt aus
+function rushCounter(v,ai,shot) {
+  const a=fighters[ai],vi=fighters.indexOf(v);if(!a||!a.active)return false;
+  for(let k=0;k<2;k++){const g=addGhost(v);if(g){g.color=k?FUSION_BLUE:FUSION_RED;g.life=g.max=.45;g.x+=k?8:-8;}}
+  if(shot&&shot!==true){shot.active=false;burst(shot.x,shot.y,'#ffffff',8,140);}
+  const side=a.x>=v.x?1:-1,nx=clamp(a.x+side*56,-worldRadius,worldRadius);
+  v.x=nx;v.y=Math.min(a.y,terrainY(nx));v.px=v.x;v.py=v.y;v.face=-side;v.vx=0;v.vy=0;v.dashInvuln=Math.max(v.dashInvuln,.2);
+  a.vx*=.2;a.vy*=.2;a.punchHit=true;a.beam=0;a.beamHeld=false;a.beamCharge=0;a.smashHolding=false;a.comboQueued=false;if(a.spec)endSpecial(a);
+  v.specPh=2;v.specT=0;v.specN=0;v.specX=a.x;v.specY=a.y;
+  spawnRing(nx,v.y-40,80,FUSION_RED,5,.25);spawnRing(nx,v.y-40,60,FUSION_BLUE,4,.22);
+  flash(.18,'#ffffff');hitStop=Math.max(hitStop,.08);screenShake=Math.max(screenShake,5);slowHit(.3);playSfx('blink');rumble(vi,.5,.6,90);
+  return true;
+}
 function updRush(f,index,enemy,dt) {
   if(f.specPh===0) {
     f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
@@ -3235,6 +3252,12 @@ function drawEcho(x,y,face,sz,col,ext,fade,hr,tilt) {
   ctx.restore();
 }
 function drawRush(f,alpha) {
+  if(f.specPh===0) {   // Konter-Haltung: rote und blaue Umrisse flackern versetzt um NOVA (über specT, steht in der Pause)
+    const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,sz=fSize(f),k=Math.min(1,f.specT/.08),o=Math.sin(f.specT*38)*4;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineWidth=3;
+    for(let s=0;s<2;s++){ctx.globalAlpha=.55*k;ctx.strokeStyle=s?FUSION_BLUE:FUSION_RED;ctx.beginPath();ctx.ellipse(x+(s?o:-o),y-46*sz,30*sz,56*sz,0,0,Math.PI*2);ctx.stroke();}
+    ctx.restore();return;
+  }
   if(f.specPh!==2)return;
   const e=fighters[f===fighters[0]?1:0],ex=e.px+(e.x-e.px)*alpha,ey=e.py+(e.y-e.py)*alpha,sz=fSize(f),L=f.look,fc=f.face;
   const hr=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null,t=f.specT,last=RUSH_HITS.length-1,fin=RUSH_HITS[last],cy=ey-44*sz;
