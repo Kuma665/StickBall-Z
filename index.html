@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13n</p>
+        <p class="version">v2026-12-13o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['KOMETENFAUST','BLITZ-SALVE','BLINKSCHLAG','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -2478,6 +2478,7 @@ function kiai(f,index,enemy,fb) {
 const COMET_POW=60,BLADE_POW=56,QUAKE_POW=72,QUAKE_DIVE_POW=45;  // L1-Schaden (Balance 11.12.b: ~1,5 je Ki wie Kamehameha, dmg.sh)
 const COMET_WIND=.16,COMET_DIVE=.42,COMET_SPEED=1250,BLADE_WIND=.16,BLADE_DUR=.42,QUAKE_WIND=.2,QUAKE_REC=.26,QUAKE_DIVE=1300;
 const QUAKE_PILLAR_H=300,QUAKE_AIR_K=.85;  // Beben: läuft die Welle unter einem fliegenden Gegner durch, schießt bis QUAKE_PILLAR_H eine Felssäule hoch (Schaden ×QUAKE_AIR_K)
+const DRAGON_COLORS=['#fff3a0','#ffd23e','#ffae1a'];  // Drachenfaust-Funken
 const FIRE_COLORS=['#fff3a0','#ffb23e','#ff6a1a','#e8331a'];
 let spK=0,spA=-1,spId="";  // Pose des Spezialangriffs für drawFighter (spK wie kind, spA wie atkT), gesetzt von specPose()
 function startSpecial(f,index,enemy) {
@@ -2516,29 +2517,29 @@ function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   playSfx('hit',true);rumble(1-ai,.9,.7,170);rumble(ai,.3,.4,60);
   return true;
 }
-// BLAZE · Kometenfaust: kurzer Sprung, dann brennender Sturzflug schräg durch den Gegner (Phase 0 Ausholen, 1 Sturz)
-function startComet(f){f.vx*=.3;f.vy=-380;spawnRing(f.x,f.y-40,60,'#ffb23e',4,.25);playSfx('kiai');}
+// BLAZE · Drachenfaust (intern comet): kleiner Absprung, dann Flug mit vorgestreckter Faust durch den Gegner, goldener Drache windet sich um die Flugbahn (Phase 0 Ausholen, 1 Flug)
+function startComet(f){f.vx*=.3;f.vy=-220;spawnRing(f.x,f.y-40,60,'#ffd23e',4,.25);playSfx('kiai');}
 function updComet(f,index,enemy,dt) {
   if(f.specPh===0) {
     f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.86,dt*60);
-    if(Math.random()<.8)addParticle(f.x+(Math.random()-.5)*30,f.y-20-Math.random()*40,(Math.random()-.5)*60,-60-Math.random()*90,FIRE_COLORS[(Math.random()*4)|0],2+Math.random()*2.5,.35);
+    if(Math.random()<.8)addParticle(f.x+(Math.random()-.5)*30,f.y-20-Math.random()*40,(Math.random()-.5)*60,-60-Math.random()*90,DRAGON_COLORS[(Math.random()*3)|0],2+Math.random()*2.5,.35);
     if(f.specT<COMET_WIND)return;
     let dx=f.face*.8,dy=.6;
     if(enemy.active){dx=enemy.x-f.x;dy=enemy.y-f.y;}
     if(Math.abs(dx)<12)dx=f.face*12;
     const l=Math.hypot(dx,dy)||1;f.specX=dx/l;f.specY=dy/l;f.face=dx>0?1:-1;
     f.specPh=1;f.specT=0;
-    spawnRing(f.x,f.y-40,90,'#ffe66d',5,.3);burst(f.x,f.y-40,'#ffb23e',16,220);flash(.12,'#ffb23e');
+    spawnRing(f.x,f.y-40,90,'#ffe66d',5,.3);burst(f.x,f.y-40,'#ffd23e',16,220);flash(.12,'#ffd23e');
     screenShake=Math.max(screenShake,4);playSfx('fire');rumble(index,.5,.6,120);
     return;
   }
   f.vx=f.specX*COMET_SPEED;f.vy=f.specY*COMET_SPEED;smashShots(index,f.x,f.y-44,44);
-  for(let i=0;i<2;i++)addParticle(f.x-f.specX*(10+Math.random()*30)+(Math.random()-.5)*16,f.y-40-f.specY*20+(Math.random()-.5)*20,-f.vx*.12+(Math.random()-.5)*80,-f.vy*.12-60-Math.random()*80,FIRE_COLORS[(Math.random()*4)|0],2+Math.random()*3,.3+Math.random()*.25);
-  if((f.ghostTimer-=dt)<=0){f.ghostTimer=.035;const g=addGhost(f);if(g){g.color='#ff8a2a';g.life=g.max=.3;}}
+  for(let i=0;i<2;i++)addParticle(f.x-f.specX*(10+Math.random()*30)+(Math.random()-.5)*16,f.y-40-f.specY*20+(Math.random()-.5)*20,-f.vx*.12+(Math.random()-.5)*80,-f.vy*.12-60-Math.random()*80,DRAGON_COLORS[(Math.random()*3)|0],2+Math.random()*3,.3+Math.random()*.25);
+  if((f.ghostTimer-=dt)<=0){f.ghostTimer=.035;const g=addGhost(f);if(g){g.color='#ffc83a';g.life=g.max=.3;}}
   if(!f.specHit&&enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-f.x,enemy.y-f.y)<56&&!parry(enemy,index)) {
     f.specHit=true;
     const dir=f.specX>=0?1:-1;
-    if(specHit(f,index,enemy,COMET_POW,dir,dir*760,Math.min(-260,f.specY*300-420),.55,'#ffb23e'))burst(enemy.x,enemy.y-44,'#ff6a1a',18,260);
+    if(specHit(f,index,enemy,COMET_POW,dir,dir*760,Math.min(-260,f.specY*300-420),.55,'#ffd23e')){burst(enemy.x,enemy.y-44,'#ffd23e',18,260);spawnRing(enemy.x,enemy.y-44,80,'#ffe66d',6,.3);}
   }
   const ground=f.specY>0&&f.y>=terrainY(f.x)-3;
   if(ground||f.specT>=COMET_DIVE) {
@@ -2828,9 +2829,10 @@ function drawFusion(f,alpha) {
   ctx.globalAlpha=fade;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy,10*pulse,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
-// ZAP · Blinkschlag: flackert und verschwindet (Phase 0, unverwundbar), taucht hinter dem Gegner auf (1) und schlägt ihn weg (2 Nachwirkung).
+// ZAP · Bauchstoß (intern blink): flackert und verschwindet (Phase 0, unverwundbar), taucht dicht vor dem Gegner auf (1) und rammt ihm die Faust
+// in den Bauch (2 Nachwirkung): Gegner krümmt sich (lange Betäubung, wenig Rückstoß), Druckwelle tritt am Rücken aus.
 // Fehlschlag (Gegner ausgewichen/zu weit) → Phase 3: lange Nachwirkung, verwundbar
-const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=44,BLINK_REACH=100,BLINK_BEHIND=58;
+const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=44,BLINK_REACH=100,BLINK_FRONT=50;
 function startBlink(f){f.vx*=.2;f.vy*=.2;f.dashInvuln=Math.max(f.dashInvuln,BLINK_OUT+.04);spawnRing(f.x,f.y-40,40,'#ffffff',2,.2);playSfx('blink');}
 function updBlink(f,index,enemy,dt) {
   if(f.specPh===0) {
@@ -2840,7 +2842,7 @@ function updBlink(f,index,enemy,dt) {
     const g=addGhost(f);if(g){g.color='#ffffff';g.life=g.max=.3;}
     spawnRing(f.x,f.y-40,50,f.color,3,.2);
     let nx=f.x+f.face*220,ny=f.y;
-    if(enemy.active){const side=enemy.x>=f.x?1:-1;nx=enemy.x+side*BLINK_BEHIND;ny=enemy.y;f.face=-side;}
+    if(enemy.active){const side=enemy.x>=f.x?1:-1;nx=enemy.x-side*BLINK_FRONT;ny=enemy.y;f.face=side;}
     nx=clamp(nx,-worldRadius,worldRadius);ny=Math.min(ny,terrainY(nx));
     f.x=nx;f.y=ny;f.px=nx;f.py=ny;f.vx=0;f.vy=0;
     spawnRing(nx,ny-40,70,'#ffffff',4,.22);burst(nx,ny-40,f.color,12,200);
@@ -2852,14 +2854,18 @@ function updBlink(f,index,enemy,dt) {
     if(f.specT<BLINK_IN)return;
     const dx=(enemy.x-f.x)*f.face,dy=enemy.y-f.y;
     if(enemy.active&&enemy.dashInvuln<=0&&dx>-20&&dx<BLINK_REACH&&Math.abs(dy)<100&&!parry(enemy,index)) {
-      specHit(f,index,enemy,BLINK_POW,f.face,f.face*720,-330,.55,f.superTime>0?f.supC:f.color);
+      if(specHit(f,index,enemy,BLINK_POW,f.face,f.face*300,-140,.8,f.superTime>0?f.supC:f.color))gutPunchFx(enemy,f.face);
       f.specPh=2;
     } else {f.specPh=3;burst(f.x+f.face*30,f.y-44,'rgb(200,210,230)',8,90);}
     f.specT=0;f.vx=f.face*120;return;
   }
   if(f.specT>=(f.specPh===2?BLINK_REC:BLINK_MISS))endSpecial(f);
 }
-function poseBlink(f){if(f.specPh===0){spK=6;spA=.15;}else if(f.specPh===1){spK=5;spA=.15+.25*Math.min(1,f.specT/BLINK_IN);}else if(f.specPh===2){spK=5;spA=Math.min(1,.45+.55*f.specT/BLINK_REC);}else{spK=5;spA=Math.min(1,.55+.45*f.specT/BLINK_MISS);}}
+function poseBlink(f){if(f.specPh===0){spK=6;spA=.15;}else if(f.specPh===1){spK=8;spA=.15+.25*Math.min(1,f.specT/BLINK_IN);}else if(f.specPh===2){spK=8;spA=Math.min(.6,.45+.55*f.specT/BLINK_REC);}else{spK=8;spA=Math.min(1,.55+.45*f.specT/BLINK_MISS);}}
+// Bauchstoß-Treffer: Druckring am Bauch, Welle tritt am Rücken aus, blaue Funken
+function gutPunchFx(v,dir){const y=v.y-32;spawnRing(v.x,y,46,'#ffffff',5,.18);spawnRing(v.x+dir*26,y,90,'#9fd8ff',4,.28);
+  for(let i=0;i<14;i++){const a=(Math.random()-.5)*1.1;addParticle(v.x+dir*14,y,dir*Math.cos(a)*(260+Math.random()*260),Math.sin(a)*220,Math.random()<.5?'#fff':'#9fd8ff',1.6+Math.random()*2,.3);}
+  hitStop=Math.max(hitStop,.16);}
 // Unsichtbar: flackert in den ersten 0,1 s, dann ganz weg bis zum Auftauchen
 function hideBlink(f){return f.specPh===0&&(f.specT>.1||((f.specT*50)|0)%2===0);}
 // Verschwinden: senkrechte Lichtstreifen an der Stelle (über specT, steht in der Pause)
@@ -5330,15 +5336,40 @@ function drawQuakeWave(p,x,y) {
   }
   ctx.globalAlpha=1;
 }
-// Kometenfaust: Flammenschweif entgegen der Flugrichtung (Weltkoordinaten, vor den Figuren)
+// Drachenfaust: goldener Drache windet sich entgegen der Flugrichtung, Kopf an der Faust (Weltkoordinaten, vor den Figuren).
+// Länge wächst mit der Flugzeit, Windung läuft über specT (steht in der Pause). DRAGON_N Glieder, keine Gradients.
+const DRAGON_N=20,DRAGON_LEN=230,DRAGON_AMP=20;
 function drawCometTrail(f,alpha) {
   if(f.specPh!==1)return;
-  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-40,nx=-f.specX,ny=-f.specY,fl=Math.sin(f.specT*90)*.12;
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-  for(let k=0;k<4;k++){const len=(170-k*36)*(1+fl);ctx.globalAlpha=k===3?.9:.3+k*.16;ctx.strokeStyle=FIRE_COLORS[3-k];ctx.lineWidth=40-k*10;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+nx*len,y+ny*len);ctx.stroke();}
-  ctx.globalAlpha=.5;ctx.fillStyle='#ffb23e';ctx.beginPath();ctx.arc(x+f.specX*6,y+f.specY*6,24,0,Math.PI*2);ctx.fill();
+  const dx=f.specX,dy=f.specY,nx=-dy,ny=dx,sz=(f.look&&f.look.size)||1;
+  const hx=f.px+(f.x-f.px)*alpha+dx*34*sz,hy=f.py+(f.y-f.py)*alpha-44*sz+dy*34*sz;   // Kopf vor der Faust
+  const L=Math.min(DRAGON_LEN,60+f.specT*COMET_SPEED*.9),t=f.specT,ph=t*20;
+  const px=dragonPX,py=dragonPY;
+  for(let i=0;i<=DRAGON_N;i++){const u=i/DRAGON_N,s=u*L,w=Math.sin(s*.05-ph)*DRAGON_AMP*Math.sin(Math.min(1,u*2.2)*Math.PI*.5);px[i]=hx-dx*s+nx*w;py[i]=hy-dy*s+ny*w;}
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25;ctx.strokeStyle='#ffb23e';ctx.lineWidth=34;   // Leuchten
+  ctx.beginPath();ctx.moveTo(px[0],py[0]);for(let i=1;i<=DRAGON_N;i++)ctx.lineTo(px[i],py[i]);ctx.stroke();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  for(let i=DRAGON_N;i>0;i--){const u=i/DRAGON_N,wd=4+15*(1-u);   // Körper: Schwanz dünn, vorn dick
+    ctx.strokeStyle='#8a5a08';ctx.lineWidth=wd+4;ctx.beginPath();ctx.moveTo(px[i],py[i]);ctx.lineTo(px[i-1],py[i-1]);ctx.stroke();}
+  for(let i=DRAGON_N;i>0;i--){const u=i/DRAGON_N,wd=4+15*(1-u);
+    ctx.strokeStyle=i&1?'#ffd23e':'#ffc21a';ctx.lineWidth=wd;ctx.beginPath();ctx.moveTo(px[i],py[i]);ctx.lineTo(px[i-1],py[i-1]);ctx.stroke();}
+  ctx.strokeStyle='#fff3a0';ctx.lineWidth=2;ctx.beginPath();   // Bauchlinie
+  for(let i=1;i<DRAGON_N;i++){const u=i/DRAGON_N,o=(2+5*(1-u));i===1?ctx.moveTo(px[i]+nx*o,py[i]+ny*o):ctx.lineTo(px[i]+nx*o,py[i]+ny*o);}ctx.stroke();
+  ctx.fillStyle='#c98a10';for(let i=3;i<DRAGON_N-1;i+=2){const u=i/DRAGON_N,o=(6+7*(1-u));   // Rückenzacken
+    const bx=px[i]-nx*o,by=py[i]-ny*o;ctx.beginPath();ctx.moveTo(bx+dx*5,by+dy*5);ctx.lineTo(bx-nx*7-dx*3,by-ny*7-dy*3);ctx.lineTo(bx-dx*5,by-dy*5);ctx.closePath();ctx.fill();}
+  // Kopf: in Flugrichtung gedreht, offenes Maul, Hörner, Bart, rotes Auge
+  const a=Math.atan2(py[0]-py[2],px[0]-px[2]),fl=dx<0?-1:1;
+  ctx.translate(px[0],py[0]);ctx.rotate(a);ctx.scale(1.4,1.4*fl);
+  ctx.strokeStyle='#8a5a08';ctx.lineWidth=2.5;ctx.fillStyle='#ffd23e';
+  ctx.beginPath();ctx.moveTo(-14,-11);ctx.lineTo(8,-9);ctx.lineTo(22,-4);ctx.lineTo(9,-1);ctx.lineTo(20,6);ctx.lineTo(4,8);ctx.lineTo(-14,11);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#fff3a0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-10);ctx.quadraticCurveTo(-16,-22,-30,-22);ctx.moveTo(-2,-10);ctx.quadraticCurveTo(-8,-26,-20,-30);ctx.stroke();   // Hörner
+  ctx.strokeStyle='#ffe66d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,5);ctx.quadraticCurveTo(4,20+Math.sin(t*30)*3,-14,20);ctx.stroke();   // Bart
+  ctx.fillStyle='#e8331a';ctx.beginPath();ctx.arc(2,-5,2.8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(10,-4);ctx.lineTo(12,0);ctx.lineTo(14,-3);ctx.closePath();ctx.fill();   // Zahn
   ctx.restore();
 }
+const dragonPX=new Float32Array(DRAGON_N+1),dragonPY=new Float32Array(DRAGON_N+1);
 function drawProjectile(p,alpha) {
   const x=p.px+(p.x-p.px)*alpha,y=p.py+(p.y-p.py)*alpha;
   if(p.kind===1){drawBladeWave(p,x,y);return;}
