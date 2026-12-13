@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zc</p>
+        <p class="version">v2026-12-13zd</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3162,7 +3162,8 @@ function drawBall(f,alpha) {
 // dann Treffer-Folge (2): Nachbilder fliegen von außen heran und schlagen abwechselnd (rot hinten, blau oben, rot unten, blau hinten oben),
 // der Gegner hängt dabei in der Luft; Finale: NOVA + beide Nachbilder gleichzeitig, rot-blaues X-Kreuz. Verfehlt → 3 (verwundbar).
 // specN = gelandete Treffer, specX/specY = Ankerpunkt des Gegners beim Beginn der Folge
-const RUSH_WIND=.36,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.38,RUSH_LIFT=34;
+const RUSH_WIND=.25,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.38,RUSH_LIFT=34;
+const RUSH_GLIDE=120,RUSH_TP=.05;  // Gleiten in der Haltung; Teleport so viel vor jedem Treffer
 const RUSH_HITS=[.05,.15,.25,.35,.56],RUSH_POW=[10,10,10,10,40];   // Treffer-Zeitpunkte in Phase 2, Schaden (zusammen 80 bei 60 Ki)
 // Nachbilder je Treffer: Lage zum Gegner (bx hinter dem Gegner in Blickrichtung von NOVA, by oben), Blickrichtung (1 = wie NOVA), Neigung, Farbe
 const RUSH_ECHO=[[44,0,-1,0,0],[-26,-58,1,.6,1],[40,16,-1,-.5,0],[30,-56,-1,.6,1],[48,0,-1,0,0],[-20,-62,1,.7,1]];
@@ -3173,17 +3174,28 @@ function rushCounter(v,ai,shot) {
   const a=fighters[ai],vi=fighters.indexOf(v);if(!a||!a.active)return false;
   for(let k=0;k<2;k++){const g=addGhost(v);if(g){g.color=k?FUSION_BLUE:FUSION_RED;g.life=g.max=.45;g.x+=k?8:-8;}}
   if(shot&&shot!==true){shot.active=false;burst(shot.x,shot.y,'#ffffff',8,140);}
+  burst(v.x,v.y-44,FUSION_RED,16,260);burst(v.x,v.y-44,FUSION_BLUE,16,220);zoomKick=Math.max(zoomKick,.05);   // getroffenes Nachbild zerspringt
   const side=a.x>=v.x?1:-1,nx=clamp(a.x+side*56,-worldRadius,worldRadius);
   v.x=nx;v.y=Math.min(a.y,terrainY(nx));v.px=v.x;v.py=v.y;v.face=-side;v.vx=0;v.vy=0;v.dashInvuln=Math.max(v.dashInvuln,.2);
   a.vx*=.2;a.vy*=.2;a.punchHit=true;a.beam=0;a.beamHeld=false;a.beamCharge=0;a.smashHolding=false;a.comboQueued=false;if(a.spec)endSpecial(a);
-  v.specPh=2;v.specT=0;v.specN=0;v.specX=a.x;v.specY=a.y;
+  v.specPh=2;v.specT=0;v.specN=0;v.specX=a.x;v.specY=a.y;v.rushF=v.face;v.rushTp=-1;
   spawnRing(nx,v.y-40,80,FUSION_RED,5,.25);spawnRing(nx,v.y-40,60,FUSION_BLUE,4,.22);
   flash(.18,'#ffffff');hitStop=Math.max(hitStop,.08);screenShake=Math.max(screenShake,5);slowHit(.3);playSfx('blink');rumble(vi,.5,.6,90);
   return true;
 }
+// Teleport-Wirbel: NOVA verschwindet (rot-blaues Nachbild bleibt) und taucht an der Schlagstelle n auf (RUSH_ECHO relativ zum Gegner, rushF = Grundrichtung);
+// Finale: zurück vor den Gegner. f.rushTp = letzte Teleport-Nummer
+function rushBlink(f,enemy,n) {
+  const g=addGhost(f);if(g){g.color=n&1?FUSION_BLUE:FUSION_RED;g.life=g.max=.35;}
+  const last=RUSH_HITS.length-1,E=RUSH_ECHO[Math.min(n,last)],bf=f.rushF||f.face;
+  const nx=clamp(n===last?enemy.x-bf*52:enemy.x+E[0]*bf,-worldRadius,worldRadius),ny=Math.min(n===last?enemy.y+RUSH_LIFT:enemy.y+E[1],terrainY(nx));
+  f.x=nx;f.y=ny;f.px=nx;f.py=ny;f.vx=0;f.vy=0;f.face=Math.sign(enemy.x-nx)||bf;
+  spawnRing(nx,ny-40,44,n&1?FUSION_BLUE:FUSION_RED,3,.16);burst(nx,ny-40,'#ffffff',6,140);
+}
 function updRush(f,index,enemy,dt) {
   if(f.specPh===0) {
-    f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
+    if(enemy.active&&Math.abs(enemy.x-f.x)>8)f.face=enemy.x>f.x?1:-1;
+    f.vx=f.face*RUSH_GLIDE;f.vy*=Math.pow(.7,dt*60);   // gleitet in der Konter-Haltung schon vor
     if(Math.random()<.7)addParticle(f.x+(Math.random()-.5)*34,f.y-10-Math.random()*60,(Math.random()-.5)*50,-50-Math.random()*70,Math.random()<.5?FUSION_RED:FUSION_BLUE,2,.3);
     if(f.specT<RUSH_WIND)return;
     if(enemy.active&&Math.abs(enemy.x-f.x)>8)f.face=enemy.x>f.x?1:-1;
@@ -3195,7 +3207,7 @@ function updRush(f,index,enemy,dt) {
     if((f.ghostTimer-=dt)<=0){f.ghostTimer=.03;const g=addGhost(f);if(g){g.color=(f.specT*30|0)&1?FUSION_RED:FUSION_BLUE;g.life=g.max=.25;}}
     if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-f.x,enemy.y-f.y)<RUSH_REACH) {
       if(parry(enemy,index)){endSpecial(f);return;}
-      f.specPh=2;f.specT=0;f.specN=0;f.vx=0;f.vy=0;f.specX=enemy.x;f.specY=enemy.y;
+      f.specPh=2;f.specT=0;f.specN=0;f.vx=0;f.vy=0;f.specX=enemy.x;f.specY=enemy.y;f.rushF=f.face;f.rushTp=-1;
       enemy.vx*=.2;enemy.vy*=.2;flash(.12,'#ffffff');hitStop=Math.max(hitStop,.06);screenShake=Math.max(screenShake,6);return;
     }
     if(f.specT>=RUSH_DASH){f.specPh=3;f.specT=0;f.vx*=.25;f.vy*=.25;}
@@ -3209,17 +3221,18 @@ function updRush(f,index,enemy,dt) {
       enemy.vx=0;enemy.vy=0;enemy.stun=Math.max(enemy.stun,.25);
       if(f.specT>RUSH_HITS[last-1]&&Math.random()<.9)addParticle(f.x+(Math.random()-.5)*40,f.y-10-Math.random()*70,(Math.random()-.5)*80,-80-Math.random()*90,Math.random()<.5?FUSION_RED:FUSION_BLUE,2.4,.3);
     }
+    if(f.specN<=last&&f.rushTp<f.specN&&f.specT>=RUSH_HITS[f.specN]-(f.specN===last?.12:RUSH_TP)){f.rushTp=f.specN;rushBlink(f,enemy,f.specN);}
     if(f.specN<=last&&f.specT>=RUSH_HITS[f.specN]) {
       const n=f.specN++;
       if(!enemy.active||enemy.dashInvuln>0||Math.abs(enemy.x-f.x)>RUSH_REACH*2.2){f.specPh=3;f.specT=0;return;}
       if(n<last&&parry(enemy,index)){endSpecial(f);return;}
       if(n<last) {
-        const e=RUSH_ECHO[n],c=e[4]?FUSION_BLUE:FUSION_RED,d=e[2]*f.face;
+        const e=RUSH_ECHO[n],c=e[4]?FUSION_BLUE:FUSION_RED,d=Math.sign(enemy.x-f.x)||f.rushF;
         specHit(f,index,enemy,RUSH_POW[n],d,d*60,-80,.5,c);spawnRing(enemy.x,enemy.y-44,46,c,4,.18);playSfx('blink');
         if(n===last-1)playSfx('kiai');
       } else {
         const c=f.superTime>0?f.supC:'#ffffff';
-        specHit(f,index,enemy,RUSH_POW[n],f.face,f.face*880,-420,.7,c);
+        specHit(f,index,enemy,RUSH_POW[n],f.rushF,f.rushF*880,-460,.7,c);if(terrainY(enemy.x)-enemy.y<90)makeCrater(enemy.x,true,[FUSION_RED,FUSION_BLUE]);   // kracht in einen rot-blauen Krater
         spawnRing(enemy.x,enemy.y-44,150,FUSION_RED,7,.4);spawnRing(enemy.x,enemy.y-44,115,FUSION_BLUE,7,.34);spawnRing(enemy.x,enemy.y-44,70,'#ffffff',5,.25);
         burst(enemy.x,enemy.y-44,FUSION_RED,18,380);burst(enemy.x,enemy.y-44,FUSION_BLUE,18,300);
         flash(.35,'#ffffff');slowHit(.35);screenShake=Math.max(screenShake,18);hitStop=Math.max(hitStop,.14);zoomKick=Math.max(zoomKick,.07);
@@ -3235,7 +3248,11 @@ function poseRush(f) {
   const fin=RUSH_HITS[RUSH_HITS.length-1];
   if(f.specPh===0){spK=6;spA=.15*Math.min(1,f.specT/RUSH_WIND);}
   else if(f.specPh===1){spK=6;spA=.15;}
-  else if(f.specPh===2){spK=6;spA=f.specT<fin?.15*Math.min(1,f.specT/.2):Math.min(1,.45+.55*(f.specT-fin)/RUSH_REC);}
+  else if(f.specPh===2) {
+    const n=f.rushTp;if(n<0){spK=6;spA=.15;return;}
+    const h=RUSH_HITS[n];spK=n<RUSH_HITS.length-1&&(n&1)?2:6;
+    spA=f.specT<h?.15:n===RUSH_HITS.length-1?Math.min(1,.45+.55*(f.specT-fin)/RUSH_REC):Math.min(1,.45+.55*(f.specT-h)/.1);
+  }
   else{spK=6;spA=Math.min(1,.55+.45*f.specT/RUSH_MISS);}
 }
 // Nachbild-Kämpfer (leuchtend, additiv) mit ausgestreckter Faust; ext 0..1 = Arm ausgestreckt, rot/blau = Hälften der Fusion
@@ -3270,7 +3287,7 @@ function drawRush(f,alpha) {
     ctx.restore();
   }
   // Nachbilder: fliegen von außen heran (ext), schlagen, verblassen; im Finale beide gleichzeitig
-  for(let n=0;n<=last+1;n++) {
+  for(let n=last;n<=last+1;n++) {
     const h=RUSH_HITS[Math.min(n,last)],t0=h-(n>=last?.12:.06),dur=n>=last?.34:.2,u=(t-t0)/dur;if(u<0||u>1)continue;
     const ext=clamp((t-t0)/(h-t0),0,1),fade=u<.7?1:(1-u)/.3,E=RUSH_ECHO[n];
     const px=ex+E[0]*fc*sz,py=ey+E[1]*sz,far=(1-ext)*1.4;
