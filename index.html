@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zq</p>
+        <p class="version">v2026-12-13zr</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -252,7 +252,7 @@ const TXT={
   stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stTrain:'TRAINING',stBot:'KAMPF',stPads:'CONTROLLER: ',
   stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',lblTrain:'TRAINING  ·  ',
   // HUD und Ergebnis
-  world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',konter:'KONTER!',tipTelePad:'✚ halten: TELEPORT  ·  kurz vor Treffer = PERFEKT!',tipTeleTouch:'TP halten + Stick: TELEPORT  ·  kurz vor Treffer = PERFEKT!',tipTeleKey:'C halten + WASD: TELEPORT  ·  kurz vor Treffer = PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
+  world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',konter:'KONTER!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
@@ -1207,11 +1207,6 @@ const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=8,TP_KI1=20,TP_CD=1,TP_INV=.15,BOT
 const TP_VAN=.06,TP_ZIP=.16,TP_PF_T=.15,TP_PF_KI=.5,TP_PF_STOP=.1,BOT_TP_PF=[0,.1,.2];
 // Konter-Schlag nach PERFEKT: Fenster KONTER_T (Anzeige „□ KONTER!“), CPU nutzt ihn mit Chance KONTER_BOT
 const KONTER_T=.55,KONTER_BOT=.6;
-// Tipps beim ersten Mal (localStorage TIP_KEY, je Tipp-Name 1 = gesehen), Anzeigedauer TIP_T
-const TIP_KEY='stickballz.tips.v1',TIP_T=5.5;let tipT=0,tipDone=false;
-function tipRead(){let o=null;try{o=JSON.parse(localStorage.getItem(TIP_KEY)||'{}');}catch(e){}return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}
-function tipSeen(id){return tipRead()[id]===1;}
-function tipMark(id){const o=tipRead();o[id]=1;try{localStorage.setItem(TIP_KEY,JSON.stringify(o));}catch(e){}}
 function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
 function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
 function canTele(f){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.heldT>0)&&!(f.candy>0)&&f.tpCd<=0&&!noDash(f)&&!koFx.on&&fightT<=0;}
@@ -4776,8 +4771,6 @@ function update(dt) {
     return;
   }
   fistCd=Math.max(0,fistCd-dt);airEx.t=Math.max(0,airEx.t-dt);
-  // Teleport-Tipp: einmal nach dem ersten FIGHT! (Spieler 1 ist Mensch)
-  if(tipT>0)tipT-=dt;else if(!tipDone&&fightT<=0&&fighters[0].active&&!fighters[0].bot&&mode!=='free'){tipDone=true;if(!tipSeen('tele')){tipMark('tele');tipT=TIP_T;}}
   processTags(dt);
   for(let t=0;t<2;t++)if(fighters[t].tagShow>0)fighters[t].tagShow-=dt;
   for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
@@ -6146,17 +6139,6 @@ function render(alpha) {
   }
   ctx.globalAlpha=1;
   ctx.restore();
-  // Teleport-Tipp (einmalig): Text passend zur Eingabe von Spieler 1
-  if(tipT>0&&state==='playing') {
-    const f=fighters[0],pad=f.ctrl>=0&&padStates[f.ctrl]&&padStates[f.ctrl].connected;
-    const t=pad?TXT.tipTelePad:f.ctrl===0&&touchUI?TXT.tipTeleTouch:TXT.tipTeleKey;
-    ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-    const w=ctx.measureText(t).width+28,y=H*.31;
-    ctx.globalAlpha=clamp(Math.min(tipT,TIP_T-tipT)/.3,0,1)*.92;
-    ctx.fillStyle='#050914';ctx.beginPath();ctx.roundRect?ctx.roundRect(W/2-w/2,y-17,w,34,17):ctx.rect(W/2-w/2,y-17,w,34);ctx.fill();
-    ctx.strokeStyle='#a8f3ff88';ctx.lineWidth=1.5;ctx.stroke();
-    ctx.fillStyle='#a8f3ff';ctx.fillText(t,W/2,y+1);ctx.textBaseline='alphabetic';ctx.globalAlpha=1;
-  }
   if(ultra.on) {
     const a=Math.min(1,ultra.t/.04)*(ultra.t>ULTRA_T-.04?(ULTRA_T-ultra.t)/.04:1);
     ctx.globalAlpha=clamp(a,0,1);ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.lineJoin='round';
