@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zf</p>
+        <p class="version">v2026-12-13zg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2414,8 +2414,8 @@ function traceBeam(f) {
 // boom = Explosion am Strahlende beim Ausklingen (Schaden, Radius BURN_R). Namen in TXT.beamNames, Lade-Haltung je st in drawFighter (bPose)
 const BEAMS=[
   {st:'kame'},                           // BLAZE (Goku) Kamehameha: klassisch gerade, dicker Kopf; Bezugswert (bis 12.12.: Flammenwelle)
-  {st:'bolt',chg:.7,dmg:1.15,w:54},      // VOLT Final Flash: lädt langsam, dafür dick und stark (bis 12.12.: chg 1.6, dmg .85)
-  {st:'flame'},                          // ZAP (Gohan) Masenko: Hände über dem Kopf (bis 12.12.: Wirbel, zieht heran)
+  {st:'bolt',chg:.7,dmg:1.15,w:66},      // VOLT Final Flash (13.12.: w 54 -> 66, dicker): lädt langsam, dafür dick und stark (bis 12.12.: chg 1.6, dmg .85)
+  {st:'flame',dmg:.8},                  // ZAP (Gohan) Masenko (13.12.: dmg 1 -> .8, war zu stark): Hände über dem Kopf (bis 12.12.: Wirbel, zieht heran)
   {st:'blade',w:30,dmg:.95,boom:30},     // RAZOR Burning Attack: dünn, explodiert am Ende (bis 12.12.: dmg 1.2 ohne Explosion)
   {st:'drill',w:32,blk:.55,min:.42},     // SAGE Bohrstrahl: bohrt durch den Block, braucht mehr Ladung
   {st:'laser',w:26,dmg:1.5,dur:.5,tick:.1},  // VEXA Nadellaser: kurz, dünn, hart
@@ -2433,7 +2433,7 @@ function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
 const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
 function throwKiBall(f,input,k,over=0) {
-  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';
+  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
@@ -2522,7 +2522,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.specPh=0;f.fin=false;}
 function specPose(f){spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -3505,6 +3505,7 @@ function finBall(f,index,x,y,ux,uy,r,speed,power,color) {
   burst(x,y,color,24,240);spawnRing(x,y,r*2,'#fff',5,.35);screenShake=Math.max(screenShake,8);rumble(index,.7,.6,160);
 }
 // BLAZE Genkidama / VEXA Todesball: Kugel wächst über dem Kopf (orbH = Höhe über den Füßen), dann Wurf auf den Gegner (schräg)
+const ORB_DMG_K=1.35;  // Genkidama/Todesball: Schaden FIN_DMG × 1,35 (~115), da Kugel ausweichbar (13.12.)
 function startOrb(f){f.vx*=.2;f.vy*=.2;}
 function updOrb(f,index,enemy,dt) {
   const s=curSpec(f);finStop(f,dt,.8);
@@ -3517,7 +3518,7 @@ function updOrb(f,index,enemy,dt) {
       let dx=f.face,dy=.5;
       if(enemy.active){dx=enemy.x-bx;dy=Math.min(enemy.y-44,terrainY(enemy.x)-s.R-6)-by;if(Math.abs(dx)<30)dx=f.face*30;}
       const l=Math.hypot(dx,dy)||1;
-      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG,s.col);projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES].look=s.id;
+      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG*ORB_DMG_K,s.col);{const q=projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES];q.look=s.id;q.home=s.home||0;}
       playSfx('beam');playSfx('crater');flash(.25,'#fff');
     }
     return;
@@ -3893,12 +3894,12 @@ function drawSps(f,alpha) {
 }
 // FINISHERS[c] (Index wie CHARS): T Ladezeit, ai = Abstand für die CPU (min/max)
 const FINISHERS=[
-  {id:'genki',T:1.3,R:125,speed:240,orbH:150,col:'#7fd0ff',fp:'up',ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
+  {id:'genki',T:.85,R:125,speed:400,home:1.7,orbH:150,col:'#7fd0ff',fp:'up',ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
   {id:'fexp',ai:{min:0,max:190},start:startFexp,update:updFexp,pose:poseFexp,draw:drawFexp},   // VOLT Final Explosion
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Schwert-Ansturm
   {id:'hellzone',ai:{min:120,max:700},start:startHz,update:updHz,pose:poseHz,draw:drawHz},   // SAGE Höllen-Granaten
-  {id:'dball',T:1.2,R:125,speed:170,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
+  {id:'dball',T:.8,R:125,speed:330,home:1.5,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
@@ -4536,6 +4537,7 @@ function updateProjectiles(dt) {
       continue;
     }
     p.t+=dt;  // Alter (Flackern der Ki-Kugel)
+    if(p.home&&enemy.active){const a=Math.atan2(p.vy,p.vx);let d=Math.atan2(enemy.y-44-p.y,enemy.x-p.x)-a;d=(d+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1.6){const n=a+clamp(d,-p.home*dt,p.home*dt),v=Math.hypot(p.vx,p.vy);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}  // Genkidama/Todesball lenken nach (home rad/s), nur solange der Gegner vorn liegt
     if(p.g)p.vy+=p.g*dt;  // BLOBB-Gummikugel fällt im Bogen
     if(p.big)smashShots(p.owner,p.x,p.y,p.r);  // große Kugel schluckt kleine Ki-Schüsse
     const pad=p.boom||0;  // VOLT Big Bang: Näherungszünder
@@ -5062,7 +5064,7 @@ function drawFighter(f,alpha) {
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
   // R2-Haltung je Strahlform (BEAM_POSE, v2026-12-12w): beim Laden eigene Haltung, beim Feuern Hände vorn (Todesstrahl: ein Finger); orbX/orbY = Ladekugel
-  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(/^(laser|wobble)$/.test(beamOf(f).st)?beamOf(f).st:''):beamOf(f).st;
+  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(/^(laser|wobble|bolt)$/.test(beamOf(f).st)?beamOf(f).st:''):beamOf(f).st;
   let orbX=punchX+3,orbY=punchY;
   if(f.attackType===4&&f.punch>0&&attack>.22) {
     ctx.globalAlpha=.22*(1-attack);ctx.strokeStyle=f.color;ctx.lineWidth=7;
@@ -5166,8 +5168,8 @@ function drawFighter(f,alpha) {
       const w=Math.sin(clock*26);
       switch(bPose){
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
-        case 'bolt':{const k=ease(clamp(charge/.3,0,1));  // Final Flash: Arme kurz auseinander, dann beide Hände gestreckt vorn zusammen
-          feX=14-k;feY=-47;fhX=26-k;fhY=-49+k*2;beX=-10+k*21;beY=-47+k*2;bhX=-22+k*45;bhY=-49+k*5;orbX=28;orbY=-47;break;}
+        case 'bolt':{const k=f.beam>0?1:ease(clamp((charge-.55)/.35,0,1));  // Final Flash (13.12.): Arme weit zur Seite gestreckt (Energie in beiden Händen), dann Handflächen vorn zusammen; beim Feuern bleiben sie vorn
+          feX=15-k;feY=-48+k*2;fhX=29-k*2;fhY=-52+k*6;beX=-13+k*25;beY=-48+k*4;bhX=-27+k*53;bhY=-52+k*9;orbX=31;orbY=-52+k*7;break;}
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
         case 'kame':feX=-4;feY=-37;fhX=-11;fhY=-31;beX=-9;beY=-39;bhX=-14;bhY=-33;orbX=-14;orbY=-30;break;   // Kamehameha: Hände hinten an der Hüfte
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
@@ -5504,7 +5506,10 @@ function drawFighter(f,alpha) {
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
-    if(bPose==='bolt'&&charge<.3){ctx.globalAlpha=.75*glow*(1-charge/.3);ctx.fillStyle=oc;ctx.beginPath();ctx.arc(bhX-2,bhY,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // Final Flash: Funke in der hinteren Hand, solange die Arme auseinander sind
+    if(bPose==='bolt'&&f.beam<=0&&charge<.9){const q=1-clamp((charge-.55)/.35,0,1),r=(4+orb*.7)*q;  // Final Flash: zweite Energiekugel in der hinteren Hand, solange die Arme zur Seite gestreckt sind
+      ctx.fillStyle=oc;ctx.globalAlpha=.3*glow*q;ctx.beginPath();ctx.arc(bhX-3,bhY,r*1.8,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=.9*q;ctx.beginPath();ctx.arc(bhX-3,bhY,r,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bhX-3,bhY,r*.45,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
       const cx=orbX,cy=orbY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
@@ -5572,7 +5577,7 @@ function drawKamehameha(f) {
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
   const sx=beamSX(f),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
-  const sc=(st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.18:1)*(B.vis||1);  // vis: Finisher-Strahl dicker
+  const sc=(st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.6:1)*(B.vis||1);  // vis: Finisher-Strahl dicker
   if(B.ghost)drawSpiritGhost(f);  // Vater-Sohn-Kamehameha: Geist von BLAZE dahinter
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
   if(st==='wobble') {
@@ -5601,6 +5606,9 @@ function drawKamehameha(f) {
     for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
       for(let t=18;t<len;t+=18){const o=(crackRnd(seed+s*13,t)-.5)*44;ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
       ctx.lineTo(ex,ey);ctx.globalAlpha=.9;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
+    // Final Flash (13.12.): große Lichtscheibe an den Händen + dicker Kopf am Ende
+    const fr=34*pulse*(.9+.1*Math.sin(clock*60));ctx.fillStyle=bc[0];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(sx,sy,fr*1.6,0,Math.PI*2);ctx.moveTo(ex+fr*1.7,ey);ctx.arc(ex,ey,fr*1.7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=bc[2];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(sx,sy,fr*.8,0,Math.PI*2);ctx.moveTo(ex+fr,ey);ctx.arc(ex,ey,fr,0,Math.PI*2);ctx.fill();
   } else if(st==='spiral'||st==='drill') {
     // Spirale (ZAP weit, SAGE eng); am Bohrer-Ende eine Spitze
     const fq=st==='drill'?.15:.06,am=st==='drill'?10:17,sp=st==='drill'?40:25;ctx.lineWidth=3;
