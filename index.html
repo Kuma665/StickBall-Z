@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13s</p>
+        <p class="version">v2026-12-13t</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2873,7 +2873,7 @@ function updBlink(f,index,enemy,dt) {
   }
   if(f.specT>=(f.specPh===2?BLINK_REC:BLINK_MISS))endSpecial(f);
 }
-function poseBlink(f){if(f.specPh===0){spK=6;spA=.15;}else if(f.specPh===1){spK=8;spA=.15+.25*Math.min(1,f.specT/BLINK_IN);}else if(f.specPh===2){spK=8;spA=Math.min(.6,.45+.55*f.specT/BLINK_REC);}else{spK=8;spA=Math.min(1,.55+.45*f.specT/BLINK_MISS);}}
+function poseBlink(f){if(f.specPh===0){spK=6;spA=.15;}else if(f.specPh===1){spK=1;spA=.15+.25*Math.min(1,f.specT/BLINK_IN);}else if(f.specPh===2){spK=1;spA=Math.min(.6,.45+.55*f.specT/BLINK_REC);}else{spK=1;spA=Math.min(1,.55+.45*f.specT/BLINK_MISS);}}
 // Bauchstoß-Treffer: Druckring am Bauch, Welle tritt am Rücken aus, blaue Funken
 function gutPunchFx(v,dir){const y=v.y-32;spawnRing(v.x,y,46,'#ffffff',5,.18);spawnRing(v.x+dir*26,y,90,'#9fd8ff',4,.28);
   for(let i=0;i<14;i++){const a=(Math.random()-.5)*1.1;addParticle(v.x+dir*14,y,dir*Math.cos(a)*(260+Math.random()*260),Math.sin(a)*220,Math.random()<.5?'#fff':'#9fd8ff',1.6+Math.random()*2,.3);}
@@ -3155,10 +3155,13 @@ function drawBall(f,alpha) {
   ctx.restore();
 }
 // NOVA · Fusions-Ansturm (intern rush, ersetzt den Fusionsstrahl, dessen Code ungenutzt bleibt): kurz laden (Phase 0), auf den Gegner zurasen (1),
-// dann Treffer-Folge (2): rotes Nachbild schlägt von hinten, blaues von oben, zuletzt NOVA selbst (weg). Verfehlt → 3 (verwundbar).
-// specN = gelandete Treffer, specX/specY = Ankerpunkt des Gegners beim Beginn der Folge (für die Nachbilder)
-const RUSH_WIND=.18,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.3;
-const RUSH_HITS=[.06,.2,.36],RUSH_POW=[20,20,40];   // Treffer-Zeitpunkte in Phase 2, Schaden (zusammen 80 bei 60 Ki)
+// dann Treffer-Folge (2): Nachbilder fliegen von außen heran und schlagen abwechselnd (rot hinten, blau oben, rot unten, blau hinten oben),
+// der Gegner hängt dabei in der Luft; Finale: NOVA + beide Nachbilder gleichzeitig, rot-blaues X-Kreuz. Verfehlt → 3 (verwundbar).
+// specN = gelandete Treffer, specX/specY = Ankerpunkt des Gegners beim Beginn der Folge
+const RUSH_WIND=.18,RUSH_DASH=.32,RUSH_SPEED=1150,RUSH_REACH=62,RUSH_MISS=.42,RUSH_REC=.38,RUSH_LIFT=34;
+const RUSH_HITS=[.05,.15,.25,.35,.56],RUSH_POW=[10,10,10,10,40];   // Treffer-Zeitpunkte in Phase 2, Schaden (zusammen 80 bei 60 Ki)
+// Nachbilder je Treffer: Lage zum Gegner (bx hinter dem Gegner in Blickrichtung von NOVA, by oben), Blickrichtung (1 = wie NOVA), Neigung, Farbe
+const RUSH_ECHO=[[44,0,-1,0,0],[-26,-58,1,.6,1],[40,16,-1,-.5,0],[30,-56,-1,.6,1],[48,0,-1,0,0],[-20,-62,1,.7,1]];
 function startRush(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,50,FUSION_RED,3,.2);spawnRing(f.x,f.y-40,64,FUSION_BLUE,3,.24);playSfx('kiai');}
 function updRush(f,index,enemy,dt) {
   if(f.specPh===0) {
@@ -3175,32 +3178,46 @@ function updRush(f,index,enemy,dt) {
     if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-f.x,enemy.y-f.y)<RUSH_REACH) {
       if(parry(enemy,index)){endSpecial(f);return;}
       f.specPh=2;f.specT=0;f.specN=0;f.vx=0;f.vy=0;f.specX=enemy.x;f.specY=enemy.y;
-      enemy.vx*=.2;enemy.vy*=.2;return;
+      enemy.vx*=.2;enemy.vy*=.2;flash(.12,'#ffffff');hitStop=Math.max(hitStop,.06);screenShake=Math.max(screenShake,6);return;
     }
     if(f.specT>=RUSH_DASH){f.specPh=3;f.specT=0;f.vx*=.25;f.vy*=.25;}
     return;
   }
   f.vx*=Math.pow(.75,dt*60);f.vy*=Math.pow(.75,dt*60);
   if(f.specPh===2) {
-    if(f.specN<3&&f.specT>=RUSH_HITS[f.specN]) {
+    const last=RUSH_HITS.length-1;
+    if(f.specN<last&&enemy.active) {   // Gegner in der Luft festhalten
+      const k=Math.min(1,dt*18);enemy.x+=(f.specX-enemy.x)*k;enemy.y+=(Math.min(f.specY-RUSH_LIFT,terrainY(enemy.x))-enemy.y)*k;
+      enemy.vx=0;enemy.vy=0;enemy.stun=Math.max(enemy.stun,.25);
+      if(f.specT>RUSH_HITS[last-1]&&Math.random()<.9)addParticle(f.x+(Math.random()-.5)*40,f.y-10-Math.random()*70,(Math.random()-.5)*80,-80-Math.random()*90,Math.random()<.5?FUSION_RED:FUSION_BLUE,2.4,.3);
+    }
+    if(f.specN<=last&&f.specT>=RUSH_HITS[f.specN]) {
       const n=f.specN++;
       if(!enemy.active||enemy.dashInvuln>0||Math.abs(enemy.x-f.x)>RUSH_REACH*2.2){f.specPh=3;f.specT=0;return;}
-      if(n<2&&parry(enemy,index)){endSpecial(f);return;}
-      const c=n===0?FUSION_RED:n===1?FUSION_BLUE:(f.superTime>0?f.supC:'#ffe66d');
-      if(n===0)specHit(f,index,enemy,RUSH_POW[0],-f.face,-f.face*90,-170,.5,c);        // rot von hinten
-      else if(n===1)specHit(f,index,enemy,RUSH_POW[1],f.face,f.face*40,-60,.5,c);      // blau von oben
-      else{specHit(f,index,enemy,RUSH_POW[2],f.face,f.face*780,-380,.6,c);spawnRing(enemy.x,enemy.y-44,90,FUSION_RED,5,.3);spawnRing(enemy.x,enemy.y-44,70,FUSION_BLUE,5,.26);}
-      if(n<2)playSfx('blink');
+      if(n<last&&parry(enemy,index)){endSpecial(f);return;}
+      if(n<last) {
+        const e=RUSH_ECHO[n],c=e[4]?FUSION_BLUE:FUSION_RED,d=e[2]*f.face;
+        specHit(f,index,enemy,RUSH_POW[n],d,d*60,-80,.5,c);spawnRing(enemy.x,enemy.y-44,46,c,4,.18);playSfx('blink');
+        if(n===last-1)playSfx('kiai');
+      } else {
+        const c=f.superTime>0?f.supC:'#ffffff';
+        specHit(f,index,enemy,RUSH_POW[n],f.face,f.face*880,-420,.7,c);
+        spawnRing(enemy.x,enemy.y-44,150,FUSION_RED,7,.4);spawnRing(enemy.x,enemy.y-44,115,FUSION_BLUE,7,.34);spawnRing(enemy.x,enemy.y-44,70,'#ffffff',5,.25);
+        burst(enemy.x,enemy.y-44,FUSION_RED,18,380);burst(enemy.x,enemy.y-44,FUSION_BLUE,18,300);
+        flash(.35,'#ffffff');slowHit(.35);screenShake=Math.max(screenShake,18);hitStop=Math.max(hitStop,.14);zoomKick=Math.max(zoomKick,.07);
+        impactLines(enemy.x,enemy.y-44,FUSION_BLUE,true);playSfx('crater');rumble(index,1,.8,260);rumble(1-index,1,.9,300);
+      }
     }
-    if(f.specT>=RUSH_HITS[2]+RUSH_REC)endSpecial(f);
+    if(f.specT>=RUSH_HITS[last]+RUSH_REC)endSpecial(f);
     return;
   }
   if(f.specT>=RUSH_MISS)endSpecial(f);
 }
 function poseRush(f) {
+  const fin=RUSH_HITS[RUSH_HITS.length-1];
   if(f.specPh===0){spK=6;spA=.15*Math.min(1,f.specT/RUSH_WIND);}
   else if(f.specPh===1){spK=6;spA=.15;}
-  else if(f.specPh===2){spK=6;spA=f.specT<RUSH_HITS[2]?.15:Math.min(1,.45+.55*(f.specT-RUSH_HITS[2])/RUSH_REC);}
+  else if(f.specPh===2){spK=6;spA=f.specT<fin?.15*Math.min(1,f.specT/.2):Math.min(1,.45+.55*(f.specT-fin)/RUSH_REC);}
   else{spK=6;spA=Math.min(1,.55+.45*f.specT/RUSH_MISS);}
 }
 // Nachbild-Kämpfer (leuchtend, additiv) mit ausgestreckter Faust; ext 0..1 = Arm ausgestreckt, rot/blau = Hälften der Fusion
@@ -3218,13 +3235,31 @@ function drawEcho(x,y,face,sz,col,ext,fade,hr,tilt) {
 }
 function drawRush(f,alpha) {
   if(f.specPh!==2)return;
-  const e=fighters[f===fighters[0]?1:0],ex=e.px+(e.x-e.px)*alpha,ey=e.py+(e.y-e.py)*alpha,sz=fSize(f),L=f.look;
-  const hr=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null,t=f.specT;
-  for(let n=0;n<2;n++) {
-    const t0=RUSH_HITS[n]-.06,u=(t-t0)/.2;if(u<0||u>1)continue;
-    const ext=clamp((t-t0)/.06,0,1),fade=u<.7?1:(1-u)/.3;
-    if(n===0)drawEcho(ex+f.face*44*sz,ey,-f.face,sz,FUSION_RED,ext,fade,hr,0);      // hinter dem Gegner
-    else drawEcho(ex-f.face*26*sz,ey-58*sz,f.face,sz,FUSION_BLUE,ext,fade,hr,.6);  // schräg von oben
+  const e=fighters[f===fighters[0]?1:0],ex=e.px+(e.x-e.px)*alpha,ey=e.py+(e.y-e.py)*alpha,sz=fSize(f),L=f.look,fc=f.face;
+  const hr=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null,t=f.specT,last=RUSH_HITS.length-1,fin=RUSH_HITS[last],cy=ey-44*sz;
+  // Kraftlinien um den Gegner (drehen über specT), bis zum Finale
+  if(t<fin+.1) {
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineWidth=4;
+    const k=Math.min(1,t/.1)*(t>fin?1-(t-fin)/.1:1);
+    for(let i=0;i<12;i++){const a=i*.5236+t*2.2,r1=70+((i*37)%30),r2=r1+60+((i*53)%50);
+      ctx.globalAlpha=.4*k;ctx.strokeStyle=i&1?FUSION_BLUE:FUSION_RED;ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.lineTo(ex+Math.cos(a)*r2,cy+Math.sin(a)*r2);ctx.stroke();}
+    ctx.restore();
+  }
+  // Nachbilder: fliegen von außen heran (ext), schlagen, verblassen; im Finale beide gleichzeitig
+  for(let n=0;n<=last+1;n++) {
+    const h=RUSH_HITS[Math.min(n,last)],t0=h-(n>=last?.12:.06),dur=n>=last?.34:.2,u=(t-t0)/dur;if(u<0||u>1)continue;
+    const ext=clamp((t-t0)/(h-t0),0,1),fade=u<.7?1:(1-u)/.3,E=RUSH_ECHO[n];
+    const px=ex+E[0]*fc*sz,py=ey+E[1]*sz,far=(1-ext)*1.4;
+    drawEcho(px+(px-ex)*far,py+(py-ey)*far,E[2]*fc,sz*(n>=last?1.15:1),E[4]?FUSION_BLUE:FUSION_RED,ext,fade,hr,E[3]);
+  }
+  // Finale: rot-blaues X-Kreuz am Gegner
+  if(t>=fin) {
+    const k=Math.min(1,(t-fin)/RUSH_REC),len=60+140*Math.min(1,k*3),w=1-k;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(let s=0;s<2;s++){const a=s?2.36:.785,dx=Math.cos(a)*len,dy=Math.sin(a)*len;
+      ctx.globalAlpha=.6*w;ctx.strokeStyle=s?FUSION_BLUE:FUSION_RED;ctx.lineWidth=26*w+2;ctx.beginPath();ctx.moveTo(ex-dx,cy-dy);ctx.lineTo(ex+dx,cy+dy);ctx.stroke();
+      ctx.globalAlpha=.9*w;ctx.strokeStyle='#ffffff';ctx.lineWidth=7*w+1;ctx.beginPath();ctx.moveTo(ex-dx*.8,cy-dy*.8);ctx.lineTo(ex+dx*.8,cy+dy*.8);ctx.stroke();}
+    ctx.restore();
   }
 }
 // SAGE · Langer Arm (intern arm, ersetzt den Umhang-Konter, dessen Code ungenutzt bleibt; parry greift damit nie): ausholen (Phase 0), Arm schießt
