@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13x</p>
+        <p class="version">v2026-12-13y</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3921,6 +3921,7 @@ function kiArmor(f){return (f.smashHolding&&f.smashCharge>=ARMOR_SMASH)||(f.punc
 function damage(f,from,p) {
   const blocked=f.guarding&&f.face===-from.face,dir=Math.sign(f.x-from.x||1);
   if(!blocked&&f.charging){f.charging=false;f.chargeLock=true;}  // Ki-Geschoss bricht L2-Laden ab, neu laden erst nach Loslassen
+  if(unstopOn(f)&&(p.kind===5||(p.kind===0||p.kind===3)&&!p.big)){burst(p.x,p.y,'#7cff3a',4,90);if(Math.random()<.4)playSfx('clang');return;}  // TORAK Unaufhaltsam: kleine Ki-Schüsse prallen ab
   if(p.kind===5) {
     // Ki-Salve: kleiner Treffer ohne Betäubung/Combo, nur Schubs; geblockt rutscht der Blocker zurück
     f.hp-=p.power*(blocked?.1:1);f.hitFlash=Math.max(f.hitFlash,.06);
@@ -4331,7 +4332,9 @@ function updateFighter(f,index,dt) {
         const scale=blocked?1:registerCombo(f,enemy);
         const damage=baseDamage*(f.superTime>0?1.35:1)*f.smashPower;
         const kb=1+(f.smashPower-1)*.6;
-        enemy.hp=Math.max(0,enemy.hp-damage*(blocked?.12:scale));
+        const shrug=unstopOn(enemy)&&!f.ultra&&f.smashPower<2;  // TORAK Unaufhaltsam: normale Schläge prallen ab (voll geladener △ macht 35 %)
+        if(shrug){spawnRing(enemy.x,enemy.y-44*fSize(enemy),40,'#7cff3a',3,.15);playSfx('clang');}
+        enemy.hp=Math.max(0,enemy.hp-damage*(blocked?.12:scale)*(shrug?0:1));
         airShock(f,enemy,(f.x+enemy.x)/2,(f.y+enemy.y)/2-44);
         enemy.hitFlash=blocked?.08:.22;
         if(blocked) {
