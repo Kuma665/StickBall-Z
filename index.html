@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zz</p>
+        <p class="version">v2026-12-13zza</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3583,7 +3583,7 @@ const SPECIALS=[
 // ======== FINISHER (v2026-12-13): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
 // Gerüst wie SPECIALS: f.spec + f.fin (curSpec liefert FINISHERS statt SPECIALS), Pose über finP oder spK/spA, Name TXT.finNames.
 // Laden/Ausholen ist verwundbar: ein Treffer beendet den Finisher (specHit/specTick -> endSpecial), die Ki ist weg. Schaden je ~FIN_DMG (wie ULTRA).
-const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (wie ULTRA)
+const FIN_DMG=110,FIN_COST=75;  // Finisher (110 seit v2026-12-13zza, vorher 85): braucht volle Leiste, kostet 75 Ki (wie ULTRA)
 // Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
 // Hält gerade den Gegner fest (BLOBB kaut, TORAK hat gepackt): kein Auseinanderschieben, sonst rutscht der Haltende weg
 function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(f.style===7?f.specPh<=3:f.style===8&&f.specPh===2);}
