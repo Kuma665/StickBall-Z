@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zh</p>
+        <p class="version">v2026-12-13zi</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3598,6 +3598,7 @@ function drawSpiritGhost(f) {
 }
 // SAGE Höllen-Granaten: Ausholen, 8 Kugeln erscheinen rund um den Gegner (Ring verfolgt ihn), kreisen, schließen sich -> Treffer, wenn er noch drin ist
 const HZ_WIND=.45,HZ_HOLD=1,HZ_CLOSE=.25,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35,HZ_FOLLOW=380,HZ_SNAP=700;  // Kugelring folgt dem Gegner (px/s), beim Zuschnappen schneller
+const HZ_STEER=560,HZ_BOX=[700,440];  // rechter Stick lenkt den Ring selbst (px/s), statt dass er dem Gegner folgt; bleibt im Feld um SAGE (± x, Höhe) (13.12.)
 function startHz(f){f.vx*=.2;f.vy*=.2;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
@@ -3607,7 +3608,8 @@ function updHz(f,index,enemy,dt) {
     for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R,'#ffe066',5,120);}
     playSfx('shot');playSfx('zap',true);return;
   }
-  if(f.specPh<=2&&enemy.active){const sp=(f.specPh===2?HZ_SNAP:HZ_FOLLOW)*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring verfolgt den Gegner
+  const hin=inputs[index];if(f.specPh<=2&&hin.rAim){const l=Math.hypot(hin.aimX,hin.aimY)||1,sp=HZ_STEER*dt*Math.min(1,l);f.specX=clamp(f.specX+hin.aimX/l*sp,f.x-HZ_BOX[0],f.x+HZ_BOX[0]);f.specY=clamp(f.specY+hin.aimY/l*sp,f.y-HZ_BOX[1],terrainY(f.specX)-30);}  // Stick-Lenkung
+  else if(f.specPh<=2&&enemy.active){const sp=(f.specPh===2?HZ_SNAP:HZ_FOLLOW)*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring verfolgt den Gegner
   if(f.specPh===1){if(f.specT>=HZ_HOLD){f.specPh=2;f.specT=0;playSfx('whir');}return;}
   if(f.specPh===2) {
     if(f.specT<HZ_CLOSE)return;
