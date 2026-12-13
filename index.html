@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zl</p>
+        <p class="version">v2026-12-13zm</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3609,7 +3609,7 @@ function drawSpiritGhost(f) {
 // SAGE Höllen-Granaten (nach Vorbild, 13.12.): Ausholen (0), 8 Kugeln fächerförmig abschießen, scheinbar daneben, sie biegen ab und bleiben
 // als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
 // Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
-const HZ_WIND=.45,HZ_FLY=.4,HZ_HOLD=1.6,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35,HZ_FOLLOW=150,HZ_FAN=240;  // Flugzeit der Kugeln, längste Wartezeit, Folgen px/s, Fächer-Weite
+const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=1,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240;  // Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/1), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
 function startHz(f){f.vx*=.2;f.vy*=.2;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
@@ -3623,7 +3623,7 @@ function updHz(f,index,enemy,dt) {
     if(enemy.active){const sp=HZ_FOLLOW*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring folgt langsam
     const hin=inputs[index];if(!hin.beam)f.hzRel=true;
     if(f.specT<HZ_FLY){if(f.specT+dt>=HZ_FLY){playSfx('whir');for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2+clock*1.6;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R*.8,'#ffe066',4,100);}}return;}
-    const go=f.specT>=HZ_FLY+HZ_HOLD||(f.bot?f.specT>=HZ_FLY+.25&&enemy.active&&Math.hypot(enemy.x-f.specX,enemy.y-44-f.specY)<36:f.hzRel&&hin.beam);
+    const go=f.specT>=HZ_FLY+HZ_HOLD||(f.bot?f.specT>=HZ_FLY+.25&&enemy.active&&Math.hypot(enemy.x-f.specX,enemy.y-44-f.specY)<36:f.hzRel&&hin.beam&&f.specT>=HZ_FLY+HZ_MIN);
     if(go){f.specPh=2;f.specT=0;playSfx('whir');}
     return;
   }
