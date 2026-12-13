@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13o</p>
+        <p class="version">v2026-12-13p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','SICHELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -2669,32 +2669,37 @@ function drawZap(x,y,r,s,color) {
   }
   ctx.stroke();
 }
-// VEXA · Sichelscheibe: Scheibe über dem erhobenen Arm aufbauen (Phase 0), werfen (1). Die Scheibe (Projektil kind 4) fliegt im Bogen
+// VEXA · Doppelscheibe (intern sickle): Scheibe über dem erhobenen Arm aufbauen (Phase 0), werfen (1, specN = geworfene), nach SICKLE_GAP
+// eine zweite auf flacherem Bogen. Jede Scheibe (Projektil kind 4) fliegt im Bogen
 // zum Gegner, kehrt nach SICKLE_OUT s um und fliegt zu VEXA zurück; trifft hin und zurück je einmal (Bogen über die begrenzte Drehrate)
-const SICKLE_WIND=.32,SICKLE_REC=.24,SICKLE_OUT=.75,SICKLE_SPEED=600,SICKLE_POW=58,SICKLE_R=24;
+const SICKLE_WIND=.32,SICKLE_REC=.24,SICKLE_OUT=.75,SICKLE_SPEED=600,SICKLE_POW=32,SICKLE_R=24,SICKLE_GAP=.16;  // zwei Scheiben je 32 (vorher eine mit 58)
 function startSickle(f){f.vx*=.3;f.vy*=.3;playSfx('dash');}
 function updSickle(f,index,enemy,dt) {
   f.vx*=Math.pow(.8,dt*60);f.vy*=Math.pow(.8,dt*60);
   if(f.specPh===0) {
     if(Math.random()<.5)addParticle(f.x+f.face*10+(Math.random()-.5)*44,f.y-84+(Math.random()-.5)*14,(Math.random()-.5)*30,-20,Math.random()<.5?'#fff':'#c04bff',1.6,.2);
     if(f.specT<SICKLE_WIND)return;
+    throwSickle(f,index,enemy,-.55);  // nach oben versetzt → Bogen
+    f.specPh=1;f.specT=0;f.specN=1;return;
+  }
+  if(f.specN===1&&f.specT>=SICKLE_GAP){throwSickle(f,index,enemy,-.05);f.specN=2;}  // zweite Scheibe flacher
+  if(f.specT>=SICKLE_GAP+SICKLE_REC)endSpecial(f);
+}
+function throwSickle(f,index,enemy,off) {
     let ax=f.face,ay=0;
     if(enemy.active){ax=enemy.x-f.x;ay=enemy.y-f.y;if(Math.abs(ax)>8)f.face=ax>0?1:-1;}
-    const aim=clamp(Math.atan2(ay,ax*f.face),-.8,.8)-.55;  // nach oben versetzt → Bogen
+    const aim=clamp(Math.atan2(ay,ax*f.face),-.8,.8)+off;
     const p=takeProjectile();
     p.active=true;p.kind=4;p.hit=false;p.owner=index;p.big=false;p.r=SICKLE_R;p.speed=SICKLE_SPEED;p.acc=0;p.ph=0;p.t=0;
     p.x=f.x+f.face*14;p.y=f.y-84;p.px=p.x;p.py=p.y;p.vx=Math.cos(aim)*f.face*SICKLE_SPEED;p.vy=Math.sin(aim)*SICKLE_SPEED;
     p.life=2.8;p.power=SICKLE_POW;p.color=f.superTime>0?f.supC:'#c04bff';
     spawnRing(p.x,p.y,50,'#ffffff',3,.2);burst(p.x,p.y,p.color,12,180);
     screenShake=Math.max(screenShake,3);playSfx('whir');rumble(index,.35,.5,80);
-    f.specPh=1;f.specT=0;return;
-  }
-  if(f.specT>=SICKLE_REC)endSpecial(f);
 }
-function poseSickle(f){if(f.specPh===0){spK=9;spA=.2+.25*Math.min(1,f.specT/SICKLE_WIND);}else{spK=7;spA=Math.min(1,.4+.6*f.specT/SICKLE_REC);}}
+function poseSickle(f){if(f.specPh===0){spK=9;spA=.2+.25*Math.min(1,f.specT/SICKLE_WIND);}else if(f.specN===1){spK=9;spA=.45;}else{spK=7;spA=Math.min(1,.4+.6*(f.specT-SICKLE_GAP)/SICKLE_REC);}}
 // Scheibe über der Hand beim Aufbauen
 function drawSickleCharge(f,alpha) {
-  if(f.specPh!==0)return;
+  if(f.specPh!==0&&f.specN!==1)return;
   const t=Math.min(1,f.specT/SICKLE_WIND),x=f.px+(f.x-f.px)*alpha+f.face*10,y=f.py+(f.y-f.py)*alpha-84;
   drawDisc(x,y,SICKLE_R*(.3+.7*t),f.specT*26,f.superTime>0?f.supC:'#c04bff',.6+.4*t);
 }
