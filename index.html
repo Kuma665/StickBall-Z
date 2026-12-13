@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zw</p>
+        <p class="version">v2026-12-13zx</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -410,7 +410,7 @@ function updateManga(dt){
     const hit=d>0&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0);
     if(hit&&d>=MANGA_DMG)mangaHit(f.x,f.y-44,false);
     if(hit&&d>=WUCHT[0]&&!ultra.on&&!koFx.on)bigImpact(f,i,d);
-    if(d>0&&f.active&&(fighters[1-i].beam>0||ultra.on))sumPop(f,i,d);  // Strahl/ULTRA: eine Zahl zählt mit
+    if(d>0&&f.active&&(f.hitFlash>0||fighters[1-i].beam>0||ultra.on))sumPop(f,i,d);  // alle Treffer: eine Zahl je Treffer-Strom zählt mit (ab DMG_POP_MIN sichtbar)
     // Lebensbalken-Nachlauf: verlorener Teil bleibt HPLAG_HOLD s weiß stehen, schrumpft dann; Sprünge ohne Treffer (Wechsel, Neustart) sofort
     if(f.hp>=hpLag[i]||(d>0&&f.hitFlash<=0)){hpLag[i]=f.hp;hpLagT[i]=0;}
     else if(d>0)hpLagT[i]=HPLAG_HOLD;else if(hpLagT[i]>0)hpLagT[i]-=dt;else hpLag[i]=Math.max(f.hp,hpLag[i]-HPLAG_SPD*dt);
@@ -420,19 +420,18 @@ function updateManga(dt){
 // Kamera-Ruck, Vibration, Klang 'wumms'; ab Stufe 2 Zeitlupe, Weißblitz und längeres Manga-Standbild. Ändert keine Physik/Schaden.
 // Ab Stufe 2 läuft die Pause in Zeitlupe (Spielzeit ×.35): WUCHT_STOP .07/.09 ≈ .2/.26 s echt.
 const WUCHT=[25,45,70],WUCHT_STOP=[0,.16,.09,.12],WUCHT_ZOOM=[0,.08,.11,.14],WUCHT_MANGA=[0,0,1.6,2.2];
-// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zw): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
-const DMG_POP_T=.9,dmgPops=Array.from({length:6},()=>({t:0,x:0,y:0,s:0,col:"",txt:"",sum:-1,v:0}));let dmgPopI=0;
-// Strahl/ULTRA (sum = Getroffener): eine Zahl je Treffer-Strom, zählt hoch und wächst, verblasst erst nach dem letzten Treffer
+// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zx): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
+const DMG_POP_T=.9,DMG_POP_MIN=10,dmgPops=Array.from({length:6},()=>({t:0,x:0,y:0,s:0,col:"",txt:"",sum:-1,v:0}));let dmgPopI=0;
+// Alle Treffer (sum = Getroffener): eine Zahl je Treffer-Strom (Treffer bis ~.8 s auseinander zählen zusammen), harter Treffer (ab WUCHT[0]) lässt sie aufspringen, zählt hoch und wächst, verblasst erst nach dem letzten Treffer
 function sumPop(f,i,d){let p=null;for(const q of dmgPops)if(q.t>0&&q.sum===i)p=q;const a=fighters[1-i];
   if(!p){p=dmgPops[dmgPopI];dmgPopI=(dmgPopI+1)%dmgPops.length;p.sum=i;p.v=0;p.t=DMG_POP_T;p.col=a.superTime>0?a.supC:a.color;}
-  p.v+=d;p.t=Math.max(p.t,DMG_POP_T*.85);p.s=Math.min(46,22+p.v*.2);p.txt=Math.round(p.v)+"!";p.x=f.x;p.y=f.y-105*fSize(f);}
+  p.v+=d;p.t=d>=WUCHT[0]?DMG_POP_T:Math.max(p.t,DMG_POP_T*.85);p.s=Math.min(48,22+p.v*.22);p.txt=Math.round(p.v)+"!";p.x=f.x;p.y=f.y-105*fSize(f);}
 const HPLAG_HOLD=.45,HPLAG_SPD=140,hpLag=[0,0],hpLagT=[0,0];
 function bigImpact(f,i,d){
   const k=d>=WUCHT[2]?3:d>=WUCHT[1]?2:1,dir=Math.sign(f.vx)||-f.face;
   hitStop=Math.max(hitStop,WUCHT_STOP[k]);screenShake=Math.max(screenShake,13+k*3);if(k===1)flash(.12,"#fff");
   zoomKick=Math.max(zoomKick,WUCHT_ZOOM[k]);camKick(dir*(4+k*3),-2*k);
   if(k>=2){slowHit(k===3?.32:.2);flash(k===3?.45:.3,'#fff');mangaHit(f.x,f.y-44,true);mangaFx.t=MANGA_T*WUCHT_MANGA[k];}
-  {const a=fighters[1-i],p=dmgPops[dmgPopI];dmgPopI=(dmgPopI+1)%dmgPops.length;p.t=DMG_POP_T;p.sum=-1;p.x=f.x+(Math.random()-.5)*40;p.y=f.y-105*fSize(f);p.s=24+k*7;p.col=a.superTime>0?a.supC:a.color;p.txt=Math.round(d)+"!";}
   playSfx('wumms',k===3);rumble(i,1,.9,140+k*60);rumble(1-i,.5,.5,80+k*40);
 }
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
@@ -587,7 +586,7 @@ function updateChargeSounds() {
     if(!s)continue;
     const now=audioContext.currentTime;
     if(on) {
-      // △ halten / R2 laden (v2026-12-13zw): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
+      // △ halten / R2 laden (v2026-12-13zx): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
       const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
       const fr=atk?(sm?60:80)+k*k*170:55+k*55,rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
       s.o1.frequency.setTargetAtTime(fr,now,.08);s.o2.frequency.setTargetAtTime(fr,now,.08);
@@ -6115,14 +6114,14 @@ function render(alpha) {
     const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
-  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zw)
+  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zx)
   ctx.save();ctx.lineJoin="round";
   const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+80/renderZoom;
   for(let i=0;i<2;i++){const f=fighters[i],v=fighters[1-i];if(!f.active||!v.active||!(f.comboDisplay>0)||f.comboHits<3)continue;
     const n=Math.min(f.comboHits,20),sz=Math.round((18+n*1.6)*(1+(f.comboPop||0)*2.5)),s=fmt(TXT.comboHits,{n:f.comboHits}),hw=sz*2.2;
     const x=clamp(v.px+(v.x-v.px)*alpha+(v.x<f.x?-1:1)*(40+hw),vl+hw,vr-hw),y=Math.max(vt,v.py+(v.y-v.py)*alpha-80);
     ctx.font="italic 900 "+sz+"px system-ui";ctx.globalAlpha=clamp(f.comboDisplay/.25,0,1);ctx.lineWidth=4;ctx.strokeStyle="#050914";ctx.strokeText(s,x,y);ctx.fillStyle=f.comboHits>=8?"#ffe66d":"#fff";ctx.fillText(s,x,y);}
-  for(const p of dmgPops){if(!(p.t>0))continue;const u=1-p.t/DMG_POP_T,sc=u<.12?1.7-u/.12*.7:1,y=Math.max(vt+p.s,p.y-u*45);
+  for(const p of dmgPops){if(!(p.t>0)||p.v<DMG_POP_MIN)continue;const u=1-p.t/DMG_POP_T,sc=u<.12?1.7-u/.12*.7:1,y=Math.max(vt+p.s,p.y-u*45);
     ctx.font="italic 900 "+Math.round(p.s*sc)+"px system-ui";ctx.globalAlpha=clamp(p.t/.3,0,1);ctx.lineWidth=5;ctx.strokeStyle="#050914";ctx.strokeText(p.txt,p.x,y);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,y);}
   ctx.restore();ctx.globalAlpha=1;
   // Verfolgung frei (nach CHASE_DELAY): pulsierender Ring um den weggeschleuderten Gegner + Taste (nur Spieler); zu wenig Ki: grauer Ring + „KI!“
