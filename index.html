@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13za</p>
+        <p class="version">v2026-12-13zb</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -729,14 +729,15 @@ const keyMaps = [
 ];
 const NO_KEYS={};  // Spieler 3/4 und KI: keine Tastatur
 const MAX_HP = 250;
+const START_KI = 25;  // Ki zu Kampfbeginn und für jedes Team-Mitglied (13.12.: 25 statt 65)
 const BEAM_COST = 45;
 const BEAM_STEER = .35, BEAM_TURN = .45;  // Kamehameha: nach dem Abfeuern nur ±0,35 rad (~20°) nachlenken, langsam (rad/s)
 const fighters = [
-  { name:'BLAZE', style:0, color:'#ff3f55', dark:'#a9233b', belt:'#ffb23e', hair:'#090b12', x:-100, y:GROUND, vx:0, vy:0, px:-100, py:GROUND, face:1, hp:MAX_HP, ki:65, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:true, bot:false, ctrl:0, look:CHARS[0], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 },
-  { name:'VOLT', style:1, color:'#36a9ff', dark:'#155fb6', belt:'#e8f6ff', hair:'#090b12', x:150, y:GROUND, vx:0, vy:0, px:150, py:GROUND, face:-1, hp:MAX_HP, ki:65, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:false, bot:false, ctrl:1, look:CHARS[1], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 }
+  { name:'BLAZE', style:0, color:'#ff3f55', dark:'#a9233b', belt:'#ffb23e', hair:'#090b12', x:-100, y:GROUND, vx:0, vy:0, px:-100, py:GROUND, face:1, hp:MAX_HP, ki:START_KI, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:true, bot:false, ctrl:0, look:CHARS[0], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 },
+  { name:'VOLT', style:1, color:'#36a9ff', dark:'#155fb6', belt:'#e8f6ff', hair:'#090b12', x:150, y:GROUND, vx:0, vy:0, px:150, py:GROUND, face:-1, hp:MAX_HP, ki:START_KI, superTime:0, superHeld:false, charging:false, guarding:false, fire:0, shotAnim:0, beam:0, beamCharge:0, beamHeld:false, beamCooldown:0, beamHitCooldown:0, beamTerrainHit:false, beamHitsGround:false, beamAngle:0, beamEndX:0, beamEndY:0, stun:0, hitFlash:0, dashTapLeft:0, dashTapRight:0, dashTime:0, dashInvuln:0, dashCooldown:0, dashDir:1, dashLeftHeld:false, dashRightHeld:false, dashBtnHeld:false, shotHeld:false, guideShot:-1, cannonHolding:false, cannonCharge:0, shotQueued:false, smashHolding:false, smashCharge:0, smashPower:1, cancelWindow:0, chaseWindow:0, comboCount:0, punch:0, punchBuffer:0, heavyBuffer:0, bufferedAttackType:0, bufferedHeavyType:3, attackStep:0, attackType:0, heavyPowered:false, attackDuration:0, comboWindow:0, comboQueued:false, queuedAttack:0, comboDisplay:0, comboHits:0, punchHit:false, punchCooldown:0, punchHeld:false, heavyHeld:false, active:false, bot:false, ctrl:1, look:CHARS[1], supC:'#ffe66d', supCore:'#fff6c4', supDark:'#c9a640', supMid:'#e0bd4f', supBoot:'#a8892f', tagShow:0, t:0 }
 ];
 // Teams: zwei Kampf-Plätze (fighters[0/1]); auf dem Platz steht immer nur der aktive Kämpfer (cur), die anderen warten mit eigenem Leben/Ki
-const teams=[0,1].map(()=>({size:1,cur:0,cd:0,m:[0,1,2,3].map(()=>({c:0,ctrl:0,hp:MAX_HP,ki:65,out:false}))}));
+const teams=[0,1].map(()=>({size:1,cur:0,cd:0,m:[0,1,2,3].map(()=>({c:0,ctrl:0,hp:MAX_HP,ki:START_KI,out:false}))}));
 const tagReq=new Uint8Array(4);  // Wechsel-Wunsch je Spieler 1–4 (Tastendruck, wird im nächsten Physikschritt ausgewertet)
 let ctrlTags=false;  // Name im HUD mit „· S2“, wenn mehrere Spieler mitspielen
 // Aussehen setzen (auch für die Editor-Vorschau mit ungespeichertem Entwurf)
@@ -1399,7 +1400,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=65;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.landT=0;f.landK=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -1427,7 +1428,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   fixTeams(cfg,mode);
   for(let t=0;t<2;t++) {
     const tm=teams[t];tm.size=t===1&&mode==='free'?1:cfg.size;tm.cur=0;tm.cd=0;
-    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.hp=MAX_HP;m.ki=65;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
+    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.hp=MAX_HP;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
     applyMember(fighters[t],tm.m[0]);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
   }
   ctrlTags=humans.size>1;
@@ -3324,7 +3325,7 @@ function drawArm(f,alpha) {
 // TORAK · Unaufhaltsam (intern unstop, ersetzt den Giganten-Hammer, dessen Code ungenutzt bleibt): Brüllen (Phase 0), dann stapft er
 // UNSTOP_T s auf den Gegner zu (1): Rüstung wie beim Finisher (finArmor: kein Zucken, nicht abbrechbar außer durch Griffe/ULTRA),
 // Schaden nur ×UNSTOP_TAKE (unstopSoak, Rest wird zurückgegeben). Nah dran oder Zeit um → Schulterstoß (2), Nachwirkung (3).
-const UNSTOP_ROAR=.3,UNSTOP_T=1.4,UNSTOP_WALK=160,UNSTOP_NEAR=70,UNSTOP_RAM=.2,UNSTOP_RAMV=950,UNSTOP_REC=.32,UNSTOP_POW=55,UNSTOP_TAKE=.35;
+const UNSTOP_ROAR=.3,UNSTOP_T=1.4,UNSTOP_WALK=180,UNSTOP_NEAR=70,UNSTOP_RAM=.2,UNSTOP_RAMV=950,UNSTOP_REC=.32,UNSTOP_POW=55,UNSTOP_TAKE=.35;
 function unstopOn(f){if(!f.spec||f.fin||f.specPh!==1)return false;const s=curSpec(f);return !!s&&s.id==='unstop';}
 // nach jedem Schadens-Schritt: verlorene LP zum Teil zurück (f.armHp = LP beim letzten Prüfen)
 function unstopSoak(f) {
