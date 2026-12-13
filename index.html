@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zd</p>
+        <p class="version">v2026-12-13ze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2444,7 +2444,7 @@ const KIAI_TAP=.24,KIAI_LATE=.9;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam
 // R2-Laden gegen Dauerfeuer (13.12.): Strahl erst ab BEAM_MIN_T (sonst Druckwelle), Schaden 60 % -> 100 % bei BEAM_FULL_T, Überladung bis BEAM_MAX_T (+BEAM_OVER Größe/Schaden), danach BEAM_REST s Pause
 const BEAM_MIN_T=.6,BEAM_FULL_T=1.1,BEAM_MAX_T=2,BEAM_OVER=.25,BEAM_REST=1;
 function kiai(f,index,enemy,fb) {
-  if(f.ki<KIAI_COST||f.kiaiCooldown>0) {  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
+  if(f.ki<KIAI_COST||f.kiaiCooldown>0||f.heldT>0) {  // heldT: von einem Spezialangriff festgehalten (NOVA-Combo, SAGE-Arm, TORAK-Griff) → keine Befreiung  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
     if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);if(audioEnabled&&audioContext)playSweep(260,140,.12,'triangle',.07,audioContext.currentTime,sfxBus);}
     return;
   }
@@ -3216,8 +3216,9 @@ function updRush(f,index,enemy,dt) {
   f.vx*=Math.pow(.75,dt*60);f.vy*=Math.pow(.75,dt*60);
   if(f.specPh===2) {
     const last=RUSH_HITS.length-1;
-    if(f.specN<last&&enemy.active) {   // Gegner in der Luft festhalten
+    if(f.specN<=last&&enemy.active) {   // Gegner in der Luft festhalten (bis zum Finale)
       const k=Math.min(1,dt*18);enemy.x+=(f.specX-enemy.x)*k;enemy.y+=(Math.min(f.specY-RUSH_LIFT,terrainY(enemy.x))-enemy.y)*k;
+      enemy.heldT=.1;
       enemy.vx=0;enemy.vy=0;enemy.stun=Math.max(enemy.stun,.25);
       if(f.specT>RUSH_HITS[last-1]&&Math.random()<.9)addParticle(f.x+(Math.random()-.5)*40,f.y-10-Math.random()*70,(Math.random()-.5)*80,-80-Math.random()*90,Math.random()<.5?FUSION_RED:FUSION_BLUE,2.4,.3);
     }
@@ -3331,7 +3332,7 @@ function updArm(f,index,enemy,dt) {
   if(f.specPh===2) {
     f.specX=Math.max(40,f.specX-ARM_PULL*dt);
     const hx=bx+ux*f.specX,hy=by+uy*f.specX;
-    if(enemy.active){enemy.stun=Math.max(enemy.stun,.2);enemy.x=clamp(hx,-worldRadius,worldRadius);enemy.y=Math.min(hy+44,terrainY(enemy.x));enemy.vx=0;enemy.vy=0;}
+    if(enemy.active){enemy.stun=Math.max(enemy.stun,.2);enemy.x=clamp(hx,-worldRadius,worldRadius);enemy.heldT=.1;enemy.y=Math.min(hy+44,terrainY(enemy.x));enemy.vx=0;enemy.vy=0;}
     if(f.specX<=40||!enemy.active) {
       f.specPh=4;f.specT=0;f.specX=0;
       if(enemy.active)specHit(f,index,enemy,ARM_POW,f.face,f.face*680,-320,.55,f.superTime>0?f.supC:'#2ee6a0');
@@ -3776,6 +3777,7 @@ function updBrk(f,index,enemy,dt) {
   }
   if(f.specPh===2) {   // Griff: specN 0 hochfliegen, 1 Sturz schräg in den Boden, 2 Gegner über den Boden schleifen, danach Wurf (Phase 3)
     const sup=f.superTime>0?1.35:1,dmg=(k)=>{enemy.hp=Math.max(0,enemy.hp-FIN_DMG*k*sup);enemy.hitFlash=.2;};
+    enemy.heldT=.1;
     enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);
     if(f.specN===0) {
       f.vx=f.face*140;f.vy=-560*(1-f.specT/BRK_LIFT);
@@ -4112,6 +4114,7 @@ function updateFighter(f,index,dt) {
   if(!f.active)return;
   finArmor(f);
   if(f.dragT>0)f.dragT-=dt;
+  if(f.heldT>0)f.heldT-=dt;
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
   f.dashTapLeft=Math.max(0,f.dashTapLeft-dt);f.dashTapRight=Math.max(0,f.dashTapRight-dt);
   f.dashTime=Math.max(0,f.dashTime-dt);f.cancelWindow=Math.max(0,f.cancelWindow-dt);f.chaseWindow=Math.max(0,f.chaseWindow-dt);f.dashInvuln=Math.max(0,f.dashInvuln-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);
