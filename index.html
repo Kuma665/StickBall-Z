@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zy</p>
+        <p class="version">v2026-12-13zz</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -420,7 +420,7 @@ function updateManga(dt){
 // Kamera-Ruck, Vibration, Klang 'wumms'; ab Stufe 2 Zeitlupe, Weißblitz und längeres Manga-Standbild. Ändert keine Physik/Schaden.
 // Ab Stufe 2 läuft die Pause in Zeitlupe (Spielzeit ×.35): WUCHT_STOP .07/.09 ≈ .2/.26 s echt.
 const WUCHT=[25,45,70],WUCHT_STOP=[0,.16,.09,.12],WUCHT_ZOOM=[0,.08,.11,.14],WUCHT_MANGA=[0,0,1.6,2.2];
-// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zy): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
+// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zz): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
 const DMG_POP_T=.9,DMG_POP_MIN=10,dmgPops=Array.from({length:6},()=>({t:0,x:0,y:0,s:0,col:"",txt:"",sum:-1,v:0}));let dmgPopI=0;
 // Alle Treffer (sum = Getroffener): eine Zahl je Treffer-Strom (Treffer bis ~.8 s auseinander zählen zusammen), harter Treffer (ab WUCHT[0]) lässt sie aufspringen, zählt hoch und wächst, verblasst erst nach dem letzten Treffer
 function sumPop(f,i,d){let p=null;for(const q of dmgPops)if(q.t>0&&q.sum===i)p=q;const a=fighters[1-i];
@@ -586,7 +586,7 @@ function updateChargeSounds() {
     if(!s)continue;
     const now=audioContext.currentTime;
     if(on) {
-      // △ halten / R2 laden (v2026-12-13zy): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
+      // △ halten / R2 laden (v2026-12-13zz): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
       const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
       const fr=atk?(sm?60:80)+k*k*170:55+k*55,rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
       s.o1.frequency.setTargetAtTime(fr,now,.08);s.o2.frequency.setTargetAtTime(fr,now,.08);
@@ -3689,18 +3689,24 @@ function drawFsk(f,alpha) {
   const [x,y]=finPos(f,alpha),k=Math.min(1,f.specT/FSK_T);
   FIN_ORB.r=6+16*k;FIN_ORB.color='#ffd27a';FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x-f.face*14,y-30,0,-1);
 }
-// Geist von BLAZE hinter ZAP (nur Umriss, leuchtend), während der Vater-Sohn-Strahl läuft
+// Geist von BLAZE hinter ZAP, während der Vater-Sohn-Strahl läuft (v2026-12-13zz): echte Figur (Frisur, Farben) in Strahl-Haltung,
+// erst auf eine kleine Zwischenfläche gezeichnet (drawFighter setzt globalAlpha selbst zurück), dann durchsichtig mit hellem Saum und Flackern
+const ghostF=Object.assign({},fighters[0]),ghostC=document.createElement("canvas"),GHOST_A=.55,GHOST_DX=46,GHOST_DY=10,GHOST_SZ=1.15;let ghostOk=false;
 function drawSpiritGhost(f) {
-  const x=f.x-f.face*24,y=f.y,c=CHARS[0].color,fc=f.face;
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.globalAlpha=.35+.1*Math.sin(clock*12);
-  ctx.strokeStyle=c;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();
-  ctx.moveTo(x,y-26);ctx.lineTo(x+fc*2,y-58);  // Rumpf
-  ctx.moveTo(x+fc*2,y-54);ctx.lineTo(x+fc*30,y-46);ctx.moveTo(x+fc*2,y-52);ctx.lineTo(x+fc*28,y-42);  // Arme nach vorn
-  ctx.moveTo(x,y-26);ctx.lineTo(x+fc*10,y);ctx.moveTo(x,y-26);ctx.lineTo(x-fc*9,y);ctx.stroke();  // Beine
-  ctx.beginPath();ctx.arc(x+fc*4,y-70,11,0,Math.PI*2);ctx.stroke();
-  ctx.globalAlpha*=.6;ctx.lineWidth=16;ctx.strokeStyle='#ffe6b0';ctx.beginPath();ctx.arc(x+fc*4,y-70,14,0,Math.PI*2);ctx.stroke();
+  const g=ghostF,x=f.x-f.face*GHOST_DX,y=f.y-GHOST_DY,m=ctx.getTransform(),s=Math.hypot(m.a,m.b)||1;
+  if(!ghostOk){resetFighter(g,0);applyMember(g,{c:0,ctrl:0,hp:MAX_HP,ki:0});ghostOk=true;}
+  g.x=g.px=x;g.y=g.py=y;g.vx=g.vy=0;g.face=f.face;g.active=true;g.superTime=0;g.ki=0;g.beam=Math.max(.3,f.beam);g.beamHeld=false;g.beamCharge=0;
+  g.stun=0;g.hitFlash=0;g.punch=0;g.spec=null;g.fin=false;g.charging=false;g.guarding=false;g.t=f.t;
+  const wp=Math.ceil(190*s),hp=Math.ceil(170*s);if(ghostC.width!==wp||ghostC.height!==hp){ghostC.width=wp;ghostC.height=hp;}
+  const gc=ghostC.getContext("2d"),keep=ctx;gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,wp,hp);
+  ctx=gc;try{gc.setTransform(s,0,0,s,wp/2-x*s,hp-24*s-y*s);drawFighter(g,1);}finally{ctx=keep;}
+  const bw=wp/s*GHOST_SZ,bh=hp/s*GHOST_SZ,bx=x-bw/2,by=y+24*GHOST_SZ-bh,fl=.08*Math.sin(clock*12);
+  ctx.save();ctx.globalCompositeOperation=arena._br?"source-over":"lighter";ctx.globalAlpha=.22+fl;  // heller Saum: Bild leicht versetzt
+  for(const [ox,oy] of GHOST_OFF)ctx.drawImage(ghostC,bx+ox,by+oy,bw,bh);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=GHOST_A+fl;ctx.drawImage(ghostC,bx,by,bw,bh);
   ctx.restore();
 }
+const GHOST_OFF=[[-3,0],[3,0],[0,-3],[0,3]];
 // SAGE Höllen-Granaten (nach Vorbild, 13.12.): Ausholen (0), 8 Kugeln fächerförmig abschießen, scheinbar daneben, sie biegen ab und bleiben
 // als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
 // Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
@@ -5097,7 +5103,7 @@ function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
   if(head&&gore===2&&hurtT>.45){const d=2.5+(hurtT-.45)*8+Math.sin(clock*3)*.5,x=hx+2.6,y=hy+5.6;ctx.fillStyle='#8e0a17';ctx.beginPath();ctx.moveTo(x-.6,y);ctx.quadraticCurveTo(x-.3,y+d*.6,x-.75,y+d);ctx.arc(x,y+d,.8,Math.PI,0,true);ctx.quadraticCurveTo(x+.3,y+d*.6,x+.6,y);ctx.fill();}
 }
 // Tempo-Striche hinter einem Kämpfer beim Ausweichen/Turbo (in der Welt, damit bei 2+ Spielern klar ist, wer gemeint ist). Nur Zeichnung, Takt über clock
-// Ki-Schweif beim Fliegen (v2026-12-13zy): leuchtendes Band in Figurenfarbe hinter der Brust, Punkte im Spieltakt (fester Ring je Kämpfer), verblasst nach KTR_LIFE
+// Ki-Schweif beim Fliegen (v2026-12-13zz): leuchtendes Band in Figurenfarbe hinter der Brust, Punkte im Spieltakt (fester Ring je Kämpfer), verblasst nach KTR_LIFE
 // Nur in der Luft ab KTR_V Tempo und nicht betäubt; Sprünge (Teleport, Wechsel) ab KTR_JUMP löschen den Schweif
 const KTR_N=18,KTR_LIFE=.32,KTR_V=230,KTR_JUMP=90;
 function updateKiTrail(dt){
@@ -6139,7 +6145,7 @@ function render(alpha) {
     const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
-  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zy)
+  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zz)
   ctx.save();ctx.lineJoin="round";
   const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+80/renderZoom;
   for(let i=0;i<2;i++){const f=fighters[i],v=fighters[1-i];if(!f.active||!v.active||!(f.comboDisplay>0)||f.comboHits<3)continue;
