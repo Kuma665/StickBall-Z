@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zg</p>
+        <p class="version">v2026-12-13zh</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2433,7 +2433,7 @@ function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
 const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
 function throwKiBall(f,input,k,over=0) {
-  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;
+  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
@@ -2522,7 +2522,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.specPh=0;f.fin=false;}
 function specPose(f){spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -2707,6 +2707,7 @@ function drawZap(x,y,r,s,color) {
 // eine zweite auf flacherem Bogen. Jede Scheibe (Projektil kind 4) fliegt im Bogen
 // zum Gegner, kehrt nach SICKLE_OUT s um und fliegt zu VEXA zurück; trifft hin und zurück je einmal (Bogen über die begrenzte Drehrate)
 const SICKLE_WIND=.32,SICKLE_REC=.24,SICKLE_OUT=.75,SICKLE_SPEED=600,SICKLE_POW=32,SICKLE_R=24,SICKLE_GAP=.16;  // zwei Scheiben je 32 (vorher eine mit 58)
+const SICKLE_STEER=5.5,SICKLE_STEER_OUT=1.5,SICKLE_BOX=[620,420];  // rechter Stick lenkt die Scheibe auf dem Hinweg (rad/s), dann bleibt sie bis SICKLE_STEER_OUT s draußen (13.12.), bleibt dabei im Feld SICKLE_BOX (± x, Höhe über VEXA)
 function startSickle(f){f.vx*=.3;f.vy*=.3;playSfx('dash');}
 function updSickle(f,index,enemy,dt) {
   f.vx*=Math.pow(.8,dt*60);f.vy*=Math.pow(.8,dt*60);
@@ -2726,7 +2727,7 @@ function throwSickle(f,index,enemy,off) {
     const p=takeProjectile();
     p.active=true;p.kind=4;p.hit=false;p.owner=index;p.big=false;p.r=SICKLE_R;p.speed=SICKLE_SPEED;p.acc=0;p.ph=0;p.t=0;
     p.x=f.x+f.face*14;p.y=f.y-84;p.px=p.x;p.py=p.y;p.vx=Math.cos(aim)*f.face*SICKLE_SPEED;p.vy=Math.sin(aim)*SICKLE_SPEED;
-    p.life=2.8;p.power=SICKLE_POW;p.color=f.superTime>0?f.supC:'#c04bff';
+    p.life=3.6;p.power=SICKLE_POW;p.color=f.superTime>0?f.supC:'#c04bff';
     spawnRing(p.x,p.y,50,'#ffffff',3,.2);burst(p.x,p.y,p.color,12,180);
     screenShake=Math.max(screenShake,3);playSfx('whir');rumble(index,.35,.5,80);
 }
@@ -2762,12 +2763,15 @@ function drawSickle(p,x,y) {
 function updSickleShot(p,enemy,dt) {
   const o=fighters[p.owner];p.t+=dt;smashShots(p.owner,p.x,p.y,p.r+8);
   let tx=p.x+p.vx,ty=p.y+p.vy;
-  if(p.ph===0){if(enemy.active){tx=enemy.x;ty=enemy.y-42;}if(p.t>=SICKLE_OUT){p.ph=1;p.hit=false;spawnRing(p.x,p.y,30,'#fff',2,.15);}}
+  const inp=inputs[p.owner],steer=p.ph===0&&inp.rAim;if(steer)p.steer=1;  // Stick-Lenkung: Ziel in Stick-Richtung
+  if(p.ph===0){if(steer){tx=p.x+inp.aimX*400;ty=p.y+inp.aimY*400;}else if(enemy.active){tx=enemy.x;ty=enemy.y-42;}if(p.t>=(p.steer?SICKLE_STEER_OUT:SICKLE_OUT)){p.ph=1;p.hit=false;spawnRing(p.x,p.y,30,'#fff',2,.15);}}
   else{tx=o.x;ty=o.y-46;if(!o.active||Math.hypot(tx-p.x,ty-p.y)<34){p.active=false;spawnRing(p.x,p.y,36,p.color,3,.2);return;}}
   const cur=Math.atan2(p.vy,p.vx);let d=Math.atan2(ty-p.y,tx-p.x)-cur;
   while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
-  const a=cur+clamp(d,-(p.ph?6:2.4)*dt,(p.ph?6:2.4)*dt),s=p.ph?SICKLE_SPEED*1.15:SICKLE_SPEED;
+  const tr=p.ph?6:steer?SICKLE_STEER:2.4,a=cur+clamp(d,-tr*dt,tr*dt),s=p.ph?SICKLE_SPEED*1.15:SICKLE_SPEED;
   p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;
+  if(p.steer&&p.ph===0){const bx=o.x-SICKLE_BOX[0],bX=o.x+SICKLE_BOX[0],by=o.y-SICKLE_BOX[1];  // gelenkte Scheibe bleibt im Bild, gleitet am Rand entlang
+    if(p.x<=bx){p.x=bx;p.vx=Math.max(0,p.vx);}else if(p.x>=bX){p.x=bX;p.vx=Math.min(0,p.vx);}if(p.y<=by){p.y=by;p.vy=Math.max(0,p.vy);}}
   const gy=terrainY(p.x)-20;if(p.y>gy){p.y=gy;p.vy=Math.min(0,p.vy);if(Math.random()<.6)addParticle(p.x,gy+16,(Math.random()-.5)*160,-120-Math.random()*120,'#ffd29a',2,.35);}
   if(Math.random()<.5)addParticle(p.x+(Math.random()-.5)*30,p.y+(Math.random()-.5)*8,-p.vx*.08,-p.vy*.08,Math.random()<.4?'#fff':p.color,1.6,.22);
   if(!p.hit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(p.x-enemy.x)<34&&Math.abs(p.y-(enemy.y-42))<52) {
