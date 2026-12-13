@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzf</p>
+        <p class="version">v2026-12-13zzg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6040,7 +6040,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// HUD (v2026-12-13zzf, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
+// HUD (v2026-12-13zzg, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
 const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
 // Leiste: Kontur fr, Grund bg, Nachlauf lag (rot), Füllung k in Farbbändern c (Array oder eine Farbe), n Segment-Striche
@@ -6092,9 +6092,9 @@ function drawHud() {
     hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,HUD_HP,MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
     // Ki: blaue Leiste mit Strichen je 25, rechts Stufen-Zahl (volle 25er); bei 100 gold pulsierend
     const kFull=f.ki>=100,kp=kFull&&Math.sin(clock*9)>0;
-    hudBar(56,37,112,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,4,'#000','#0d1a33');
-    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(181,41,10,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=kFull?'#ffd23d':'#3cc6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(181,41,8,0,Math.PI*2);ctx.stroke();
+    hudBar(56,37,106,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,4,'#000','#0d1a33');
+    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(185,45,9,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=kFull?'#ffd23d':'#3cc6ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(185,45,7,0,Math.PI*2);ctx.stroke();
     if(sup){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.fillStyle='#000';ctx.fillRect(56,48,110,4);ctx.fillStyle='#ffd23d';ctx.fillRect(57,49,108*sk,2);}  // Super-Restzeit
     // Team: kleine Lebensleiste je Kämpfer (aktiver weiß unterstrichen, K.o. leer)
     if(team)for(let k=0;k<tm.size;k++) {
@@ -6104,7 +6104,7 @@ function drawHud() {
     }
     ctx.restore();
     // Ki-Stufe als Zahl im Kreis (nicht gespiegelt)
-    ctx.textAlign='center';ctx.font='italic 900 12px system-ui';hudText(String(Math.floor(clamp(f.ki,0,100)/25)),gx(181),y+45.5,kFull?'#ffd23d':'#bfeeff',3);
+    ctx.textAlign='center';ctx.font='italic 900 11px system-ui';hudText(String(Math.floor(clamp(f.ki,0,100)/25)),gx(185),y+49,kFull?'#ffd23d':'#bfeeff',3);
     // Name über der Leiste, Super-Hinweis bündig am Leistenende
     ctx.font='italic 900 13px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
