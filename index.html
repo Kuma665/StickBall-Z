@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13j</p>
+        <p class="version">v2026-12-13k</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5036,12 +5036,12 @@ function drawFighter(f,alpha) {
   if(L.hair===6&&!(ssj&&L.supBare)) {
     // Freezer-Kopfkuppel: liegt genau im Kopfkreis (kein Schirm), dünner Rand, Glanzpunkt (v2026-12-13)
     ctx.save();ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.clip();
-    ctx.beginPath();ctx.moveTo(hx-10,hy+.5);ctx.quadraticCurveTo(hx-3,hy-3,hx+2.5,hy-4.4);ctx.quadraticCurveTo(hx+6.5,hy-5.2,hx+10,hy-3.2);ctx.lineTo(hx+10,hy-12);ctx.lineTo(hx-10,hy-12);ctx.closePath();
+    ctx.beginPath();ctx.moveTo(hx-10,hy+3);ctx.quadraticCurveTo(hx-3,hy-1,hx+2.5,hy-2.6);ctx.quadraticCurveTo(hx+6.5,hy-3.4,hx+10,hy-2);ctx.lineTo(hx+10,hy-12);ctx.lineTo(hx-10,hy-12);ctx.closePath();
     ctx.fillStyle=L.hairColor;ctx.fill();
-    ctx.beginPath();ctx.moveTo(hx-10,hy+.5);ctx.quadraticCurveTo(hx-3,hy-3,hx+2.5,hy-4.4);ctx.quadraticCurveTo(hx+6.5,hy-5.2,hx+10,hy-3.2);ctx.strokeStyle='#060a14';ctx.lineWidth=1.3;ctx.stroke();
-    ctx.fillStyle='#ffffff';ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(hx+1.5,hy-6.6,3.2,1.3,-.15,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(hx-10,hy+3);ctx.quadraticCurveTo(hx-3,hy-1,hx+2.5,hy-2.6);ctx.quadraticCurveTo(hx+6.5,hy-3.4,hx+10,hy-2);ctx.strokeStyle='#060a14';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(hx+1,hy-6.2,2.2,.9,-.15,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     ctx.restore();
-    ctx.strokeStyle=lineColor;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(hx,hy,8.5,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+    ctx.strokeStyle=L.hairColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(hx,hy,8.5,2.84,5.95);ctx.stroke();  // Kopfrand im Kuppel-Bereich lila (sichtbar auch klein)
   }
   if(L.acc==='band'){ctx.strokeStyle=ssjB?'#fff2b0':L.accColor;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-8.2,hy-4.2);ctx.lineTo(hx+8.2,hy-4.8);ctx.stroke();}
   if(L.horns) {
