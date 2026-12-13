@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzl</p>
+        <p class="version">v2026-12-13zzm</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -408,6 +408,8 @@ function updateManga(dt){
     const hit=d>0&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0);
     if(hit&&d>=MANGA_DMG)mangaHit(f.x,f.y-44,false);
     if(hit&&d>=HUD_HIT_DMG){hudHitT[i]=HUD_HIT_T;hudHitK[i]=Math.min(1,d/60);}else hudHitT[i]=Math.max(0,hudHitT[i]-dt);  // HUD wackelt bei schweren Treffern (drawHud)
+    for(let j=0;j<2;j++){const c=j?ULTRA_COST:BEAM_COST;if(f.active&&hudKiPrev[i]<c&&f.ki>=c&&hudKiPrev[i]>0)hudPop[i*2+j]=HUD_POP_T;else hudPop[i*2+j]=Math.max(0,hudPop[i*2+j]-dt);}  // Ki-Marke erreicht: Raute ploppt (nicht beim Rundenstart)
+    hudKiPrev[i]=f.ki;
     if(hit&&d>=WUCHT[0]&&!ultra.on&&!koFx.on)bigImpact(f,i,d);
     if(d>0&&f.active&&(f.hitFlash>0||fighters[1-i].beam>0||ultra.on))sumPop(f,i,d);  // alle Treffer: eine Zahl je Treffer-Strom zählt mit (ab DMG_POP_MIN sichtbar)
     // Lebensbalken-Nachlauf: verlorener Teil bleibt HPLAG_HOLD s weiß stehen, schrumpft dann; Sprünge ohne Treffer (Wechsel, Neustart) sofort
@@ -425,7 +427,7 @@ const DMG_POP_T=.9,DMG_POP_MIN=10,dmgPops=Array.from({length:6},()=>({t:0,x:0,y:
 function sumPop(f,i,d){let p=null;for(const q of dmgPops)if(q.t>0&&q.sum===i)p=q;const a=fighters[1-i];
   if(!p){p=dmgPops[dmgPopI];dmgPopI=(dmgPopI+1)%dmgPops.length;p.sum=i;p.v=0;p.t=DMG_POP_T;p.col=a.superTime>0?a.supC:a.color;}
   p.v+=d;p.t=d>=WUCHT[0]?DMG_POP_T:Math.max(p.t,DMG_POP_T*.85);p.s=Math.min(48,22+p.v*.22);p.txt=Math.round(p.v)+"!";p.x=f.x;p.y=f.y-105*fSize(f);}
-const HPLAG_HOLD=.45,HPLAG_SPD=140,hpLag=[0,0],hpLagT=[0,0],HUD_HIT_T=.4,HUD_HIT_DMG=20,hudHitT=[0,0],hudHitK=[0,0];
+const HPLAG_HOLD=.45,HPLAG_SPD=140,hpLag=[0,0],hpLagT=[0,0],HUD_HIT_T=.4,HUD_HIT_DMG=20,hudHitT=[0,0],hudHitK=[0,0],HUD_POP_T=.45,hudPop=[0,0,0,0],hudKiPrev=[0,0];  // hudPop: Ki-Marke gerade erreicht (je Seite 45/75)
 function bigImpact(f,i,d){
   const k=d>=WUCHT[2]?3:d>=WUCHT[1]?2:1,dir=Math.sign(f.vx)||-f.face;
   hitStop=Math.max(hitStop,WUCHT_STOP[k]);screenShake=Math.max(screenShake,13+k*3);if(k===1)flash(.12,"#fff");
@@ -6033,15 +6035,15 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// HUD (v2026-12-13zzl, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
+// HUD (v2026-12-13zzm, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
-const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
+const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_HP_MID=['#ff9a2e','#ffd08a','#d9620f'],HUD_HP_LOW=['#ff3b3b','#ffa0a0','#c41a22'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
 // Leiste: Kontur fr, Grund bg, Nachlauf lag (rot), Füllung k in Farbbändern c (Array oder eine Farbe), n Segment-Striche
 function hudBar(x,y,w,h,sl,k,lag,c,n,fr,bg) {
   const L=w-sl,b=h>8?2.5:1.5;
   ctx.fillStyle=fr||'#000';hudPara(x-b,y-b,L+b*2,h+b*2,sl*(h+b*2)/h);ctx.fill();
   ctx.fillStyle=bg||'#3a1016';hudPara(x,y,L,h,sl);ctx.fill();
-  if(lag>k){ctx.fillStyle='#ff3b3b';hudPara(x,y,L*lag,h,sl);ctx.fill();}
+  if(lag>k){ctx.fillStyle=c===HUD_HP_LOW?'#fff':'#ff3b3b';hudPara(x,y,L*lag,h,sl);ctx.fill();}
   if(k>0) {
     const arr=typeof c!=='string',hh=h*.36,sh=Math.max(1,h*.3);
     ctx.fillStyle=arr?c[0]:c;hudPara(x,y,L*k,h,sl);ctx.fill();
@@ -6070,11 +6072,13 @@ const hudPortrait=(i,c)=>hudHead(hudPics[i],c);
 // Text mit schwarzer Kontur
 function hudText(s,x,y,col,lw){ctx.lineWidth=lw;ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
 // Ki-Marke an Stelle p (0–1) der Ki-Leiste (x,y,w,h,sl wie hudBar): Strich + Raute unten, leuchtet ab genug Ki
-function hudMark(x,y,w,h,sl,p,on,col) {
-  const u=(w-sl)*p,bx=x+u,by=y+h+2;
+// pop (0–1): gerade erreicht -> Raute kurz groß und weiß, Ring breitet sich aus
+function hudMark(x,y,w,h,sl,p,on,col,pop) {
+  const u=(w-sl)*p,bx=x+u,by=y+h+2,s=1+pop*.9;
   ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+sl+u,y);ctx.lineTo(bx,y+h);ctx.stroke();
-  ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(bx,by-7);ctx.lineTo(bx+7,by);ctx.lineTo(bx,by+7);ctx.lineTo(bx-7,by);ctx.closePath();ctx.fill();
-  ctx.fillStyle=on?col:'#3a4866';ctx.beginPath();ctx.moveTo(bx,by-4.5);ctx.lineTo(bx+4.5,by);ctx.lineTo(bx,by+4.5);ctx.lineTo(bx-4.5,by);ctx.closePath();ctx.fill();
+  if(pop>0){const r=7+(1-pop)*14;ctx.strokeStyle=col;ctx.globalAlpha=pop;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,by-r);ctx.lineTo(bx+r,by);ctx.lineTo(bx,by+r);ctx.lineTo(bx-r,by);ctx.closePath();ctx.stroke();ctx.globalAlpha=1;}
+  let r=7*s;ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(bx,by-r);ctx.lineTo(bx+r,by);ctx.lineTo(bx,by+r);ctx.lineTo(bx-r,by);ctx.closePath();ctx.fill();
+  r=4.5*s;ctx.fillStyle=pop>.5?'#fff':on?col:'#3a4866';ctx.beginPath();ctx.moveTo(bx,by-r);ctx.lineTo(bx+r,by);ctx.lineTo(bx,by+r);ctx.lineTo(bx-r,by);ctx.closePath();ctx.fill();
 }
 function drawHud() {
   const count=fighters[1].active?2:1;
@@ -6097,12 +6101,12 @@ function drawHud() {
     if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle='#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
     // Leben: gelb, Schaden rot nachlaufend, Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
-    hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,HUD_HP,MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
+    hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,hk<.25?HUD_HP_LOW:hk<.5?HUD_HP_MID:HUD_HP,MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
     // Ki: blaue Leiste, Marken bei Kamehameha- und ULTRA/Finisher-Kosten (leuchten ab genug Ki); bei 100 gold pulsierend
     const kFull=f.ki>=100,kp=kFull&&Math.sin(clock*9)>0;
     hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,'#000','#0d1a33');
-    hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff');
-    hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d');
+    hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff',hudPop[i*2]/HUD_POP_T);
+    hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d',hudPop[i*2+1]/HUD_POP_T);
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
