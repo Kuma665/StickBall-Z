@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13h</p>
+        <p class="version">v2026-12-13i</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4858,9 +4858,9 @@ function drawFighter(f,alpha) {
     const tw=Math.sin(f.t*(up?14:5))*(up?1.5:3),ex=up?-19:-27,ey=up?hipY-44-tw:hipY+2-tw,qx=up?-40:-18,qy=up?hipY-14:hipY+14+tw;
     if(L.tail==='tail') {
       // Freezer-Schwanz: lang, S-Form, an der Wurzel dick, Spitze dünn und nach oben gebogen, Körperfarbe; schwingt (kubische Kurve, Breite nimmt ab)
-      const x0=-2,y0=hipY+2,x1=-20,y1=hipY+18+tw,x2=-44-tw*.6,y2=hipY+6,x3=-40+tw,y3=hipY-14-tw*1.4,N=12,P=TAIL_PTS;
+      const x0=-2,y0=hipY+2,x1=-15,y1=hipY+14+tw*.8,x2=-31-tw*.5,y2=hipY+6,x3=-28+tw*.8,y3=hipY-8-tw,N=12,P=TAIL_PTS;
       for(let i=0;i<=N;i++){const t=i/N,u=1-t,px=u*u*u*x0+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,py=u*u*u*y0+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3;
-        const dx=3*u*u*(x1-x0)+6*u*t*(x2-x1)+3*t*t*(x3-x2),dy=3*u*u*(y1-y0)+6*u*t*(y2-y1)+3*t*t*(y3-y2),l=Math.hypot(dx,dy)||1,w=4.6*(1-t)+.7;
+        const dx=3*u*u*(x1-x0)+6*u*t*(x2-x1)+3*t*t*(x3-x2),dy=3*u*u*(y1-y0)+6*u*t*(y2-y1)+3*t*t*(y3-y2),l=Math.hypot(dx,dy)||1,w=4.2*(1-t)+.7;
         P[i*4]=px-dy/l*w;P[i*4+1]=py+dx/l*w;P[i*4+2]=px+dy/l*w;P[i*4+3]=py-dx/l*w;}
       ctx.beginPath();ctx.moveTo(P[0],P[1]);for(let i=1;i<=N;i++)ctx.lineTo(P[i*4],P[i*4+1]);for(let i=N;i>=0;i--)ctx.lineTo(P[i*4+2],P[i*4+3]);ctx.closePath();
       ctx.fillStyle=lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.fill();ctx.stroke();
