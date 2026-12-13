@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13i</p>
+        <p class="version">v2026-12-13j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4864,6 +4864,8 @@ function drawFighter(f,alpha) {
         P[i*4]=px-dy/l*w;P[i*4+1]=py+dx/l*w;P[i*4+2]=px+dy/l*w;P[i*4+3]=py-dx/l*w;}
       ctx.beginPath();ctx.moveTo(P[0],P[1]);for(let i=1;i<=N;i++)ctx.lineTo(P[i*4],P[i*4+1]);for(let i=N;i>=0;i--)ctx.lineTo(P[i*4+2],P[i*4+3]);ctx.closePath();
       ctx.fillStyle=lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.fill();ctx.stroke();
+      ctx.beginPath();for(let i=0;i<=N;i++){const cx=(P[i*4]+P[i*4+2])*.5,cy=(P[i*4+1]+P[i*4+3])*.5;if(i)ctx.lineTo(cx,cy);else ctx.moveTo(cx,cy);}for(let i=N;i>=0;i--)ctx.lineTo(P[i*4+2],P[i*4+3]);ctx.closePath();
+      ctx.globalAlpha=.4;ctx.fillStyle=backColor;ctx.fill();ctx.globalAlpha=1;  // Unterseite schattiert (rund statt flach)
     } else {
     ctx.strokeStyle='#060a14';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-2,hipY+2);ctx.quadraticCurveTo(qx,qy,ex,ey);ctx.stroke();
     ctx.strokeStyle=backColor;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-2,hipY+2);ctx.quadraticCurveTo(qx,qy,ex,ey);ctx.stroke();
@@ -5007,7 +5009,7 @@ function drawFighter(f,alpha) {
   ctx.fillStyle='#0b1120';ctx.strokeStyle=lineColor;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(FIG_LIT&&SHADE){const a0=f.face>0?-1.25:Math.PI-.55;ctx.globalAlpha=.75;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,7.3,a0,a0+1.8);ctx.stroke();ctx.globalAlpha=1;}  // Kopf: Randlicht zur Lichtseite
-  if(L.hair>=0&&!(ssj&&L.supBare)) {
+  if(L.hair>=0&&L.hair!==6&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
     const gold=ssj&&!L.fixHair&&!L.supKeep,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
@@ -5030,6 +5032,16 @@ function drawFighter(f,alpha) {
       ctx.closePath();ctx.stroke();
     }
     ctx.restore();ctx.globalAlpha=1;  // Glanzstreifen entfernt (v2026-12-07h: wirkte wie ein Kopfumriss im Haar)
+  }
+  if(L.hair===6&&!(ssj&&L.supBare)) {
+    // Freezer-Kopfkuppel: liegt genau im Kopfkreis (kein Schirm), dünner Rand, Glanzpunkt (v2026-12-13)
+    ctx.save();ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.clip();
+    ctx.beginPath();ctx.moveTo(hx-10,hy+.5);ctx.quadraticCurveTo(hx-3,hy-3,hx+2.5,hy-4.4);ctx.quadraticCurveTo(hx+6.5,hy-5.2,hx+10,hy-3.2);ctx.lineTo(hx+10,hy-12);ctx.lineTo(hx-10,hy-12);ctx.closePath();
+    ctx.fillStyle=L.hairColor;ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx-10,hy+.5);ctx.quadraticCurveTo(hx-3,hy-3,hx+2.5,hy-4.4);ctx.quadraticCurveTo(hx+6.5,hy-5.2,hx+10,hy-3.2);ctx.strokeStyle='#060a14';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(hx+1.5,hy-6.6,3.2,1.3,-.15,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.restore();
+    ctx.strokeStyle=lineColor;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(hx,hy,8.5,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
   }
   if(L.acc==='band'){ctx.strokeStyle=ssjB?'#fff2b0':L.accColor;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(hx-8.2,hy-4.2);ctx.lineTo(hx+8.2,hy-4.8);ctx.stroke();}
   if(L.horns) {
