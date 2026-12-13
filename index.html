@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13p</p>
+        <p class="version">v2026-12-13q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','ERDBEBEN-STAMPFER','FUSIONSSTRAHL'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','UMHANG-KONTER','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONSSTRAHL'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -2477,6 +2477,7 @@ function kiai(f,index,enemy,fb) {
 // Nur bestehende Pools: Projektile (kind 1 Klingenwelle, 2 Bodenwelle), Partikel, Ringe, Nachbilder, Krater. Läuft nur im Physikschritt (Pause = Standbild).
 const COMET_POW=60,BLADE_POW=56,QUAKE_POW=72,QUAKE_DIVE_POW=45;  // L1-Schaden (Balance 11.12.b: ~1,5 je Ki wie Kamehameha, dmg.sh)
 const COMET_WIND=.16,COMET_DIVE=.42,COMET_SPEED=1250,BLADE_WIND=.16,BLADE_DUR=.42,QUAKE_WIND=.2,QUAKE_REC=.26,QUAKE_DIVE=1300;
+const QUAKE_HOP=560;  // Giganten-Hammer: Absprung am Boden
 const QUAKE_PILLAR_H=300,QUAKE_AIR_K=.85;  // Beben: läuft die Welle unter einem fliegenden Gegner durch, schießt bis QUAKE_PILLAR_H eine Felssäule hoch (Schaden ×QUAKE_AIR_K)
 const DRAGON_COLORS=['#fff3a0','#ffd23e','#ffae1a'];  // Drachenfaust-Funken
 const FIRE_COLORS=['#fff3a0','#ffb23e','#ff6a1a','#e8331a'];
@@ -2564,10 +2565,16 @@ function updBlade(f,index,enemy,dt) {
   if(f.specT>=BLADE_DUR)endSpecial(f);
 }
 function poseBlade(f){spK=4;spA=f.specPh===0?.4*f.specT/BLADE_WIND:Math.min(1,.4+.6*(f.specT-BLADE_WIND)/(BLADE_DUR-BLADE_WIND));}
-// TORAK · Erdbeben-Stampfer: am Boden Stampfen → Bodenwelle in Blickrichtung (schleudert bodennahe Gegner hoch, reißt Krater);
+// TORAK · Giganten-Hammer (intern quake): am Boden kurzer Sprung (Phase 3, beide Fäuste über dem Kopf), dann Doppelfaust-Sturz (2) und Stampfen → Bodenwelle in Blickrichtung (schleudert bodennahe Gegner hoch, reißt Krater);
 // in der Luft erst Sturzflug nach unten (trifft, was darunter ist), bei der Landung Stampfen. Phase 0 Ausholen, 2 Sturz, 1 Nachwirkung
-function startQuake(f){f.vx*=.2;f.specPh=f.y<terrainY(f.x)-12?2:0;if(f.specPh===2)f.vy=-120;playSfx('dash');}
+function startQuake(f){f.vx*=.2;f.specPh=f.y<terrainY(f.x)-12?2:3;if(f.specPh===2)f.vy=-120;else{f.vy=-QUAKE_HOP;f.vx=f.face*120;}playSfx('dash');}
 function updQuake(f,index,enemy,dt) {
+  if(f.specPh===3) {  // Sprung: abbremsen, am Scheitel in den Sturz
+    f.vy+=2600*dt;f.vx*=Math.pow(.9,dt*60);
+    if(Math.random()<.6)addParticle(f.x+(Math.random()-.5)*30,f.y-90-Math.random()*20,(Math.random()-.5)*60,-40,'#ffd34d',2,.25);
+    if(f.vy>=0){f.specPh=2;f.specT=0;f.vy=300;spawnRing(f.x,f.y-80,50,'#ffd34d',3,.2);}
+    return;
+  }
   if(f.specPh===0){f.vx*=Math.pow(.7,dt*60);f.vy=0;if(f.specT>=QUAKE_WIND)quakeStomp(f,index,false);return;}
   if(f.specPh===2) {
     f.vx*=Math.pow(.8,dt*60);f.vy=Math.min(QUAKE_DIVE,f.vy+5200*dt);
@@ -2593,7 +2600,7 @@ function quakeStomp(f,index,landed) {
   p.active=true;p.kind=2;p.hit=false;p.owner=index;p.big=false;p.r=30;p.speed=640;p.acc=110;
   p.x=gx+f.face*30;p.y=terrainY(p.x);p.px=p.x;p.py=p.y;p.vx=f.face*p.speed;p.vy=0;p.life=1.15;p.power=QUAKE_POW;p.color='#ffd34d';
 }
-function poseQuake(f){if(f.specPh===0){spK=2;spA=.17*Math.min(1,f.specT/QUAKE_WIND);}else{spK=8;spA=f.specPh===2?.5:Math.min(1,.5+.5*f.specT/QUAKE_REC);}}
+function poseQuake(f){if(f.specPh===0){spK=2;spA=.17*Math.min(1,f.specT/QUAKE_WIND);}else if(f.specPh===3){spK=4;spA=.15;}else if(f.specPh===2){spK=4;spA=.5;}else{spK=4;spA=Math.min(1,.5+.5*f.specT/QUAKE_REC);}}
 // Leichter Dauertreffer (Fusionsstrahl), aufgebaut wie ein Kamehameha-Treffer: Block ×0,2, Combo, kleiner Schub
 // Kleine gegnerische Ki-Schüsse (R1-Schuss kind 0, Salve kind 5, kleiner VOLT-Blitz kind 3) zerstören: Kamehameha, große Kugeln, L1-Angriffe sind stärker
 const smallShot=(q,o)=>q.active&&q.owner!==o&&!q.big&&(q.kind===0||q.kind===3||q.kind===5);
