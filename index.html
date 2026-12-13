@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zi</p>
+        <p class="version">v2026-12-13zj</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -428,7 +428,7 @@ function bigImpact(f,i,d){
 }
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
-const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1,ball:-1,pi:-1};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
+const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1,ball:-1,pi:-1,pb:[-1,-1]};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
 const ULTRA_T=.36,ULTRA_HITS=[.06,.17,.28],ULTRA_SPEED=.22;
 const ULTRA_COST=75;  // ULTRA-SCHLAG: Treffer kostet 75 Ki (v2026-12-06l, vorher volle Leiste), Fehlschlag/Block die Hälfte
 const ULTRA_DMG=.34;  // ULTRA-SCHLAG: Gesamtschaden in Anteilen von MAX_HP (v2026-12-07zh, vorher .26 – schwächer als ein voller Kamehameha), im Super ×1,3
@@ -1411,7 +1411,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;tagReq.fill(0);
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
@@ -2135,21 +2135,28 @@ function ballInBeam(f,index) {
     if(p.active&&p.kind===0&&p.big&&p.owner!==index&&p.vx*f.face<0&&segPointDist(p.x,p.y,sx,sy,f.beamEndX,f.beamEndY)<p.r+24)return i;}
   return -1;
 }
-// ball = Kämpfer, dessen Kugel statt eines Strahls drückt (-1 = Strahl gegen Strahl), pi = Kugel im Pool; Start dort, wo sich beide treffen
-function startClash(ball=-1,pi=-1) {
+// Kugel gegen Kugel (13.12.): zwei große Kugeln (Gigant-Kugel, Finisher-Kugel) verschiedener Kämpfer prallen aufeinander -> Index der anderen, sonst -1
+function ballVsBall(p) {
+  for(let i=0;i<MAX_PROJECTILES;i++){const q=projectiles[i];
+    if(q!==p&&q.active&&q.kind===0&&q.big&&q.owner!==p.owner&&Math.hypot(q.x-p.x,q.y-p.y)<(p.r+q.r)*.85&&(q.x-p.x)*(q.vx-p.vx)<0)return i;}
+  return -1;
+}
+// ball = Kämpfer, dessen Kugel statt eines Strahls drückt (-1 = Strahl gegen Strahl, 2 = Kugel gegen Kugel), pi = Kugel im Pool (bei 2: pi von Kämpfer 0, pj von Kämpfer 1); clash.pb[i] = Kugel je Kämpfer (-1 = Strahl); Start dort, wo sich beide treffen
+function startClash(ball=-1,pi=-1,pj=-1) {
   clash.on=true;clash.t=0;clash.pos=0;clash.snd=0;clash.fx=0;clash.ball=ball;clash.pi=pi;
+  clash.pb[0]=ball===2?pi:ball===0?pi:-1;clash.pb[1]=ball===2?pj:ball===1?pi:-1;
   for(let i=0;i<2;i++) {
     const f=fighters[i];clash.btn[i]=255;clash.bt[i]=.4;
-    f.vx=0;f.vy=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;f.stun=0;f.beam=i===ball?0:Math.max(f.beam,.3);
+    f.vx=0;f.vy=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;f.stun=0;f.beam=clash.pb[i]>=0?0:Math.max(f.beam,.3);
   }
-  if(ball>=0){const p=projectiles[pi],a=fighters[0],b=fighters[1],ax=beamSX(a),bx=beamSX(b);clash.pos=clamp(((p.x-ax)/((bx-ax)||1)-.5)/.45,-.5,.5);}  // höchstens halb beim Werfer: bleibt zu gewinnen
+  if(ball>=0){const p=projectiles[pi],a=fighters[0],b=fighters[1],ax=beamSX(a),bx=beamSX(b),px=ball===2?(p.x+projectiles[pj].x)/2:p.x;clash.pos=clamp(((px-ax)/((bx-ax)||1)-.5)/.45,-.5,.5);}  // höchstens halb beim Werfer: bleibt zu gewinnen
   clashPoint();hitStop=0;flash(.3,'#fff');screenShake=Math.max(screenShake,10);
   spawnRing(clash.x,clash.y,120,'#fff',6,.4);playSfx('beam');rumble(0,.6,.6,200);rumble(1,.6,.6,200);
 }
 function clashMode(f){if(f.ctrl>=0&&padStates[f.ctrl]&&padStates[f.ctrl].connected)return 'pad';return f.ctrl===0&&touchUI?'touch':'key';}
 function updateClash(dt) {
   clash.t+=dt;clock+=dt;
-  for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;if(i!==clash.ball)f.beam=Math.max(f.beam,.3);}
+  for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;if(clash.pb[i]<0)f.beam=Math.max(f.beam,.3);}
   for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
   previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
   for(let i=0;i<2;i++) {
@@ -2163,10 +2170,10 @@ function updateClash(dt) {
       let nw=bits&~clash.btn[i],n=0;clash.btn[i]=bits;while(nw){n+=nw&1;nw>>=1;}
       if(n)press=n*(m==='touch'?CLASH_TOUCH:1);
     }
-    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1)*((i===clash.ball?projectiles[clash.pi].fin:f.finBeam)?CLASH_FIN:1);rumble(i,.25,.35,40);}
+    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1)*((clash.pb[i]>=0?projectiles[clash.pb[i]].fin:f.finBeam)?CLASH_FIN:1);rumble(i,.25,.35,40);}
   }
   clashPoint();
-  if(clash.ball>=0){const p=projectiles[clash.pi];p.x=p.px=clash.x;p.y=p.py=clash.y;}  // Kugel sitzt am Treffpunkt
+  for(let i=0;i<2;i++)if(clash.pb[i]>=0){const p=projectiles[clash.pb[i]],o=clash.ball===2?fighters[i].face*p.r*.75:0;p.x=p.px=clash.x-o;p.y=p.py=clash.y;}  // Kugel sitzt am Treffpunkt (Kugel gegen Kugel: beide drücken aneinander)
   clash.fx-=dt;
   if(clash.fx<=0){clash.fx=.06;const a=fighters[0],b=fighters[1];burst(clash.x,clash.y,a.beamC[1],3,260);burst(clash.x,clash.y,b.beamC[1],3,260);screenShake=Math.max(screenShake,3);}
   if(clash.t-clash.snd>.22){clash.snd=clash.t;playSfx('shot');}
@@ -2177,8 +2184,8 @@ function updateClash(dt) {
 function endClash(w,timeUp) {
   clash.on=false;clash.msgT=clock+1.6;clash.msgW=w;clashPoint();
   const cx=clash.x,cy=clash.y,bi=clash.ball;
-  if(bi>=0)projectiles[clash.pi].active=false;  // Kugel-Duell: Kugel ist verbraucht (Explosion unten)
-  clash.ball=-1;
+  for(let i=0;i<2;i++)if(clash.pb[i]>=0)projectiles[clash.pb[i]].active=false;  // Kugel-Duell: Kugeln sind verbraucht (Explosion unten)
+  const wBall=w>=0&&clash.pb[w]>=0;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;
   for(let i=0;i<2;i++){const f=fighters[i];f.beamCooldown=Math.max(f.beamCooldown,1.2);}
   if(w<0) {
     // Gleichstand: Explosion in der Mitte, beide fliegen zurück
@@ -2190,7 +2197,7 @@ function endClash(w,timeUp) {
   }
   const a=fighters[w],v=fighters[1-w],dmg=MAX_HP*(timeUp?.15:.22)*(a.superTime>0?1.3:1);
   v.beam=0;
-  if(w===bi){spawnRing(v.x,v.y-45,260,a.beamC[1],7,.6);burst(v.x,v.y-45,a.beamC[1],30,380);if(terrainY(v.x)-v.y<100)makeCrater(v.x,true);playSfx('crater');}  // Kugel gewinnt: rollt durch und explodiert am Verlierer
+  if(wBall){spawnRing(v.x,v.y-45,260,a.beamC[1],7,.6);burst(v.x,v.y-45,a.beamC[1],30,380);if(terrainY(v.x)-v.y<100)makeCrater(v.x,true);playSfx('crater');}  // Kugel gewinnt: rollt durch und explodiert am Verlierer
   else{a.beam=.4;a.beamHitCooldown=.6;traceBeam(a);}  // Gewinner-Strahl rauscht durch (Schaden nur einmal hier)
   v.hp=Math.max(0,v.hp-dmg);v.stun=Math.max(v.stun,.9);v.hitFlash=.2;v.vx=a.face*640;v.vy=-300;
   impactBurst(v.x,v.y-45,a.beamC[1],true);hurt(v,a.face,dmg,true);
@@ -4546,6 +4553,7 @@ function updateProjectiles(dt) {
     if(p.home&&enemy.active){const a=Math.atan2(p.vy,p.vx);let d=Math.atan2(enemy.y-44-p.y,enemy.x-p.x)-a;d=(d+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1.6){const n=a+clamp(d,-p.home*dt,p.home*dt),v=Math.hypot(p.vx,p.vy);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}  // Genkidama/Todesball lenken nach (home rad/s), nur solange der Gegner vorn liegt
     if(p.g)p.vy+=p.g*dt;  // BLOBB-Gummikugel fällt im Bogen
     if(p.big)smashShots(p.owner,p.x,p.y,p.r);  // große Kugel schluckt kleine Ki-Schüsse
+    if(p.big&&p.kind===0&&!clash.on&&fighters[0].active&&fighters[1].active){const j=ballVsBall(p);if(j>=0){const i=projectiles.indexOf(p);startClash(2,p.owner===0?i:j,p.owner===0?j:i);return;}}  // Kugel gegen Kugel: Duell wie beim Kamehameha
     const pad=p.boom||0;  // VOLT Big Bang: Näherungszünder
     if(enemy.active&&enemy.dashInvuln<=0&&!(p.kind===5&&enemy.brkImm>0)&&Math.abs(p.x-enemy.x)<p.r+20+pad&&Math.abs(p.y-(enemy.y-42))<p.r+35+pad) {
       if(smallShot(p,1-p.owner)&&shotProof(enemy)){popShot(p);continue;}
