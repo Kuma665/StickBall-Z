@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zp</p>
+        <p class="version">v2026-12-13zq</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -252,7 +252,7 @@ const TXT={
   stArea:'FLUGGEBIET 01',stFree:'FREIFLUG',stTrain:'TRAINING',stBot:'KAMPF',stPads:'CONTROLLER: ',
   stAudioNo:'AUDIO NICHT UNTERSTÜTZT',stAudioFail:'AUDIO KANN NICHT STARTEN',lblBot:'KAMPF  ·  ',lblTrain:'TRAINING  ·  ',
   // HUD und Ergebnis
-  world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
+  world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',konter:'KONTER!',tipTelePad:'✚ halten: TELEPORT  ·  kurz vor Treffer = PERFEKT!',tipTeleTouch:'TP halten + Stick: TELEPORT  ·  kurz vor Treffer = PERFEKT!',tipTeleKey:'C halten + WASD: TELEPORT  ·  kurz vor Treffer = PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
@@ -1205,6 +1205,13 @@ function startDash(f,dx,dy) {
 const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=8,TP_KI1=20,TP_CD=1,TP_INV=.15,BOT_TP=[.1,.35,.6],BOT_TP_GO=[.002,.005,.009];
 // Gefühl: TP_VAN s ganz weg, Spur TP_ZIP s. Konter (tpThreat): Fenster TP_PF_T, nur TP_PF_KI der Kosten, halbe Abklingzeit, Pause TP_PF_STOP; CPU-Chance BOT_TP_PF je Schlag
 const TP_VAN=.06,TP_ZIP=.16,TP_PF_T=.15,TP_PF_KI=.5,TP_PF_STOP=.1,BOT_TP_PF=[0,.1,.2];
+// Konter-Schlag nach PERFEKT: Fenster KONTER_T (Anzeige „□ KONTER!“), CPU nutzt ihn mit Chance KONTER_BOT
+const KONTER_T=.55,KONTER_BOT=.6;
+// Tipps beim ersten Mal (localStorage TIP_KEY, je Tipp-Name 1 = gesehen), Anzeigedauer TIP_T
+const TIP_KEY='stickballz.tips.v1',TIP_T=5.5;let tipT=0,tipDone=false;
+function tipRead(){let o=null;try{o=JSON.parse(localStorage.getItem(TIP_KEY)||'{}');}catch(e){}return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}
+function tipSeen(id){return tipRead()[id]===1;}
+function tipMark(id){const o=tipRead();o[id]=1;try{localStorage.setItem(TIP_KEY,JSON.stringify(o));}catch(e){}}
 function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
 function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
 function canTele(f){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.heldT>0)&&!(f.candy>0)&&f.tpCd<=0&&!noDash(f)&&!koFx.on&&fightT<=0;}
@@ -1242,7 +1249,7 @@ function tryTeleport(f,dx,dy,k) {
   f.x=t[0];f.y=t[1];f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;
   f.dashInvuln=Math.max(f.dashInvuln,TP_INV);f.tpCd=TP_CD;
   playSfx('tele');rumble(idx,.2,.45,60);
-  if(pf){f.tpCd=TP_CD*.5;f.dashInvuln=Math.max(f.dashInvuln,.3);f.perfShow=1.1;f.tpPf=1;
+  if(pf){f.kontT=KONTER_T;f.kontBot=f.bot&&Math.random()<KONTER_BOT?.18:0;f.tpCd=TP_CD*.5;f.dashInvuln=Math.max(f.dashInvuln,.3);f.perfShow=1.1;f.tpPf=1;
     flash(.18,'#fff');hitStop=Math.max(hitStop,TP_PF_STOP);playSfx('shing');rumble(idx,.6,.8,120);}
   return true;
 }
@@ -1471,7 +1478,7 @@ function drawCraterFx(left,right,step,phase) {
   }
 }
 function resetFighter(f,index) {
-  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.tpPf=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.kontT=0;f.kontBot=0;f.kontPunch=false;f.tpPf=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -4225,7 +4232,7 @@ function updateBot(f,target,input,index) {
 }
 function startPunch(f,step,type=0) {
   f.attackStep=step;
-  f.attackType=type;f.smashPower=1;f.cancelWindow=0;f.chasePunch=false;f.swatLock=false;
+  f.attackType=type;f.smashPower=1;f.cancelWindow=0;f.chasePunch=false;f.kontPunch=false;f.swatLock=false;
   // Typen: 0 Combo · 1 Uppercut · 2 Slam · 3 Stark mittig · 4 Rush · 5 Stark hoch · 6 Stark tief
   const heavy=type===3||type===5||type===6;
   f.heavyPowered=heavy||type===4;  // Stark/Rush immer mit voller Wucht, kostet seit v2026-12-06p kein Ki mehr (vorher 12/10 Ki, unsichtbar)
@@ -4342,6 +4349,20 @@ function updateFighter(f,index,dt) {
   // Verfolgung: nach einem Finisher nochmal Stark (nur △, Wunsch 28.11.) -> vor den weggeschleuderten Gegner teleportieren und automatisch zuschlagen, bis 3× hintereinander.
   // Erst nach CHASE_DELAY frei (Gegner fliegt sichtbar weg); früher gedrückt wird gemerkt (chaseBuf) und genau bei Freigabe ausgeführt
   const dashPress=input.dash&&!f.dashBtnHeld;if(dashPress&&!f.bot)f.dashBuf=INPUT_BUF;  // ○ gedrückt: merken (Eingabepuffer)
+  // Konter-Schlag (13.12.): nach perfektem Teleport innerhalb KONTER_T Schlag → hinter dem Gegner auftauchen, ein starker Schlag (kein Jagen danach)
+  if(f.kontT>0) {
+    f.kontT-=dt;
+    const kp=f.bot?(f.kontBot>0&&(f.kontBot-=dt)<=0):(input.punch&&!f.punchHeld);
+    if(kp&&!stunned&&!f.spec&&enemy.active&&!koFx.on) {
+      f.kontT=0;f.kontBot=0;f.punchHeld=true;f.punchBuffer=0;f.comboQueued=false;dashCancel(f);f.tpVan=0;f.tpPf=0;  // frÃ¼h gedrÃ¼ckt: gleich sichtbar zuschlagen
+      addGhost(f);burst(f.x,f.y-40,f.superTime>0?f.supC:f.color,10,150);
+      f.x=clamp(enemy.x-enemy.face*58,-worldRadius,worldRadius);f.y=Math.min(enemy.y,terrainY(f.x));f.face=enemy.x>=f.x?1:-1;
+      f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
+      enemy.vx*=.2;enemy.vy*=.2;enemy.stun=Math.max(enemy.stun,.3);
+      const kiWas=f.ki;startPunch(f,4,3);f.ki=kiWas;f.ultra=false;f.kontPunch=true;
+      spawnRing(f.x,f.y-40,70,'#fff',3,.2);playSfx('tele');rumble(index,.3,.5,70);
+    }
+  }
   const chaseKi=CHASE_KI[Math.min(2,f.chaseN)];
   const chasePress=input.heavy&&!f.heavyHeld,canChase=!stunned&&!f.spec&&f.chaseWindow>0&&enemy.active;
   if(f.chaseWindow<=0)f.chaseBuf=false;
@@ -4555,7 +4576,8 @@ function updateFighter(f,index,dt) {
           enemy.vx+=kb*f.face*(f.attackType===4?460:f.attackType===3?390:f.attackType===5?170:f.attackType===6?320:finisher?340:f.attackStep===2?245:175);
           enemy.vy+=kb*(f.attackType===2?245:f.attackType===6?420:-(f.attackType===5?(f.heavyPowered?520:430):f.attackType===1?275:finisher?190:f.attackStep===2?85:35));
           if(finisher) {
-            if(!f.chasePunch){f.chaseN=0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;}
+            if(f.kontPunch){}  // Konter-Schlag: nur ein Schlag, kein Jagen
+            else if(!f.chasePunch){f.chaseN=0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;}
             else if(f.chaseN<3){f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;f.chaseShow=1.1;f.chaseShowN=f.chaseN;}
             else {  // dritter Verfolgungs-Treffer: großes Finale
               f.chaseShow=1.4;f.chaseShowN=3;f.chaseN=0;enemy.vx*=1.35;enemy.vy*=1.35;enemy.stun=Math.max(enemy.stun,.7);
@@ -4754,6 +4776,8 @@ function update(dt) {
     return;
   }
   fistCd=Math.max(0,fistCd-dt);airEx.t=Math.max(0,airEx.t-dt);
+  // Teleport-Tipp: einmal nach dem ersten FIGHT! (Spieler 1 ist Mensch)
+  if(tipT>0)tipT-=dt;else if(!tipDone&&fightT<=0&&fighters[0].active&&!fighters[0].bot&&mode!=='free'){tipDone=true;if(!tipSeen('tele')){tipMark('tele');tipT=TIP_T;}}
   processTags(dt);
   for(let t=0;t<2;t++)if(fighters[t].tagShow>0)fighters[t].tagShow-=dt;
   for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
@@ -6105,8 +6129,34 @@ function render(alpha) {
       ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText(t,x+1,ty+1);ctx.fillStyle='#fff';ctx.fillText(t,x,ty);
     }
   }
+  // Konter-Schlag frei (nach PERFEKT-Teleport): weißer Ring um den Gegner + „□ KONTER!“ (nur Spieler, wie JAGEN)
+  for(let i=0;i<2;i++) {
+    const f=fighters[i],v=fighters[1-i];
+    if(!f.active||!v.active||f.bot||!(f.kontT>0)||state!=='playing'||koFx.on)continue;
+    const x=v.px+(v.x-v.px)*alpha,y=v.py+(v.y-v.py)*alpha-44,p=.5+.5*Math.sin(clock*34);
+    ctx.globalAlpha=.95;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,30+p*8,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#a8f3ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,22+p*4,0,Math.PI*2);ctx.stroke();
+    const ty=y+62,pk=f.ctrl>=0&&padStates[f.ctrl]&&padStates[f.ctrl].connected?padKind:'';
+    ctx.font='900 13px system-ui';
+    if(pk){ctx.fillStyle='#a8f3ff';drawPadLine(pk,[{k:'x'},' '+TXT.konter],x,ty,13);}
+    else {
+      const t=(f.ctrl===0&&touchUI?'✊':f.ctrl===1?'J':'F')+' · '+TXT.konter;
+      ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText(t,x+1,ty+1);ctx.fillStyle='#a8f3ff';ctx.fillText(t,x,ty);
+    }
+  }
   ctx.globalAlpha=1;
   ctx.restore();
+  // Teleport-Tipp (einmalig): Text passend zur Eingabe von Spieler 1
+  if(tipT>0&&state==='playing') {
+    const f=fighters[0],pad=f.ctrl>=0&&padStates[f.ctrl]&&padStates[f.ctrl].connected;
+    const t=pad?TXT.tipTelePad:f.ctrl===0&&touchUI?TXT.tipTeleTouch:TXT.tipTeleKey;
+    ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    const w=ctx.measureText(t).width+28,y=H*.31;
+    ctx.globalAlpha=clamp(Math.min(tipT,TIP_T-tipT)/.3,0,1)*.92;
+    ctx.fillStyle='#050914';ctx.beginPath();ctx.roundRect?ctx.roundRect(W/2-w/2,y-17,w,34,17):ctx.rect(W/2-w/2,y-17,w,34);ctx.fill();
+    ctx.strokeStyle='#a8f3ff88';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#a8f3ff';ctx.fillText(t,W/2,y+1);ctx.textBaseline='alphabetic';ctx.globalAlpha=1;
+  }
   if(ultra.on) {
     const a=Math.min(1,ultra.t/.04)*(ultra.t>ULTRA_T-.04?(ULTRA_T-ultra.t)/.04:1);
     ctx.globalAlpha=clamp(a,0,1);ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.lineJoin='round';
