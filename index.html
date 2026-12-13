@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zs</p>
+        <p class="version">v2026-12-13zt</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1222,7 +1222,7 @@ function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden be
 function tpThreat(f,e,idx) {
   if(e&&e.active) {
     const dx=f.x-e.x,dy=f.y-e.y;
-    if(e.punch>0&&!e.punchHit&&Math.abs(dx)<130&&Math.abs(dy)<110&&Math.sign(dx)===e.face)return true;
+    if(e.punch>0&&!e.punchHit&&e.attackDuration>0&&Math.abs(dx)<130&&Math.abs(dy)<110&&Math.sign(dx)===e.face){const pr=1-e.punch/e.attackDuration;if(pr>=.38-TP_PF_T/e.attackDuration&&pr<=.76)return true;}  // nur kurz vor dem Treffer (Schlag trifft ab 38 % der Dauer)
     if(e.spec&&Math.hypot(dx,dy)<170)return true;
   }
   const cx=f.x,cy=f.y-40;
@@ -4320,7 +4320,7 @@ function updateFighter(f,index,dt) {
   if(stunned&&f.spec)endSpecial(f);
   if(stunned){if(input.beam||f.beamHeld){f.beamLock=true;f.r2Time=99;}f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;}  // betäubt (z. B. von Kamehameha oder großer Kugel getroffen): Laden bricht ab, Ki bleibt
   const backingAway=f.face>0?input.left:input.right;
-  f.guarding=enemy.active&&(input.guard||(input.down&&backingAway&&!input.padAim))&&!f.charging&&!stunned&&!(f.confT>0)&&!input.punch&&!input.heavy&&!f.spec
+  f.guarding=enemy.active&&(input.guard||(input.down&&backingAway&&!input.padAim&&!input.tele&&!(f.tpHold>0)))&&!f.charging&&!stunned&&!(f.confT>0)&&!input.punch&&!input.heavy&&!f.spec
     &&!input.beam&&!input.shot&&!input.spec&&!f.beamHeld&&!(f.beam>0)&&!f.cannonHolding&&!(f.shotAnim>0);  // Angriff (Kamehameha, Druckwelle, Schuss, L1) hebt den Block auf, wie Schläge
   // Perfekt-Block: Fenster PERFECT_T ab Blockbeginn; nach dem Loslassen erst nach PERFECT_CD wieder (kein Dauer-Tippen)
   f.pbT=Math.max(0,(f.pbT||0)-dt);f.pbCd=Math.max(0,(f.pbCd||0)-dt);
