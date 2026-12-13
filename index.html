@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13z</p>
+        <p class="version">v2026-12-14</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3324,7 +3324,7 @@ function drawArm(f,alpha) {
 // TORAK · Unaufhaltsam (intern unstop, ersetzt den Giganten-Hammer, dessen Code ungenutzt bleibt): Brüllen (Phase 0), dann stapft er
 // UNSTOP_T s auf den Gegner zu (1): Rüstung wie beim Finisher (finArmor: kein Zucken, nicht abbrechbar außer durch Griffe/ULTRA),
 // Schaden nur ×UNSTOP_TAKE (unstopSoak, Rest wird zurückgegeben). Nah dran oder Zeit um → Schulterstoß (2), Nachwirkung (3).
-const UNSTOP_ROAR=.3,UNSTOP_T=1.4,UNSTOP_WALK=170,UNSTOP_NEAR=70,UNSTOP_RAM=.2,UNSTOP_RAMV=950,UNSTOP_REC=.32,UNSTOP_POW=55,UNSTOP_TAKE=.35;
+const UNSTOP_ROAR=.3,UNSTOP_T=1.4,UNSTOP_WALK=160,UNSTOP_NEAR=70,UNSTOP_RAM=.2,UNSTOP_RAMV=950,UNSTOP_REC=.32,UNSTOP_POW=55,UNSTOP_TAKE=.35;
 function unstopOn(f){if(!f.spec||f.fin||f.specPh!==1)return false;const s=curSpec(f);return !!s&&s.id==='unstop';}
 // nach jedem Schadens-Schritt: verlorene LP zum Teil zurück (f.armHp = LP beim letzten Prüfen)
 function unstopSoak(f) {
@@ -3336,7 +3336,7 @@ function unstopSoak(f) {
 function startUnstop(f){f.vx*=.2;f.vy*=.2;f.armHp=f.hp;spawnRing(f.x,f.y-44,90,'#7cff3a',5,.35);screenShake=Math.max(screenShake,6);playSfx('kiai');}
 // Fliegen (13.12.): ist der Gegner höher als UNSTOP_UP oder TORAK schon in der Luft, fliegt er schräg auf ihn zu (ohne Schwerkraft),
 // der Schulterstoß geht dann in Richtung Gegner (specX/specY = Stoßrichtung)
-const UNSTOP_FLY=260,UNSTOP_UP=60;
+const UNSTOP_FLY=UNSTOP_WALK,UNSTOP_UP=60;  // Fliegen gleich schnell wie Laufen (sonst springt jeder zuerst hoch)
 function updUnstop(f,index,enemy,dt) {
   const air=f.y<terrainY(f.x)-6,fly=air||(enemy.active&&f.y-enemy.y>UNSTOP_UP&&f.specPh===1);
   if(!fly&&f.specPh!==2){if(air)f.vy+=1200*dt;else f.vy=Math.min(0,f.vy);}
