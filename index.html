@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zj</p>
+        <p class="version">v2026-12-13zk</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3603,21 +3603,27 @@ function drawSpiritGhost(f) {
   ctx.globalAlpha*=.6;ctx.lineWidth=16;ctx.strokeStyle='#ffe6b0';ctx.beginPath();ctx.arc(x+fc*4,y-70,14,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 }
-// SAGE Höllen-Granaten: Ausholen, 8 Kugeln erscheinen rund um den Gegner (Ring verfolgt ihn), kreisen, schließen sich -> Treffer, wenn er noch drin ist
-const HZ_WIND=.45,HZ_HOLD=1,HZ_CLOSE=.25,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35,HZ_FOLLOW=380,HZ_SNAP=700;  // Kugelring folgt dem Gegner (px/s), beim Zuschnappen schneller
-const HZ_STEER=560,HZ_BOX=[700,440];  // rechter Stick lenkt den Ring selbst (px/s), statt dass er dem Gegner folgt; bleibt im Feld um SAGE (± x, Höhe) (13.12.)
+// SAGE Höllen-Granaten (nach Vorbild, 13.12.): Ausholen (0), 8 Kugeln fächerförmig abschießen, scheinbar daneben, sie biegen ab und bleiben
+// als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
+// Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
+const HZ_WIND=.45,HZ_FLY=.4,HZ_HOLD=1.6,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.35,HZ_FOLLOW=150,HZ_FAN=240;  // Flugzeit der Kugeln, längste Wartezeit, Folgen px/s, Fächer-Weite
 function startHz(f){f.vx*=.2;f.vy*=.2;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
   if(f.specPh===0) {
     if(f.specT<HZ_WIND)return;
     f.specPh=1;f.specT=0;f.specX=enemy.active?enemy.x:f.x+f.face*250;f.specY=enemy.active?enemy.y-44:f.y-44;
-    for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R,'#ffe066',5,120);}
-    playSfx('shot');playSfx('zap',true);return;
+    f.hzSX=f.x+f.face*26;f.hzSY=f.y-50;f.hzRel=false;  // Startpunkt der Kugeln (Hände); hzRel: R2 seit dem Start losgelassen
+    burst(f.hzSX,f.hzSY,'#ffe066',16,260);playSfx('shot');playSfx('zap',true);return;
   }
-  const hin=inputs[index];if(f.specPh<=2&&hin.rAim){const l=Math.hypot(hin.aimX,hin.aimY)||1,sp=HZ_STEER*dt*Math.min(1,l);f.specX=clamp(f.specX+hin.aimX/l*sp,f.x-HZ_BOX[0],f.x+HZ_BOX[0]);f.specY=clamp(f.specY+hin.aimY/l*sp,f.y-HZ_BOX[1],terrainY(f.specX)-30);}  // Stick-Lenkung
-  else if(f.specPh<=2&&enemy.active){const sp=(f.specPh===2?HZ_SNAP:HZ_FOLLOW)*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring verfolgt den Gegner
-  if(f.specPh===1){if(f.specT>=HZ_HOLD){f.specPh=2;f.specT=0;playSfx('whir');}return;}
+  if(f.specPh===1) {
+    if(enemy.active){const sp=HZ_FOLLOW*dt,dx=enemy.x-f.specX,dy=enemy.y-44-f.specY,l=Math.hypot(dx,dy);if(l>sp){f.specX+=dx/l*sp;f.specY+=dy/l*sp;}else{f.specX+=dx;f.specY+=dy;}}  // Ring folgt langsam
+    const hin=inputs[index];if(!hin.beam)f.hzRel=true;
+    if(f.specT<HZ_FLY){if(f.specT+dt>=HZ_FLY){playSfx('whir');for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2+clock*1.6;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R*.8,'#ffe066',4,100);}}return;}
+    const go=f.specT>=HZ_FLY+HZ_HOLD||(f.bot?f.specT>=HZ_FLY+.25&&enemy.active&&Math.hypot(enemy.x-f.specX,enemy.y-44-f.specY)<36:f.hzRel&&hin.beam);
+    if(go){f.specPh=2;f.specT=0;playSfx('whir');}
+    return;
+  }
   if(f.specPh===2) {
     if(f.specT<HZ_CLOSE)return;
     f.specPh=3;f.specT=0;
@@ -3633,9 +3639,15 @@ function updHz(f,index,enemy,dt) {
 function poseHz(f){finP=f.specPh===2?'clench':f.specPh===3?'':'push';}
 function drawHz(f,alpha) {
   if(f.specPh!==1&&f.specPh!==2)return;
-  const k=f.specPh===2?ease(Math.min(1,f.specT/HZ_CLOSE)):0,rr=HZ_R*(1-k);
+  const k=f.specPh===2?ease(Math.min(1,f.specT/HZ_CLOSE)):0,rr=HZ_R*(1-k),fl=f.specPh===1?ease(Math.min(1,f.specT/HZ_FLY)):1;
   FIN_ORB.r=13;FIN_ORB.color='#ffe066';FIN_ORB.t=.5+f.specT;
-  for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2+clock*1.6;drawKiOrb(FIN_ORB,f.specX+Math.cos(a)*rr,f.specY+Math.sin(a)*rr*.8,0,-1);}
+  for(let i=0;i<HZ_N;i++) {
+    const a=i/HZ_N*Math.PI*2+clock*1.6,tx=f.specX+Math.cos(a)*rr,ty=f.specY+Math.sin(a)*rr*.8;
+    if(fl>=1){drawKiOrb(FIN_ORB,tx,ty,0,-1);continue;}
+    // Flug: Fächer nach vorn (scheinbar daneben), dann Bogen zum Platz im Ring (quadratische Kurve)
+    const b=-1.3+i/(HZ_N-1)*2.6,cx=f.hzSX+f.face*Math.cos(b)*HZ_FAN,cy=f.hzSY+Math.sin(b)*HZ_FAN,u=1-fl;
+    drawKiOrb(FIN_ORB,u*u*f.hzSX+2*u*fl*cx+fl*fl*tx,u*u*f.hzSY+2*u*fl*cy+fl*fl*ty,0,-1);
+  }
 }
 // RAZOR Schwert-Ansturm: blitzschneller Vorstoß; bei Kontakt (nicht geblockt) feste Szene: SW_HITS Hiebe, dann Ki-Stoß
 const SW_WIND=.2,SW_RUN=.45,SW_SPEED=1350,SW_HITS=5,SW_GAP=.12,SW_REC=.35;
