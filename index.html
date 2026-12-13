@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zza</p>
+        <p class="version">v2026-12-13zzb</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -740,7 +740,7 @@ const keyMaps = [
   { left:'ArrowLeft', right:'ArrowRight', up:'ArrowUp', down:'ArrowDown', shot:'KeyK', beam:'KeyI', charge:'KeyL', punch:'KeyJ', heavy:'KeyU', super:'KeyO', tag:'KeyP', spec:'KeyN', tele:'KeyM' }
 ];
 const NO_KEYS={};  // Spieler 3/4 und KI: keine Tastatur
-const MAX_HP = 250;
+const MAX_HP = 300;  // 300 seit v2026-12-13zzb (vorher 250)
 const START_KI = 25;  // Ki zu Kampfbeginn und für jedes Team-Mitglied (13.12.: 25 statt 65)
 const BEAM_COST = 45;
 const BEAM_STEER = .35, BEAM_TURN = .45;  // Kamehameha: nach dem Abfeuern nur ±0,35 rad (~20°) nachlenken, langsam (rad/s)
