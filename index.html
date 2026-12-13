@@ -3650,7 +3650,7 @@ function drawSpiritGhost(f) {
 // SAGE Höllen-Granaten (nach Vorbild, 13.12.): Ausholen (0), 8 Kugeln fächerförmig abschießen, scheinbar daneben, sie biegen ab und bleiben
 // als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
 // Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
-const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=1,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240,HZ_REACH=260;  // HZ_REACH: beim Zuschnappen fliegen die Kugeln auf den Gegner zu, höchstens so weit von der Ringmitte (13.12.); Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/1), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
+const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=.6,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240,HZ_REACH=260;  // HZ_REACH: beim Zuschnappen fliegen die Kugeln auf den Gegner zu, höchstens so weit von der Ringmitte (13.12.); Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/.6), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
 function startHz(f){f.vx*=.2;f.vy*=.2;}
 // Ziel beim Zuschnappen: Gegner (Körpermitte), höchstens HZ_REACH von der Ringmitte entfernt -> f.hzTX/hzTY
 function hzAim(f,enemy){let dx=0,dy=0;if(enemy.active){dx=enemy.x-f.specX;dy=enemy.y-44-f.specY;const l=Math.hypot(dx,dy);if(l>HZ_REACH){dx*=HZ_REACH/l;dy*=HZ_REACH/l;}}f.hzTX=f.specX+dx;f.hzTY=f.specY+dy;}
