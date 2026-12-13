@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13u</p>
+        <p class="version">v2026-12-13v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3399,6 +3399,8 @@ const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (
 // Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
 // Hält gerade den Gegner fest (BLOBB kaut, TORAK hat gepackt): kein Auseinanderschieben, sonst rutscht der Haltende weg
 function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(f.style===7?f.specPh<=3:f.style===8&&f.specPh===2);}
+// Liege-Drehung: K.o. (koRot) oder geschleift (dragT, TORAK-Finisher; läuft in updateFighter ab)
+function koR(f){return f.dragT>0?1.5:(f.koRot||0);}
 function finArmor(f){if(!f.active||!f.spec)return;if(!f.fin){if(!unstopOn(f))return;unstopSoak(f);}if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
 let finP='';  // Finisher-Pose für drawFighter (in specPose gesetzt)
 const curSpec=f=>f.fin?FINISHERS[f.style]:SPECIALS[f.style];
@@ -3699,8 +3701,10 @@ function drawCandyBody(f,x,y) {
   ctx.fillStyle='#fff';ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(-4,-5,3,1.8,-.5,0,TAU);ctx.fill();
   ctx.restore();
 }
-// TORAK Berserker-Ansturm: Brüllen, dann unaufhaltsamer Ansturm (kleine Schüsse zerplatzen, shotProof); packt (nicht blockbar), schmettert zweimal in den Boden, wirft
+// TORAK Berserker-Ansturm: Brüllen, dann unaufhaltsamer Ansturm (kleine Schüsse zerplatzen, shotProof); packt (nicht blockbar), fliegt hoch, stürzt schräg in den Boden, schleift den Gegner über den Boden (Furche), wirft
 const BRK_ROAR=.45,BRK_RUN=1.1,BRK_SPEED=700,BRK_HOLD=1.15,BRK_REC=.45,BRK_DIVE=1150;  // BRK_DIVE: in der Luft gepackt -> Sturzflug mit dem Gegner (px/s)
+// Griff neu (13.12.): hochfliegen BRK_LIFT, Sturz, Schleifen BRK_GRIND s mit BRK_GRIND_V; Schaden Einschlag/Schleifen/Wurf = .2/.3/.5 × FIN_DMG
+const BRK_LIFT=.4,BRK_GRIND=1.05,BRK_GRIND_V=620,BRK_TICK=.12,BRK_BODY=92,BRK_HIT1=.2,BRK_GRIND_DMG=.3,BRK_HIT3=.5;
 function startBrk(f){f.vx*=.2;f.vy*=.2;playSfx('stomp');}
 function updBrk(f,index,enemy,dt) {
   if(f.specPh===0){finStop(f,dt,.7);screenShake=Math.max(screenShake,3);if(f.specT>=BRK_ROAR){f.specPh=1;f.specT=0;playSfx('dash');}return;}
@@ -3718,36 +3722,60 @@ function updBrk(f,index,enemy,dt) {
     if(f.specT>=BRK_RUN){f.specPh=4;f.specT=0;}
     return;
   }
-  if(f.specPh===2) {
-    const gF=terrainY(f.x);
-    if(f.specN===0&&f.y<gF-2) {  // in der Luft gepackt: mit dem Gegner nach unten rammen, Einschlag = erster Schmetterer
-      f.specT=0;f.vx=0;f.vy=0;f.y=Math.min(gF,f.y+BRK_DIVE*dt);
-      enemy.x=f.x+f.face*30;enemy.y=Math.min(terrainY(enemy.x),f.y+14);enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);enemy.face=-f.face;
-      if((f.ghostTimer-=dt)<=0){f.ghostTimer=.04;const g=addGhost(f);if(g)g.color='#7cff3a';}
-      if(f.y>=gF-2) {
-        f.y=gF;f.specN=1;f.specT=.4;enemy.y=terrainY(enemy.x);makeCrater(enemy.x,true);
-        enemy.hp=Math.max(0,enemy.hp-FIN_DMG*.25*(f.superTime>0?1.35:1));enemy.hitFlash=.2;hurt(enemy,f.face,FIN_DMG*.25,true);
-        impactBurst(enemy.x,enemy.y-10,'#7cff3a',true);spawnRing(enemy.x,enemy.y-10,150,'#fff',6,.35);flash(.25,'#fff');screenShake=Math.max(screenShake,16);hitStop=Math.max(hitStop,.09);playSfx('crater');playSfx('hit',true);rumble(1-index,1,.8,220);
+  if(f.specPh===2) {   // Griff: specN 0 hochfliegen, 1 Sturz schräg in den Boden, 2 Gegner über den Boden schleifen, danach Wurf (Phase 3)
+    const sup=f.superTime>0?1.35:1,dmg=(k)=>{enemy.hp=Math.max(0,enemy.hp-FIN_DMG*k*sup);enemy.hitFlash=.2;};
+    enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);
+    if(f.specN===0) {
+      f.vx=f.face*140;f.vy=-560*(1-f.specT/BRK_LIFT);
+      enemy.x=f.x+f.face*30;enemy.y=f.y-6;enemy.face=-f.face;
+      if(Math.random()<.8)addParticle(f.x+(Math.random()-.5)*40,f.y-Math.random()*80,(Math.random()-.5)*80,60+Math.random()*80,Math.random()<.5?'#7cff3a':'#d4f55a',2.4,.35);
+      if(f.specT>=BRK_LIFT){f.specN=1;f.specT=0;playSfx('dash');}
+      return;
+    }
+    if(f.specN===1) {
+      f.vx=f.face*BRK_DIVE*.6;f.vy=BRK_DIVE;
+      enemy.x=f.x+f.face*40;enemy.y=Math.min(terrainY(enemy.x),f.y+10);enemy.face=-f.face;
+      if((f.ghostTimer-=dt)<=0){f.ghostTimer=.035;const g=addGhost(f);if(g)g.color='#7cff3a';}
+      if(f.y>=terrainY(f.x)-2||f.specT>1) {
+        f.y=terrainY(f.x);f.vy=0;f.specN=2;f.specT=0;f.ghostTimer=0;f.specX=f.x+f.face*36;
+        makeCrater(enemy.x,true);dmg(BRK_HIT1);hurt(enemy,f.face,FIN_DMG*BRK_HIT1,true);
+        impactBurst(enemy.x,terrainY(enemy.x)-10,'#7cff3a',true);spawnRing(enemy.x,terrainY(enemy.x)-10,160,'#fff',6,.35);flash(.25,'#fff');
+        screenShake=Math.max(screenShake,16);hitStop=Math.max(hitStop,.09);playSfx('crater');playSfx('hit',true);rumble(1-index,1,.8,220);rumble(index,.8,.6,160);
       }
       return;
     }
-    f.vx=0;f.vy=0;if(f.y<gF)f.y=Math.min(gF,f.y+BRK_DIVE*dt);  // nach dem Einschlag in den Krater nachsinken
-    const t=f.specT,cyc=t%.4,up=t<1.05&&cyc<.32?ease(cyc/.32):0,g=terrainY(f.x+f.face*30);
-    enemy.x=f.x+f.face*30;enemy.y=Math.min(g,f.y-10)-up*70;enemy.vx=enemy.vy=0;enemy.stun=Math.max(enemy.stun,.3);enemy.face=-f.face;
-    if(f.specN<2&&t>=.32+f.specN*.4) {  // in den Boden schmettern
-      f.specN++;enemy.y=g;makeCrater(enemy.x,false);
-      enemy.hp=Math.max(0,enemy.hp-FIN_DMG*.25*(f.superTime>0?1.35:1));enemy.hitFlash=.2;hurt(enemy,f.face,FIN_DMG*.25,true);
-      impactBurst(enemy.x,g-10,'#7cff3a',true);screenShake=Math.max(screenShake,12);hitStop=Math.max(hitStop,.07);playSfx('stomp');playSfx('hit',true);rumble(1-index,.9,.7,160);
+    // Schleifen: Gegner liegt vor TORAK (Kopf zu ihm, dragT), wird über den Boden gezogen; Furche aus kleinen Kratern, Funken, Staub, Dauerschaden
+    f.vx=f.face*BRK_GRIND_V;f.vy=0;f.y=terrainY(f.x);
+    enemy.face=-f.face;enemy.dragT=.1;enemy.x=clamp(f.x+f.face*BRK_BODY*fSize(enemy),-worldRadius,worldRadius);enemy.y=terrainY(enemy.x);
+    const gx=f.x+f.face*36,gy=terrainY(gx);
+    for(let i=0;i<2;i++)addParticle(gx+(Math.random()-.5)*30,gy-4,-f.face*(120+Math.random()*260),-80-Math.random()*200,i?'#ffd29a':'#fff3a0',1.6+Math.random()*1.6,.3);   // Funken
+    if(Math.random()<.6)addParticle(f.x-f.face*10,gy-6,-f.face*(60+Math.random()*80),-30-Math.random()*60,'rgba(200,180,150,.6)',4+Math.random()*4,.6);   // Staub
+    screenShake=Math.max(screenShake,5);
+    if((f.ghostTimer-=dt)<=0) {   // Takt: Furche, Schaden, Rumpeln
+      f.ghostTimer=BRK_TICK;spawnRocks(gx,gy,2,300,1);dmg(BRK_GRIND_DMG*BRK_TICK/BRK_GRIND);hurt(enemy,f.face,4,false);
+      playSfx('stomp');rumble(1-index,.7,.5,90);rumble(index,.4,.4,70);
     }
-    if(t>=BRK_HOLD){f.specPh=3;f.specT=0;specHit(f,index,enemy,FIN_DMG*.5,f.face,f.face*900,-420,.8,'#7cff3a');}
+    if(f.specT>=BRK_GRIND||Math.abs(enemy.x)>=worldRadius-30) {
+      f.specPh=3;f.specT=0;f.vx=0;enemy.dragT=0;
+      specHit(f,index,enemy,FIN_DMG*BRK_HIT3,f.face,f.face*900,-520,.8,'#7cff3a');spawnRing(enemy.x,enemy.y-30,120,'#7cff3a',6,.3);
+    }
     return;
   }
   finStop(f,dt,.8);
   if(f.specT>=BRK_REC)endSpecial(f);
 }
+// Schleifspur: dunkle Furche mit glühendem Rand von der Einschlagstelle (specX) bis zur Hand, verblasst beim Wurf (Phase 3)
+function drawBrk(f,alpha) {
+  if(!(f.specPh===2&&f.specN===2)&&f.specPh!==3)return;
+  const k=f.specPh===3?1-Math.min(1,f.specT/BRK_REC):1,ex=f.px+(f.x-f.px)*alpha+f.face*36,x0=Math.min(f.specX,ex),x1=Math.max(f.specX,ex);if(x1-x0<4)return;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let s=0;s<2;s++){ctx.globalAlpha=(s?.85:.55)*k;ctx.strokeStyle=s?'#ffae1a':'#2a1d14';ctx.lineWidth=s?2:9;ctx.beginPath();
+    for(let x=x0;x<=x1+11;x+=12){const xx=Math.min(x,x1),yy=terrainY(xx)+(s?-1:2);x===x0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}
+  ctx.restore();
+}
 function poseBrk(f) {
   if(f.specPh===0)finP='roar';else if(f.specPh===1){spK=6;spA=.5;}
-  else if(f.specPh===2){const cyc=f.specT%.4;if(f.y<terrainY(f.x)-2||f.specT<1.05&&cyc>=.28){spK=4;spA=.55;}else finP='grab';}
+  else if(f.specPh===2){if(f.specN===0)finP='grab';else if(f.specN===1){spK=4;spA=.5;}else{spK=4;spA=.6;}}
   else if(f.specPh===3){spK=5;spA=.55;}
 }
 // NOVA Geist-Schwert: Ki-Klinge wächst nach oben, dann ein großer Hieb von oben nach vorn-unten (Reichweite SPS_LEN), zerschneidet Schüsse
@@ -3793,7 +3821,7 @@ const FINISHERS=[
   {id:'dball',T:1.2,R:125,speed:170,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
-  {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk},   // TORAK Berserker-Ansturm
+  {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
   {id:'spirit',ai:{min:60,max:680},start:startSps,update:updSps,pose:poseSps,draw:drawSps}   // NOVA Geist-Schwert
 ];
 // Burning Attack (BEAMS[].boom): Explosion am Strahlende, wenn der Strahl normal ausklingt (nicht nach Duell/Abbruch); geblockt ×.2 + Schild-Belastung
@@ -4030,6 +4058,7 @@ const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
 function updateFighter(f,index,dt) {
   if(!f.active)return;
   finArmor(f);
+  if(f.dragT>0)f.dragT-=dt;
   f.px=f.x;f.py=f.y;f.t+=dt;f.fire=Math.max(0,f.fire-dt);f.hitFlash=Math.max(0,f.hitFlash-dt);
   f.dashTapLeft=Math.max(0,f.dashTapLeft-dt);f.dashTapRight=Math.max(0,f.dashTapRight-dt);
   f.dashTime=Math.max(0,f.dashTime-dt);f.cancelWindow=Math.max(0,f.cancelWindow-dt);f.chaseWindow=Math.max(0,f.chaseWindow-dt);f.dashInvuln=Math.max(0,f.dashInvuln-dt);f.dashCooldown=Math.max(0,f.dashCooldown-dt);
@@ -4844,7 +4873,7 @@ function drawFighter(f,alpha) {
   const ssjB=ssj&&!L.supKeep;  // Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0)+flyK*FLY_TILT);
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   specPose(f);
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
@@ -4997,7 +5026,7 @@ function drawFighter(f,alpha) {
   else if(kind===1||kind===7){neckX=2+ext*(kind===1?10:7);if(!airborne){const st=kind===1?1:.75;ffX+=k*11*st;fkX+=k*7*st;bfX-=k*4*st;bkX-=k*2*st;hipY+=k*3*st;neckY+=k*2*st;}}  // Schritt in den Schlag
   if(dz&&!airborne){hipY=-20;neckX=9;neckY=-40+Math.sin(clock*10)*1.2;fkX+=2;bkX+=2;}  // vorgebeugt, keucht
   if(stunned&&!dz&&!kind){const sr=clamp(f.stun/.3,0,1);neckX-=6*sr;neckY+=2.5*sr;if(!airborne){hipY+=2.5*sr;ffX+=3*sr;}}  // Treffer-Reaktion: Oberkörper nach hinten geworfen
-  const lie=(f.koRot||0)<-.6;  // K.o. liegend: flach, schlaff (Pose im aufrechten Bezug, Rotation legt sie hin; +x zeigt nach oben)
+  const lie=Math.abs(koR(f))>.6;  // K.o. liegend: flach, schlaff (Pose im aufrechten Bezug, Rotation legt sie hin; +x zeigt nach oben)
   if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
   if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?-3:pwr?-1.5:1),hy=neckY-10;
