@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zx</p>
+        <p class="version">v2026-12-13zy</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -420,7 +420,7 @@ function updateManga(dt){
 // Kamera-Ruck, Vibration, Klang 'wumms'; ab Stufe 2 Zeitlupe, Weißblitz und längeres Manga-Standbild. Ändert keine Physik/Schaden.
 // Ab Stufe 2 läuft die Pause in Zeitlupe (Spielzeit ×.35): WUCHT_STOP .07/.09 ≈ .2/.26 s echt.
 const WUCHT=[25,45,70],WUCHT_STOP=[0,.16,.09,.12],WUCHT_ZOOM=[0,.08,.11,.14],WUCHT_MANGA=[0,0,1.6,2.2];
-// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zx): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
+// Schadens-Zahl bei Wucht-Treffern (ab WUCHT[0], v2026-12-13zy): springt groß in Angriffsfarbe hoch, Pool DMG_POPS
 const DMG_POP_T=.9,DMG_POP_MIN=10,dmgPops=Array.from({length:6},()=>({t:0,x:0,y:0,s:0,col:"",txt:"",sum:-1,v:0}));let dmgPopI=0;
 // Alle Treffer (sum = Getroffener): eine Zahl je Treffer-Strom (Treffer bis ~.8 s auseinander zählen zusammen), harter Treffer (ab WUCHT[0]) lässt sie aufspringen, zählt hoch und wächst, verblasst erst nach dem letzten Treffer
 function sumPop(f,i,d){let p=null;for(const q of dmgPops)if(q.t>0&&q.sum===i)p=q;const a=fighters[1-i];
@@ -586,7 +586,7 @@ function updateChargeSounds() {
     if(!s)continue;
     const now=audioContext.currentTime;
     if(on) {
-      // △ halten / R2 laden (v2026-12-13zx): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
+      // △ halten / R2 laden (v2026-12-13zy): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
       const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
       const fr=atk?(sm?60:80)+k*k*170:55+k*55,rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
       s.o1.frequency.setTargetAtTime(fr,now,.08);s.o2.frequency.setTargetAtTime(fr,now,.08);
@@ -4771,6 +4771,7 @@ function update(dt) {
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
     return;
   }
+  updateKiTrail(dt);
   updateManga(dt);if(fightT>0)fightT=Math.max(0,fightT-dt);
   if(koFx.on&&updateKoFinal(dt))return;
   if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
@@ -5096,6 +5097,29 @@ function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
   if(head&&gore===2&&hurtT>.45){const d=2.5+(hurtT-.45)*8+Math.sin(clock*3)*.5,x=hx+2.6,y=hy+5.6;ctx.fillStyle='#8e0a17';ctx.beginPath();ctx.moveTo(x-.6,y);ctx.quadraticCurveTo(x-.3,y+d*.6,x-.75,y+d);ctx.arc(x,y+d,.8,Math.PI,0,true);ctx.quadraticCurveTo(x+.3,y+d*.6,x+.6,y);ctx.fill();}
 }
 // Tempo-Striche hinter einem Kämpfer beim Ausweichen/Turbo (in der Welt, damit bei 2+ Spielern klar ist, wer gemeint ist). Nur Zeichnung, Takt über clock
+// Ki-Schweif beim Fliegen (v2026-12-13zy): leuchtendes Band in Figurenfarbe hinter der Brust, Punkte im Spieltakt (fester Ring je Kämpfer), verblasst nach KTR_LIFE
+// Nur in der Luft ab KTR_V Tempo und nicht betäubt; Sprünge (Teleport, Wechsel) ab KTR_JUMP löschen den Schweif
+const KTR_N=18,KTR_LIFE=.32,KTR_V=230,KTR_JUMP=90;
+function updateKiTrail(dt){
+  for(const f of fighters){if(!f.kiTrail){f.kiTrail=Array.from({length:KTR_N},()=>({x:0,y:0,a:9}));f.ktrI=0;}
+    const T=f.kiTrail;for(const p of T)p.a+=dt;
+    if(!f.active||f.stun>0||f.koRot<-.6||f.y>terrainY(f.x)-28||Math.hypot(f.vx,f.vy)<KTR_V)continue;
+    const y=f.y-44*fSize(f),l=T[(f.ktrI+KTR_N-1)%KTR_N];
+    if(l.a<KTR_LIFE&&Math.abs(l.x-f.x)+Math.abs(l.y-y)>KTR_JUMP)for(const p of T)p.a=9;
+    const p=T[f.ktrI];p.x=f.x;p.y=y;p.a=0;f.ktrI=(f.ktrI+1)%KTR_N;}
+}
+function drawKiTrail(f,alpha){
+  const T=f.kiTrail;if(!T||!f.active)return;const col=f.superTime>0?f.supC:f.color,sz=fSize(f);
+  ctx.save();ctx.lineCap="round";
+  for(let pass=0;pass<2;pass++){if(pass===0&&fxLevel===0)continue;
+    ctx.strokeStyle=pass?"#fff":col;
+    for(let j=0;j<KTR_N-1;j++){const a=T[(f.ktrI+j)%KTR_N],b=T[(f.ktrI+j+1)%KTR_N];if(a.a>=KTR_LIFE||b.a>=KTR_LIFE)continue;
+      const k=1-b.a/KTR_LIFE;ctx.globalAlpha=(pass?.75:.4)*k;ctx.lineWidth=(pass?6:22)*k*sz;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    const n=T[(f.ktrI+KTR_N-1)%KTR_N];if(n.a<KTR_LIFE){const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-44*sz;  // bis zur aktuellen Position (flüssig)
+      if(Math.abs(n.x-x)+Math.abs(n.y-y)<KTR_JUMP){ctx.globalAlpha=pass?.75:.4;ctx.lineWidth=(pass?6:22)*sz;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(x,y);ctx.stroke();}}}
+  ctx.restore();ctx.globalAlpha=1;
+}
 function drawSpeedLines(f,alpha){
   if(!f.active||!(f.dashTime>0||f.boosting))return;
   const sp=Math.hypot(f.vx,f.vy);if(sp<260)return;
@@ -6103,6 +6127,7 @@ function render(alpha) {
     }
     ctx.globalAlpha=1;
   }
+  drawKiTrail(fighters[0],alpha);drawKiTrail(fighters[1],alpha);
   drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
   for(const b of koBodies)if(b.on&&(b.koT<KO_FALL_T+KO_LIE_T||Math.sin(clock*44)>(b.koT-KO_FALL_T-KO_LIE_T)/KO_FADE_T*2-1))drawFighter(b,alpha);  // K.o.-Hülle (flackert beim Auflösen)
   drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);
@@ -6114,7 +6139,7 @@ function render(alpha) {
     const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
-  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zx)
+  // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zy)
   ctx.save();ctx.lineJoin="round";
   const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+80/renderZoom;
   for(let i=0;i<2;i++){const f=fighters[i],v=fighters[1-i];if(!f.active||!v.active||!(f.comboDisplay>0)||f.comboHits<3)continue;
