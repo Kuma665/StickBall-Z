@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zm</p>
+        <p class="version">v2026-12-13zn</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3609,8 +3609,10 @@ function drawSpiritGhost(f) {
 // SAGE Höllen-Granaten (nach Vorbild, 13.12.): Ausholen (0), 8 Kugeln fächerförmig abschießen, scheinbar daneben, sie biegen ab und bleiben
 // als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
 // Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
-const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=1,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240;  // Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/1), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
+const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=1,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240,HZ_REACH=260;  // HZ_REACH: beim Zuschnappen fliegen die Kugeln auf den Gegner zu, höchstens so weit von der Ringmitte (13.12.); Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/1), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
 function startHz(f){f.vx*=.2;f.vy*=.2;}
+// Ziel beim Zuschnappen: Gegner (Körpermitte), höchstens HZ_REACH von der Ringmitte entfernt -> f.hzTX/hzTY
+function hzAim(f,enemy){let dx=0,dy=0;if(enemy.active){dx=enemy.x-f.specX;dy=enemy.y-44-f.specY;const l=Math.hypot(dx,dy);if(l>HZ_REACH){dx*=HZ_REACH/l;dy*=HZ_REACH/l;}}f.hzTX=f.specX+dx;f.hzTY=f.specY+dy;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
   if(f.specPh===0) {
@@ -3624,13 +3626,14 @@ function updHz(f,index,enemy,dt) {
     const hin=inputs[index];if(!hin.beam)f.hzRel=true;
     if(f.specT<HZ_FLY){if(f.specT+dt>=HZ_FLY){playSfx('whir');for(let i=0;i<HZ_N;i++){const a=i/HZ_N*Math.PI*2+clock*1.6;burst(f.specX+Math.cos(a)*HZ_R,f.specY+Math.sin(a)*HZ_R*.8,'#ffe066',4,100);}}return;}
     const go=f.specT>=HZ_FLY+HZ_HOLD||(f.bot?f.specT>=HZ_FLY+.25&&enemy.active&&Math.hypot(enemy.x-f.specX,enemy.y-44-f.specY)<36:f.hzRel&&hin.beam&&f.specT>=HZ_FLY+HZ_MIN);
-    if(go){f.specPh=2;f.specT=0;playSfx('whir');}
+    if(go){f.specPh=2;f.specT=0;hzAim(f,enemy);playSfx('whir');}
     return;
   }
   if(f.specPh===2) {
+    hzAim(f,enemy);  // Kugeln fliegen dem Gegner nach (bis HZ_REACH)
     if(f.specT<HZ_CLOSE)return;
     f.specPh=3;f.specT=0;
-    const cx=f.specX,cy=f.specY;
+    const cx=f.hzTX,cy=f.hzTY;
     spawnRing(cx,cy,170,'#fff',8,.5);spawnRing(cx,cy,230,'#ffe066',5,.6);burst(cx,cy,'#ffe066',36,420);
     flash(.45,'#fff');screenShake=Math.max(screenShake,15);playSfx('crater');rumble(index,.6,.6,160);
     if(terrainY(cx)-cy<90)makeCrater(cx,true);
@@ -3642,10 +3645,10 @@ function updHz(f,index,enemy,dt) {
 function poseHz(f){finP=f.specPh===2?'clench':f.specPh===3?'':'push';}
 function drawHz(f,alpha) {
   if(f.specPh!==1&&f.specPh!==2)return;
-  const k=f.specPh===2?ease(Math.min(1,f.specT/HZ_CLOSE)):0,rr=HZ_R*(1-k),fl=f.specPh===1?ease(Math.min(1,f.specT/HZ_FLY)):1;
+  const k=f.specPh===2?ease(Math.min(1,f.specT/HZ_CLOSE)):0,rr=HZ_R,fl=f.specPh===1?ease(Math.min(1,f.specT/HZ_FLY)):1;
   FIN_ORB.r=13;FIN_ORB.color='#ffe066';FIN_ORB.t=.5+f.specT;
   for(let i=0;i<HZ_N;i++) {
-    const a=i/HZ_N*Math.PI*2+clock*1.6,tx=f.specX+Math.cos(a)*rr,ty=f.specY+Math.sin(a)*rr*.8;
+    const a=i/HZ_N*Math.PI*2+clock*1.6,rx=f.specX+Math.cos(a)*rr,ry=f.specY+Math.sin(a)*rr*.8,tx=k>0?rx+(f.hzTX-rx)*k:rx,ty=k>0?ry+(f.hzTY-ry)*k:ry;  // Zuschnappen: vom Ringplatz zum Gegner
     if(fl>=1){drawKiOrb(FIN_ORB,tx,ty,0,-1);continue;}
     // Flug: Fächer nach vorn (scheinbar daneben), dann Bogen zum Platz im Ring (quadratische Kurve)
     const b=-1.3+i/(HZ_N-1)*2.6,cx=f.hzSX+f.face*Math.cos(b)*HZ_FAN,cy=f.hzSY+Math.sin(b)*HZ_FAN,u=1-fl;
