@@ -299,8 +299,8 @@ const CHARS=[
   {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:8,hairColor:'#1a0f2e',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
-  {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.12,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
-  {color:'#e6e0ff',dark:'#8f78d8',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,horns:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
+  {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.1,supWide:1.22,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
+  {color:'#f6f4fc',dark:'#a99ad6',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#5a2a7a',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
@@ -4599,7 +4599,7 @@ function drawFighter(f,alpha) {
   const ssjB=ssj&&!L.supKeep;  // Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz,sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0)+flyK*FLY_TILT);
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24:0)+(f.dazed>0?.12:0)+(f.koRot||0)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   specPose(f);
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
@@ -4890,7 +4890,7 @@ function drawFighter(f,alpha) {
     const kx=sx-1,ky=sy-3,len=16+wind*20;
     ctx.strokeStyle=sp?f._shA:ssjB?'#fff2b0':L.accColor;ctx.lineWidth=sp?1.4:3.6;
     ctx.moveTo(kx+4,ky);ctx.lineTo(kx-2,ky);ctx.quadraticCurveTo(kx-len*.5,ky+2+wave,kx-len,ky+5+lift-wave*1.3);
-  } else if(L.acc==='cape') {
+  } else if(L.acc==='cape'&&!(ssj&&L.supBare)) {
     // Umhang: hängt von den Schultern, weht bei Tempo nach hinten
     const my=(sy+hipY)*.5,bx=-12-wind*30,by=hipY+10-wind*16+lift;
     ctx.fillStyle=ssjB?'#fff2b0':L.accColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.2;
@@ -4939,6 +4939,7 @@ function drawFighter(f,alpha) {
   if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.9;ctx.strokeStyle=f._shL;ctx.lineWidth=1.9;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   if(FIG_LIT&&SHADE){ctx.save();ctx.translate(1.6,-1.6);ctx.globalAlpha=.7;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.1;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY); ctx.stroke();ctx.restore();}  // Randlicht in Arenafarbe an Armen/Beinen
   ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.lineWidth=5.4;ctx.stroke();
+  if(L.gems){ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(neckX+1,neckY+3.5,4.6,3.6,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform)
   if(SHADE){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=lineColor;
   if(L.belly&&!(ssj&&L.supSlim)){ctx.fillStyle='#0b1120';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(neckX*.5+2,(hipY+neckY)*.5+3,7.5,9.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
@@ -4995,7 +4996,7 @@ function drawFighter(f,alpha) {
   ctx.fillStyle='#0b1120';ctx.strokeStyle=lineColor;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(FIG_LIT&&SHADE){const a0=f.face>0?-1.25:Math.PI-.55;ctx.globalAlpha=.75;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,7.3,a0,a0+1.8);ctx.stroke();ctx.globalAlpha=1;}  // Kopf: Randlicht zur Lichtseite
-  if(L.hair>=0) {
+  if(L.hair>=0&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
     const gold=ssj&&!L.fixHair&&!L.supKeep,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
@@ -5026,6 +5027,7 @@ function drawFighter(f,alpha) {
     ctx.moveTo(hx+2,hy-8);ctx.quadraticCurveTo(hx+5,hy-14,hx+9,hy-17);ctx.quadraticCurveTo(hx+8,hy-11,hx+6.5,hy-6);ctx.closePath();
     ctx.fill();ctx.stroke();
   }
+  if(ssj&&L.supBare){ctx.strokeStyle=lineColor;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+1,hy-7);ctx.quadraticCurveTo(hx+3,hy-14,hx+7,hy-17);ctx.moveTo(hx-3,hy-7.5);ctx.quadraticCurveTo(hx-2,hy-15,hx+1,hy-19);ctx.stroke();ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx+7,hy-17,1.6,0,Math.PI*2);ctx.arc(hx+1,hy-19,1.6,0,Math.PI*2);ctx.fill();}  // Orange-Piccolo ohne Turban: Fühler
   if(L.antenna) {
     const aw=Math.sin(f.t*8)*2,af=finP==='antenna',ax=af?hx+13:hx-9+aw,ay=af?hy-22:hy-20-(ssj&&L.supSlim?9:0);  // Süßigkeiten-Strahl: Antenne zielt nach vorn
     ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(af?hx+3:hx-2,hy-20,ax,ay);ctx.stroke();
