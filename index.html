@@ -79,7 +79,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 .tpad button.on{background:#ffffff40;border-color:#ffffffbb}
 .tpad .t-punch{right:14px;bottom:16px;width:66px;height:66px;font-size:24px;border-color:#ffd27a88;background:#3a2a1073}
 .tpad .t-heavy{right:90px;bottom:14px}.tpad .t-heavy.ult{border-color:#ff5a3aee;color:#ffc2a8;background:#8a201466}.tpad .t-shot{right:22px;bottom:90px}.tpad .t-dash{right:82px;bottom:82px;width:46px;height:46px;font-size:11px}
-.tpad .t-beam{right:150px;bottom:14px}.tpad .t-charge{right:140px;bottom:66px}.tpad .t-super{right:14px;bottom:150px}.tpad .touch-tag{right:66px;bottom:136px}
+.tpad .t-beam{right:150px;bottom:14px}.tpad .t-charge{right:140px;bottom:66px}.tpad .t-super{right:14px;bottom:150px}.tpad .touch-tag{right:66px;bottom:136px}.tpad .t-tele{right:190px;bottom:112px;border-color:#9fd8ff88;color:#cfeaffdd}
 .tpad button.fire{border-color:#ff956b88;background:#d7492466}
 .tpad .t-spec{right:132px;bottom:124px;width:42px;height:42px;font-size:10px;border-color:#ffe66d66;color:#ffe66d99}.tpad .t-spec.rdy{border-color:#ffe66dee;color:#ffe66d;background:#6b551466}
 .touch .t-spec{display:none}.touch.spec .t-spec{display:block}
@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zn</p>
+        <p class="version">v2026-12-13zo</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -201,7 +201,7 @@ html.touch-ui .touch:not([hidden]){display:block}
         <button class="t-punch" data-key="KeyF" data-ta="ariaPunch">✊</button><button class="t-heavy" data-key="KeyV" data-ta="ariaHeavy" data-t="tHeavy"></button>
         <button class="t-shot fire" data-key="KeyG" data-ta="ariaShot" data-t="tShot"></button><button class="t-dash" data-key="TouchDash" data-ta="ariaDash" data-t="tDash"></button>
         <button class="sm t-beam" data-key="KeyT" data-ta="ariaBeam" data-t="tBeam"></button><button class="sm t-charge" data-key="KeyH" data-ta="ariaCharge" data-t="tCharge"></button>
-        <button class="sm t-super" data-key="KeyR" data-ta="ariaSuper" data-t="tSuper"></button><button class="sm touch-tag" data-key="KeyQ" data-ta="ariaTag">⇄</button>
+        <button class="sm t-super" data-key="KeyR" data-ta="ariaSuper" data-t="tSuper"></button><button class="sm touch-tag" data-key="KeyQ" data-ta="ariaTag">⇄</button><button class="sm t-tele" data-key="KeyC" data-ta="ariaTele" data-t="tTele"></button>
         <button class="t-spec" id="tSpecBtn" data-key="KeyE" data-ta="ariaSpec" data-t="tSpec"></button>
       </div>
     </div>
@@ -245,7 +245,7 @@ const TXT={
   // Eckhinweis (nur mit Controller) und Stumm-Knopf
   ok:'OK',change:'Ändern',hintBack:'Zurück',select:'Wählen',resume:'Weiterspielen',muteOn:'Ton aus',muteOff:'Ton an',fsOn:'Vollbild an',fsOff:'Vollbild aus',
   // Touch-Buttons und Bildschirmleser-Namen
-  tCharge:'KI',tSuper:'SSJ',tHeavy:'H',tBeam:'KAME',tShot:'KI!',tDash:'DASH',tSpec:'SPEZ',ariaSpec:'Spezialangriff',ariaDash:'Ausweichen / Turbo',ariaStick:'Fliegen',
+  tCharge:'KI',tSuper:'SSJ',tHeavy:'H',tBeam:'KAME',tShot:'KI!',tDash:'DASH',tSpec:'SPEZ',tTele:'TP',ariaTele:'Teleport',ariaSpec:'Spezialangriff',ariaDash:'Ausweichen / Turbo',ariaStick:'Fliegen',
   ariaFrame:'StickBall Z Spiel',ariaCanvas:'2D-Flugkampf',ariaPause:'Pause',ariaLeft:'Links',ariaUp:'Hoch',ariaDown:'Runter',ariaRight:'Rechts',
   ariaCharge:'Ki laden',ariaSuper:'Super-Saiyajin',ariaPunch:'Combo-Schlag',ariaHeavy:'Schwerer Angriff',ariaBeam:'Kamehameha aufladen',ariaShot:'Ki schießen',ariaTag:'Kämpfer wechseln',
   // Statuszeile (Kopfzeile, derzeit ausgeblendet)
@@ -276,15 +276,16 @@ const TXT={
     ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Strahl (je Figur), hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>H</kbd> + <kbd>T</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
-    ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd></span>']],
+    ['Teleport · halten = weiter (8–20 Ki), Richtung mit WASD','<kbd>C</kbd>'],
+    ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln / Teleport','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd> <kbd>M</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
+    ['Ki laden','l2'],['Teleport · Richtung halten = weiter (8–20 Ki)','<kbd>✚</kbd>'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
-    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
+    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Teleport · halten = weiter (8–20 Ki), Richtung mit Stick','<kbd>TP</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
@@ -724,8 +725,8 @@ fsBtn.addEventListener('click',e=>{e.stopPropagation();toggleFullscreen();fsBtn.
 renderFs();
 renderMute();
 const keyMaps = [
-  { left:'KeyA', right:'KeyD', up:'KeyW', down:'KeyS', shot:'KeyG', beam:'KeyT', charge:'KeyH', punch:'KeyF', heavy:'KeyV', super:'KeyR', tag:'KeyQ', spec:'KeyE' },
-  { left:'ArrowLeft', right:'ArrowRight', up:'ArrowUp', down:'ArrowDown', shot:'KeyK', beam:'KeyI', charge:'KeyL', punch:'KeyJ', heavy:'KeyU', super:'KeyO', tag:'KeyP', spec:'KeyN' }
+  { left:'KeyA', right:'KeyD', up:'KeyW', down:'KeyS', shot:'KeyG', beam:'KeyT', charge:'KeyH', punch:'KeyF', heavy:'KeyV', super:'KeyR', tag:'KeyQ', spec:'KeyE', tele:'KeyC' },
+  { left:'ArrowLeft', right:'ArrowRight', up:'ArrowUp', down:'ArrowDown', shot:'KeyK', beam:'KeyI', charge:'KeyL', punch:'KeyJ', heavy:'KeyU', super:'KeyO', tag:'KeyP', spec:'KeyN', tele:'KeyM' }
 ];
 const NO_KEYS={};  // Spieler 3/4 und KI: keine Tastatur
 const MAX_HP = 250;
@@ -1197,6 +1198,42 @@ function startDash(f,dx,dy) {
   burst(f.x,f.y-40,'rgb(220,240,255)',8,120);
   playSfx('dash');
 }
+// Teleport (Idee des Neffen, 13.12.): Steuerkreuz / C / M / Touch TP halten = Ziel wandert weiter (TP_FULL), loslassen = Teleport.
+// Kosten TP_KI0..TP_KI1 je Weite, Abklingzeit TP_CD, kurz unverwundbar; gesperrt wie Ausweichen + festgehalten/Spezial/Finisher/Laden
+const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=8,TP_KI1=20,TP_CD=1,TP_INV=.15,BOT_TP=[.1,.35,.6],BOT_TP_GO=[.002,.005,.009];
+function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
+function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
+function canTele(f){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.heldT>0)&&!(f.candy>0)&&f.tpCd<=0&&!noDash(f)&&!koFx.on&&fightT<=0;}
+function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden begrenzt
+  const len=Math.hypot(dx,dy)||1,d=tpDist(k),e=fighters[fighters[0]===f?1:0];
+  let tx=clamp(x+dx/len*d,-worldRadius,worldRadius);
+  if(e&&e.active&&mode!=='free')tx=clamp(tx,e.x-MAX_SEP_X+1,e.x+MAX_SEP_X-1);  // nicht weiter weg als die Leine erlaubt
+  return [tx,clamp(y+dy/len*d,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx))];
+}
+function tryTeleport(f,dx,dy,k) {
+  if(!canTele(f))return false;
+  const cost=tpCost(k);
+  if(f.ki<cost){burst(f.x,f.y-40,'rgb(150,155,165)',6,60);return false;}  // zu wenig Ki: graues Puff
+  dashCancel(f);f.ki-=cost;
+  const c=f.superTime>0?f.supC:f.color;
+  addGhost(f);burst(f.x,f.y-40,c,10,150);spawnRing(f.x,f.y-40,45,'#fff',3,.18);
+  const t=tpTarget(f,f.x,f.y,dx,dy,k);
+  f.x=t[0];f.y=t[1];f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;
+  f.dashInvuln=Math.max(f.dashInvuln,TP_INV);f.tpCd=TP_CD;
+  spawnRing(f.x,f.y-40,60,c,3,.25);burst(f.x,f.y-40,'rgb(230,245,255)',12,170);playSfx('blink');
+  return true;
+}
+// Ziel-Markierung beim Halten (nur Spieler): Ring wächst mit der Ladung, grau = geht gerade nicht / zu wenig Ki
+function drawTeleMark(f,alpha) {
+  const k=clamp(f.tpHold/TP_FULL,0,1),x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;
+  const dx=f.tpX||f.tpY?f.tpX:f.face,dy=f.tpX||f.tpY?f.tpY:0,t=tpTarget(f,x,y,dx,dy,k),cy=t[1]-40;
+  const ok=canTele(f)&&f.ki>=tpCost(k),c=ok?(f.superTime>0?f.supC:f.color):'#8a8f98';
+  ctx.save();ctx.globalAlpha=.45+.25*Math.sin(clock*18);ctx.strokeStyle=c;ctx.lineWidth=2;
+  ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(t[0],cy);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(t[0],cy,22,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.85;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t[0],cy,22,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
 // Über der Grenze nicht hart abschneiden, sondern schnell abbremsen (nach Turbo/Dash)
 function softCap(v,lo,hi,dt){const d=Math.pow(.88,dt*60);return v>hi?Math.max(hi,v*d):v<lo?Math.min(lo,v*d):v;}
 const MAX_GHOSTS = 16;
@@ -1395,7 +1432,7 @@ function drawCraterFx(left,right,step,phase) {
   }
 }
 function resetFighter(f,index) {
-  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -1453,6 +1490,7 @@ function readInput(f,index) {
     if(tStick.on){out.stick=true;out.left=out.left||tStick.l;out.right=out.right||tStick.r;out.up=out.up||tStick.u;out.down=out.down||tStick.d;}
   }
   out.aU=out.up;out.aD=out.down;  // Strahl hoch/runter lenken: nur Tasten/Touch (Controller zielt mit dem rechten Stick)
+  out.tele=!!keys[map.tele];out.tdx=(out.right?1:0)-(out.left?1:0);out.tdy=(out.down?1:0)-(out.up?1:0);  // Teleport: Taste/TP halten, Richtung = Bewegung
   if(f.bot||c<0)return out;
   const st=padStates[c];
   if(st.connected) {
@@ -1461,8 +1499,11 @@ function readInput(f,index) {
     out.padAim=true;
     const b=st.eff;
     for(let k=0;k<PAD_BUTTONS;k++){b[k]=st.btn[k]|st.latch[k];st.latch[k]=0;}
-    out.left=out.left||st.ax<-.35||b[14]===1;out.right=out.right||st.ax>.35||b[15]===1;
-    out.up=out.up||st.ay<-.4||b[12]===1;out.down=out.down||st.ay>.4||b[13]===1;
+    out.left=out.left||st.ax<-.35;out.right=out.right||st.ax>.35;
+    out.up=out.up||st.ay<-.4;out.down=out.down||st.ay>.4;
+    // Steuerkreuz = Teleport (13.12.): Richtung halten = Ziel wandert weiter, loslassen = Teleport; bewegt nicht mehr
+    if(b[12]|b[13]|b[14]|b[15]){out.tele=true;out.tdx=b[15]-b[14];out.tdy=b[13]-b[12];}
+    else if(!out.tele){out.tdx=(out.right?1:0)-(out.left?1:0);out.tdy=(out.down?1:0)-(out.up?1:0);}
     out.dash=b[1]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
     out.guard=b[4]===1;out.spec=out.spec||b[0]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
     out.beam=out.beam||b[7]===1;out.super=out.super||b[10]===1;
@@ -4076,6 +4117,14 @@ function updateBot(f,target,input,index) {
   // Rhythmus: Angriffsphase (ph 0) und Pause (ph 1) wechseln sich ab, damit die KI nicht pausenlos angreift
   if((mem.phT-=DT)<=0){mem.ph=mem.ph?0:1;const r=mem.ph?lv.rest:lv.atk;mem.phT=r[0]+Math.random()*(r[1]-r[0]);}
   mem.shotT=Math.max(0,mem.shotT-DT);
+  // Teleport (13.12.): gegnerischem Strahl nach oben/unten ausweichen (einmal je Strahl würfeln, nach Reaktionszeit); in der Angriffsphase große Abstände überbrücken
+  const bl=settings.bot|0;
+  if(target.beam>0){if(!mem.tpB){mem.tpB=true;mem.tpD=Math.random()<BOT_TP[bl]?lv.react+.05:0;}}else mem.tpB=false;
+  if(mem.tpD>0&&(mem.tpD-=DT)<=0){mem.tpD=0;tryTeleport(f,0,f.y<GROUND-200?1:-1,.6);}
+  else if(mem.ph===0&&!save&&f.ki>=45&&Math.random()<BOT_TP_GO[bl]) {
+    const ex=target.x-(target.x>f.x?70:-70),dx=ex-f.x,dy=target.y-f.y,d=Math.hypot(dx,dy);
+    if(d>420)tryTeleport(f,dx,dy,clamp((d-TP_MIN)/(TP_MAX-TP_MIN),0,1));
+  }
   // Gegnerischer Schlag: einmal je Schlag würfeln, ob geblockt wird; sichtbar erst nach der Reaktionszeit
   if(target.punch>0){if(mem.pt===0)mem.pb=Math.random()<lv.block;mem.pt+=DT;}else mem.pt=0;
   if(--mem.t<=0) {
@@ -4278,6 +4327,17 @@ function updateFighter(f,index,dt) {
     startDash(f,dashAx||dashAy?dashAx:(enemy.active?-f.face:f.face),dashAx||dashAy?dashAy:0);
   }
   f.dashBtnHeld=input.dash;
+  // Teleport: halten lädt die Weite, loslassen springt (Diagonale bleibt, wenn eine Taste zuerst losgelassen wird)
+  f.tpCd=Math.max(0,f.tpCd-dt);
+  if(input.tele) {
+    const tx=input.tdx,ty=input.tdy;
+    if((tx||ty)&&!(f.tpX&&f.tpY&&((tx===f.tpX&&!ty)||(ty===f.tpY&&!tx)))){f.tpX=tx;f.tpY=ty;}
+    f.tpHold+=dt;
+  } else if(f.tpHold>0) {
+    const k=clamp(f.tpHold/TP_FULL,0,1);f.tpHold=0;
+    if(f.tpX||f.tpY)tryTeleport(f,f.tpX,f.tpY,k);else tryTeleport(f,f.face,0,k);  // ohne Richtung: nach vorn
+    f.tpX=0;f.tpY=0;
+  }
   if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!noDash(f)&&!input.stick&&!input.padAim) {  // Doppeltipp nur Tastatur (Joystick/Controller-Stick: versehentliches Ausweichen, Controller hat ○)
     if(input.left&&!f.dashLeftHeld) {
       if(f.dashTapLeft>0){startDash(f,-1,0);f.dashTapLeft=0;f.boostKey=-1;}
@@ -5978,6 +6038,7 @@ function render(alpha) {
   drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
   for(const b of koBodies)if(b.on&&(b.koT<KO_FALL_T+KO_LIE_T||Math.sin(clock*44)>(b.koT-KO_FALL_T-KO_LIE_T)/KO_FADE_T*2-1))drawFighter(b,alpha);  // K.o.-Hülle (flackert beim Auflösen)
   drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);
+  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>0&&!f.bot)drawTeleMark(f,alpha);}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
