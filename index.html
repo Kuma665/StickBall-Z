@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzg</p>
+        <p class="version">v2026-12-13zzh</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6040,7 +6040,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// HUD (v2026-12-13zzg, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
+// HUD (v2026-12-13zzh, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
 const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
 // Leiste: Kontur fr, Grund bg, Nachlauf lag (rot), Füllung k in Farbbändern c (Array oder eine Farbe), n Segment-Striche
@@ -6115,8 +6115,6 @@ function drawHud() {
     if(st){const nw=ctx.measureText(nm).width;ctx.font='italic 900 9px system-ui';const sw=ctx.measureText(st).width,fit=56+nw+6+sw<=204;  // passt nicht neben den Namen: unter die Leisten
       ctx.textAlign=i===0?(fit?'right':'left'):(fit?'left':'right');hudText(st,fit?gx(202):gx(56),fit?y+11:y+(team?72:64),'#ffd23d',3);}
   }
-  ctx.textAlign='center';ctx.font='700 10px system-ui';ctx.fillStyle='#c4d2e8';
-  ctx.fillText(TXT.world+(worldRadius/2400).toFixed(1)+TXT.worldSep+(maxDistance/1000).toFixed(1)+TXT.km,W/2,24);
 }
 function render(alpha) {
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
