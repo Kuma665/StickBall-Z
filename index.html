@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13y</p>
+        <p class="version">v2026-12-13z</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2841,10 +2841,10 @@ function drawFusion(f,alpha) {
   ctx.globalAlpha=fade;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy,10*pulse,0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
-// ZAP · Bauchstoß (intern blink): flackert und verschwindet (Phase 0, unverwundbar), taucht dicht vor dem Gegner auf (1) und rammt ihm die Faust
+// ZAP · Bauchstoß (intern blink): flackert und verschwindet (Phase 0, unverwundbar), taucht hinter dem Gegner auf (1) und rammt ihm die Faust
 // in den Bauch (2 Nachwirkung): Gegner krümmt sich (lange Betäubung, wenig Rückstoß), Druckwelle tritt am Rücken aus.
 // Fehlschlag (Gegner ausgewichen/zu weit) → Phase 3: lange Nachwirkung, verwundbar
-const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=44,BLINK_REACH=100,BLINK_FRONT=50;
+const BLINK_OUT=.2,BLINK_IN=.13,BLINK_REC=.22,BLINK_MISS=.5,BLINK_POW=44,BLINK_REACH=100,BLINK_BEHIND=58;
 function startBlink(f){f.vx*=.2;f.vy*=.2;f.dashInvuln=Math.max(f.dashInvuln,BLINK_OUT+.04);spawnRing(f.x,f.y-40,40,'#ffffff',2,.2);playSfx('blink');}
 function updBlink(f,index,enemy,dt) {
   if(f.specPh===0) {
@@ -2854,7 +2854,7 @@ function updBlink(f,index,enemy,dt) {
     const g=addGhost(f);if(g){g.color='#ffffff';g.life=g.max=.3;}
     spawnRing(f.x,f.y-40,50,f.color,3,.2);
     let nx=f.x+f.face*220,ny=f.y;
-    if(enemy.active){const side=enemy.x>=f.x?1:-1;nx=enemy.x-side*BLINK_FRONT;ny=enemy.y;f.face=side;}
+    if(enemy.active){const side=enemy.x>=f.x?1:-1;nx=enemy.x+side*BLINK_BEHIND;ny=enemy.y;f.face=-side;}
     nx=clamp(nx,-worldRadius,worldRadius);ny=Math.min(ny,terrainY(nx));
     f.x=nx;f.y=ny;f.px=nx;f.py=ny;f.vx=0;f.vy=0;
     spawnRing(nx,ny-40,70,'#ffffff',4,.22);burst(nx,ny-40,f.color,12,200);
