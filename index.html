@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzj</p>
+        <p class="version">v2026-12-13zzk</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6033,7 +6033,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// HUD (v2026-12-13zzj, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
+// HUD (v2026-12-13zzk, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
 const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
 // Leiste: Kontur fr, Grund bg, Nachlauf lag (rot), Füllung k in Farbbändern c (Array oder eine Farbe), n Segment-Striche
@@ -6092,7 +6092,9 @@ function drawHud() {
     ctx.fillStyle='#1a2034';ctx.beginPath();ctx.arc(25,27,20,0,Math.PI*2);ctx.fill();
     ctx.drawImage(hudPortrait(i,pc),5,7,40,40);
     if(hu>0){ctx.fillStyle='#ff2a2a';ctx.globalAlpha=.6*hu;ctx.beginPath();ctx.arc(25,27,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    ctx.strokeStyle=hu>.5?'#ff2a2a':sup?'#ffd23d':f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle=hu>.5?'#ff2a2a':f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
+    // Super: goldener Ring läuft wie eine Uhr ab (von oben), letzte 3 s blinkend
+    if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle='#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
     // Leben: gelb, Schaden rot nachlaufend, Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
     hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,HUD_HP,MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
@@ -6101,7 +6103,6 @@ function drawHud() {
     hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,'#000','#0d1a33');
     hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff');
     hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d');
-    if(sup){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.fillStyle='#000';ctx.fillRect(5,56,40,4);ctx.fillStyle='#ffd23d';ctx.fillRect(6,57,38*sk,2);}  // Super-Restzeit unter dem Porträt
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
