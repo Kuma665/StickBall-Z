@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzb</p>
+        <p class="version">v2026-12-13zzc</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -234,7 +234,7 @@ const TXT={
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','TORAK ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
-  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NACHT','FELSWÜSTE','STADT','EISBERGE','VULKAN'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NACHT','FELSWÜSTE','STADT','EISBERGE','VULKAN'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {n} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -449,7 +449,7 @@ const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_LEVELS=TX
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,names:[],teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
 // Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
-function defaultTeams(m){return {size:1,p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
+function defaultTeams(m){return {size:1,r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
 function readTeams(d,m){
   const t=defaultTeams(m);if(!d||typeof d!=='object')return t;
   if(Number.isInteger(d.size)&&d.size>=1&&d.size<=4)t.size=d.size;
@@ -457,13 +457,14 @@ function readTeams(d,m){
     const p=d.p&&d.p[k]&&d.p[k][s],c=d.c&&d.c[k]&&d.c[k][s];
     const pr=fromStable(p);if(pr>=0)t.p[k][s]=pr;  // gespeichert stabil (eigene Kämpfer = CUSTOM_ID + Platz)
     if(Number.isInteger(c)&&c>=(m==='free'?0:-1)&&c<=3)t.c[k][s]=c;
+    if(d.r&&d.r[k]&&d.r[k][s]===1)t.r[k][s]=1;  // Zufalls-Platz „?“
   }
   fixTeams(t,m);
   return t;
 }
 const inTeam=(cfg,t,k)=>{for(let s=0;s<cfg.size;s++)if(cfg.c[t][s]===k)return true;return false;};
 // Figur im Team schon belegt (sichtbare Plätze außer Platz skip)?
-const charInTeam=(cfg,t,c,skip)=>{for(let s=0;s<cfg.size;s++)if(s!==skip&&cfg.p[t][s]===c)return true;return false;};
+const charInTeam=(cfg,t,c,skip)=>{for(let s=0;s<cfg.size;s++)if(s!==skip&&cfg.p[t][s]===c&&!cfg.r[t][s])return true;return false;};
 // Jede Figur nur einmal pro Team (auch Freiflug): doppelte bekommt die nächste freie Figur.
 // Ein Spieler nur in einem Team (nicht im Freiflug): kommt er in beiden vor, bekommt Team 2 den nächsten freien Spieler, sonst KI
 function fixTeams(cfg,m){
@@ -1762,6 +1763,13 @@ const selArenaRow=document.getElementById('selArenaRow'),selArenaBtn=document.ge
 let selectOpen=false,selMode='bot',selRow=0,selCol=0,selSlotLen=4,selGrid=[];
 const SEL_SIZE={k:'size',el:selSizeRow},SEL_ARENA={k:'arena',el:selArenaRow},SEL_GO={k:'go',el:selGo},SEL_BACK={k:'back',el:selBack},SEL_BTNS=[SEL_GO,SEL_BACK],SEL_TOP=[SEL_SIZE,SEL_ARENA],SEL_ALL=[SEL_SIZE,SEL_ARENA,SEL_GO,SEL_BACK];
 const portraitF=Object.assign({},fighters[0]);  // Vorschau-Figur (eigene Kopie, nie im Spiel)
+// Bild für den Zufalls-Platz: großes „?“
+function drawRandomPic(pic){
+  if(pic.dataset.c==='?')return;pic.dataset.c='?';
+  const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pic.width,pic.height);
+  pc.font='bold '+Math.round(pic.height*.7)+'px sans-serif';pc.textAlign='center';pc.textBaseline='middle';
+  pc.lineWidth=4;pc.strokeStyle='#000';pc.strokeText('?',pic.width/2,pic.height*.55);pc.fillStyle='#ffd84a';pc.fillText('?',pic.width/2,pic.height*.55);
+}
 function drawPortrait(pic,c) {
   const key=c+':'+(CHARS[c].v||0);  // v: eigener Kämpfer geändert -> neu zeichnen
   if(pic.dataset.c===key)return;
@@ -1803,9 +1811,11 @@ function renderSelect() {
     const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;
     if(!show)continue;
     const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s];
-    sl.charBtn.textContent='◀ '+(c>=BUILTIN_N?'★':'')+TXT.charNames[c]+' ▶';sl.charBtn.classList.toggle('long',TXT.charNames[c].length+(c>=BUILTIN_N?1:0)>=8);sl.charBtn.style.color=CHARS[c].color;
+    if(cfg.r[sl.t][sl.s]){sl.charBtn.textContent='◀ '+TXT.charRandom+' ▶';sl.charBtn.classList.remove('long');sl.charBtn.style.color='#fff';drawRandomPic(sl.pic);}else{
+      sl.charBtn.textContent='◀ '+(c>=BUILTIN_N?'★':'')+TXT.charNames[c]+' ▶';sl.charBtn.classList.toggle('long',TXT.charNames[c].length+(c>=BUILTIN_N?1:0)>=8);sl.charBtn.style.color=CHARS[c].color;
     sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:TXT.ctrlNames[k];
-    drawPortrait(sl.pic,c);
+      drawPortrait(sl.pic,c);
+    }
   }
   // Fokus-Raster: oben Größe, je Platz eine Zeile [T1 Figur, T1 Steuerung, T2 Figur, T2 Steuerung], unten LOS/ZURÜCK
   selSlotLen=solo?2:4;selGrid=[SEL_TOP];
@@ -1822,14 +1832,26 @@ function focusSelCell(cell){
 }
 function openSelect(m){selMode=m;selectOpen=true;selectLayer.hidden=false;selRow=99;selCol=0;renderSelect();}
 function closeSelect(){selectOpen=false;selectLayer.hidden=true;}
-function startFromSelect(){saveSettings();closeSelect();begin(selMode);}
+function startFromSelect(){rollRandom(selCfg());saveSettings();closeSelect();begin(selMode);}
 function changeSize(d,wrap){const cfg=selCfg();cfg.size=wrap?(cfg.size+d+3)%4+1:clamp(cfg.size+d,1,4);saveSettings();renderSelect();}
 function changeArena(d){settings.arena=(settings.arena+1+d+6)%6-1;saveSettings();renderSelect();}  // -1 Zufall, 0..4
 // Nächste/vorige Figur; im selben Team schon gewählte werden übersprungen
 function changeChar(sl,d){
-  const cfg=selCfg(),N=CHARS.length;let c=cfg.p[sl.t][sl.s];
-  for(let n=0;n<N;n++){c=(c+d+N)%N;if(charOk(c)&&!charInTeam(cfg,sl.t,c,sl.s))break;}
-  cfg.p[sl.t][sl.s]=c;saveSettings();renderSelect();
+  // Reihe: freie Figuren, danach „?“ (Zufall, wird erst beim Start ausgelost)
+  const cfg=selCfg(),N=CHARS.length,r=cfg.r[sl.t];let c=r[sl.s]?N:cfg.p[sl.t][sl.s];
+  for(let n=0;n<=N;n++){c=(c+d+N+1)%(N+1);if(c===N||charOk(c)&&!charInTeam(cfg,sl.t,c,sl.s))break;}
+  if(c===N)r[sl.s]=1;else{r[sl.s]=0;cfg.p[sl.t][sl.s]=c;}
+  saveSettings();renderSelect();
+}
+// Zufalls-Plätze beim Start auslosen (nur Figuren, die im Team noch frei sind)
+function rollRandom(cfg){
+  for(let t=0;t<2;t++){
+    const used=[];for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s])used.push(cfg.p[t][s]);
+    for(let s=0;s<cfg.size;s++){if(!cfg.r[t][s])continue;
+      const ok=[];for(let c=0;c<CHARS.length;c++)if(charOk(c)&&used.indexOf(c)<0)ok.push(c);
+      if(ok.length){cfg.p[t][s]=ok[Math.floor(Math.random()*ok.length)];used.push(cfg.p[t][s]);}
+    }
+  }
 }
 // Nächster Spieler/KI; außer im Freiflug werden Spieler übersprungen, die im anderen Team (sichtbare Plätze) schon spielen
 function cycleCtrl(sl){
