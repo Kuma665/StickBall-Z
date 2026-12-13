@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13t</p>
+        <p class="version">v2026-12-13u</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -254,7 +254,7 @@ const TXT={
   // HUD und Ergebnis
   world:'WELT ×',km:' KM',worldSep:'  ·  ',combo:'COMBO ×',block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',superPre:'SUPER ',superSuf:'s',superReady:'SUPER BEREIT',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','GIGANTEN-HAMMER','FUSIONS-ANSTURM'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -2510,7 +2510,7 @@ function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   }
   v.stun=comboStun(v,stun);v.hitFlash=.22;v.vx=kx;v.vy=ky;
   v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.comboWindow=0;v.comboQueued=false;v.comboDisplay=0;
-  v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin)endSpecial(v);
+  v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin&&!unstopOn(v))endSpecial(v);
   impactBurst(v.x,v.y-44,color,true);
   if(dmg>=14){camKick(Math.sign(kx)*8,ky>200?7:ky<-400?-6:0);zoomKick=Math.max(zoomKick,.045);impactLines(v.x,v.y-44,color,dmg>=20);}  // Wucht bei kräftigen Spezialtreffern
   hurt(v,dir,d*scale,true);
@@ -2614,7 +2614,7 @@ function specTick(a,ai,v,dmg,dir,color) {
   v.hp=Math.max(0,v.hp-d*(blocked?.2:scale));
   if(blocked){v.hitFlash=.08;v.vx+=dir*45;burst(v.x,v.y-45,'rgb(145,220,255)',9,90);screenShake=Math.max(screenShake,1.5);hitStop=Math.max(hitStop,.02);playSfx('block');guardLoad(v,d,dir);return false;}
   v.stun=comboStun(v,.24);v.hitFlash=.18;v.vx+=dir*90;v.vy-=55;
-  v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin)endSpecial(v);
+  v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin&&!unstopOn(v))endSpecial(v);
   impactBurst(v.x,v.y-45,color,false);hurt(v,dir,d*scale,false);
   screenShake=Math.max(screenShake,3.5);hitStop=Math.max(hitStop,.035);playSfx('hit');rumble(1-ai,.4,.3,60);
   return true;
@@ -3321,6 +3321,65 @@ function drawArm(f,alpha) {
   if(!grab){ctx.beginPath();for(let k=-1;k<=1;k++){const a=Math.atan2(uy,ux)+k*.45;ctx.moveTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r);ctx.lineTo(hx+Math.cos(a)*(r+7*sz),hy+Math.sin(a)*(r+7*sz));}ctx.lineWidth=3;ctx.stroke();}   // Finger
   ctx.restore();
 }
+// TORAK · Unaufhaltsam (intern unstop, ersetzt den Giganten-Hammer, dessen Code ungenutzt bleibt): Brüllen (Phase 0), dann stapft er
+// UNSTOP_T s auf den Gegner zu (1): Rüstung wie beim Finisher (finArmor: kein Zucken, nicht abbrechbar außer durch Griffe/ULTRA),
+// Schaden nur ×UNSTOP_TAKE (unstopSoak, Rest wird zurückgegeben). Nah dran oder Zeit um → Schulterstoß (2), Nachwirkung (3).
+const UNSTOP_ROAR=.3,UNSTOP_T=1.4,UNSTOP_WALK=170,UNSTOP_NEAR=70,UNSTOP_RAM=.2,UNSTOP_RAMV=950,UNSTOP_REC=.32,UNSTOP_POW=55,UNSTOP_TAKE=.35;
+function unstopOn(f){if(!f.spec||f.fin||f.specPh!==1)return false;const s=curSpec(f);return !!s&&s.id==='unstop';}
+// nach jedem Schadens-Schritt: verlorene LP zum Teil zurück (f.armHp = LP beim letzten Prüfen)
+function unstopSoak(f) {
+  if(f.armHp==null||f.hp>f.armHp)f.armHp=f.hp;
+  const lost=f.armHp-f.hp;
+  if(lost>0&&f.hp>0){f.hp+=lost*(1-UNSTOP_TAKE);spawnRing(f.x,f.y-44*fSize(f),44,'#7cff3a',3,.16);if(Math.random()<.5)playSfx('clang');}
+  f.armHp=f.hp;
+}
+function startUnstop(f){f.vx*=.2;f.vy*=.2;f.armHp=f.hp;spawnRing(f.x,f.y-44,90,'#7cff3a',5,.35);screenShake=Math.max(screenShake,6);playSfx('kiai');}
+function updUnstop(f,index,enemy,dt) {
+  if(f.y<terrainY(f.x)-2)f.vy+=1200*dt;else f.vy=Math.min(0,f.vy);
+  if(f.specPh===0) {
+    f.vx*=Math.pow(.7,dt*60);
+    if(Math.random()<.8)addParticle(f.x+(Math.random()-.5)*50,f.y-Math.random()*90,(Math.random()-.5)*80,-90-Math.random()*90,Math.random()<.5?'#7cff3a':'#d4f55a',2.4,.35);
+    if(f.specT>=UNSTOP_ROAR){f.specPh=1;f.specT=0;f.armHp=f.hp;}
+    return;
+  }
+  if(f.specPh===1) {
+    if(enemy.active&&Math.abs(enemy.x-f.x)>8)f.face=enemy.x>f.x?1:-1;
+    f.vx=f.face*UNSTOP_WALK;
+    if(Math.random()<.5)addParticle(f.x+(Math.random()-.5)*40,f.y-20-Math.random()*70,(Math.random()-.5)*40,-60-Math.random()*60,'#7cff3a',2,.3);
+    if((f.ghostTimer-=dt)<=0){f.ghostTimer=.32;screenShake=Math.max(screenShake,3);playSfx('stomp');burst(f.x,terrainY(f.x)-4,'rgb(255,188,112)',6,120);}   // schwere Schritte
+    const near=enemy.active&&Math.abs(enemy.x-f.x)<UNSTOP_NEAR&&Math.abs(enemy.y-f.y)<90;
+    if(near||f.specT>=UNSTOP_T){f.specPh=2;f.specT=0;f.specHit=false;playSfx('dash');}
+    return;
+  }
+  if(f.specPh===2) {
+    f.vx=f.face*UNSTOP_RAMV;
+    if((f.ghostTimer-=dt)<=0){f.ghostTimer=.04;const g=addGhost(f);if(g)g.color='#7cff3a';}
+    if(!f.specHit&&enemy.active&&enemy.dashInvuln<=0&&Math.abs(enemy.x-f.x)<60&&Math.abs(enemy.y-f.y)<90&&!parry(enemy,index)) {
+      f.specHit=true;
+      if(specHit(f,index,enemy,UNSTOP_POW,f.face,f.face*820,-320,.6,'#7cff3a')){spawnRing(enemy.x,enemy.y-44,110,'#7cff3a',6,.3);flash(.15,'#d4f55a');}
+      f.specPh=3;f.specT=0;f.vx=f.face*200;return;
+    }
+    if(f.specT>=UNSTOP_RAM){f.specPh=3;f.specT=0;f.vx*=.3;}
+    return;
+  }
+  f.vx*=Math.pow(.75,dt*60);
+  if(f.specT>=UNSTOP_REC)endSpecial(f);
+}
+function poseUnstop(f) {
+  if(f.specPh===0)finP='roar';
+  else if(f.specPh===1){spK=0;spA=-1;}
+  else if(f.specPh===2){spK=6;spA=.5;}
+  else{spK=6;spA=Math.min(1,.5+.5*f.specT/UNSTOP_REC);}
+}
+// Grüne Kraft-Hülle um TORAK, solange er unaufhaltsam ist (flackert über specT)
+function drawUnstop(f,alpha) {
+  if(f.specPh>1)return;
+  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,sz=fSize(f),k=f.specPh===0?Math.min(1,f.specT/UNSTOP_ROAR):1,fl=1+Math.sin(f.specT*40)*.04;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.18*k;ctx.fillStyle='#7cff3a';ctx.beginPath();ctx.ellipse(x,y-46*sz,34*sz*fl,58*sz*fl,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.7*k;ctx.strokeStyle='#d4f55a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y-46*sz,34*sz*fl,58*sz*fl,0,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
 const SPECIALS=[
   {id:"comet",cost:40,cd:1.3,ai:{min:70,max:430,dy:260,low:false},start:startComet,update:updComet,pose:poseComet,draw:drawCometTrail},   // BLAZE
   {id:"salvo",cost:45,cd:1.3,ai:{min:140,max:560,dy:200,low:false},start:startSalvo,update:updSalvo,pose:poseSalvo,draw:drawSalvo},   // VOLT
@@ -3330,7 +3389,7 @@ const SPECIALS=[
   {id:"sickle",cost:40,cd:1.3,ai:{min:120,max:620,dy:240,low:false},start:startSickle,update:updSickle,pose:poseSickle,draw:drawSickleCharge},   // VEXA
   {id:"dome",cost:40,cd:2,ai:{min:0,max:150,dy:140,low:false,shots:true},start:startDome,update:updDome,pose:poseDome,draw:drawDome},   // KRYX
   {id:"ball",cost:40,cd:1.3,ai:{min:80,max:480,dy:200,low:false},start:startBall,update:updBall,pose:poseBall,draw:drawBall,hide:hideBall},   // BLOBB
-  {id:"quake",cost:50,cd:1.3,ai:{min:0,max:460,dy:90,low:true},start:startQuake,update:updQuake,pose:poseQuake},      // TORAK
+  {id:"unstop",cost:50,cd:1.6,ai:{min:0,max:320,dy:120,low:false},start:startUnstop,update:updUnstop,pose:poseUnstop,draw:drawUnstop},      // TORAK
   {id:"rush",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startRush,update:updRush,pose:poseRush,draw:drawRush}   // NOVA
 ];
 // ======== FINISHER (v2026-12-13): L2 halten + R2 drücken bei 100 Ki (Tastatur Laden + Kamehameha, Touch KI + KAME), verbraucht alle Ki ========
@@ -3340,7 +3399,7 @@ const FIN_DMG=85,FIN_COST=75;  // Finisher: braucht volle Leiste, kostet 75 Ki (
 // Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
 // Hält gerade den Gegner fest (BLOBB kaut, TORAK hat gepackt): kein Auseinanderschieben, sonst rutscht der Haltende weg
 function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(f.style===7?f.specPh<=3:f.style===8&&f.specPh===2);}
-function finArmor(f){if(!f.active||!f.spec||!f.fin)return;if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
+function finArmor(f){if(!f.active||!f.spec)return;if(!f.fin){if(!unstopOn(f))return;unstopSoak(f);}if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
 let finP='';  // Finisher-Pose für drawFighter (in specPose gesetzt)
 const curSpec=f=>f.fin?FINISHERS[f.style]:SPECIALS[f.style];
 const FIN_ORB={kind:0,big:true,r:10,color:'#fff',t:.5,vx:0,vy:-1};  // Ladekugel über dem Kopf, gezeichnet wie eine große Ki-Kugel
