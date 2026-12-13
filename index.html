@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-13zzm</p>
+        <p class="version">v2026-12-14</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -265,7 +265,7 @@ const TXT={
   edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
-  botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',
+  botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
   overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
@@ -6035,9 +6035,9 @@ function drawKiOrb(p,x,y,ux,uy) {
   if(p.kind===3)drawZap(x,y,p.r*2.4,p.life*30,'#e8f6ff');  // Blitzkugel: Zickzack-Blitze
   ctx.restore();
 }
-// HUD (v2026-12-13zzm, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
+// HUD (v2026-12-14, Anime-Kampfspiel-Stil): schräge Leisten mit dicker schwarzer Kontur (Parallelogramm, lokale Koordinaten, P2 gespiegelt), Porträt, Ki-Stufen-Zahl
 function hudPara(x0,y,len,h,sl){ctx.beginPath();ctx.moveTo(x0+sl,y);ctx.lineTo(x0+sl+len,y);ctx.lineTo(x0+len,y+h);ctx.lineTo(x0,y+h);ctx.closePath();}
-const HUD_HP=['#ffd23d','#fff2a0','#f08a18'],HUD_HP_MID=['#ff9a2e','#ffd08a','#d9620f'],HUD_HP_LOW=['#ff3b3b','#ffa0a0','#c41a22'],HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
+const HUD_HP=['#5fe05a','#c8ffb0','#2a9e3a'],HUD_HP_MID=['#ffd23d','#fff2a0','#f08a18'],HUD_HP_LOW=['#ff3b3b','#ffa0a0','#c41a22'],hudHpCol=k=>k<.25?HUD_HP_LOW:k<.5?HUD_HP_MID:HUD_HP,HUD_KI=['#3cc6ff','#c8f2ff','#1872d6'],HUD_KIF=['#ffd23d','#fffbe0','#ff9d1a'],HUD_KIF2=['#fff1a0','#ffffff','#ffc84a'];  // [Grundton, hell oben, dunkel unten]
 // Leiste: Kontur fr, Grund bg, Nachlauf lag (rot), Füllung k in Farbbändern c (Array oder eine Farbe), n Segment-Striche
 function hudBar(x,y,w,h,sl,k,lag,c,n,fr,bg) {
   const L=w-sl,b=h>8?2.5:1.5;
@@ -6096,17 +6096,25 @@ function drawHud() {
     ctx.fillStyle='#1a2034';ctx.beginPath();ctx.arc(25,27,20,0,Math.PI*2);ctx.fill();
     ctx.drawImage(hudPortrait(i,pc),5,7,40,40);
     if(hu>0){ctx.fillStyle='#ff2a2a';ctx.globalAlpha=.6*hu;ctx.beginPath();ctx.arc(25,27,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    ctx.strokeStyle=hu>.5?'#ff2a2a':f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
+    const ko=f.hp<=0,won=state==='over'&&winner===i;  // K.o.: Porträt dunkel + rotes ✕, Sieger: Ring pulsiert gold
+    if(ko){ctx.fillStyle='#000';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(25,27,20,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.lineCap='round';ctx.strokeStyle='#000';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(15,17);ctx.lineTo(35,37);ctx.moveTo(35,17);ctx.lineTo(15,37);ctx.stroke();ctx.strokeStyle='#ff2a2a';ctx.lineWidth=4;ctx.stroke();ctx.lineCap='butt';}
+    ctx.strokeStyle=ko?'#555b6a':won?(Math.sin(clock*8)>0?'#ffd23d':'#fff6c4'):hu>.5?'#ff2a2a':f.color;ctx.lineWidth=won?4.5:3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
     // Super: goldener Ring läuft wie eine Uhr ab (von oben), letzte 3 s blinkend
     if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle='#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
-    // Leben: gelb, Schaden rot nachlaufend, Striche je 50; wenig Leben: Kontur pulsiert rot
+    // Leben: grün > 50 %, gelb > 25 %, sonst rot; Schaden rot nachlaufend (auf Rot weiß), Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
-    hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp?clamp(hpLag[i]/MAX_HP,0,1):0,hk<.25?HUD_HP_LOW:hk<.5?HUD_HP_MID:HUD_HP,MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
+    hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp&&!ko?clamp(hpLag[i]/MAX_HP,0,1):0,hudHpCol(hk),MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
     // Ki: blaue Leiste, Marken bei Kamehameha- und ULTRA/Finisher-Kosten (leuchten ab genug Ki); bei 100 gold pulsierend
     const kFull=f.ki>=100,kp=kFull&&Math.sin(clock*9)>0;
-    hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,'#000','#0d1a33');
+    hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,f.charging&&state==='playing'?(Math.sin(clock*30)>0?'#3cc6ff':'#bff0ff'):'#000','#0d1a33');  // Ki laden (L2): Kontur flackert blau
     hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff',hudPop[i*2]/HUD_POP_T);
     hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d',hudPop[i*2+1]/HUD_POP_T);
+    // Spezial (✕) rechts neben der Ki-Leiste: bereit = gold, sonst dunkel mit ablaufender Abklingzeit (Tortenstück)
+    const sp=SPECIALS[f.style],spR=!!sp&&f.ki>=sp.cost&&f.specCd<=0&&!f.spec;
+    if(sp){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(205,42,9.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=spR?'#ffd23d':'#1a2034';ctx.beginPath();ctx.arc(205,42,7.5,0,Math.PI*2);ctx.fill();
+      if(!spR&&f.specCd>0){ctx.fillStyle='#4a5570';ctx.beginPath();ctx.moveTo(205,42);ctx.arc(205,42,7.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(1-f.specCd/sp.cd,0,1));ctx.closePath();ctx.fill();}}
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
@@ -6115,9 +6123,11 @@ function drawHud() {
       if(m.out)ctx.globalAlpha=.3;
       ctx.drawImage(hudHead(hudMinis[i][k],m.c),cx-6.5,cy-6.5,13,13);ctx.globalAlpha=1;
       if(!m.out){ctx.lineWidth=2.2;ctx.strokeStyle='#3a1016';ctx.beginPath();ctx.arc(cx,cy,7.8,0,Math.PI*2);ctx.stroke();
-        if(hk>0){ctx.strokeStyle=hk<.25?'#ff3b3b':HUD_HP[0];ctx.beginPath();ctx.arc(cx,cy,7.8,-Math.PI/2,-Math.PI/2+Math.PI*2*hk);ctx.stroke();}}
+        if(hk>0){ctx.strokeStyle=hudHpCol(hk)[0];ctx.beginPath();ctx.arc(cx,cy,7.8,-Math.PI/2,-Math.PI/2+Math.PI*2*hk);ctx.stroke();}}
     }
     ctx.restore();
+    if(sp){const ps=f.ctrl>=0?padStates[f.ctrl]:null,sy=f.bot||(touchUI&&!padKind&&f.ctrl===0)?TXT.specIcon:ps&&ps.connected?padSym(ps.kind,'a'):f.ctrl===0?TXT.keySpec1:f.ctrl===1?TXT.keySpec2:TXT.specIcon;  // Taste im Spezial-Kreis
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 9px system-ui';ctx.fillStyle=spR?'#000':'#8a93a8';ctx.fillText(sy,gx(205),y+42.5);ctx.textBaseline='alphabetic';}
     // Name über der Leiste, Super-Hinweis (Taste + SUPER) bündig am Leistenende
     ctx.font='italic 900 13px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
