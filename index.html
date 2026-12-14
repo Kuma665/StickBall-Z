@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14c</p>
+        <p class="version">v2026-12-14d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3726,7 +3726,7 @@ function drawFexp(f,alpha) {
   ctx.restore();
 }
 // ZAP Vater-Sohn-Kamehameha: einhändig laden, dann ein extra dicker Strahl über das normale Strahl-System (f.finBeam, Duell möglich), Geist von BLAZE dahinter
-const FSK_T=.9,FSK_BEAM={st:'kame',w:84,dmg:1.5,dur:1.5,vis:1.7,ghost:true};
+const FSK_T=.9,FSK_BEAM={st:'kame',w:84,dmg:1.15,cap:100,dur:1.5,vis:1.7,ghost:true};
 function startFsk(f){f.vx*=.2;f.vy*=.2;}
 function updFsk(f,index,enemy,dt) {
   finStop(f,dt,.8);
@@ -3734,7 +3734,7 @@ function updFsk(f,index,enemy,dt) {
   if(f.specT<FSK_T)return;
   endSpecial(f);
   let a=0;if(enemy.active)a=clamp(Math.atan2(enemy.y-f.y,(enemy.x-f.x)*f.face),-.5,.9);
-  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
+  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beamDealt=0;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
   f.beamCooldown=1.5;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamAngle=a;f.beamA0=a;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,'#ffd27a',30,260);flash(.35,'#fff');screenShake=Math.max(screenShake,9);playSfx('beam');playSfx('crater');rumble(index,.8,.7,200);
 }
@@ -4143,7 +4143,9 @@ function updateKamehameha(f,index,enemy,input,dt) {
       if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
-        enemy.hp=Math.max(0,enemy.hp-(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale));
+        let bd=(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);
+        if(B.cap){bd=Math.max(0,Math.min(bd,B.cap*(f.superTime>0?1.3:1)-(f.beamDealt||0)));f.beamDealt=(f.beamDealt||0)+bd;}  // cap: Gesamtschaden je Strahl (Vater-Sohn-Kamehameha, 14.12.: war 115–155)
+        enemy.hp=Math.max(0,enemy.hp-bd);
         if(blocked) {
           enemy.hitFlash=.08;enemy.vx+=f.face*110;  // geblockter Strahl schiebt (Füße ziehen eine Furche)
           if(enemy.y>terrainY(enemy.x)-6&&Math.random()<.5)gouge(enemy.x-f.face*8,6,34);
