@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14m</p>
+        <p class="version">v2026-12-14n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5207,7 +5207,7 @@ function drawSpeedLines(f,alpha){
   ctx.restore();
 }
 // Licht und Schatten an Körper/Gliedern (Licht von vorn oben; Farben je Figur zwischengespeichert in f._sh*)
-let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-Stil (v2026-12-14l): heller Rand RIM statt dunklem Umriss, Haar-Randlicht und Augen-Schein in Figurfarbe, Körper flach (keine SHADE-Glanzlinien); SILC=Körper schwarz (Schatten-Variante, aus)
+let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-Stil (v2026-12-14l): Rand RIM in dunkler Figurfarbe (seit n, vorher hell) statt fast schwarz, Haar-Randlicht und Augen-Schein in Figurfarbe, Körper flach (keine SHADE-Glanzlinien); SILC=Körper schwarz (Schatten-Variante, aus)
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
 const FACE_LOW=.3;
 const HEAD_K=1.12,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf größer (Unterkante bleibt am Hals), Glieder kräftiger – nur Zeichnung
@@ -5341,7 +5341,7 @@ function drawFighter(f,alpha) {
   // ---- Strichmännchen: Pose berechnen (lokal, Blick nach rechts, Fuß bei y=0) ----
   const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
   const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
-  const SILC=false;const RIM=mixHex(ssj?f.supC:f.color,'#ffffff',.55);const ACC=ssj?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:f.color,backColor=SILC?SIL_B:ssjB?f.supDark:f.dark;
+  const SILC=false;const RIM=mixHex(ssj?f.supC:f.color,'#05060c',.62);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:f.color,backColor=SILC?SIL_B:ssjB?f.supDark:f.dark;
   if(f._shK!==lineColor||f._shA0!==ACC){f._shK=lineColor;f._shA0=ACC;const lt=(c,t)=>mixHex(c,ACC,t);f._shL=lt(lineColor,.55);f._shB=lt(backColor,.38);f._shM=lt(ssjB?f.supMid:L.mid,.5);  // Licht in Arenafarbe
     f._shA=lt(ssjB?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssjB?'#fff2b0':f.belt,.5);f._shBt=lt(SILC?SIL_B:ssjB?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
