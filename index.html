@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14b</p>
+        <p class="version">v2026-12-14c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5420,6 +5420,7 @@ function drawFighter(f,alpha) {
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
         case 'bolt':{const k=f.beam>0?1:ease(clamp((charge-.55)/.35,0,1));  // Final Flash (13.12.): Arme weit zur Seite gestreckt (Energie in beiden Händen), dann Handflächen vorn zusammen; beim Feuern bleiben sie vorn
           feX=15-k;feY=-48+k*2;fhX=29-k*2;fhY=-52+k*6;beX=-13+k*25;beY=-48+k*4;bhX=-27+k*53;bhY=-52+k*9;orbX=31;orbY=-52+k*7;break;}
+        case 'star':   // NOVA Final Kamehameha: lädt wie Gokus Kamehameha (Hände an der Hüfte)
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
         case 'kame':feX=-4;feY=-37;fhX=-11;fhY=-31;beX=-9;beY=-39;bhX=-14;bhY=-33;orbX=-14;orbY=-30;break;   // Kamehameha: Hände hinten an der Hüfte
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
