@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14d</p>
+        <p class="version">v2026-12-14e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3644,7 +3644,8 @@ function updateCine(dt) {
   previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
   updateEffects(dt);
   // Kamera auf den Angreifer (bei Genkidama/Todesball weiter weg, damit die Kugel ins Bild passt)
-  const s=curSpec(f),orb=s&&s.orbH>0,tz=orb?CINE_ZOOM_ORB:CINE_ZOOM/fSize(f),fy=orb?f.y-170:f.y-48*fSize(f);
+  const s=curSpec(f),orb=s&&s.orbH>0,oh=orb?s.orbH+s.R*1.5+20:0;  // oh: Höhe Füße bis Kugel-Oberkante
+  const tz=orb?Math.min(CINE_ZOOM_ORB,H*(1-2*CINE_BAR)*.9/oh):CINE_ZOOM/fSize(f),fy=orb?f.y+10-oh*.5:f.y-48*fSize(f);
   const k=Math.min(1,dt*6);zoom+=(tz-zoom)*k;cameraX+=(f.x-cameraX)*k;cameraY+=(fy-cameraY)*k;
   // Kraft sammelt sich: Funken vom Boden steigen auf, Steine schweben
   const col=f.superTime>0?f.supC:f.color;
@@ -3696,7 +3697,7 @@ function drawOrb(f,alpha) {
   FIN_ORB.color=s.col;FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x,y-s.orbH-s.R*k*.5,0,-1);
 }
 // VOLT Final Explosion: leuchtet auf, dann Explosion rund um sich (FEXP_R), kostet ihn selbst FEXP_SELF Leben (nie unter 1)
-const FEXP_T=1.1,FEXP_R=240,FEXP_SELF=.2;
+const FEXP_T=1.1,FEXP_R=240,FEXP_SELF=.2,FEXP_DMG_K=1.35;  // FEXP_DMG_K (14.12.): mehr Schaden als Ausgleich für den Selbstschaden
 function startFexp(f){f.vx*=.2;f.vy*=.2;}
 function updFexp(f,index,enemy,dt) {
   finStop(f,dt,.7);
@@ -3710,7 +3711,7 @@ function updFexp(f,index,enemy,dt) {
       spawnRing(cx,cy,FEXP_R*1.15,'#fff',10,.6);spawnRing(cx,cy,FEXP_R*1.6,'#9fd8ff',6,.8);burst(cx,cy,'#fff',40,520);burst(cx,cy,'#9fd8ff',30,420);
       flash(.7,'#fff');screenShake=Math.max(screenShake,18);hitStop=.08;playSfx('crater');playSfx('hit',true);rumble(index,1,.9,400);
       if(terrainY(f.x)-f.y<FEXP_R*.5)makeCrater(f.x,true);
-      if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-cx,enemy.y-44-cy)<FEXP_R){const dir=enemy.x>=cx?1:-1;specHit(f,index,enemy,FIN_DMG,dir,dir*820,-380,.8,'#9fd8ff');}
+      if(enemy.active&&enemy.dashInvuln<=0&&Math.hypot(enemy.x-cx,enemy.y-44-cy)<FEXP_R){const dir=enemy.x>=cx?1:-1;specHit(f,index,enemy,FIN_DMG*FEXP_DMG_K,dir,dir*820,-380,.8,'#9fd8ff');}
     }
     return;
   }
@@ -3726,7 +3727,17 @@ function drawFexp(f,alpha) {
   ctx.restore();
 }
 // ZAP Vater-Sohn-Kamehameha: einhändig laden, dann ein extra dicker Strahl über das normale Strahl-System (f.finBeam, Duell möglich), Geist von BLAZE dahinter
-const FSK_T=.9,FSK_BEAM={st:'kame',w:84,dmg:1.15,cap:100,dur:1.5,vis:1.7,ghost:true};
+const FSK_T=.9,FSK_HITS=6,FSK_BONUS=45,FSK_BEAM={st:'kame',w:84,dmg:.95,full:true,dur:1.5,vis:1.7,ghost:true};
+// Volltreffer (14.12.): war der Gegner fast den ganzen Strahl über drin (≥ FSK_HITS Takte ungeblockt; mehr schafft ein stehender Gegner nicht, er fliegt dann raus), explodiert der Strahl am Ende auf ihm (+FSK_BONUS, ohne Combo-Abzug)
+function fskFull(f,index,enemy) {
+  if(!enemy.active||enemy.hp<=0||(f.beamHits||0)<FSK_HITS)return;
+  const dir=enemy.x>=f.x?1:-1,d=FSK_BONUS*(f.superTime>0?1.35:1);
+  enemy.hp=Math.max(0,enemy.hp-d);enemy.stun=Math.max(enemy.stun,.7);enemy.hitFlash=.3;enemy.vx=dir*780;enemy.vy=-360;
+  impactBurst(enemy.x,enemy.y-45,'#ffd27a',true);spawnRing(enemy.x,enemy.y-45,200,'#fff',8,.5);spawnRing(enemy.x,enemy.y-45,140,'#ffd27a',6,.4);
+  flash(.4,'#fff');screenShake=Math.max(screenShake,14);hitStop=Math.max(hitStop,.12);mangaHit(enemy.x,enemy.y-44,true);
+  if(terrainY(enemy.x)-enemy.y<120)makeCrater(enemy.x,true);
+  playSfx('crater');playSfx('hit',true);rumble(1-index,1,.8,260);rumble(index,.6,.5,160);
+}
 function startFsk(f){f.vx*=.2;f.vy*=.2;}
 function updFsk(f,index,enemy,dt) {
   finStop(f,dt,.8);
@@ -3734,7 +3745,7 @@ function updFsk(f,index,enemy,dt) {
   if(f.specT<FSK_T)return;
   endSpecial(f);
   let a=0;if(enemy.active)a=clamp(Math.atan2(enemy.y-f.y,(enemy.x-f.x)*f.face),-.5,.9);
-  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beamDealt=0;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
+  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beamHits=0;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
   f.beamCooldown=1.5;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamAngle=a;f.beamA0=a;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,'#ffd27a',30,260);flash(.35,'#fff');screenShake=Math.max(screenShake,9);playSfx('beam');playSfx('crater');rumble(index,.8,.7,200);
 }
@@ -3811,7 +3822,7 @@ function drawHz(f,alpha) {
   }
 }
 // RAZOR Schwert-Ansturm: blitzschneller Vorstoß; bei Kontakt (nicht geblockt) feste Szene: SW_HITS Hiebe, dann Ki-Stoß
-const SW_WIND=.2,SW_RUN=.45,SW_SPEED=1350,SW_HITS=5,SW_GAP=.12,SW_REC=.35;
+const SW_WIND=.2,SW_RUN=.45,SW_SPEED=1350,SW_HITS=5,SW_GAP=.12,SW_REC=.35,SW_END=.85;  // SW_END: Ki-Stoß am Ende ×FIN_DMG (14.12.: .5 -> .85, so stark wie TORAK)
 function startSw(f){f.vx*=.2;f.vy*=.2;playSfx('dash');}
 function updSw(f,index,enemy,dt) {
   if(f.specPh===0){finStop(f,dt,.7);if(f.specT>=SW_WIND){f.specPh=1;f.specT=0;playSfx('shing');}return;}
@@ -3833,7 +3844,7 @@ function updSw(f,index,enemy,dt) {
     if(f.specN<SW_HITS&&f.specT>=(f.specN+1)*SW_GAP){f.specN++;specTick(f,index,enemy,FIN_DMG*.1,f.face,'#c9b6ff');enemy.x=f.specX;enemy.y=f.specY;enemy.vx=enemy.vy=0;playSfx('shing');}
     if(f.specT>=(SW_HITS+1.2)*SW_GAP) {
       f.specPh=3;f.specT=0;
-      specHit(f,index,enemy,FIN_DMG*.5,f.face,f.face*860,-320,.8,'#c9b6ff');
+      specHit(f,index,enemy,FIN_DMG*SW_END,f.face,f.face*860,-320,.8,'#c9b6ff');
       spawnRing(enemy.x,enemy.y-44,160,'#fff',7,.45);flash(.35,'#fff');playSfx('crater');
     }
     return;
@@ -4080,12 +4091,12 @@ function drawSps(f,alpha) {
 }
 // FINISHERS[c] (Index wie CHARS): T Ladezeit, ai = Abstand für die CPU (min/max)
 const FINISHERS=[
-  {id:'genki',T:.85,R:125,speed:400,home:1.7,orbH:150,col:'#7fd0ff',fp:'up',ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
+  {id:'genki',T:.85,R:155,speed:400,home:1.7,orbH:150,col:'#7fd0ff',fp:'up',ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
   {id:'fexp',ai:{min:0,max:190},start:startFexp,update:updFexp,pose:poseFexp,draw:drawFexp},   // VOLT Final Explosion
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Schwert-Ansturm
   {id:'hellzone',ai:{min:120,max:700},start:startHz,update:updHz,pose:poseHz,draw:drawHz},   // SAGE Höllen-Granaten
-  {id:'dball',T:.8,R:125,speed:330,home:1.5,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
+  {id:'dball',T:.8,R:155,speed:330,home:1.5,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
@@ -4119,7 +4130,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
   f.r2Held=input.beam;
   f.beamCooldown=Math.max(0,f.beamCooldown-dt);
   f.beamHitCooldown=Math.max(0,f.beamHitCooldown-dt);
-  {const was=f.beam;f.beam=Math.max(0,f.beam-dt);if(was>0&&f.beam<=0&&beamOf(f).boom&&!clash.on)burnBoom(f,enemy);if(f.beam<=0)f.finBeam=null;}
+  {const was=f.beam;f.beam=Math.max(0,f.beam-dt);if(was>0&&f.beam<=0&&beamOf(f).boom&&!clash.on)burnBoom(f,enemy);if(was>0&&f.beam<=0&&beamOf(f).full&&!clash.on)fskFull(f,index,enemy);if(f.beam<=0)f.finBeam=null;}
   if(input.beam) {
     if(!f.beamHeld&&!f.beamLock&&f.stun<=0&&f.beamCooldown<=0&&f.ki>=BEAM_COST)f.beamHeld=true;
     if(f.beamHeld){const c0=f.beamCharge;f.beamCharge=Math.min(BEAM_MAX_T,f.beamCharge+dt*(beamOf(f).chg||1));if(c0<BEAM_MAX_T&&f.beamCharge>=BEAM_MAX_T){spawnRing(f.x+f.face*14,f.y-50,80,'#fff',4,.25);playSfx('zap',true);rumble(index,.4,.5,90);}}  // voll überladen: Aufblitzen
@@ -4143,8 +4154,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
-        let bd=(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);
-        if(B.cap){bd=Math.max(0,Math.min(bd,B.cap*(f.superTime>0?1.3:1)-(f.beamDealt||0)));f.beamDealt=(f.beamDealt||0)+bd;}  // cap: Gesamtschaden je Strahl (Vater-Sohn-Kamehameha, 14.12.: war 115–155)
+        let bd=(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;
         enemy.hp=Math.max(0,enemy.hp-bd);
         if(blocked) {
           enemy.hitFlash=.08;enemy.vx+=f.face*110;  // geblockter Strahl schiebt (Füße ziehen eine Furche)
@@ -6124,7 +6134,7 @@ function hudMark(x,y,w,h,sl,p,on,col,pop) {
 // Finisher-Kino (Bildschirm): Fokuslinien um den Angreifer, Kino-Balken, Name groß im unteren Balken
 function drawCine() {
   const f=fighters[cine.att],a=cine.a,col=f.superTime>0?f.supC:f.color,s=curSpec(f),orb=f.spec&&s&&s.orbH>0;
-  const cx=(f.x-renderCameraX)*renderZoom+W/2,cy=(f.y-(orb?170:50*fSize(f))-renderCameraY)*renderZoom+H/2;
+  const cx=(f.x-renderCameraX)*renderZoom+W/2,cy=(f.y-(orb?(s.orbH+s.R*1.5+20)*.5:50*fSize(f))-renderCameraY)*renderZoom+H/2;
   // Anime-Fokuslinien: spitze Keile von außen nach innen, wechseln alle 0,07 s
   const n=fxLevel===0?18:36,sd=Math.floor(cine.t/.07)+1,R=W*1.3;
   ctx.globalAlpha=.4*a;ctx.fillStyle='#fff';ctx.beginPath();
