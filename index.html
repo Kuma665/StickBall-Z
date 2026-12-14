@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14e</p>
+        <p class="version">v2026-12-14f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -294,7 +294,7 @@ const TXT={
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
 // Extras: sword (Schwert auf dem Rücken), tail ('tail' / 'sting' mit Stachel), horns, antenna, belly (runder Bauch), wings (Rücken-Flügel), spots (Flecken)
 const CHARS=[
-  {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
+  {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:11,hairColor:'#0c0d14',toon:true,beam:['#ff2a1a','#ff5a2a','#fff0d0']},
   {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:8,hairColor:'#1a0f2e',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
@@ -3868,6 +3868,9 @@ function drawSw(f,alpha) {
 }
 // KRYX Cell-Junioren: Schrei, dann JR_N Mini-KRYX (eigene Darstellungs-Kämpfer jrF, Pool juniors) jagen den Gegner JR_LIFE s lang
 const JR_N=3,JR_LIFE=4.5,JR_DMG=4,JR_CD=.55,JR_SPEED=330,JR_ROAR=.55;
+// Junioren-Finale (14.12.): JR_FIN_UP s vor dem Sturz sammeln sie sich über dem Gegner, dann stürzen alle gleichzeitig (JR_FIN_DIVE) auf seinen Platz bei Sturzbeginn; ein gemeinsamer Treffer JR_FIN_DMG im Umkreis JR_FIN_R (ausweichbar)
+const JR_FIN_UP=.45,JR_FIN_DIVE=.2,JR_FIN_DMG=35,JR_FIN_R=90,JR_FIN_H=150;
+const jrFinDone=[-1,-1];  // je Besitzer: Startzeit der Gruppe, deren Finale schon getroffen hat
 const juniors=Array.from({length:JR_N*2},()=>({on:false,o:0,x:0,y:0,px:0,py:0,vx:0,vy:0,t:0,cd:0,a:0}));
 let jrF=null,JR_LOOK=null;
 function startJr(f){f.vx*=.2;f.vy*=.2;playSfx('stomp');}
@@ -3876,7 +3879,7 @@ function updJr(f,index,enemy,dt) {
   if(f.specPh===0&&f.specT>=JR_ROAR) {
     f.specPh=1;f.specT=0;let n=0;
     for(const j of juniors){if(n>=JR_N)break;if(j.on&&j.o===index)continue;if(j.on)continue;
-      j.on=true;j.o=index;j.t=0;j.cd=.3+n*.15;j.a=n*2.1;j.x=f.x+(n-1)*34;j.y=f.y-30-n*12;j.px=j.x;j.py=j.y;j.vx=(n-1)*120;j.vy=-260;n++;
+      j.on=true;j.o=index;j.t=0;j.id=clock;j.n=n;j.ph=0;j.cd=.3+n*.15;j.a=n*2.1;j.x=f.x+(n-1)*34;j.y=f.y-30-n*12;j.px=j.x;j.py=j.y;j.vx=(n-1)*120;j.vy=-260;n++;
       burst(j.x,j.y-20,'#8fe0ff',12,180);}
     spawnRing(f.x,f.y-44,120,'#8fe0ff',5,.35);playSfx('boing');
   }
@@ -3888,13 +3891,32 @@ function updateJuniors(dt) {
     if(!j.on)continue;
     j.px=j.x;j.py=j.y;j.t+=dt;j.cd-=dt;
     const a=fighters[j.o],e=fighters[1-j.o];
+    if(j.t>=JR_LIFE&&j.ph===2&&a&&e&&e.active)jrFinHit(j,a,e);
     if(j.t>=JR_LIFE||!a||!e||!e.active){j.on=false;burst(j.x,j.y-20,'#8fe0ff',14,160);spawnRing(j.x,j.y-20,40,'#fff',2,.2);continue;}
+    const tf=j.t-(JR_LIFE-JR_FIN_UP-JR_FIN_DIVE);
+    if(tf>=0) {  // Finale: erst über dem Gegner sammeln (nebeneinander), dann Sturz auf den Punkt bei Sturzbeginn
+      if(tf<JR_FIN_UP){j.ph=1;const tx=e.x+(j.n-1)*44,ty=Math.min(e.y,terrainY(e.x))-JR_FIN_H-(j.n===1?14:0),k=Math.min(1,dt*9);j.vx=(tx-j.x)*9;j.vy=(ty-j.y)*9;j.x+=(tx-j.x)*k;j.y+=(ty-j.y)*k;
+        if(Math.random()<.5)addParticle(j.x+(Math.random()-.5)*20,j.y-20+(Math.random()-.5)*20,0,-40,Math.random()<.5?'#8fe0ff':'#fff',2,.3);continue;}
+      if(j.ph!==2){j.ph=2;j.sx=j.x;j.sy=j.y;j.tx=e.x+(j.n-1)*10;j.ty=Math.min(e.y,terrainY(e.x));if(j.n===0)playSfx('tele');}
+      const u=clamp((tf-JR_FIN_UP)/JR_FIN_DIVE,0,1),q=u*u;j.vx=(j.tx-j.sx)/JR_FIN_DIVE;j.vy=(j.ty-j.sy)/JR_FIN_DIVE;j.x=j.sx+(j.tx-j.sx)*q;j.y=j.sy+(j.ty-j.sy)*q;
+      continue;
+    }
     // fliegen auf den Gegner zu, jeder auf einer eigenen Seite (j.a), leicht wackelnd
     const tx=e.x+Math.cos(j.a+j.t*1.3)*38,ty=e.y-8+Math.sin(j.a+j.t*1.7)*22,dx=tx-j.x,dy=ty-j.y,l=Math.hypot(dx,dy)||1,k=Math.min(1,dt*5);
     j.vx+=(dx/l*JR_SPEED-j.vx)*k;j.vy+=(dy/l*JR_SPEED-j.vy)*k;j.x+=j.vx*dt;j.y+=j.vy*dt;
     const g=terrainY(j.x);if(j.y>g)j.y=g;
     if(j.cd<=0&&e.dashInvuln<=0&&Math.hypot(e.x-j.x,e.y-j.y)<48){j.cd=JR_CD;specTick(a,j.o,e,JR_DMG,e.x>=j.x?1:-1,'#8fe0ff');}
   }
+}
+// Aufprall des Junioren-Finales: ein Treffer je Gruppe (der erste Junior in Reichweite), Effekte bei jedem
+function jrFinHit(j,a,e) {
+  burst(j.x,j.y-10,'#8fe0ff',16,260);spawnRing(j.x,j.y-10,70,'#fff',4,.3);
+  if(jrFinDone[j.o]===j.id)return;
+  if(e.dashInvuln>0||Math.hypot(e.x-j.x,e.y-44-(j.y-20))>JR_FIN_R)return;
+  jrFinDone[j.o]=j.id;const dir=e.x>=a.x?1:-1;
+  specHit(a,j.o,e,JR_FIN_DMG,dir,dir*520,-460,.6,'#8fe0ff');
+  spawnRing(e.x,e.y-40,170,'#8fe0ff',7,.45);flash(.3,'#fff');screenShake=Math.max(screenShake,12);hitStop=Math.max(hitStop,.1);
+  if(terrainY(e.x)-e.y<60)makeCrater(e.x,false);playSfx('crater');rumble(1-j.o,.9,.7,220);
 }
 function drawJuniors(alpha) {
   let any=false;for(const j of juniors)if(j.on){any=true;break;}
@@ -5066,7 +5088,10 @@ const HAIR=[
    [7,-3, 10,-15, 3,-13, 1,-26, -4,-14, -9,-24, -9,-11, -16,-17, -11,-4, -15,3, -8,2]],
   // 10 Mix aus 0 (BLAZE) und 1 (VOLT): Stacheln je Punkt gemittelt, hinten Nacken-Stacheln von 0 (NOVA seit v2026-12-07w)
   [[7,-4, 10.5,-11.5, 4.5,-11, 5.5,-22, -0.5,-13.5, -3.5,-24.5, -6,-13, -12,-20.5, -9.5,-8, -16,-10.5, -10,-2, -15,3, -8,2],
-   [7,-3, 12,-15, 5,-13, 6,-29, -0.5,-15, -5,-32.5, -7,-14, -15.5,-27, -10.5,-8, -21,-12.5, -11,0, -19,6, -8,3]]
+   [7,-3, 12,-15, 5,-13, 6,-29, -0.5,-15, -5,-32.5, -7,-14, -15.5,-27, -10.5,-8, -21,-12.5, -11,0, -19,6, -8,3]],
+  // 11 große wilde Flammen-Stacheln mit Pony-Zacken über der Stirn (BLAZE seit v2026-12-14f, Vorlage Gemini-Bild); Haaransatz läuft über der Stirn zurück (Auge frei)
+  [[1,-5, 5,-3, 6,-7, 11,-2, 10,-8, 15,-10, 8,-13, 9,-24, 2,-17, -3,-29, -5,-18, -16,-25, -11,-12, -24,-13, -13,-5, -21,1, -11,2, -13,8, -7,3, -3,-2],
+   [1,-5, 5,-3.5, 6,-8, 11,-3, 11,-10, 17,-15, 8,-15, 11,-32, 2,-19, -3,-40, -6,-20, -18,-35, -12,-14, -28,-20, -14,-6, -24,-1, -11,2, -14,8, -7,3, -3,-2]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
 function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer)
@@ -5556,7 +5581,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=ssjB?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
   ctx.strokeStyle=ssjB?f.supBoot:L.bootDark;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
   if(SHADE){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.6;ctx.strokeStyle=f._shBt;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
-  ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=L.toon?'#bdb7ae':backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=ssjB?f.supMid:L.mid;ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
   if(L.spots){const my=(hipY+neckY)*.5,mx=1+neckX*.5;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();  // Flecken auf dem Oberkörper
@@ -5574,6 +5599,8 @@ function drawFighter(f,alpha) {
     ctx.restore();
     ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.stroke();
   }
+  if(L.toon){const cx=neckX*.55+2.4,cy=hipY+(neckY-hipY)*.66;  // toon (BLAZE): kleine Flamme auf der Brust
+    ctx.fillStyle=ssjB?'#ff6a1a':f.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(cx+.6,cy-4);ctx.quadraticCurveTo(cx+3,cy-.4,cx+1.8,cy+2.2);ctx.quadraticCurveTo(cx,cy+3.4,cx-1.8,cy+2.2);ctx.quadraticCurveTo(cx-2.6,cy,cx-1,cy-2.2);ctx.quadraticCurveTo(cx-.6,cy-.6,cx,cy-.6);ctx.quadraticCurveTo(cx,cy-2.4,cx+.6,cy-4);ctx.fill();ctx.stroke();}
   ctx.strokeStyle=backColor;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(neckX-2.5,neckY+3);ctx.lineTo(neckX+1,neckY+8);ctx.lineTo(neckX+4.5,neckY+3.2);ctx.stroke();
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   ctx.strokeStyle='#060a14';ctx.lineWidth=6.6;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
@@ -5590,8 +5617,9 @@ function drawFighter(f,alpha) {
   // Schärpe: breiter, Knoten hinten, zwei Enden
   ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(-5,hipY+1);ctx.lineTo(5,hipY);ctx.stroke();
   if(SHADE){ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-4.5,hipY-.2);ctx.lineTo(4.5,hipY-1.1);ctx.stroke();ctx.restore();}
-  ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-7-wind*5,hipY+3+wave*.6,-11-wind*10,hipY+8+lift*.4-wave);
-  ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-5-wind*3,hipY+6-wave*.4,-7-wind*6,hipY+12+lift*.3+wave*.6);ctx.stroke();
+  const bl=L.toon?1.45:1;  // toon (BLAZE): längere, breitere Gürtelenden wie im Vorlagebild
+  ctx.lineWidth=L.toon?3:2.6;ctx.beginPath();ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-3-(4+wind*5)*bl,hipY+3+wave*.6,-3-(8+wind*10)*bl,hipY+(8+lift*.4)*bl-wave);
+  ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-3-(2+wind*3)*bl,hipY+6-wave*.4,-3-(4+wind*6)*bl,hipY+(12+lift*.3)*bl+wave*.6);ctx.stroke();
   ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();
   const gore=f.wounds?settings.gore:0,woundMax=gore===2?5:3;
   if(gore) drawWounds(f,false,hipY,neckX,neckY,0,0,woundMax,gore);
@@ -5603,7 +5631,7 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=ssjB?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(fhX+ux*4,fhY+uy*4);ctx.lineTo(tx,ty);ctx.stroke();
     ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
   }
-  ctx.fillStyle=f.guarding?'#9cefff':lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=f.guarding?'#9cefff':L.toon?'#f4f1ea':lineColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(SHADE&&!f.guarding){ctx.globalAlpha=.9;ctx.fillStyle=f._shL;ctx.beginPath();ctx.arc(fhX+1.1,fhY-1.3,1.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
   if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
@@ -5636,8 +5664,10 @@ function drawFighter(f,alpha) {
     ctx.moveTo(pfX,pfY+r1);ctx.lineTo(pfX,pfY+r2);ctx.stroke();ctx.globalAlpha=1;
   }
   // Kopf: Ring, Haare, Stirnband, Auge
-  ctx.fillStyle='#0b1120';ctx.strokeStyle=lineColor;ctx.lineWidth=3;
+  const toon=L.toon&&!xr,ink=toon?'#0b1120':'#fff';  // toon (BLAZE): helles Gesicht, dunkle Gesichtszüge
+  ctx.fillStyle=toon?'#fbefe2':'#0b1120';ctx.strokeStyle=toon?'#060a14':lineColor;ctx.lineWidth=toon?2.2:3;
   ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(toon&&SHADE){ctx.save();ctx.beginPath();ctx.arc(hx,hy,7.4,0,Math.PI*2);ctx.clip();ctx.globalAlpha=.22;ctx.fillStyle='#a05a3a';ctx.beginPath();ctx.arc(hx-4,hy+3,8,0,Math.PI*2);ctx.fill();ctx.restore();ctx.globalAlpha=1;}  // Wangen-/Kinnschatten hinten unten
   if(FIG_LIT&&SHADE){const a0=f.face>0?-1.25:Math.PI-.55;ctx.globalAlpha=.75;ctx.strokeStyle=arena._fig;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,7.3,a0,a0+1.8);ctx.stroke();ctx.globalAlpha=1;}  // Kopf: Randlicht zur Lichtseite
   if(L.hair>=0&&L.hair!==6&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
@@ -5652,7 +5682,7 @@ function drawFighter(f,alpha) {
     if(gold){ctx.globalAlpha=.3+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=10;ctx.stroke();ctx.globalAlpha=1;}
     ctx.strokeStyle='#060a14';ctx.lineWidth=4;ctx.stroke();
     ctx.fillStyle=gold?f.supC:L.hairColor;ctx.fill();
-    ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=1.6;ctx.stroke();
+    ctx.strokeStyle=gold?f.supCore:L.toon?"#3a3f4e":lineColor;ctx.lineWidth=1.6;ctx.stroke();
     ctx.save();ctx.clip();
     ctx.globalAlpha=gold?.22:.3;ctx.fillStyle='#000';ctx.fillRect(hx-40,hy-5,80,24);  // Schatten unten = Tiefe
     if(SHADE) {
@@ -5701,10 +5731,10 @@ function drawFighter(f,alpha) {
     ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+5.3,hy+5.6+o);ctx.lineTo(hx+1.8,hy+6.5+o);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+6,hy+3.6);ctx.lineTo(hx+1.5,hy+5.4);ctx.closePath();ctx.fill();ctx.restore();
   }
-  if(stunned&&f.hp>0&&(f.stun>.6||f.dazed>0)){ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=17;i++){const a=r0+i*.6,r=.2+i*.19;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
-  else if(stunned&&f.hp>0){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}  // kurz betäubt: Auge vor Schmerz zugekniffen
-  else if(stunned){ctx.strokeStyle="#fff";ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx+1.6,hy-3);ctx.lineTo(hx+6,hy+1.4);ctx.moveTo(hx+6,hy-3);ctx.lineTo(hx+1.6,hy+1.4);ctx.stroke();}
-  else if(f.hitFlash>0){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}
+  if(stunned&&f.hp>0&&(f.stun>.6||f.dazed>0)){ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=17;i++){const a=r0+i*.6,r=.2+i*.19;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
+  else if(stunned&&f.hp>0){ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}  // kurz betäubt: Auge vor Schmerz zugekniffen
+  else if(stunned){ctx.strokeStyle=ink;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx+1.6,hy-3);ctx.lineTo(hx+6,hy+1.4);ctx.moveTo(hx+6,hy-3);ctx.lineTo(hx+1.6,hy+1.4);ctx.stroke();}
+  else if(f.hitFlash>0){ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}
   else if(L.evil) {
     // Bösewicht (CHARS.evil): schmales Auge, zur Nase hin abfallend, rote Pupille, dicke steile Braue, fieses Grinsen, blinzelt nie; im Super rot glühend
     const wh=ssj&&L.whiteEyes,ex=hx+4.2,ey=hy,o=wh?1.5:fierce||shout?.85:1.3;
@@ -5724,16 +5754,18 @@ function drawFighter(f,alpha) {
     if(ssj){ctx.globalAlpha=.35+.2*Math.sin(clock*12);ctx.fillStyle='#fff6c4';ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
     else if(KI_GLOW&&(ready||smashing||f.spec)&&!blink){ctx.globalAlpha=.65+.15*Math.sin(clock*14);ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ex,ey,5.8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // leuchtendes Auge bei starken Angriffen
     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,2.9,ry,0,0,Math.PI*2);ctx.fill();
-    if(!blink&&!ssj){
-      const pr=Math.min(1.45,ry*.75);ctx.fillStyle='#0b1120';ctx.beginPath();ctx.arc(ex+1,ey+.1,pr,0,Math.PI*2);ctx.fill();
+    if(toon){ctx.strokeStyle='#060a14';ctx.lineWidth=blink?1.4:.9;ctx.stroke();}  // toon: Augenumriss (weiß auf hellem Gesicht)
+    if(!blink&&(!ssj||toon)){
+      const pr=Math.min(toon?1.75:1.45,ry*.75);ctx.save();ctx.beginPath();ctx.ellipse(ex,ey,2.9,ry,0,0,Math.PI*2);ctx.clip();
+      ctx.fillStyle=toon&&ssj?'#1fb8a8':'#0b1120';ctx.beginPath();ctx.arc(ex+1,ey+.1,pr,0,Math.PI*2);ctx.fill();ctx.restore();  // toon im Super: türkise Iris
       if(ry>1.5){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.5,ey-.5,.55,0,Math.PI*2);ctx.fill();}  // Glanzpunkt
     }
-    ctx.fillStyle=lineColor;ctx.beginPath();  // Braue als Keil in Figurfarbe
+    ctx.fillStyle=toon?'#0b1120':lineColor;ctx.beginPath();  // Braue als Keil in Figurfarbe (toon: dunkel)
     if(fierce||shout||low){ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-2.2);ctx.lineTo(ex-3.6,ey-2.9);}
     else{ctx.moveTo(ex-3.6,ey-4);ctx.lineTo(ex+3.2,ey-3.6);ctx.lineTo(ex+3,ey-2.6);ctx.lineTo(ex-3.6,ey-2.6);}
     ctx.closePath();ctx.fill();
-    if(low)drawTeeth(hx,hy,lineColor);
-    else if(!shout){ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
+    if(low)drawTeeth(hx,hy,toon?'#0b1120':lineColor);
+    else if(!shout){ctx.strokeStyle=toon?'#0b1120':lineColor;ctx.lineWidth=toon?1.2:1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
   }
   if(xr) {
     // Skelett aus den Gelenkpunkten der Pose: Knochen (dunkler Rand + hell), Rippen, Becken, Schädel; BRUTAL: Risse je Treffer
@@ -5757,7 +5789,7 @@ function drawFighter(f,alpha) {
     }
   }
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
-  if(dz&&!f.stun){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
+  if(dz&&!f.stun){ctx.fillStyle=toon?'#7a0f1e':'#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
     const glow=.55+.35*Math.sin(clock*38),ox=punchX+8,oy=punchY-2;
     ctx.globalAlpha=.24*glow;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,17,0,Math.PI*2);ctx.fill();
