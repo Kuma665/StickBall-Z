@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15q</p>
+        <p class="version">v2026-12-15r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4950,7 +4950,7 @@ function drawBackground() {
 }
 // Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
 // amb 0 Nacht Leuchtpunkte · 1 Wüste Sandwehen · 2 Stadt Abendwolken · 3 Eis Schnee · 4 Vulkan Glut
-const AMBIENT=true,AMB_N=[0,16,6,28,8],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
+const AMBIENT=true,AMB_N=[0,16,6,36,8],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 const ambW=(v,m)=>((v%m)+m)%m;
 // Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
@@ -4978,8 +4978,8 @@ function drawAmbient(layer){
   ctx.save();if(T===0||T===4)ctx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const r1=ambH(i,1),r2=ambH(i,2),d=.25+.75*ambH(i,3),ph=ambH(i,4)*6.283;
     if(T!==2&&(d>=AMB_FRONT)!==(layer===1))continue;
-    if(T===3){const x=ambW(r1*(W+40)+Math.sin(t*.9+ph)*14*d+t*10*d-cx*zm*(.6+.4*d),W+40)-20,y=ambW(r2*(H+40)+t*(28+44*d)-cy*(.12+.35*d),H+40)-20,z=1+2.2*d;
-      ctx.globalAlpha=AMB_A*(.3+.55*d);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();}
+    if(T===3){const x=ambW(r1*(W+40)+Math.sin(t*(.6+.5*d)+ph)*(10+16*d)+t*8*d-cx*zm*(.6+.4*d),W+40)-20,y=ambW(r2*(H+40)+t*(20+38*d)-cy*(.12+.35*d),H+40)-20,z=.6+1.2*d;
+      ctx.globalAlpha=AMB_A*(.2+.6*d);ctx.fillStyle="#f2faff";ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();}
     else if(T===4){const x=ambW(r1*(W+40)+Math.sin(t*1.3+ph)*18*d-cx*zm*(.6+.4*d),W+40)-20,y=H+20-ambW(r2*(H+60)+t*(22+40*d)+cy*(.12+.35*d),H+60),z=1.4+2.6*d;
       ctx.globalAlpha=AMB_A*((.5+.5*d)*(.6+.4*Math.sin(t*7+ph)));ctx.fillStyle=i&1?'#ff7a2a':'#ffc45a';ctx.fillRect(x-z/2,y-z/2,z,z);ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,z*2.2,0,6.283);ctx.fill();}
     else if(T===1){const y0=H*.5+r2*H*.3-cy*(.12+.35*d);  // Wüste: jedes 4. Teilchen ein weicher Sandschleier, sonst einzelne Sandkörner (v2026-12-15m, vorher Striche)
