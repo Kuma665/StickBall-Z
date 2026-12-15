@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15i</p>
+        <p class="version">v2026-12-15j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -801,11 +801,11 @@ let ARENA_SHADE=true;
 // sky = Verlauf oben/Mitte/unten, glow = Lichtschein, stars = Sternen-Deckkraft, far/farStyle = Silhouette (0 Hügel, 1 Tafelberge, 2 Skyline, 3 Eisgipfel, 4 Vulkane),
 // ground = Boden-Verlauf, line = Bodenlinie, grid = Schichtlinien, rock = Brocken, prop = Objektart (0 keine, 1 Felssäule, 2 Hochhaus, 3 Eisspitze, 4 Lavasäule), pc = Objektfarben
 const ARENAS=[
-  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8'],lit:'#8fe8ff',dk:'#060b16',rim:.22,soil:1},
-  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c'],lit:'#ffe6b8',dk:'#4a2414',sun:1,soil:5},
-  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a'],lit:'#ffb27a',dk:'#0c0a16',soil:2},
-  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',figLit:'#bfe8ff',dk:'#2a5878',soil:3},
-  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303',soil:4}
+  {sky:['#090d1c','#101d35','#172842'],glow:'rgba(39,87,136,.24)',stars:1,far:'#101a30',farStyle:0,ground:['#2c4966','#1c314b','#111f34','#0b1322'],line:'#4ce1e8',grid:'#2e5371',rock:'#3a5c80',prop:1,pc:['#44698c','#2e4b6a','#4ce1e8'],lit:'#8fe8ff',dk:'#060b16',rim:.22,soil:1,amb:0,dust:'#7f9cbc'},
+  {sky:['#2f6fb4','#86bde3','#f0d39c'],glow:'rgba(255,240,180,.6)',stars:0,far:'#d29a6a',far2:'#e9c49a',farStyle:1,ground:['#c9864f','#a8653a','#7a4527','#4a2a18'],line:'#ffd08a',grid:'#9a5a33',rock:'#b8794a',prop:1,pc:['#b06a3c','#8a4f2c','#d08f5c'],lit:'#ffe6b8',dk:'#4a2414',sun:1,soil:5,amb:1,dust:'#e6b47c'},
+  {sky:['#1a1240','#5a2a6a','#e0745a'],glow:'rgba(255,170,110,.4)',stars:.4,far:'#24183c',farStyle:2,ground:['#4a4f5c','#363a45','#25282f','#16181d'],line:'#ffcf6a',grid:'#5a5f6e',rock:'#6a6f7c',prop:2,pc:['#3a3f52','#2a2e3c','#ffd66a'],lit:'#ffb27a',dk:'#0c0a16',soil:2,amb:2,dust:'#8f93a0'},
+  {sky:['#0e2a4a','#2f6fa0','#bfe6f7'],glow:'rgba(220,250,255,.45)',stars:.3,far:'#8fbcd8',farStyle:3,ground:['#dff4ff','#a8d8f0','#6fa8cc','#3a6f94'],line:'#ffffff',grid:'#8cc0dc',rock:'#bfe4f5',prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',figLit:'#bfe8ff',dk:'#2a5878',soil:3,amb:3,dust:'#f4fbff'},
+  {sky:['#12060a','#3a0e10','#7a2412'],glow:'rgba(255,90,30,.38)',stars:0,far:'#2a0c0c',farStyle:4,ground:['#3a2422','#2a1616','#1c0e0e','#0e0606'],line:'#ff6a2a',grid:'#5a2a22',rock:'#4a2c28',prop:4,pc:['#2a1414','#1a0a0a','#ff7a2a'],lit:'#ff8a3a',dk:'#080303',soil:4,amb:4,dust:'#6a5450'}
 ];
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
@@ -1210,6 +1210,7 @@ function dashCancel(f){if(f.beamHeld){f.beamHeld=false;f.beamCharge=0;f.beamLock
 function startDash(f,dx,dy) {
   dashCancel(f);
   const len=Math.hypot(dx,dy)||1;
+  if(DUST&&f.y>=terrainY(f.x)-3&&Math.abs(dy)<.7*len)dustPuff(f.x,terrainY(f.x)-2,5,110);  // Staubwolke beim Ausweichen am Boden
   f.dashDir=dx/len;f.dashDirY=dy/len;f.dashTime=.17;f.dashInvuln=.16;f.dashCooldown=.55;f.ghostTimer=0;
   spawnRing(f.x,f.y-40,55,f.superTime>0?f.supC:f.color,3,.22);
   burst(f.x,f.y-40,'rgb(220,240,255)',8,120);
@@ -1305,6 +1306,8 @@ function addGhost(f) {
   g.pose=GHOST_POSE&&!!f._gp;if(g.pose){g.p.set(f._gp);g.rot=f._gr||0;}
   return g;
 }
+const DUST=true;  // Staub in Arenafarbe (arena.dust) beim Laufen, Ausweichen, Landen (v2026-12-15j)
+function dustPuff(x,y,n,pw){const c=arena.dust||'#8a93a8';for(let i=0;i<n;i++){const sd=i&1?1:-1,k=.4+Math.random()*.6;addParticle(x+sd*Math.random()*8,y,sd*pw*k,-pw*(.25+Math.random()*.35),c,1.8+Math.random()*2.2,.3+Math.random()*.2);}}
 function burst(x,y,color,count,power) {
   for(let i=0;i<count;i++) {
     const a=(i/count)*Math.PI*2+clock*2, speed=power*(.35+((i*17)%11)/14);
@@ -4724,10 +4727,11 @@ function updateFighter(f,index,dt) {
   const vyIn=f.vy;
   f.x+=f.vx*dt;f.y+=f.vy*dt;
   const floor=terrainY(f.x);
-  if(f.y>floor&&f.stun>0&&vyIn>560){gouge(f.x,30+Math.min(40,vyIn*.03),170);spawnRocks(f.x,floor,4,380,0);burst(f.x,floor-4,'rgb(170,190,210)',8,140);screenShake=Math.max(screenShake,4);playSfx('crater');}  // harter Aufschlag
+  if(f.y>floor&&f.stun>0&&vyIn>560){gouge(f.x,30+Math.min(40,vyIn*.03),170);spawnRocks(f.x,floor,4,380,0);burst(f.x,floor-4,arena.dust||'rgb(170,190,210)',8,140);screenShake=Math.max(screenShake,4);playSfx('crater');}  // harter Aufschlag
   if(f.landT>0)f.landT=Math.max(0,f.landT-dt);
-  if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)burst(f.x,floor-3,"rgb(170,180,195)",vyIn>600?6:3,100+Math.min(160,vyIn*.15));}  // Landepose (nur Optik)
+  if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)dustPuff(f.x,floor-2,vyIn>600?8:4,60+Math.min(120,vyIn*.12));}  // Landepose (nur Optik)
   if(f.y>floor){f.y=floor;f.vy=Math.min(0,f.vy)*-.15;f.vx*=.97;}
+  if(DUST&&f.y>=floor-1&&f.stun<=0&&f.dashTime<=0){const s=Math.abs(f.vx);f.dustT=(f.dustT||0)-dt;if(s>240&&f.dustT<=0){f.dustT=s>480?.06:.12;const sg=Math.sign(f.vx);addParticle(f.x-sg*6,floor-2,-sg*(40+Math.random()*50),-30-Math.random()*50,arena.dust||'#8a93a8',1.6+Math.random()*1.8,.32);}}  // Laufstaub in Arenafarbe
   if(SWING){const k=SWING_K,c=SWING_D;f.swX=f.swX||0;f.swY=f.swY||0;f.swVX=(f.swVX||0)+(k*(f.vx*f.face-f.swX)-c*(f.swVX||0))*dt;f.swX+=f.swVX*dt;f.swVY=(f.swVY||0)+(k*(f.vy-f.swY)-c*(f.swVY||0))*dt;f.swY+=f.swVY*dt;}  // Nachschwingen von Haaren/Bändern/Umhang (nur Optik)
   // Schmetter-Furche: betäubt schnell über den Boden rutschen gräbt alle ~46 px eine flache Mulde
   if(f.y>=floor-1&&f.stun>0&&Math.abs(f.vx)>300){f.furrow=(f.furrow||0)+Math.abs(f.vx)*dt;if(f.furrow>=46){f.furrow=0;gouge(f.x,16+Math.min(24,Math.abs(f.vx)*.03),120);spawnRocks(f.x,floor,1,240,0);burst(f.x,floor-3,'rgb(160,180,200)',3,90);}}
@@ -4930,12 +4934,36 @@ function drawBackground() {
     ctx.globalAlpha=s.a*arena.stars;ctx.fillStyle='#dbeaff';ctx.fillRect(x,s.y-renderCameraY*.035,s.r,s.r);
   }
   ctx.globalAlpha=1;
+  if(arena.amb===2)drawAmbient();  // Wolken hinter der Skyline
   ctx.fillStyle=arena.far;
   if(arena.farStyle===2)drawSkyline(-renderCameraY*.1+5);else {
   // Messpunkte fest in der Welt (Zweierpotenz-Raster wie drawTerrain), sonst springen spitze Gipfel (Eisberge) beim Bewegen
   const sp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)/sp)-1,k1=Math.ceil((renderCameraX+hw)/sp)+1,oy=35-renderCameraY*.1;
   if(arena.far2)farShade(k0,k1,sp,oy,1,arena.far2,arena._fl1);  // blassere zweite Reihe dahinter (Wüste)
   farShade(k0,k1,sp,oy,0,arena.far,arena._fl0);}
+  if(arena.amb!==2)drawAmbient();
+}
+// Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
+// amb 0 Nacht Leuchtpunkte · 1 Wüste Sandwehen · 2 Stadt Abendwolken · 3 Eis Schnee · 4 Vulkan Glut
+const AMBIENT=true,AMB_N=[14,26,6,46,30];
+const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
+const ambW=(v,m)=>((v%m)+m)%m;
+function drawAmbient(){
+  if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,cy=renderCameraY;
+  ctx.save();if(T===0||T===4)ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const r1=ambH(i,1),r2=ambH(i,2),d=.25+.75*ambH(i,3),ph=ambH(i,4)*6.283;
+    if(T===3){const x=ambW(r1*(W+40)+Math.sin(t*.9+ph)*14*d+t*10*d-cx*d*.25,W+40)-20,y=ambW(r2*(H+40)+t*(28+44*d)-cy*d*.15,H+40)-20,z=1+2.2*d;
+      ctx.globalAlpha=.3+.55*d;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();}
+    else if(T===4){const x=ambW(r1*(W+40)+Math.sin(t*1.3+ph)*18*d-cx*d*.25,W+40)-20,y=H+20-ambW(r2*(H+60)+t*(22+40*d)+cy*d*.15,H+60),z=1.4+2.6*d;
+      ctx.globalAlpha=(.5+.5*d)*(.6+.4*Math.sin(t*7+ph));ctx.fillStyle=i&1?'#ff7a2a':'#ffc45a';ctx.fillRect(x-z/2,y-z/2,z,z);ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,z*2.2,0,6.283);ctx.fill();}
+    else if(T===1){const L=12+24*d,x=ambW(r1*(W+80)+t*(140+220*d)-cx*d*.3,W+80)-40,y=H*.42+r2*H*.55-cy*d*.1+Math.sin(t*2+ph)*4;
+      ctx.globalAlpha=.3+.4*d;ctx.strokeStyle='#fff0d4';ctx.lineWidth=1+1.4*d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+L,y-L*.08);ctx.stroke();}
+    else if(T===0){const x=ambW(r1*(W+40)+Math.sin(t*.4+ph)*30-cx*d*.2,W+40)-20,y=ambW(r2*H*.8+Math.cos(t*.33+ph)*20-t*6*d-cy*d*.1,H*.8)+H*.05,a=.5+.5*Math.sin(t*1.7+ph);
+      ctx.globalAlpha=(.3+.5*d)*a;ctx.fillStyle='#8fe8ff';ctx.beginPath();ctx.arc(x,y,1.2+1.6*d,0,6.283);ctx.fill();ctx.globalAlpha*=.3;ctx.beginPath();ctx.arc(x,y,4+4*d,0,6.283);ctx.fill();}
+    else{const rx=90+110*r2,x=ambW(r1*(W+2*rx+200)+t*(4+8*d)-cx*d*.08,W+2*rx+200)-rx-100,y=H*(.12+.3*ambH(i,5))-cy*.05;
+      ctx.globalAlpha=.1+.1*d;ctx.fillStyle=i&1?'#ffb27a':'#c86a7a';ctx.beginPath();ctx.ellipse(x,y,rx,6+8*d,0,0,6.283);ctx.fill();ctx.beginPath();ctx.ellipse(x+rx*.3,y-5-4*d,rx*.45,4+5*d,0,0,6.283);ctx.fill();}
+  }
+  ctx.restore();
 }
 // Silhouetten-Pfad (row 1 = zweite Reihe), um dx/dy verschoben
 function farPath(k0,k1,sp,oy,row,dx,dy,add) {
