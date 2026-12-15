@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15m</p>
+        <p class="version">v2026-12-15n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -864,6 +864,8 @@ function drawSkyline(oy) {
   ctx.fillStyle='#ffcf7a';ctx.globalAlpha=.35;ctx.beginPath();
   for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130,x=k*46-off;for(let r=0;r<6;r++)for(let c=0;c<3;c++)if(crackRnd(k*31+r,c)>.72)ctx.rect(x+5+c*12,oy+342-h+r*16,5,7);}
   ctx.fill();ctx.globalAlpha=1;
+  if(AMBIENT)for(let k=k0;k<=k1;k++){const h=60+crackRnd(k,3)*130;if(h<150)continue;const x=k*46-off+20,y=oy+330-h-3,b=clamp(Math.sin(clock*2.2+k*1.7)*1.6-.2,0,1);  // rote Warnlichter auf hohen Häusern (blinken langsam)
+    ctx.fillStyle='#ff3030';ctx.globalAlpha=.25+.75*b;ctx.fillRect(x-1.5,y-1.5,3,3);ctx.globalAlpha=.25*b;ctx.beginPath();ctx.arc(x,y,6,0,6.283);ctx.fill();ctx.globalAlpha=1;}
 }
 // Zerstörbare Objekte: feste Plätze alle PROP_SP px, Zufall aus der Platz-Nummer (gespeichert wird nur propGone)
 const PROP_SP=330,PROP_TMP={x:0,w:0,h:0,k:0};
@@ -4934,6 +4936,7 @@ function drawBackground() {
     ctx.globalAlpha=s.a*arena.stars;ctx.fillStyle='#dbeaff';ctx.fillRect(x,s.y-renderCameraY*.035,s.r,s.r);
   }
   ctx.globalAlpha=1;
+  if(AMBIENT&&fxLevel>0&&arena.amb===0)drawAurora();
   drawAmbient(0);  // ferne Teilchen (und Stadt-Wolken) hinter Bergen/Skyline
   ctx.fillStyle=arena.far;
   if(arena.farStyle===2)drawSkyline(-renderCameraY*.1+5);else {
@@ -4941,13 +4944,35 @@ function drawBackground() {
   const sp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)/sp)-1,k1=Math.ceil((renderCameraX+hw)/sp)+1,oy=35-renderCameraY*.1;
   if(arena.far2)farShade(k0,k1,sp,oy,1,arena.far2,arena._fl1);  // blassere zweite Reihe dahinter (Wüste)
   farShade(k0,k1,sp,oy,0,arena.far,arena._fl0);}
+  if(AMBIENT&&fxLevel>0&&arena.amb===4)drawVolcanoSmoke();
   if(arena.amb!==2)drawAmbient(1);  // nahe Teilchen davor
 }
 // Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
 // amb 0 Nacht Leuchtpunkte · 1 Wüste Sandwehen · 2 Stadt Abendwolken · 3 Eis Schnee · 4 Vulkan Glut
-const AMBIENT=true,AMB_N=[10,16,6,28,18],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
+const AMBIENT=true,AMB_N=[0,16,6,28,0],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 const ambW=(v,m)=>((v%m)+m)%m;
+// Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
+function drawAurora(){
+  const t=clock,ox=renderCameraX*renderZoom*.15,y0=H*.2-renderCameraY*.05;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let x=-6;x<W+6;x+=6){const u=x+ox,yc=y0+Math.sin(u*.005+t*.25)*26+Math.sin(u*.013-t*.18)*10,a=.5+.5*Math.sin(u*.009+t*.4),hh=44+18*Math.sin(u*.02+t*.6);
+    ctx.fillStyle=Math.sin(u*.004-t*.15)>0?'#46f0b8':'#4cc8f0';  // weiche Kanten: 4 gestaffelte Lagen, Mitte am hellsten
+    for(let l=0;l<4;l++){const k=l/4;ctx.globalAlpha=(.012+.02*a);ctx.fillRect(x,yc+hh*k*.3,6,hh*(1-k*.55));}}
+  ctx.restore();
+}
+// Vulkan: Rauchfahne + etwas Glut aus jedem sichtbaren Gipfel (Gipfel von farY Stil 4 bei wx = (k+.5)/.0011)
+function drawVolcanoSmoke(){
+  const t=clock,oy=35-renderCameraY*.1,hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
+  for(let k=k0;k<=k1;k++){const wx=(k+.5)/.0011,px=(wx-renderCameraX)*renderZoom+W/2,py=farY(wx)+oy+2;if(px<-150||px>W+150)continue;
+    for(let j=0;j<14;j++){const s=(t*.07+j/14+ambH(k,j)*.04)%1,x=px+s*s*70+Math.sin(t*.8+j)*4,y=py-s*130,r=6+s*28;
+      ctx.globalAlpha=Math.min(1,s*5)*(1-s)*.24;ctx.fillStyle=j&1?'#6a4a44':'#80605a';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+    ctx.globalCompositeOperation='lighter';
+    for(let j=0;j<4;j++){const s=(t*.35+j/4+ambH(k,j+9))%1,x=px+(ambH(k,j+20)-.5)*26*s,y=py-s*55;
+      ctx.globalAlpha=(1-s)*.7;ctx.fillStyle=j&1?'#ff7a2a':'#ffc45a';ctx.fillRect(x-1,y-1,2,2);}
+    ctx.globalAlpha=.18+.06*Math.sin(t*3+k);ctx.fillStyle='#ff6a2a';ctx.beginPath();ctx.ellipse(px,py+2,12,4,0,0,6.283);ctx.fill();  // Glühen am Krater
+    ctx.globalCompositeOperation='source-over';}
+  ctx.restore();
+}
 function drawAmbient(layer){
   if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,zm=renderZoom,cy=renderCameraY;
   ctx.save();if(T===0||T===4)ctx.globalCompositeOperation='lighter';
