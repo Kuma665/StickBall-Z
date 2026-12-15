@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-14o</p>
+        <p class="version">v2026-12-15g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3670,8 +3670,23 @@ function finBall(f,index,x,y,ux,uy,r,speed,power,color) {
   burst(x,y,color,24,240);spawnRing(x,y,r*2,'#fff',5,.35);screenShake=Math.max(screenShake,8);rumble(index,.7,.6,160);
 }
 // BLAZE Genkidama / VEXA Todesball: Kugel wächst über dem Kopf (orbH = Höhe über den Füßen), dann Wurf auf den Gegner (schräg)
+const ORB_SPLASH_K=.5,ORB_SPLASH_X=90,ORB_SPLASH_Y=60;  // Boden-Explosion: halber Schaden, Reichweite über den Kugelrand hinaus
+function orbGroundBoom(p,enemy) {
+  const gy=terrainY(p.x);p.y=gy-p.r*.6;
+  makeCrater(p.x,2,[p.color,'#fff']);burst(p.x,gy,p.color,40,420);burst(p.x,gy,'#fff',18,320);spawnRing(p.x,gy,p.r*2.4,'#fff',7,.45);spawnRing(p.x,gy,p.r*1.6,p.color,5,.35);
+  screenShake=Math.max(screenShake,14);flash(.35,'#fff');playSfx('crater');rumble(p.owner,.9,.8,260);
+  if(enemy.active&&enemy.dashInvuln<=0&&Math.abs(enemy.x-p.x)<p.r+ORB_SPLASH_X&&Math.abs(enemy.y-42-p.y)<p.r+ORB_SPLASH_Y&&!parry(enemy,p.owner,p)){p.power*=ORB_SPLASH_K;p.vx=Math.sign(enemy.x-p.x||1)*Math.abs(p.vx||200);damage(enemy,fighters[p.owner],p);}
+  p.active=false;
+}
 const ORB_DMG_K=1.35;  // Genkidama/Todesball: Schaden FIN_DMG × 1,35 (~115), da Kugel ausweichbar (13.12.)
-function startOrb(f){f.vx*=.2;f.vy*=.2;}
+const ORB_TP_UP=190,ORB_TP_OVER=150,ORB_TP_MAX=600;  // OVER: mindestens so hoch über dem Gegner (Wurf immer nach unten, v2026-12-15e), MAX: höchstens so hoch über dem Boden;  // Genkidama/Todesball: Kämpfer teleportiert vor dem Aufladen so hoch über den Boden (v2026-12-15c), schwebt bis nach dem Wurf
+function orbTopY(){let y=1e9;  // Oberkante der Finisher-Kugel als "Fußhöhe" für die Kamera (+60 gleicht den Kopfrand topMargin aus)
+  for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];if(p.active&&p.fin)y=Math.min(y,p.y-p.r*1.25+60);}
+  for(const f of fighters){if(!f.active||!f.spec||!f.fin||f.specPh!==0)continue;const s=curSpec(f);if(!s||!(s.orbH>0))continue;const k=Math.min(1,f.specT/s.T);y=Math.min(y,f.y-s.orbH-s.R*k*1.75+60);}
+  return y;}
+function startOrb(f,index,enemy){f.vx=0;f.vy=0;const gy=terrainY(f.x);let ty=gy-ORB_TP_UP;if(enemy&&enemy.active)ty=Math.min(ty,enemy.y-ORB_TP_OVER);ty=Math.max(ty,gy-ORB_TP_MAX);ty=Math.min(f.y,ty);if(f.y-ty<20)return;
+  const c=f.superTime>0?f.supC:f.color;burst(f.x,f.y-40,c,10,150);spawnRing(f.x,f.y-40,45,'#fff',3,.18);
+  f.y=ty;f.py=ty;teleArrive(f);}
 function updOrb(f,index,enemy,dt) {
   const s=curSpec(f);finStop(f,dt,.8);
   if(f.specPh===0) {
@@ -3777,12 +3792,14 @@ const GHOST_OFF=[[-3,0],[3,0],[0,-3],[0,3]];
 // als Ring um den Gegner stehen (1, Ring folgt nur langsam HZ_FOLLOW). R2 erneut = Faust ballen und zuschnappen (sonst automatisch nach HZ_HOLD),
 // Zuschnappen (2): Ring schließt sich auf der Stelle -> Treffer, wenn der Gegner noch drin ist. CPU schnappt zu, wenn er mittendrin ist.
 const HZ_WIND=.28,HZ_FLY=.3,HZ_HOLD=.6,HZ_MIN=.35,HZ_CLOSE=.22,HZ_N=8,HZ_R=130,HZ_HIT=72,HZ_REC=.25,HZ_FOLLOW=150,HZ_FAN=240,HZ_REACH=260;  // HZ_REACH: beim Zuschnappen fliegen die Kugeln auf den Gegner zu, höchstens so weit von der Ringmitte (13.12.); Flugzeit der Kugeln, längste Wartezeit (13.12.: .45/.4/1.6 -> .28/.3/.6), R2 erst nach HZ_MIN, Folgen px/s, Fächer-Weite
-function startHz(f){f.vx*=.2;f.vy*=.2;}
+const HZ_BACK=110,HZ_BACK_H=45;  // SAGE springt vor den Höllen-Granaten im Bogen zurück (v2026-12-15d): Weite, Bogenhöhe
+function startHz(f){f.vx=0;f.vy=0;f.hzBX=f.x;f.hzBY=f.y;f.hzBG=f.y>=terrainY(f.x)-3;burst(f.x,f.y-6,'#c8d2dc',8,120);}
 // Ziel beim Zuschnappen: Gegner (Körpermitte), höchstens HZ_REACH von der Ringmitte entfernt -> f.hzTX/hzTY
 function hzAim(f,enemy){let dx=0,dy=0;if(enemy.active){dx=enemy.x-f.specX;dy=enemy.y-44-f.specY;const l=Math.hypot(dx,dy);if(l>HZ_REACH){dx*=HZ_REACH/l;dy*=HZ_REACH/l;}}f.hzTX=f.specX+dx;f.hzTY=f.specY+dy;}
 function updHz(f,index,enemy,dt) {
   finStop(f,dt,.75);
   if(f.specPh===0) {
+    {const k=Math.min(1,f.specT/HZ_WIND),e=1-(1-k)*(1-k),x=f.hzBX-f.face*HZ_BACK*e,y1=f.hzBG?terrainY(x):f.hzBY;f.vx=0;f.vy=0;f.x=x;f.y=f.hzBY+(y1-f.hzBY)*k-Math.sin(Math.PI*k)*HZ_BACK_H;}  // Rücksprung
     if(f.specT<HZ_WIND)return;
     f.specPh=1;f.specT=0;f.specX=enemy.active?enemy.x:f.x+f.face*250;f.specY=enemy.active?enemy.y-44:f.y-44;
     f.hzSX=f.x+f.face*26;f.hzSY=f.y-50;f.hzRel=false;  // Startpunkt der Kugeln (Hände); hzRel: R2 seit dem Start losgelassen
@@ -4782,7 +4799,7 @@ function updateProjectiles(dt) {
       if(smallShot(p,1-p.owner)&&shotProof(enemy)){popShot(p);continue;}
       if(parry(enemy,p.owner,p))continue;if(p.boom)bangFx(p);damage(enemy,fighters[p.owner],p);p.active=false;continue;  // SAGE-Umhang wirft Schüsse zurück
     }
-    if(p.fin&&p.y+p.r>=terrainY(p.x)){p.y=terrainY(p.x)-p.r-1;if(p.vy>0)p.vy=0;}  // Finisher-Kugel gleitet über den Boden statt zu verpuffen
+    if(p.fin&&p.y+p.r>=terrainY(p.x)){orbGroundBoom(p,enemy);continue;}  // Genkidama/Todesball explodiert bei Bodenkontakt (v2026-12-15b)
     if(p.bn>0&&p.y+p.r>=terrainY(p.x)) {  // Gummikugel prallt ab (bn = Abpraller übrig)
       p.bn--;p.y=terrainY(p.x)-p.r-1;p.vy=-Math.max(300,Math.abs(p.vy)*.72);
       burst(p.x,p.y+p.r,p.color,5,100);spawnRing(p.x,p.y+p.r,22,p.color,2,.15);
@@ -4884,7 +4901,8 @@ function update(dt) {
   updateEffects(dt);
   const focus=fighters[1].active?(fighters[0].x+fighters[1].x)*.5:fighters[0].x;
   const secondActive=fighters[1].active;
-  const highY=secondActive?Math.min(fighters[0].y,fighters[1].y):fighters[0].y;
+  let highY=secondActive?Math.min(fighters[0].y,fighters[1].y):fighters[0].y;
+  highY=Math.min(highY,orbTopY());  // Genkidama/Todesball (oben nach dem Hochteleportieren) mit ins Bild
   // Kamera-Boden: nur die sanften Bodenwellen ohne Krater, kein Umschalten Boden/Luft (sonst sprang die Kamera hoch)
   const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
   const horizontalZoom=secondActive?W/(Math.abs(fighters[0].x-fighters[1].x)+560):1;
@@ -5135,6 +5153,20 @@ function drawChargeAura(t,color,core,seed) {
   ctx.globalAlpha=1;
 }
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
+// Figuren-Feinschliff (v2026-12-15): CEL = flache Schattenseite unten-hinten (weg vom Licht oben rechts), LIGHT_FX = Kämpfer werden von Ki-Kugeln, Strahlen und Ki-Laden in deren Farbe angeleuchtet
+const CEL=true,CEL_K=.5,LIGHT_FX=true;
+const FLT={a:0,c:'#fff',dx:0,dy:0};
+function figLight(f,x,y){  // stärkste Lichtquelle für Kämpfer f (Weltposition x/y): Lade-Kugel, feuernder Strahl, Ki-Laden; Richtung lokal (Blick nach rechts)
+  FLT.a=0;const cy=y-38;
+  for(const g of fighters){if(!g||!g.active)continue;let px,py,pw=0,R=170,c;
+    if(g.beam>0){px=g.x+g.face*22;py=g.y-38;c=g.beamC[1];pw=1;R=150;if((f.x-g.x)*g.face>8){px=f.x;R=120;}}
+    else if(g.beamHeld&&g.beamCharge>.05){px=g.x+g.face*16;py=g.y-34;c=g.beamC[1];pw=.45+.45*clamp(g.beamCharge/BEAM_FULL_T,0,1);}
+    else if(g.charging){px=g.x;py=g.y-30;c=g.superTime>0?g.supC:g.color;pw=.4;R=140;}
+    if(!pw)continue;
+    const dx=px-x,dy=py-cy,d=Math.hypot(dx,dy),a=pw*clamp(1-d/R,0,1)*(g===f?.6:1);
+    if(a>FLT.a){FLT.a=a;FLT.c=c;const l=d||1;FLT.dx=d<6?0:dx/l*f.face;FLT.dy=d<6?-1:dy/l;}}
+  return FLT;
+}
 // Oberkörper (lokal, Blick nach rechts): Rücken, runde Schultern, Brust nach vorn gewölbt; folgt Hüfte und Hals
 function torsoPath(hipY,nx,ny){
   const my=(hipY+ny)*.5,mx=1+nx*.5;
@@ -5341,7 +5373,7 @@ function drawFighter(f,alpha) {
   // ---- Strichmännchen: Pose berechnen (lokal, Blick nach rechts, Fuß bei y=0) ----
   const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
   const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
-  const SILC=false;const RIM=mixHex(ssj?f.supC:f.color,'#05060c',.62);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:f.color,backColor=SILC?SIL_B:ssjB?f.supDark:f.dark;
+  const SILC=false;const CSG=-f.face;const RIM=mixHex(ssj?f.supC:f.color,'#05060c',.62);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:f.color,backColor=SILC?SIL_B:ssjB?f.supDark:f.dark;
   if(f._shK!==lineColor||f._shA0!==ACC){f._shK=lineColor;f._shA0=ACC;const lt=(c,t)=>mixHex(c,ACC,t);f._shL=lt(lineColor,.55);f._shB=lt(backColor,.38);f._shM=lt(ssjB?f.supMid:L.mid,.5);  // Licht in Arenafarbe
     f._shA=lt(ssjB?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssjB?'#fff2b0':f.belt,.5);f._shBt=lt(SILC?SIL_B:ssjB?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
@@ -5560,6 +5592,7 @@ function drawFighter(f,alpha) {
   // Hintere Glieder dunkler (mit Stiefel und Faust), dann Oberkörper, dann vordere Glieder hell
   ctx.lineWidth=4.2*LIMB_K;ctx.strokeStyle=backColor;ctx.beginPath();
   limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();
+  if(CEL){ctx.save();ctx.translate(CSG*1.25,1.25);ctx.strokeStyle=mixHex(backColor,'#140c28',CEL_K);ctx.lineWidth=2.4;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}  // Schattenseite
   if(SHADE&&!SIL){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.65;ctx.strokeStyle=f._shB;ctx.lineWidth=1.6;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
   if(FIG_LIT){ctx.save();ctx.translate(1.6,-1.6);ctx.globalAlpha=.4;ctx.strokeStyle=ACC;ctx.lineWidth=1.1;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(sx,sy,beX,beY,bhX,bhY); ctx.stroke();ctx.restore();}  // Randlicht in Arenafarbe an Armen/Beinen
   ctx.strokeStyle=SILC?SIL_B:ssjB?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
@@ -5568,6 +5601,7 @@ function drawFighter(f,alpha) {
   ctx.fillStyle=backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=SILC?SIL_C:ssjB?f.supMid:L.mid;ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
+  if(CEL){const tm=ctx.fillStyle;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();ctx.fillStyle=mixHex(tm,'#140c28',CEL_K);ctx.beginPath();ctx.rect(-40,hipY-60,80,90);ctx.save();ctx.translate(-CSG*3.4,-3.4);torsoPath(hipY,neckX,neckY);ctx.restore();ctx.fill('evenodd');ctx.restore();ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.stroke();}  // Schattenseite am Rumpf
   if(L.spots){const my=(hipY+neckY)*.5,mx=1+neckX*.5;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();  // Flecken auf dem Oberkörper
     ctx.fillStyle=L.dark;ctx.beginPath();
     for(const [dx,dy,r] of SPOTS){ctx.moveTo(mx+dx+r,my+dy);ctx.arc(mx+dx,my+dy,r,0,Math.PI*2);}
@@ -5588,6 +5622,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=6.6*LIMB_K;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
   ctx.strokeStyle=lineColor;ctx.lineWidth=4.2*LIMB_K;ctx.beginPath();
   limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
+  if(CEL){ctx.save();ctx.translate(CSG*1.25,1.25);ctx.strokeStyle=mixHex(lineColor,'#140c28',CEL_K);ctx.lineWidth=2.4;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}  // Schattenseite
   if(SHADE&&!SIL){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.9;ctx.strokeStyle=f._shL;ctx.lineWidth=1.9;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   if(FIG_LIT){ctx.save();ctx.translate(1.6,-1.6);ctx.globalAlpha=.7;ctx.strokeStyle=ACC;ctx.lineWidth=1.1;ctx.beginPath();limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,feX,feY,fhX,fhY); ctx.stroke();ctx.restore();}  // Randlicht in Arenafarbe an Armen/Beinen
   ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.lineWidth=5.4;ctx.stroke();
@@ -5649,6 +5684,7 @@ function drawFighter(f,alpha) {
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.translate(-hx,-hy);  // ganzer Kopf (Haare, Gesicht) um HEAD_K vergrößert, endet vor dem Skelett
   ctx.fillStyle=FACEC;ctx.strokeStyle=lineColor;ctx.lineWidth=3;
   ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(CEL){ctx.save();ctx.beginPath();ctx.arc(hx,hy,7.4,0,Math.PI*2);ctx.clip();ctx.fillStyle=mixHex(FACEC,ACC,.45);ctx.beginPath();ctx.rect(hx-12,hy-12,24,24);ctx.arc(hx-CSG*2.4,hy-2.4,8.6,0,Math.PI*2);ctx.fill('evenodd');ctx.restore();}  // Gesicht: Schatten-Sichel unten hinten
   if(FIG_LIT){const a0=f.face>0?-1.25:Math.PI-.55;ctx.globalAlpha=.75;ctx.strokeStyle=ACC;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,7.3,a0,a0+1.8);ctx.stroke();ctx.globalAlpha=1;}  // Kopf: Randlicht zur Lichtseite
   if(L.hair>=0&&L.hair!==6&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
@@ -5729,7 +5765,7 @@ function drawFighter(f,alpha) {
     if(fierce||shout||low){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
     ctx.closePath();ctx.fill();
     if(low){drawTeeth(hx,hy,INK);}
-    else if(!shout){ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.8,hy+4.2);ctx.quadraticCurveTo(hx+3.6,hy+6,hx+5.6,hy+3);ctx.stroke();ctx.lineCap='butt';}
+    else if(!shout){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
   }
   else {
     const ex=hx+4,ey=hy-.2,blink=!fierce&&!shout&&(f.t+f.style*.73)%3.6<.12,ry=blink?.4:shout?1.3:fierce||low?1.7:2.4;
@@ -5769,6 +5805,12 @@ function drawFighter(f,alpha) {
       ctx.stroke();
     }
   }
+  if(LIGHT_FX&&fighters.includes(f)){const lt=figLight(f,x,y);if(lt.a>.03){  // Licht von Angriffen: Körper leicht eingefärbt + helle Kante zur Lichtquelle
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=lt.c;ctx.fillStyle=lt.c;ctx.lineCap='round';
+    ctx.globalAlpha=lt.a*.45;ctx.lineWidth=4.2*LIMB_K;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,beX,beY,bhX,bhY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.moveTo(0,hipY);ctx.lineTo(neckX,neckY);ctx.stroke();
+    ctx.beginPath();ctx.arc(hx,hyS,8.5*HS,0,Math.PI*2);ctx.fill();
+    ctx.translate(lt.dx*2.2,lt.dy*2.2);ctx.globalAlpha=Math.min(1,lt.a*1.3);ctx.lineWidth=2.2;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,beX,beY,bhX,bhY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.moveTo(0,hipY);ctx.lineTo(neckX,neckY);ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hyS,8.5*HS-1,Math.atan2(lt.dy,lt.dx)-1,Math.atan2(lt.dy,lt.dx)+1);ctx.stroke();ctx.restore();}}
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
   if(dz&&!f.stun){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
@@ -6202,11 +6244,15 @@ function drawHud() {
     hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,f.charging&&state==='playing'?(Math.sin(clock*30)>0?'#3cc6ff':'#bff0ff'):'#000','#0d1a33');  // Ki laden (L2): Kontur flackert blau
     hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff',hudPop[i*2]/HUD_POP_T);
     hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d',hudPop[i*2+1]/HUD_POP_T);
-    // Spezial (✕) rechts neben der Ki-Leiste: bereit = gold, sonst dunkel mit ablaufender Abklingzeit (Tortenstück)
+    // Spezial (✕) rechts neben der Ki-Leiste als Controller-Taste: bereit = Rand in Figurfarbe + Symbol in Tastenfarbe, sonst grau mit sich füllendem Rand
     const sp=SPECIALS[f.style],spR=!!sp&&f.ki>=sp.cost&&f.specCd<=0&&!f.spec;
-    if(sp){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(205,42,9.5,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle=spR?'#ffd23d':'#1a2034';ctx.beginPath();ctx.arc(205,42,7.5,0,Math.PI*2);ctx.fill();
-      if(!spR&&f.specCd>0){ctx.fillStyle='#4a5570';ctx.beginPath();ctx.moveTo(205,42);ctx.arc(205,42,7.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(1-f.specCd/sp.cd,0,1));ctx.closePath();ctx.fill();}}
+    if(sp){const ac=f.superTime>0?f.supC:f.color,P2=Math.PI*2;  // Controller-Taste (v2026-12-15f): dunkler Knopf, Rand in Figurfarbe pulsiert wenn bereit, Abklingzeit füllt den Rand
+      if(spR){ctx.globalAlpha=.3+.22*Math.sin(clock*6);ctx.fillStyle=ac;ctx.beginPath();ctx.arc(205,42,12.8,0,P2);ctx.fill();ctx.globalAlpha=1;}
+      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(205,42,10.6,0,P2);ctx.fill();
+      ctx.fillStyle=spR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(205,42,8.4,0,P2);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(205,42,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
+      ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(205,42,9.4,0,P2);ctx.stroke();
+      if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(205,42,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
@@ -6219,7 +6265,7 @@ function drawHud() {
     }
     ctx.restore();
     if(sp){const ps=f.ctrl>=0?padStates[f.ctrl]:null,sy=f.bot||(touchUI&&!padKind&&f.ctrl===0)?TXT.specIcon:ps&&ps.connected?padSym(ps.kind,'a'):f.ctrl===0?TXT.keySpec1:f.ctrl===1?TXT.keySpec2:TXT.specIcon;  // Taste im Spezial-Kreis
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 9px system-ui';ctx.fillStyle=spR?'#000':'#8a93a8';ctx.fillText(sy,gx(205),y+42.5);ctx.textBaseline='alphabetic';}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 10px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(205),y+42.5);ctx.textBaseline='alphabetic';}
     // Name über der Leiste, Super-Hinweis (Taste + SUPER) bündig am Leistenende
     ctx.font='italic 900 13px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
