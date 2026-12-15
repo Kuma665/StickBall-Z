@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15h</p>
+        <p class="version">v2026-12-15i</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6252,12 +6252,12 @@ function drawHud() {
     // Spezial (✕) rechts neben der Ki-Leiste als Controller-Taste: bereit = Rand in Figurfarbe + Symbol in Tastenfarbe, sonst grau mit sich füllendem Rand
     const sp=SPECIALS[f.style],spR=!!sp&&f.ki>=sp.cost&&f.specCd<=0&&!f.spec;
     if(sp){const ac=f.superTime>0?f.supC:f.color,P2=Math.PI*2;  // Controller-Taste (v2026-12-15f): dunkler Knopf, Rand in Figurfarbe pulsiert wenn bereit, Abklingzeit füllt den Rand
-      if(spR){ctx.globalAlpha=.3+.22*Math.sin(clock*6);ctx.fillStyle=ac;ctx.beginPath();ctx.arc(205,42,12.8,0,P2);ctx.fill();ctx.globalAlpha=1;}
-      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(205,42,10.6,0,P2);ctx.fill();
-      ctx.fillStyle=spR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(205,42,8.4,0,P2);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(205,42,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
-      ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(205,42,9.4,0,P2);ctx.stroke();
-      if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(205,42,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
+      if(spR){ctx.globalAlpha=.3+.22*Math.sin(clock*6);ctx.fillStyle=ac;ctx.beginPath();ctx.arc(212,43,12.8,0,P2);ctx.fill();ctx.globalAlpha=1;}
+      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(212,43,10.6,0,P2);ctx.fill();
+      ctx.fillStyle=spR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(212,43,8.4,0,P2);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(212,43,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
+      ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(212,43,9.4,0,P2);ctx.stroke();
+      if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(212,43,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
@@ -6270,7 +6270,7 @@ function drawHud() {
     }
     ctx.restore();
     if(sp){const ps=f.ctrl>=0?padStates[f.ctrl]:null,sy=f.bot||(touchUI&&!padKind&&f.ctrl===0)?TXT.specIcon:ps&&ps.connected?padSym(ps.kind,'a'):f.ctrl===0?TXT.keySpec1:f.ctrl===1?TXT.keySpec2:TXT.specIcon;  // Taste im Spezial-Kreis
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 10px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(205),y+42.5);ctx.textBaseline='alphabetic';}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 10px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(212),y+43.5);ctx.textBaseline='alphabetic';}
     // Name über der Leiste, Super-Hinweis (Taste + SUPER) bündig am Leistenende
     ctx.font='italic 900 13px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
