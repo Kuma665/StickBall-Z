@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15p</p>
+        <p class="version">v2026-12-15q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4937,11 +4937,12 @@ function drawBackground() {
   }
   ctx.globalAlpha=1;
   if(AMBIENT&&fxLevel>0&&arena.amb===0)drawAurora();
+  farZ=clamp(1+(renderZoom-1)*FAR_ZK,FAR_ZMIN,1.15);
   drawAmbient(0);  // ferne Teilchen (und Stadt-Wolken) hinter Bergen/Skyline
   ctx.fillStyle=arena.far;
   if(arena.farStyle===2)drawSkyline(-renderCameraY*.1+5);else {
-  // Messpunkte fest in der Welt (Zweierpotenz-Raster wie drawTerrain), sonst springen spitze Gipfel (Eisberge) beim Bewegen
-  const sp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)/sp)-1,k1=Math.ceil((renderCameraX+hw)/sp)+1,oy=35-renderCameraY*.1;
+  // Messpunkte fest in der Welt (festes Raster FAR_SP), sonst springen spitze Gipfel (Eisberge) beim Bewegen/Zoomen
+  const sp=FAR_SP,hw=W/(2*farZ),k0=Math.floor((renderCameraX-hw)/sp)-1,k1=Math.ceil((renderCameraX+hw)/sp)+1,oy=35-renderCameraY*.1;
   if(arena.far2)farShade(k0,k1,sp,oy,1,arena.far2,arena._fl1);  // blassere zweite Reihe dahinter (Wüste)
   farShade(k0,k1,sp,oy,0,arena.far,arena._fl0);}
   if(AMBIENT&&fxLevel>0&&arena.amb===4)drawVolcanoSmoke();
@@ -4954,7 +4955,7 @@ const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math
 const ambW=(v,m)=>((v%m)+m)%m;
 // Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
 function drawAurora(){
-  const t=clock,ox=renderCameraX*renderZoom*.15,y0=H*.2-renderCameraY*.05;ctx.save();ctx.globalCompositeOperation='lighter';
+  const t=clock,ox=renderCameraX*farZ*.15,y0=H*.2-renderCameraY*.05;ctx.save();ctx.globalCompositeOperation='lighter';
   for(let x=-6;x<W+6;x+=6){const u=x+ox,yc=y0+Math.sin(u*.005+t*.25)*26+Math.sin(u*.013-t*.18)*10,a=.5+.5*Math.sin(u*.009+t*.4),hh=44+18*Math.sin(u*.02+t*.6);
     ctx.fillStyle=Math.sin(u*.004-t*.15)>0?'#46f0b8':'#4cc8f0';  // weiche Kanten: 4 gestaffelte Lagen, Mitte am hellsten
     for(let l=0;l<4;l++){const k=l/4;ctx.globalAlpha=(.012+.02*a);ctx.fillRect(x,yc+hh*k*.3,6,hh*(1-k*.55));}}
@@ -4962,8 +4963,8 @@ function drawAurora(){
 }
 // Vulkan: Rauchfahne + etwas Glut aus jedem sichtbaren Gipfel (Gipfel von farY Stil 4 bei wx = (k+.5)/.0011)
 function drawVolcanoSmoke(){
-  const t=clock,oy=35-renderCameraY*.1,gsp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
-  for(let k=k0;k<=k1;k++){const w0=(k+.5)/.0011;let wx=w0,my=1e9;for(let q=Math.floor((w0-90)/gsp);q<=Math.ceil((w0+90)/gsp);q++){const v=farY(q*gsp);if(v<my){my=v;wx=q*gsp;}}  /* sichtbare Spitze: höchster Rasterpunkt wie in drawBackground (Zusatz-Zacken verschiebt sie) */const px=(wx-renderCameraX)*renderZoom+W/2,py=my+oy+4;if(px<-150||px>W+150)continue;
+  const t=clock,oy=35-renderCameraY*.1,gsp=FAR_SP,hw=W/(2*farZ),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
+  for(let k=k0;k<=k1;k++){const w0=(k+.5)/.0011;let wx=w0,my=1e9;for(let q=Math.floor((w0-90)/gsp);q<=Math.ceil((w0+90)/gsp);q++){const v=farY(q*gsp);if(v<my){my=v;wx=q*gsp;}}  /* sichtbare Spitze: höchster Rasterpunkt wie in drawBackground (Zusatz-Zacken verschiebt sie) */const px=(wx-renderCameraX)*farZ+W/2,py=farSY(my)+oy+4;if(px<-150||px>W+150)continue;
     for(let j=0;j<14;j++){const s=(t*.07+j/14+ambH(k,j)*.04)%1,x=px+s*s*70+Math.sin(t*.8+j)*4,y=py-s*130,r=6+s*28;
       const ga=Math.min(1,s*12)*(1-s)*.2;ctx.fillStyle=j&1?'#6a4a44':'#80605a';ctx.globalAlpha=ga*.45;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.283);ctx.fill();ctx.globalAlpha=ga;ctx.beginPath();ctx.arc(x,y,r*.8,0,6.283);ctx.fill();}  // weicher Rand: blasser Außenring
     ctx.globalCompositeOperation='lighter';
@@ -4973,7 +4974,7 @@ function drawVolcanoSmoke(){
   ctx.restore();
 }
 function drawAmbient(layer){
-  if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,zm=renderZoom,cy=renderCameraY;
+  if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,zm=farZ,cy=renderCameraY;
   ctx.save();if(T===0||T===4)ctx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const r1=ambH(i,1),r2=ambH(i,2),d=.25+.75*ambH(i,3),ph=ambH(i,4)*6.283;
     if(T!==2&&(d>=AMB_FRONT)!==(layer===1))continue;
@@ -4994,10 +4995,13 @@ function drawAmbient(layer){
   ctx.restore();
 }
 // Silhouetten-Pfad (row 1 = zweite Reihe), um dx/dy verschoben
+// Berge mit eigenem, gedämpftem Zoom farZ, gleichmäßig in Breite und Höhe um FAR_AY (v2026-12-15q; vorher nur die Breite mit renderZoom → Berge wurden beim Herauszoomen zu Spitzen gestaucht, Raster sprang)
+const FAR_ZK=.35,FAR_ZMIN=.6,FAR_AY=335,FAR_SP=16;let farZ=1;
+const farSY=v=>FAR_AY+(v-FAR_AY)*farZ;
 function farPath(k0,k1,sp,oy,row,dx,dy,add) {
-  if(!add)ctx.beginPath();ctx.moveTo((k0*sp-renderCameraX)*renderZoom+W/2+dx,H+10);
-  for(let k=k0;k<=k1;k++){const wx=k*sp;ctx.lineTo((wx-renderCameraX)*renderZoom+W/2+dx,(row?farY(wx*.57+7300)-34:farY(wx))+oy+dy);}
-  ctx.lineTo((k1*sp-renderCameraX)*renderZoom+W/2+dx,H+10);ctx.closePath();
+  if(!add)ctx.beginPath();ctx.moveTo((k0*sp-renderCameraX)*farZ+W/2+dx,H+10);
+  for(let k=k0;k<=k1;k++){const wx=k*sp;ctx.lineTo((wx-renderCameraX)*farZ+W/2+dx,farSY(row?farY(wx*.57+7300)-34:farY(wx))+oy+dy);}
+  ctx.lineTo((k1*sp-renderCameraX)*farZ+W/2+dx,H+10);ctx.closePath();
 }
 // Silhouette füllen; mit ARENA_SHADE (auf die Form beschnitten, je ein evenodd-Pfad aus Form + verschobener Form = nur der Rand):
 // Lichtkante oben/rechts (Form minus Form nach links unten), Schattenseite an links abgewandten Hängen (Form minus Form nach rechts), Dunst nach unten
