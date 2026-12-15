@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15k</p>
+        <p class="version">v2026-12-15l</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4949,19 +4949,19 @@ const AMBIENT=true,AMB_N=[10,16,6,28,18],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je A
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 const ambW=(v,m)=>((v%m)+m)%m;
 function drawAmbient(layer){
-  if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,cy=renderCameraY;
+  if(!AMBIENT||fxLevel===0)return;const T=arena.amb,n=fxLevel===1?AMB_N[T]>>1:AMB_N[T],t=clock,cx=renderCameraX,zm=renderZoom,cy=renderCameraY;
   ctx.save();if(T===0||T===4)ctx.globalCompositeOperation='lighter';
   for(let i=0;i<n;i++){const r1=ambH(i,1),r2=ambH(i,2),d=.25+.75*ambH(i,3),ph=ambH(i,4)*6.283;
     if(T!==2&&(d>=AMB_FRONT)!==(layer===1))continue;
-    if(T===3){const x=ambW(r1*(W+40)+Math.sin(t*.9+ph)*14*d+t*10*d-cx*d*.25,W+40)-20,y=ambW(r2*(H+40)+t*(28+44*d)-cy*d*.15,H+40)-20,z=1+2.2*d;
+    if(T===3){const x=ambW(r1*(W+40)+Math.sin(t*.9+ph)*14*d+t*10*d-cx*zm*(.6+.4*d),W+40)-20,y=ambW(r2*(H+40)+t*(28+44*d)-cy*(.12+.35*d),H+40)-20,z=1+2.2*d;
       ctx.globalAlpha=AMB_A*(.3+.55*d);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y,z,0,6.283);ctx.fill();}
-    else if(T===4){const x=ambW(r1*(W+40)+Math.sin(t*1.3+ph)*18*d-cx*d*.25,W+40)-20,y=H+20-ambW(r2*(H+60)+t*(22+40*d)+cy*d*.15,H+60),z=1.4+2.6*d;
+    else if(T===4){const x=ambW(r1*(W+40)+Math.sin(t*1.3+ph)*18*d-cx*zm*(.6+.4*d),W+40)-20,y=H+20-ambW(r2*(H+60)+t*(22+40*d)+cy*(.12+.35*d),H+60),z=1.4+2.6*d;
       ctx.globalAlpha=AMB_A*((.5+.5*d)*(.6+.4*Math.sin(t*7+ph)));ctx.fillStyle=i&1?'#ff7a2a':'#ffc45a';ctx.fillRect(x-z/2,y-z/2,z,z);ctx.globalAlpha*=.25;ctx.beginPath();ctx.arc(x,y,z*2.2,0,6.283);ctx.fill();}
-    else if(T===1){const L=12+24*d,x=ambW(r1*(W+80)+t*(140+220*d)-cx*d*.3,W+80)-40,y=H*.42+r2*H*.55-cy*d*.1+Math.sin(t*2+ph)*4;
+    else if(T===1){const L=12+24*d,x=ambW(r1*(W+80)+t*(140+220*d)-cx*zm*(.6+.4*d),W+80)-40,y=H*.42+r2*H*.55-cy*(.12+.35*d)+Math.sin(t*2+ph)*4;
       ctx.globalAlpha=AMB_A*(.3+.4*d);ctx.strokeStyle='#fff0d4';ctx.lineWidth=1+1.4*d;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+L,y-L*.08);ctx.stroke();}
-    else if(T===0){const x=ambW(r1*(W+40)+Math.sin(t*.4+ph)*30-cx*d*.2,W+40)-20,y=ambW(r2*H*.8+Math.cos(t*.33+ph)*20-t*6*d-cy*d*.1,H*.8)+H*.05,a=.5+.5*Math.sin(t*1.7+ph);
+    else if(T===0){const x=ambW(r1*(W+40)+Math.sin(t*.4+ph)*30-cx*zm*(.6+.4*d),W+40)-20,y=ambW(r2*H*.8+Math.cos(t*.33+ph)*20-t*6*d-cy*(.12+.35*d),H*.8)+H*.05,a=.5+.5*Math.sin(t*1.7+ph);
       ctx.globalAlpha=AMB_A*((.3+.5*d)*a);ctx.fillStyle='#8fe8ff';ctx.beginPath();ctx.arc(x,y,1.2+1.6*d,0,6.283);ctx.fill();ctx.globalAlpha*=.3;ctx.beginPath();ctx.arc(x,y,4+4*d,0,6.283);ctx.fill();}
-    else{const rx=90+110*r2,x=ambW(r1*(W+2*rx+200)+t*(4+8*d)-cx*d*.08,W+2*rx+200)-rx-100,y=H*(.12+.3*ambH(i,5))-cy*.05;
+    else{const rx=90+110*r2,x=ambW(r1*(W+2*rx+200)+t*(4+8*d)-cx*.15,W+2*rx+200)-rx-100,y=H*(.12+.3*ambH(i,5))-cy*.1;
       ctx.globalAlpha=AMB_A*(.1+.1*d);ctx.fillStyle=i&1?'#ffb27a':'#c86a7a';ctx.beginPath();ctx.ellipse(x,y,rx,6+8*d,0,0,6.283);ctx.fill();ctx.beginPath();ctx.ellipse(x+rx*.3,y-5-4*d,rx*.45,4+5*d,0,0,6.283);ctx.fill();}
   }
   ctx.restore();
