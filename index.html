@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15g</p>
+        <p class="version">v2026-12-15h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1295,13 +1295,14 @@ function drawTeleMark(f,alpha) {
 // Über der Grenze nicht hart abschneiden, sondern schnell abbremsen (nach Turbo/Dash)
 function softCap(v,lo,hi,dt){const d=Math.pow(.88,dt*60);return v>hi?Math.max(hi,v*d):v<lo?Math.min(lo,v*d):v;}
 const MAX_GHOSTS = 16;
-const ghosts = Array.from({length:MAX_GHOSTS}, () => ({active:false,x:0,y:0,life:0,max:1,color:'#fff',lean:0,face:1,sz:1,hair:null}));
+const ghosts = Array.from({length:MAX_GHOSTS}, () => ({active:false,x:0,y:0,life:0,max:1,color:'#fff',lean:0,face:1,sz:1,hair:null,pose:false,rot:0,p:new Float32Array(24)}));
 let ghostCursor = 0;
 function addGhost(f) {
   if(fxLevel===0&&f.dashTime<=0&&!f.spec)return null;
   const g=ghosts[ghostCursor];ghostCursor=(ghostCursor+1)%MAX_GHOSTS;
   g.active=true;g.x=f.x;g.y=f.y;g.life=g.max=f.dashTime>0?.28:.2;g.color=f.superTime>0?f.supC:f.color;g.lean=clamp(f.vx/2400,-.35,.35);
   const L=f.look;g.face=f.face||1;g.sz=fSize(f);g.hair=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null;
+  g.pose=GHOST_POSE&&!!f._gp;if(g.pose){g.p.set(f._gp);g.rot=f._gr||0;}
   return g;
 }
 function burst(x,y,color,count,power) {
@@ -1498,7 +1499,7 @@ function resetFighter(f,index) {
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
-  f.tagShow=0;f.landT=0;f.landK=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
+  f.tagShow=0;f.landT=0;f.landK=0;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
@@ -4727,6 +4728,7 @@ function updateFighter(f,index,dt) {
   if(f.landT>0)f.landT=Math.max(0,f.landT-dt);
   if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)burst(f.x,floor-3,"rgb(170,180,195)",vyIn>600?6:3,100+Math.min(160,vyIn*.15));}  // Landepose (nur Optik)
   if(f.y>floor){f.y=floor;f.vy=Math.min(0,f.vy)*-.15;f.vx*=.97;}
+  if(SWING){const k=SWING_K,c=SWING_D;f.swX=f.swX||0;f.swY=f.swY||0;f.swVX=(f.swVX||0)+(k*(f.vx*f.face-f.swX)-c*(f.swVX||0))*dt;f.swX+=f.swVX*dt;f.swVY=(f.swVY||0)+(k*(f.vy-f.swY)-c*(f.swVY||0))*dt;f.swY+=f.swVY*dt;}  // Nachschwingen von Haaren/Bändern/Umhang (nur Optik)
   // Schmetter-Furche: betäubt schnell über den Boden rutschen gräbt alle ~46 px eine flache Mulde
   if(f.y>=floor-1&&f.stun>0&&Math.abs(f.vx)>300){f.furrow=(f.furrow||0)+Math.abs(f.vx)*dt;if(f.furrow>=46){f.furrow=0;gouge(f.x,16+Math.min(24,Math.abs(f.vx)*.03),120);spawnRocks(f.x,floor,1,240,0);burst(f.x,floor-3,'rgb(160,180,200)',3,90);}}
   else f.furrow=0;
@@ -5155,6 +5157,8 @@ function drawChargeAura(t,color,core,seed) {
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
 // Figuren-Feinschliff (v2026-12-15): CEL = flache Schattenseite unten-hinten (weg vom Licht oben rechts), LIGHT_FX = Kämpfer werden von Ki-Kugeln, Strahlen und Ki-Laden in deren Farbe angeleuchtet
 const CEL=true,CEL_K=.5,LIGHT_FX=true;
+const SWING=true,SWING_K=170,SWING_D=7.8;  // Feder für Haare/Bänder/Umhang/Gürtel (v2026-12-15h): folgt der Geschwindigkeit mit Trägheit, schwingt bei Stopp/Landung/Treffer über
+const GHOST_POSE=true;  // Nachbilder in der echten Pose (Gelenke aus dem letzten drawFighter, f._gp)
 const FLT={a:0,c:'#fff',dx:0,dy:0};
 function figLight(f,x,y){  // stärkste Lichtquelle für Kämpfer f (Weltposition x/y): Lade-Kugel, feuernder Strahl, Ki-Laden; Richtung lokal (Blick nach rechts)
   FLT.a=0;const cy=y-38;
@@ -5262,7 +5266,7 @@ function drawFighter(f,alpha) {
   const ssjB=ssj&&!L.supKeep;  // Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
-  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24+(MOVE_FX?HIT_BEND*clamp(f.stun/.3,0,1):0):0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
+  ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(f._gr=clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24+(MOVE_FX?HIT_BEND*clamp(f.stun/.3,0,1):0):0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   if(MOVE_FX){let sq=0;  // Gummi-Effekt um die Füße: >0 gestreckt (Absprung/Steigen), <0 gestaucht (Landung, Treffer)
     if(y<floor-6&&f.vy<-150&&f.stun<=0)sq=clamp(-f.vy/1400,0,SQ_JUMP);
@@ -5546,7 +5550,8 @@ function drawFighter(f,alpha) {
   }
   // ULTRA-SCHLAG-Opfer (nur mit Blut-Einstellung Normal/Brutal): Körper durchsichtig, Skelett kommt nach dem Kopf
   const xr=f.xray>0&&settings.gore>0;
-  const HS=HEAD_K,hyS=hy-(HS-1)*8.5;  // größerer Kopf: Mitte so weit hoch, dass die Unterkante am Hals bleibt
+   const HS=HEAD_K,hyS=hy-(HS-1)*8.5;
+  if(GHOST_POSE){const P=f._gp||(f._gp=new Float32Array(24));P[0]=hipY;P[1]=HS;P[2]=neckX;P[3]=neckY;P[4]=sx;P[5]=sy;P[6]=bkX;P[7]=bkY;P[8]=bfX;P[9]=bfY;P[10]=fkX;P[11]=fkY;P[12]=ffX;P[13]=ffY;P[14]=beX;P[15]=beY;P[16]=bhX;P[17]=bhY;P[18]=feX;P[19]=feY;P[20]=fhX;P[21]=fhY;P[22]=hx;P[23]=hyS;}  // Pose für Nachbilder  // größerer Kopf: Mitte so weit hoch, dass die Unterkante am Hals bleibt
   if(xr)ctx.globalAlpha=.3;
   // Umriss (eine Linie für alles)
   ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=7*LIMB_K;ctx.beginPath();
@@ -5561,7 +5566,7 @@ function drawFighter(f,alpha) {
   ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
   ctx.lineWidth=3.8;ctx.fillStyle='#060a14';if(SIL)ctx.strokeStyle=RIM;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
   // Wehendes Accessoire (hinter dem Kopf)
-  const wind=Math.max(clamp(speed/520,0,1),.16+.08*Math.sin(f.t*1.9+f.style)),wave=Math.sin(f.t*15)*(1.5+wind*3),lift=clamp(-f.vy/420,-1,1)*5;
+  const idle=.16+.08*Math.sin(f.t*1.9+f.style),swx=f.swX||0,swy=f.swY||0,wind=SWING?idle+clamp(swx/520,-.4,1)*(1-idle):Math.max(clamp(speed/520,0,1),idle),wave=Math.sin(f.t*15)*(1.5+Math.abs(wind)*3),lift=clamp(-(SWING?swy:f.vy)/420,-1.3,1.3)*5;
   for(let sp=0;sp<(SHADE&&L.acc?2:1);sp++){
   if(sp){ctx.save();ctx.translate(.8,-.8);ctx.globalAlpha=.85;}
   ctx.beginPath();
@@ -5692,7 +5697,7 @@ function drawFighter(f,alpha) {
     const gold=ssj&&!L.fixHair&&!L.supKeep,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
     // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
-    const hwx=L.fixHair?0:-clamp(f.vx*f.face/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-f.vy/900,-1,1)*3;
+    const hwx=L.fixHair?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5;
     ctx.beginPath();
     for(let i=0;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+(hair[i]+tip*.5)*hsX+hwx*h,py=hy+yy*(yy<0?hsY:hsX)+hwy*h;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
     ctx.closePath();
@@ -6319,6 +6324,12 @@ function render(alpha) {
     const t=g.life/g.max,l=g.lean*30*g.face;
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(g.x,g.y);ctx.scale(g.face*g.sz,g.sz);
     ctx.globalAlpha=t*.5;ctx.strokeStyle=g.color;ctx.fillStyle=g.color;ctx.beginPath();
+    if(g.pose){const P=g.p,hs=P[1];ctx.scale(1,.9);ctx.rotate(g.rot);ctx.lineWidth=4.5*LIMB_K;  // echte Pose: Beine, Rumpf, Arme, Kopf, Frisur
+      limb3(0,P[0],P[6],P[7],P[8],P[9]);limb3(0,P[0],P[10],P[11],P[12],P[13]);ctx.moveTo(0,P[0]);ctx.lineTo(P[2],P[3]);
+      limb3(P[4],P[5],P[14],P[15],P[16],P[17]);limb3(P[4],P[5],P[18],P[19],P[20],P[21]);ctx.stroke();ctx.lineWidth=4.5;
+      ctx.beginPath();ctx.arc(P[22],P[23],8.5*hs,0,Math.PI*2);ctx.fill();
+      const hr=g.hair;if(hr){const hy=P[23]+(hs-1)*8.5;ctx.beginPath();ctx.moveTo(P[22]+hr[0]*1.1*hs,hy+hr[1]*1.1*hs);for(let k=2;k<hr.length;k+=2)ctx.lineTo(P[22]+hr[k]*1.1*hs,hy+hr[k+1]*1.1*hs);ctx.closePath();ctx.globalAlpha=t*.4;ctx.fill();}
+      ctx.restore();continue;}
     ctx.moveTo(-9,-2);ctx.lineTo(0,-22);ctx.lineTo(9,-2);
     ctx.moveTo(0,-22);ctx.lineTo(l*.6,-46);
     ctx.moveTo(l*.5-12,-36);ctx.lineTo(l*.5+12,-38);ctx.stroke();
