@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15o</p>
+        <p class="version">v2026-12-15p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4949,7 +4949,7 @@ function drawBackground() {
 }
 // Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
 // amb 0 Nacht Leuchtpunkte · 1 Wüste Sandwehen · 2 Stadt Abendwolken · 3 Eis Schnee · 4 Vulkan Glut
-const AMBIENT=true,AMB_N=[0,16,6,28,0],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
+const AMBIENT=true,AMB_N=[0,16,6,28,8],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 const ambW=(v,m)=>((v%m)+m)%m;
 // Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
@@ -4962,8 +4962,8 @@ function drawAurora(){
 }
 // Vulkan: Rauchfahne + etwas Glut aus jedem sichtbaren Gipfel (Gipfel von farY Stil 4 bei wx = (k+.5)/.0011)
 function drawVolcanoSmoke(){
-  const t=clock,oy=35-renderCameraY*.1,hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
-  for(let k=k0;k<=k1;k++){const wx=(k+.5)/.0011,px=(wx-renderCameraX)*renderZoom+W/2,py=farY(wx)+oy+4;if(px<-150||px>W+150)continue;
+  const t=clock,oy=35-renderCameraY*.1,gsp=Math.pow(2,Math.ceil(Math.log2(16/renderZoom))),hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
+  for(let k=k0;k<=k1;k++){const w0=(k+.5)/.0011;let wx=w0,my=1e9;for(let q=Math.floor((w0-90)/gsp);q<=Math.ceil((w0+90)/gsp);q++){const v=farY(q*gsp);if(v<my){my=v;wx=q*gsp;}}  /* sichtbare Spitze: höchster Rasterpunkt wie in drawBackground (Zusatz-Zacken verschiebt sie) */const px=(wx-renderCameraX)*renderZoom+W/2,py=my+oy+4;if(px<-150||px>W+150)continue;
     for(let j=0;j<14;j++){const s=(t*.07+j/14+ambH(k,j)*.04)%1,x=px+s*s*70+Math.sin(t*.8+j)*4,y=py-s*130,r=6+s*28;
       const ga=Math.min(1,s*12)*(1-s)*.2;ctx.fillStyle=j&1?'#6a4a44':'#80605a';ctx.globalAlpha=ga*.45;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.283);ctx.fill();ctx.globalAlpha=ga;ctx.beginPath();ctx.arc(x,y,r*.8,0,6.283);ctx.fill();}  // weicher Rand: blasser Außenring
     ctx.globalCompositeOperation='lighter';
