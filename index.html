@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15r</p>
+        <p class="version">v2026-12-15s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5049,7 +5049,7 @@ function drawTerrain() {
 // Boden-Licht (in der Bodenfläche beschnitten): heller Streifen unter der Oberkante, weiche Erdschicht, Besonderheit je Arena (arena.soil):
 // 0 Kiesel, 1 glimmende Kristalle, 2 Stadt (Fahrbahnmarkierung + Rohre), 3 Luftblasen im Eis, 4 Glutbrocken, 5 Sandschichten + wenige Kiesel.
 // Alles fest in der Welt (Zelle SOIL_CELL, Lage aus crackRnd), Tiefe ab dem unbeschädigten Boden -> Krater schneiden es an
-const SOIL_CELL=52,SOIL_SKIP=[.25,.55,.8,.35,.45,.82],ROAD_SP=96;
+const SOIL_CELL=52,SOIL_SKIP=[.25,.55,.8,1,.45,.82],ROAD_SP=96;  // Eis (3) = 1: Luftblasen aus (v2026-12-15s, Nutzer fand sie unpassend; Ersatz später)
 let soilX=0,soilY=0,soilR=0;
 function soilAt(k){soilX=k*SOIL_CELL+crackRnd(k,8)*SOIL_CELL;const d=crackRnd(k,9);soilY=terrainBase(soilX)+20+d*d*190;soilR=3+crackRnd(k,10)*7;}
 function drawSoilLight(left,right) {
