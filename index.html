@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15n</p>
+        <p class="version">v2026-12-15o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4963,13 +4963,12 @@ function drawAurora(){
 // Vulkan: Rauchfahne + etwas Glut aus jedem sichtbaren Gipfel (Gipfel von farY Stil 4 bei wx = (k+.5)/.0011)
 function drawVolcanoSmoke(){
   const t=clock,oy=35-renderCameraY*.1,hw=W/(2*renderZoom),k0=Math.floor((renderCameraX-hw)*.0011-.5)-1,k1=Math.ceil((renderCameraX+hw)*.0011-.5)+1;ctx.save();
-  for(let k=k0;k<=k1;k++){const wx=(k+.5)/.0011,px=(wx-renderCameraX)*renderZoom+W/2,py=farY(wx)+oy+2;if(px<-150||px>W+150)continue;
+  for(let k=k0;k<=k1;k++){const wx=(k+.5)/.0011,px=(wx-renderCameraX)*renderZoom+W/2,py=farY(wx)+oy+4;if(px<-150||px>W+150)continue;
     for(let j=0;j<14;j++){const s=(t*.07+j/14+ambH(k,j)*.04)%1,x=px+s*s*70+Math.sin(t*.8+j)*4,y=py-s*130,r=6+s*28;
-      ctx.globalAlpha=Math.min(1,s*5)*(1-s)*.24;ctx.fillStyle=j&1?'#6a4a44':'#80605a';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+      const ga=Math.min(1,s*12)*(1-s)*.2;ctx.fillStyle=j&1?'#6a4a44':'#80605a';ctx.globalAlpha=ga*.45;ctx.beginPath();ctx.arc(x,y,r*1.35,0,6.283);ctx.fill();ctx.globalAlpha=ga;ctx.beginPath();ctx.arc(x,y,r*.8,0,6.283);ctx.fill();}  // weicher Rand: blasser Außenring
     ctx.globalCompositeOperation='lighter';
     for(let j=0;j<4;j++){const s=(t*.35+j/4+ambH(k,j+9))%1,x=px+(ambH(k,j+20)-.5)*26*s,y=py-s*55;
       ctx.globalAlpha=(1-s)*.7;ctx.fillStyle=j&1?'#ff7a2a':'#ffc45a';ctx.fillRect(x-1,y-1,2,2);}
-    ctx.globalAlpha=.18+.06*Math.sin(t*3+k);ctx.fillStyle='#ff6a2a';ctx.beginPath();ctx.ellipse(px,py+2,12,4,0,0,6.283);ctx.fill();  // Glühen am Krater
     ctx.globalCompositeOperation='source-over';}
   ctx.restore();
 }
