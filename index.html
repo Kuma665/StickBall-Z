@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16</p>
+        <p class="version">v2026-12-16b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -631,8 +631,10 @@ function playSfx(kind,heavy=false) {
     if(heavy) {
       playSweep(85*v,38,.22,'sine',1,t,d);playSweep(60*v,32,.3,'sine',.8,t+.018,d);
       playNoise(.11,.85,'bandpass',800*v,350,t,b);playNoise(.26,.5,'lowpass',700,120,t+.01,b);
+      playSweep(50*v,24,.55,'sine',.8,t+.03,d);playNoise(.04,.45,'highpass',6500,3000,t+.003,b);playSweep(1900*v,950,.16,'triangle',.07,t+.012,b);  // v2026-12-16b: Nachhall-Bass, Luft-Knall, heller Funken-Klang
     } else {
       playSweep(105*v,55,.09,'sine',1,t,d);playNoise(.05,.8,'bandpass',1100*v,500,t,b);
+      playSweep(2600*v,1400,.025,'triangle',.16,t,b);playNoise(.03,.35,'lowpass',420,160,t+.008,b);  // knackiges Tick + kurzer Körper
     }
   }
   else if(kind==='block'){const d=getDrive();playNoise(.01,.6,'highpass',2500,0,t,b);playSweep(150,80,.07,'sine',.7,t,d);playNoise(.06,.6,'bandpass',600,300,t,b);playNoise(.04,.25,'highpass',5000,0,t+.005,b);}
@@ -1308,6 +1310,15 @@ function addGhost(f) {
   g.pose=GHOST_POSE&&!!f._gp;if(g.pose){g.p.set(f._gp);g.rot=f._gr||0;}
   return g;
 }
+// Ki-Laden am Boden (v2026-12-16b): kleine Steine lösen sich und schweben hoch, Staub wird beim Start weggedrückt
+const KI_ROCKS=true,MAX_KROCKS=28;
+const kRocks=Array.from({length:MAX_KROCKS},()=>({on:false,x:0,y:0,vy:0,life:0,max:1,r:2,a:0,va:0,ph:0}));let kRockCur=0;
+function spawnKiRock(x,y){const k=kRocks[kRockCur];kRockCur=(kRockCur+1)%MAX_KROCKS;k.on=true;k.x=x;k.y=y;k.vy=-(40+Math.random()*70);k.life=k.max=.9+Math.random()*.7;k.r=2.4+Math.random()*3;k.a=Math.random()*6.28;k.va=(Math.random()-.5)*3;k.ph=Math.random()*6.28;}
+function updateKiRocks(dt){const d=Math.max(0,1-1.6*dt);for(let i=0;i<MAX_KROCKS;i++){const k=kRocks[i];if(!k.on)continue;if((k.life-=dt)<=0){k.on=false;continue;}k.y+=k.vy*dt;k.vy*=d;k.a+=k.va*dt;}}
+function drawKiRocks(){ctx.save();ctx.fillStyle=arena.rock;ctx.strokeStyle=arena.lit;ctx.lineWidth=1.1;ctx.lineJoin="round";
+  for(let i=0;i<MAX_KROCKS;i++){const k=kRocks[i];if(!k.on)continue;const q=k.life/k.max,x=k.x+Math.sin(clock*2+k.ph)*2,r=k.r;
+    ctx.globalAlpha=Math.min(1,q*3)*Math.min(1,(1-q)*8);ctx.beginPath();for(let j=0;j<5;j++){const an=k.a+j*1.2566,rr=r*(j&1?.75:1);if(j)ctx.lineTo(x+Math.cos(an)*rr,k.y+Math.sin(an)*rr);else ctx.moveTo(x+Math.cos(an)*rr,k.y+Math.sin(an)*rr);}ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.restore();}
 const DUST=true;  // Staub in Arenafarbe (arena.dust) beim Laufen, Ausweichen, Landen (v2026-12-15j)
 function dustPuff(x,y,n,pw){const c=arena.dust||'#8a93a8';for(let i=0;i<n;i++){const sd=i&1?1:-1,k=.4+Math.random()*.6;addParticle(x+sd*Math.random()*8,y,sd*pw*k,-pw*(.25+Math.random()*.35),c,1.8+Math.random()*2.2,.3+Math.random()*.2);}}
 function burst(x,y,color,count,power) {
@@ -1529,7 +1540,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
   propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
-  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;koBodies[0].on=koBodies[1].on=false;
+  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;for(let i=0;i<MAX_KROCKS;i++)kRocks[i].on=false;koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
@@ -2153,7 +2164,7 @@ function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
     f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;f.dazed=0;f.candy=0;f.finBeam=null;}
   for(const j of juniors)j.on=false;
-  for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;
+  for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;for(let i=0;i<MAX_KROCKS;i++)kRocks[i].on=false;
   koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;cine.on=false;cine.a=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
@@ -4743,6 +4754,8 @@ function updateFighter(f,index,dt) {
   if(f.landT>0)f.landT=Math.max(0,f.landT-dt);
   if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)dustPuff(f.x,floor-2,vyIn>600?8:4,60+Math.min(120,vyIn*.12));}  // Landepose (nur Optik)
   if(f.y>floor){f.y=floor;f.vy=Math.min(0,f.vy)*-.15;f.vx*=.97;}
+  if(KI_ROCKS&&f.charging&&f.y>=floor-3){f.krT=(f.krT||0)-dt;if(f.krT<=0){f.krT=fxLevel===0?.3:.12;const rx=f.x+(Math.random()-.5)*80;spawnKiRock(rx,terrainY(rx)-2);}if(!f._chW&&DUST)dustPuff(f.x,floor-2,8,170);}
+  f._chW=f.charging;
   if(DUST&&f.y>=floor-1&&f.stun<=0&&f.dashTime<=0){const s=Math.abs(f.vx);f.dustT=(f.dustT||0)-dt;if(s>240&&f.dustT<=0){f.dustT=s>480?.06:.12;const sg=Math.sign(f.vx);addParticle(f.x-sg*6,floor-2,-sg*(40+Math.random()*50),-30-Math.random()*50,arena.dust||'#8a93a8',1.6+Math.random()*1.8,.32);}}  // Laufstaub in Arenafarbe
   if(SWING){const k=SWING_K,c=SWING_D;f.swX=f.swX||0;f.swY=f.swY||0;f.swVX=(f.swVX||0)+(k*(f.vx*f.face-f.swX)-c*(f.swVX||0))*dt;f.swX+=f.swVX*dt;f.swVY=(f.swVY||0)+(k*(f.vy-f.swY)-c*(f.swVY||0))*dt;f.swY+=f.swVY*dt;}  // Nachschwingen von Haaren/Bändern/Umhang (nur Optik)
   // Schmetter-Furche: betäubt schnell über den Boden rutschen gräbt alle ~46 px eine flache Mulde
@@ -4841,6 +4854,7 @@ function leash(a,b,k,vk,max) {
 }
 // Partikel, Blut am Boden, Ringe, Blitz – läuft auch im K.O.-Bildschirm weiter
 function updateEffects(dt) {
+  updateKiRocks(dt);
   {const dr=Math.max(0,1-7*dt);for(let i=0;i<MAX_SPARKS;i++){const s=sparks[i];if(!s.on)continue;if((s.life-=dt)<=0){s.on=false;continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=dr;s.vy=s.vy*dr+500*dt;}}  // Treffer-Funken: bremsen ab, fallen leicht
   if(splatVer!==terrainVer){splatVer=terrainVer;for(let i=0;i<MAX_SPLATS;i++)if(splats[i].active)placeSplat(splats[i]);}  // Boden hat sich geändert
   for(let i=0;i<MAX_PARTICLES;i++) {
@@ -5060,7 +5074,7 @@ function drawTerrain() {
 // Boden-Licht (in der Bodenfläche beschnitten): heller Streifen unter der Oberkante, weiche Erdschicht, Besonderheit je Arena (arena.soil):
 // 0 Kiesel, 1 glimmende Kristalle, 2 Stadt (Fahrbahnmarkierung + Rohre), 3 Luftblasen im Eis, 4 Glutbrocken, 5 Sandschichten + wenige Kiesel.
 // Alles fest in der Welt (Zelle SOIL_CELL, Lage aus crackRnd), Tiefe ab dem unbeschädigten Boden -> Krater schneiden es an
-const SOIL_CELL=52,SOIL_SKIP=[.25,.55,.8,1,.45,.82],ROAD_SP=96;  // Eis (3) = 1: Luftblasen aus (v2026-12-15s, Nutzer fand sie unpassend; Ersatz später)
+const SOIL_CELL=52,SOIL_SKIP=[.25,.55,.8,.62,.45,.82],ROAD_SP=96;  // Eis (3): Risse statt Luftblasen (v2026-12-16b)
 let soilX=0,soilY=0,soilR=0;
 function soilAt(k){soilX=k*SOIL_CELL+crackRnd(k,8)*SOIL_CELL;const d=crackRnd(k,9);soilY=terrainBase(soilX)+20+d*d*190;soilR=3+crackRnd(k,10)*7;}
 function drawSoilLight(left,right) {
@@ -5083,7 +5097,7 @@ function drawSoilLight(left,right) {
   }
   const pulse=.5+.5*Math.sin(clock*2.4);
   for(let pass=0;pass<3;pass++) {
-    if(pass===2&&(T===0||T===5||fxLevel===0))break;
+    if(pass===2&&(T===0||T===3||T===5||fxLevel===0))break;
     ctx.beginPath();
     for(let k=k0;k<=k1;k++) {
       if(crackRnd(k,7)<n)continue;
@@ -5097,10 +5111,10 @@ function drawSoilLight(left,right) {
         if(pass===0){ctx.moveTo(x+R,y);ctx.arc(x,y,R,0,P2);}
         else if(pass===1){ctx.moveTo(x+R*Math.cos(-2.6),y+R*Math.sin(-2.6));ctx.arc(x,y,R,-2.6,.4);}
         else{ctx.moveTo(x+R*.55,y);ctx.arc(x,y,R*.55,0,P2);}
-      } else if(T===3){  // Luftblase: helle Füllung, Rand, Glanzpunkt
-        if(pass===0){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,P2);}
-        else if(pass===1){const q=r*.3;ctx.moveTo(x+r*.35+q,y-r*.35);ctx.arc(x+r*.35,y-r*.35,q,0,P2);}
-        else{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,P2);}
+      } else if(T===3){  // Eisriss: verzweigte dünne Linie (Pass 0 dunkel, Pass 1 helle Kante leicht versetzt)
+        const sc=r*1.7,fl=(k&1)?1:-1,o=pass===1?.9:0,X=x+o,Y=y+o;
+        ctx.moveTo(X-sc*2,Y-sc*.3*fl);ctx.lineTo(X-sc*.3,Y+sc*.12*fl);ctx.lineTo(X+sc*.5,Y-sc*.15*fl);ctx.lineTo(X+sc*2.1,Y+sc*.35*fl);
+        ctx.moveTo(X-sc*.3,Y+sc*.12*fl);ctx.lineTo(X+sc*.1,Y+sc*1.1);ctx.moveTo(X+sc*.5,Y-sc*.15*fl);ctx.lineTo(X+sc*.95,Y-sc*.8*fl);
       } else if(T===4){  // Glutbrocken: dunkler Stein, glühender Kern, Schein
         if(pass===0){ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.7,0,0,P2);}
         else if(pass===1){ctx.moveTo(x+r*.55,y);ctx.ellipse(x,y,r*.55,r*.38,0,0,P2);}
@@ -5112,7 +5126,7 @@ function drawSoilLight(left,right) {
     }
     if(T===1){ctx.fillStyle=arena.lit;ctx.globalAlpha=pass===0?.04+.04*pulse:pass===1?.75:1;ctx.fillStyle=pass===2?'#ffffff':arena.lit;ctx.fill();}
     else if(T===2){if(pass===1){ctx.strokeStyle=arena.lit;ctx.lineWidth=2;ctx.globalAlpha=.45;ctx.stroke();}else{ctx.fillStyle=arena.dk;ctx.globalAlpha=pass?.55:.45;ctx.fill();}}
-    else if(T===3){if(pass===2){ctx.strokeStyle=arena.dk;ctx.lineWidth=1.3;ctx.globalAlpha=.3;ctx.stroke();}else{ctx.fillStyle='#ffffff';ctx.globalAlpha=pass?.9:.35;ctx.fill();}}
+    else if(T===3){ctx.lineCap='round';ctx.lineJoin='round';if(pass===0){ctx.strokeStyle=arena.dk;ctx.lineWidth=1.4;ctx.globalAlpha=.35;}else{ctx.strokeStyle='#ffffff';ctx.lineWidth=.9;ctx.globalAlpha=.7;}ctx.stroke();}
     else if(T===4){if(pass===2){ctx.fillStyle=arena.lit;ctx.globalAlpha=.07+.05*pulse;ctx.fill();}else{ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=pass?.55+.35*pulse:.6;ctx.fill();}}
     else{ctx.fillStyle=pass?arena.lit:arena.dk;ctx.globalAlpha=.5;ctx.fill();}
   }
@@ -6377,6 +6391,7 @@ function render(alpha) {
     }
     ctx.globalAlpha=1;
   }
+  if(KI_ROCKS)drawKiRocks();
   drawKamehameha(fighters[0]);drawKamehameha(fighters[1]);if(clash.on)drawClash();
   ctx.lineCap='round';
   for(let i=0;i<MAX_PARTICLES;i++) {
