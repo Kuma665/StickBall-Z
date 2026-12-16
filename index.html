@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16i</p>
+        <p class="version">v2026-12-16j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1304,6 +1304,7 @@ const TP_VAN=.06,TP_ZIP=.16,TP_PF_T=.15,TP_PF_KI=0,TP_PF_STOP=.1,BOT_TP_PF=[0,.1
 const KONTER_T=.55,KONTER_BOT=.6,KONTER_DMG=2,KONTER_KB=1.6;
 // Einbremsen (13.12.): nur aus der Ruhe (canTele), danach TP_REC s kein Angriff; perfekt: Abklingzeit nur TP_CD_PF, Gegner TP_CONF s verwirrt (dreht nicht, blockt nicht)
 const TP_REC=.25,TP_CD_PF=.3,TP_CONF=.35;
+const TP_BEHIND=75,TP_BEHIND_Y=90;  // landet das Ziel näher als das am Gegner, taucht man hinter ihm auf (kein Landen im Körper)
 // Rechter Stick = Teleport (16.12.): in Ruhe über RS_TP_ON kippen = Ziel wandert (jede Richtung), unter RS_TP_OFF loslassen = springen.
 // Nur blockiert (Schlag, Block, Betäubung …): gehaltener Stick wird zum Teleport, sobald Ruhe ist. Nach dem Zielen (R1/R2/✕, Strahl, Salve, Sichel) erst nach RS_TP_AFTER s. Markierung erst ab RS_TP_SHOW s (kurzes Vorzielen flackert nicht).
 const RS_TP_ON=.7,RS_TP_OFF=.3,RS_TP_SHOW=.1,RS_TP_AFTER=.5;  // AFTER: so lange nach dem letzten Zielen bleibt der gehaltene Stick Zielen (länger als SHOT_CD)
@@ -1316,7 +1317,12 @@ function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden be
   const len=Math.hypot(dx,dy)||1,d=tpDist(k),e=fighters[fighters[0]===f?1:0];
   let tx=clamp(x+dx/len*d,-worldRadius,worldRadius);
   if(e&&e.active&&mode!=='free')tx=clamp(tx,e.x-MAX_SEP_X+1,e.x+MAX_SEP_X-1);  // nicht weiter weg als die Leine erlaubt
-  return [tx,clamp(y+dy/len*d,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx))];
+  let ty=clamp(y+dy/len*d,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx));
+  if(e&&e.active&&Math.abs(tx-e.x)<TP_BEHIND&&Math.abs(ty-e.y)<TP_BEHIND_Y){  // Ziel im Gegner: hinter ihm auftauchen (16.12.)
+    const s=Math.sign(e.x-x)||f.face;tx=Math.abs(e.x+s*TP_BEHIND)<=worldRadius?e.x+s*TP_BEHIND:e.x-s*TP_BEHIND;
+    ty=clamp(ty,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx));
+  }
+  return [tx,ty];
 }
 // Konter-Teleport: droht gerade ein Treffer (Schlag/Spezial des Gegners in Reichweite, Geschoss kurz vor dem Einschlag)?
 function tpThreat(f,e,idx) {
@@ -1657,6 +1663,7 @@ function readInput(f,index) {
   }
   out.aU=out.up;out.aD=out.down;  // Strahl hoch/runter lenken: nur Tasten/Touch (Controller zielt mit dem rechten Stick)
   out.tele=!!keys[map.tele];out.tdx=(out.right?1:0)-(out.left?1:0);out.tdy=(out.down?1:0)-(out.up?1:0);  // Teleport: Taste/TP halten, Richtung = Bewegung
+  if(out.stick&&tStick.m>.3){out.tdx=tStick.nx;out.tdy=tStick.ny;}  // Touch-Joystick: Teleport in jede Richtung (16.12.)
   if(f.bot||c<0)return out;
   const st=padStates[c];
   if(st.connected) {
