@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-15s</p>
+        <p class="version">v2026-12-16</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1316,7 +1316,17 @@ function burst(x,y,color,count,power) {
     addParticle(x,y,Math.cos(a)*speed,Math.sin(a)*speed,color,1.5+(i%4),.35+(i%5)*.07);
   }
 }
-function impactBurst(x,y,color,heavy) {
+// Gerichtete Treffer-Funken (v2026-12-16): schnelle Lichtstriche von der Trefferstelle in Schlagrichtung, eigener Pool
+const HIT_SPARK=true,HIT_WHITE=true,MAX_SPARKS=48;
+const sparks=Array.from({length:MAX_SPARKS},()=>({on:false,x:0,y:0,vx:0,vy:0,life:0,max:1,c:'#fff',w:2}));let sparkCur=0;
+function hitSparks(x,y,dir,color,heavy){
+  if(!HIT_SPARK)return;const n=(heavy?12:6)>>(fxLevel===0?1:0);
+  for(let i=0;i<n;i++){const s=sparks[sparkCur];sparkCur=(sparkCur+1)%MAX_SPARKS;
+    const a=(Math.random()-.5)*(heavy?1.2:.85)-.18,sp=(heavy?900:640)*(.45+Math.random()*.65);
+    s.on=true;s.x=x-dir*6;s.y=y+(Math.random()-.5)*10;s.vx=dir*Math.cos(a)*sp;s.vy=Math.sin(a)*sp;s.life=s.max=.12+Math.random()*(heavy?.16:.1);s.c=i%3===0?'#ffffff':color;s.w=heavy?2.6:1.9;}
+}
+function impactBurst(x,y,color,heavy,dir) {
+  if(dir)hitSparks(x,y,dir,color,heavy);
   burst(x,y,color,heavy?22:14,heavy?240:170);
   burst(x,y,'#fff',heavy?10:5,heavy?300:200);
   spawnRing(x,y,heavy?95:48,heavy?'#fff':color,heavy?5:3,heavy?.32:.2);
@@ -1519,7 +1529,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
   propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
-  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;koBodies[0].on=koBodies[1].on=false;
+  for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
@@ -2143,7 +2153,7 @@ function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
     f.guarding=false;f.shotAnim=0;f.hitFlash=0;f.boosting=false;f.charging=false;f.winPose=0;f.stun=0;f.dazed=0;f.candy=0;f.finBeam=null;}
   for(const j of juniors)j.on=false;
-  for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;
+  for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;
   koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;cine.on=false;cine.a=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
@@ -2328,7 +2338,7 @@ function endClash(w,timeUp) {
   if(wBall){spawnRing(v.x,v.y-45,260,a.beamC[1],7,.6);burst(v.x,v.y-45,a.beamC[1],30,380);if(terrainY(v.x)-v.y<100)makeCrater(v.x,true);playSfx('crater');}  // Kugel gewinnt: rollt durch und explodiert am Verlierer
   else{a.beam=.4;a.beamHitCooldown=.6;traceBeam(a);}  // Gewinner-Strahl rauscht durch (Schaden nur einmal hier)
   v.hp=Math.max(0,v.hp-dmg);v.stun=Math.max(v.stun,.9);v.hitFlash=.2;v.vx=a.face*640;v.vy=-300;
-  impactBurst(v.x,v.y-45,a.beamC[1],true);hurt(v,a.face,dmg,true);
+  impactBurst(v.x,v.y-45,a.beamC[1],true,a.face);hurt(v,a.face,dmg,true);
   spawnRing(v.x,v.y-45,220,'#fff',7,.5);spawnRing(v.x,v.y-45,300,a.beamC[1],4,.7);
   flash(.45,'#fff');screenShake=Math.max(screenShake,14);hitStop=.1;playSfx('hit',true);
   rumble(1-w,1,.9,380);rumble(w,.4,.5,160);
@@ -2673,7 +2683,7 @@ function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   v.stun=comboStun(v,stun);v.hitFlash=.22;v.vx=kx;v.vy=ky;
   v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.comboWindow=0;v.comboQueued=false;v.comboDisplay=0;
   v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin&&!unstopOn(v))endSpecial(v);
-  impactBurst(v.x,v.y-44,color,true);
+  impactBurst(v.x,v.y-44,color,true,dir);
   if(dmg>=14){camKick(Math.sign(kx)*8,ky>200?7:ky<-400?-6:0);zoomKick=Math.max(zoomKick,.045);impactLines(v.x,v.y-44,color,dmg>=20);}  // Wucht bei kräftigen Spezialtreffern
   hurt(v,dir,d*scale,true);
   screenShake=Math.max(screenShake,12);hitStop=Math.max(hitStop,.1);
@@ -2777,7 +2787,7 @@ function specTick(a,ai,v,dmg,dir,color) {
   if(blocked){v.hitFlash=.08;v.vx+=dir*45;burst(v.x,v.y-45,'rgb(145,220,255)',9,90);screenShake=Math.max(screenShake,1.5);hitStop=Math.max(hitStop,.02);playSfx('block');guardLoad(v,d,dir);return false;}
   v.stun=comboStun(v,.24);v.hitFlash=.18;v.vx+=dir*90;v.vy-=55;
   v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin&&!unstopOn(v))endSpecial(v);
-  impactBurst(v.x,v.y-45,color,false);hurt(v,dir,d*scale,false);
+  impactBurst(v.x,v.y-45,color,false,dir);hurt(v,dir,d*scale,false);
   screenShake=Math.max(screenShake,3.5);hitStop=Math.max(hitStop,.035);playSfx('hit');rumble(1-ai,.4,.3,60);
   return true;
 }
@@ -4189,7 +4199,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
           guardLoad(enemy,GUARD_LOAD_MAX*.24/(BEAM_BREAK*(f.beamTot||1))+.01,f.face);  // bricht nach BEAM_BREAK der Strahldauer (Tick .24)
         } else {
           enemy.stun=comboStun(enemy,.22);enemy.hitFlash=.18;enemy.vx+=f.face*(B.pull?-140:115);enemy.vy-=65;if(B.slow)enemy.slow=B.slow;
-          impactBurst(enemy.x,enemy.y-45,f.color,false);screenShake=Math.max(screenShake,3.5);
+          impactBurst(enemy.x,enemy.y-45,f.color,false,f.face);screenShake=Math.max(screenShake,3.5);
           hurt(enemy,f.face,(f.superTime>0?23:16)*(B.dmg||1)*scale,false);
           hitStop=Math.max(hitStop,.035);
           playSfx('hit');rumble(1-index,.4,.3,60);
@@ -4236,7 +4246,7 @@ function damage(f,from,p) {
   if(p.kind===0&&!p.big&&kiArmor(f)){f.hitFlash=Math.max(f.hitFlash,.12);burst(p.x,p.y,p.color,6,100);hurt(f,Math.sign(p.vx)||1,p.power*scale,false);hitStop=Math.max(hitStop,.02);playSfx('hit',false);return;}  // Kraft-Rüstung: kein Abbruch
   f.stun=comboStun(f,.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
   f.vx+=Math.sign(f.x-from.x||1)*(p.big?260:150)*(p.push||1);f.vy=p.big?-250:-110;
-  impactBurst(f.x,f.y-38,p.color,p.big);
+  if(!blocked)impactBurst(f.x,f.y-38,p.color,p.big,dir);else impactBurst(f.x,f.y-38,p.color,p.big);
   hurt(f,Math.sign(p.vx)||1,p.power*scale,p.big);
   screenShake=Math.max(screenShake,p.big?9:3);
   hitStop=Math.max(hitStop,p.big?.095:.055);
@@ -4697,7 +4707,7 @@ function updateFighter(f,index,dt) {
           screenShake=Math.max(screenShake,1.3);hitStop=Math.max(hitStop,.025);
         } else {
           f.comboWindow=f.attackType===0&&f.attackStep<3?.42:0;
-          impactBurst(enemy.x,enemy.y-44,finisher?'rgb(255,235,170)':f.color,finisher);
+          impactBurst(enemy.x,enemy.y-44,finisher?'rgb(255,235,170)':f.color,finisher,f.face);
           hurt(enemy,f.face,damage*scale,finisher);
           screenShake=Math.max(screenShake,(finisher?11:5)*kb);
           // Wucht: Kamera-Ruck in Schlagrichtung, schwere Treffer zoomen kurz ran + Aufprall-Linien, voll geladen/Block-Brecher kurz Zeitlupe
@@ -4831,6 +4841,7 @@ function leash(a,b,k,vk,max) {
 }
 // Partikel, Blut am Boden, Ringe, Blitz – läuft auch im K.O.-Bildschirm weiter
 function updateEffects(dt) {
+  {const dr=Math.max(0,1-7*dt);for(let i=0;i<MAX_SPARKS;i++){const s=sparks[i];if(!s.on)continue;if((s.life-=dt)<=0){s.on=false;continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=dr;s.vy=s.vy*dr+500*dt;}}  // Treffer-Funken: bremsen ab, fallen leicht
   if(splatVer!==terrainVer){splatVer=terrainVer;for(let i=0;i<MAX_SPLATS;i++)if(splats[i].active)placeSplat(splats[i]);}  // Boden hat sich geändert
   for(let i=0;i<MAX_PARTICLES;i++) {
     const p=particles[i];if(!p.active)continue;
@@ -5876,6 +5887,10 @@ function drawFighter(f,alpha) {
     ctx.beginPath();ctx.arc(hx,hyS,8.5*HS,0,Math.PI*2);ctx.fill();
     ctx.translate(lt.dx*2.2,lt.dy*2.2);ctx.globalAlpha=Math.min(1,lt.a*1.3);ctx.lineWidth=2.2;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,beX,beY,bhX,bhY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.moveTo(0,hipY);ctx.lineTo(neckX,neckY);ctx.stroke();
     ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hyS,8.5*HS-1,Math.atan2(lt.dy,lt.dx)-1,Math.atan2(lt.dy,lt.dx)+1);ctx.stroke();ctx.restore();}}
+  if(HIT_WHITE&&f.hitFlash>.1){const a=clamp((f.hitFlash-.1)/.1,0,1)*.85;  // Treffer-Blitz: Figur kurz weiß (nur ungeblockt, Block setzt hitFlash .1)
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.fillStyle='#ffffff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=5.2*LIMB_K;ctx.beginPath();
+    limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,beX,beY,bhX,bhY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
+    ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.beginPath();ctx.arc(hx,hyS,8.8*HS,0,Math.PI*2);ctx.fill();ctx.restore();}
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
   if(dz&&!f.stun){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
@@ -6370,6 +6385,10 @@ function render(alpha) {
     ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;
     ctx.fillRect(p.x,p.y,p.size,p.size);
   }
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<MAX_SPARKS;i++){const s=sparks[i];if(!s.on)continue;const k=s.life/s.max;  // Treffer-Funken als Lichtstriche entlang der Flugrichtung
+    ctx.globalAlpha=Math.min(1,k*1.6);ctx.strokeStyle=s.c;ctx.lineWidth=s.w*(.4+.6*k);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.045,s.y-s.vy*.045);ctx.stroke();}
+  ctx.restore();
   for(let i=0;i<MAX_RINGS;i++) {
     const r=rings[i];if(!r.active)continue;
     const t=1-r.life/r.max,e=1-(1-t)*(1-t);
