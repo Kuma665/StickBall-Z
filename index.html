@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16k</p>
+        <p class="version">v2026-12-16l</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -690,6 +690,7 @@ function playSfx(kind,heavy=false) {
   else if(kind==='dash'){playNoise(.16,.45,'bandpass',3200,900,t,b);playSweep(680,300,.1,'sine',.25,t,b);}
   else if(kind==='tele'){playNoise(.08,.5,'highpass',2000,8000,t,b);playSweep(300,1800,.07,'sine',.22,t,b);}  // Teleport: Wegzischen
   else if(kind==='telepop'){playSweep(1400,500,.06,'triangle',.2,t,b);playNoise(.04,.35,'bandpass',4000,1500,t,b);}  // Auftauchen
+  else if(kind==='tpfull'){playSweep(1100,1500,.05,'sine',.13,t,b);}  // Teleport voll geladen (16.12.)
   // Eigene Klänge der Spezialangriffe (v2026-11-26o)
   else if(kind==='fire'){playNoise(.55,.8,'lowpass',1800,300,t,b);playNoise(.4,.45,'bandpass',900,2600,t,b);playSweep(70,140,.45,'sawtooth',.3,t,b);playSweep(140,45,.4,'sine',.7,t+.05,getDrive());}  // BLAZE: Feuer faucht
   else if(kind==='shing'){[1320,2480,3710].forEach((f,i)=>playSweep(f,f*.97,.5-i*.1,'sine',.18-i*.04,t,b));playNoise(.18,.6,'highpass',4000,9000,t,b);playNoise(.12,.4,'bandpass',2200,800,t,b);}  // RAZOR: Klinge singt
@@ -4622,7 +4623,7 @@ function updateFighter(f,index,dt) {
   if(input.tele) {
     const tx=input.tdx,ty=input.tdy;
     if((tx||ty)&&!(f.tpX&&f.tpY&&((tx===f.tpX&&!ty)||(ty===f.tpY&&!tx)))){f.tpX=tx;f.tpY=ty;}
-    f.tpHold+=dt;
+    const tpW=f.tpHold;f.tpHold+=dt;if(tpW<TP_FULL&&f.tpHold>=TP_FULL&&!f.bot){playSfx('tpfull');rumble(index,0,.25,40);}  // volle Weite erreicht: kurzer Ton + leichtes Vibrieren
   } else if(f.tpHold>0) {
     const k=clamp(f.tpHold/TP_FULL,0,1);f.tpHold=0;
     if(f.tpX||f.tpY)tryTeleport(f,f.tpX,f.tpY,k);else tryTeleport(f,f.face,0,k);  // ohne Richtung: nach vorn
