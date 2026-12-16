@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16g</p>
+        <p class="version">v2026-12-16h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1275,8 +1275,8 @@ const KONTER_T=.55,KONTER_BOT=.6,KONTER_DMG=2,KONTER_KB=1.6;
 // Einbremsen (13.12.): nur aus der Ruhe (canTele), danach TP_REC s kein Angriff; perfekt: Abklingzeit nur TP_CD_PF, Gegner TP_CONF s verwirrt (dreht nicht, blockt nicht)
 const TP_REC=.25,TP_CD_PF=.3,TP_CONF=.35;
 // Rechter Stick = Teleport (16.12.): in Ruhe über RS_TP_ON kippen = Ziel wandert (8 Richtungen), unter RS_TP_OFF loslassen = springen.
-// Nicht in Ruhe oder R1/R2/✕ gedrückt: Stick zielt und bleibt Zielen, bis er einmal in der Mitte war. Markierung erst ab RS_TP_SHOW s (kurzes Vorzielen flackert nicht).
-const RS_TP_ON=.7,RS_TP_OFF=.3,RS_TP_SHOW=.1;
+// Nur blockiert (Schlag, Block, Betäubung …): gehaltener Stick wird zum Teleport, sobald Ruhe ist. Nach dem Zielen (R1/R2/✕, Strahl, Salve, Sichel) erst nach RS_TP_AFTER s. Markierung erst ab RS_TP_SHOW s (kurzes Vorzielen flackert nicht).
+const RS_TP_ON=.7,RS_TP_OFF=.3,RS_TP_SHOW=.1,RS_TP_AFTER=.5;  // AFTER: so lange nach dem letzten Zielen bleibt der gehaltene Stick Zielen (länger als SHOT_CD)
 function sickleSteer(idx){for(const p of projectiles)if(p.active&&p.kind===4&&p.owner===idx&&p.ph===0)return true;return false;}  // eigene Sichel lenkbar (Hinweg)
 function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
 function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
@@ -1639,11 +1639,16 @@ function readInput(f,index) {
     // Steuerkreuz = Teleport (13.12.): Richtung halten = Ziel wandert weiter, loslassen = Teleport; bewegt nicht mehr
     if(b[12]|b[13]|b[14]|b[15]){out.tele=true;out.tdx=b[15]-b[14];out.tdy=b[13]-b[12];}
     else if(!out.tele){out.tdx=(out.right?1:0)-(out.left?1:0);out.tdy=(out.down?1:0)-(out.up?1:0);}
-    // Rechter Stick = Teleport in Ruhe (16.12., RS_TP_*); st.rTp: 0 frei, 1 Teleport lädt, 2 zielt (gesperrt bis Mitte)
+    // Rechter Stick = Teleport in Ruhe (16.12., RS_TP_*); st.rTp: 0 frei, 1 Teleport lädt, 2 wartet/zielt; st.rAimT: Rest-Sperre nach dem Zielen
     const rm=st.rx*st.rx+st.ry*st.ry;
-    if(rm<RS_TP_OFF*RS_TP_OFF)st.rTp=0;  // Mitte: frei; lud der Stick, springt update jetzt (tele fällt weg)
-    else if(!st.rTp&&rm>RS_TP_ON*RS_TP_ON)st.rTp=tpRest(f)&&!out.shot&&!out.beam&&!out.spec&&!sickleSteer(index)?1:2;
-    if(st.rTp===1&&(out.shot||out.beam||out.spec)){st.rTp=2;if(!out.tele){f.tpHold=0;f.tpX=0;f.tpY=0;}}  // Angriff: Stick zielt, Teleport verworfen (kostet nichts)
+    if(rm<RS_TP_OFF*RS_TP_OFF){st.rTp=0;st.rAimT=0;}  // Mitte: frei; lud der Stick, springt update jetzt (tele fällt weg)
+    else {
+      if(out.shot||out.beam||out.spec||f.beam>0||f.beamHeld||f.cannonHolding||f.spec||f.fin||sickleSteer(index)){  // Stick zielt: Teleport verworfen (kostet nichts)
+        if(st.rTp===1&&!out.tele){f.tpHold=0;f.tpX=0;f.tpY=0;}
+        st.rTp=2;st.rAimT=RS_TP_AFTER;
+      } else if(st.rAimT>0)st.rAimT-=DT;
+      if(st.rTp!==1&&rm>RS_TP_ON*RS_TP_ON)st.rTp=st.rAimT<=0&&tpRest(f)?1:2;  // frei geworden: gehaltener Stick wird sofort Teleport
+    }
     if(st.rTp===1&&!out.tele){
       out.tele=true;out.tpRs=true;out.tdx=0;out.tdy=0;
       if(rm>RS_TP_ON*RS_TP_ON){const a=Math.round(Math.atan2(st.ry,st.rx)/(Math.PI/4))*(Math.PI/4);out.tdx=Math.round(Math.cos(a));out.tdy=Math.round(Math.sin(a));}  // 8 Richtungen; beim Zurückfedern bleibt die letzte
@@ -1701,7 +1706,7 @@ function padGuideHTML(kind){return guideHTML(TXT.guidePadTitle,TXT.guidePad,fmt(
 const TOUCH_GUIDE=guideHTML(TXT.guideTouchTitle,TXT.guideTouch,TXT.ruleTouch),KEY_GUIDE=guideHTML(TXT.guideKeyTitle,TXT.guideKey,TXT.ruleKey);
 const PAD_BUTTONS=18;  // 0–16 Standard, 17 = Touchpad (DualSense, Training: Neustart)
 const PAD_MAX=4,padSlots=[-1,-1,-1,-1];
-const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rTp:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
+const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rTp:0,rAimT:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
 let padCount=-1,menuFocus=0,winner=-1;
 const modeButtons=Array.from(document.querySelectorAll('.menu .modes button'));
 function activateMenuButton(b){if(b.dataset.mode)openSelect(b.dataset.mode);else if(b.id==='menuEditor')openEditor();else if(b.id==='menuHelp')openHelp();else openSettings();}
