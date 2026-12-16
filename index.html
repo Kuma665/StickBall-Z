@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16j</p>
+        <p class="version">v2026-12-16k</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -279,7 +279,7 @@ const TXT={
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Teleport · Richtung halten = weiter (10–20 Ki)','<kbd>R-Stick</kbd> <kbd>✚</kbd>'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
+    ['Ki laden','l2'],['Teleport · halten = weiter (10–20 Ki) · auch {l1} halten + rechter Stick','<kbd>✚</kbd>'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
@@ -1305,14 +1305,14 @@ const KONTER_T=.55,KONTER_BOT=.6,KONTER_DMG=2,KONTER_KB=1.6;
 // Einbremsen (13.12.): nur aus der Ruhe (canTele), danach TP_REC s kein Angriff; perfekt: Abklingzeit nur TP_CD_PF, Gegner TP_CONF s verwirrt (dreht nicht, blockt nicht)
 const TP_REC=.25,TP_CD_PF=.3,TP_CONF=.35;
 const TP_BEHIND=75,TP_BEHIND_Y=90;  // landet das Ziel näher als das am Gegner, taucht man hinter ihm auf (kein Landen im Körper)
-// Rechter Stick = Teleport (16.12.): in Ruhe über RS_TP_ON kippen = Ziel wandert (jede Richtung), unter RS_TP_OFF loslassen = springen.
-// Nur blockiert (Schlag, Block, Betäubung …): gehaltener Stick wird zum Teleport, sobald Ruhe ist. Nach dem Zielen (R1/R2/✕, Strahl, Salve, Sichel) erst nach RS_TP_AFTER s. Markierung erst ab RS_TP_SHOW s (kurzes Vorzielen flackert nicht).
-const RS_TP_ON=.7,RS_TP_OFF=.3,RS_TP_SHOW=.1,RS_TP_AFTER=.5;  // AFTER: so lange nach dem letzten Zielen bleibt der gehaltene Stick Zielen (länger als SHOT_CD)
+// L1 + rechter Stick = Teleport (16.12.k): erst L1 halten, dann Stick über RS_TP_ON kippen = Ziel wandert (jede Richtung), Block bleibt dabei;
+// Stick (unter RS_TP_OFF) oder L1 loslassen = springen. Stick schon gekippt, dann L1 = nur Block. Stick allein zielt immer.
+const RS_TP_ON=.7,RS_TP_OFF=.3;
 function sickleSteer(idx){for(const p of projectiles)if(p.active&&p.kind===4&&p.owner===idx&&p.ph===0)return true;return false;}  // eigene Sichel lenkbar (Hinweg)
 function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
 function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
-function tpRest(f){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.punch>0)&&!f.comboQueued&&!f.guarding&&!f.smashHolding&&!f.beamHeld&&!f.cannonHolding&&!(f.heldT>0)&&!(f.candy>0)&&!noDash(f)&&!koFx.on&&fightT<=0;}  // Ruhe ohne Abklingzeit (rechter Stick entscheidet damit Teleport oder Zielen)
-function canTele(f){return tpRest(f)&&f.tpCd<=0;}
+function tpRest(f,g){return f.active&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.punch>0)&&!f.comboQueued&&(g||!f.guarding)&&!f.smashHolding&&!f.beamHeld&&!f.cannonHolding&&!(f.heldT>0)&&!(f.candy>0)&&!noDash(f)&&!koFx.on&&fightT<=0;}  // Ruhe ohne Abklingzeit (rechter Stick entscheidet damit Teleport oder Zielen)
+function canTele(f,g){return tpRest(f,g)&&f.tpCd<=0;}  // g: Block zählt nicht (L1 + Stick, Block endet beim Springen)
 function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden begrenzt
   const len=Math.hypot(dx,dy)||1,d=tpDist(k),e=fighters[fighters[0]===f?1:0];
   let tx=clamp(x+dx/len*d,-worldRadius,worldRadius);
@@ -1376,7 +1376,7 @@ function drawTeleZip(f) {
 function drawTeleMark(f,alpha) {
   const k=clamp(f.tpHold/TP_FULL,0,1),x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;
   const dx=f.tpX||f.tpY?f.tpX:f.face,dy=f.tpX||f.tpY?f.tpY:0,t=tpTarget(f,x,y,dx,dy,k),cy=t[1]-40;
-  const ok=canTele(f)&&f.ki>=tpCost(k),c=ok?(f.superTime>0?f.supC:f.color):'#8a8f98';
+  const ok=canTele(f,inputs[fighters[0]===f?0:1].tpRs)&&f.ki>=tpCost(k),c=ok?(f.superTime>0?f.supC:f.color):'#8a8f98';
   ctx.save();ctx.globalAlpha=.45+.25*Math.sin(clock*18);ctx.strokeStyle=c;ctx.lineWidth=2;
   ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(t[0],cy);ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();ctx.arc(t[0],cy,22,0,Math.PI*2);ctx.stroke();
@@ -1677,24 +1677,21 @@ function readInput(f,index) {
     // Steuerkreuz = Teleport (13.12.): Richtung halten = Ziel wandert weiter, loslassen = Teleport; bewegt nicht mehr
     if(b[12]|b[13]|b[14]|b[15]){out.tele=true;out.tdx=b[15]-b[14];out.tdy=b[13]-b[12];}
     else if(!out.tele){out.tdx=(out.right?1:0)-(out.left?1:0);out.tdy=(out.down?1:0)-(out.up?1:0);}
-    // Rechter Stick = Teleport in Ruhe (16.12., RS_TP_*); st.rTp: 0 frei, 1 Teleport lädt, 2 wartet/zielt; st.rAimT: Rest-Sperre nach dem Zielen
-    const rm=st.rx*st.rx+st.ry*st.ry;
-    if(rm<RS_TP_OFF*RS_TP_OFF){st.rTp=0;st.rAimT=0;}  // Mitte: frei; lud der Stick, springt update jetzt (tele fällt weg)
-    else {
-      if(out.shot||out.beam||out.spec||f.beam>0||f.beamHeld||f.cannonHolding||f.spec||f.fin||sickleSteer(index)){  // Stick zielt: Teleport verworfen (kostet nichts)
-        if(st.rTp===1&&!out.tele){f.tpHold=0;f.tpX=0;f.tpY=0;}
-        st.rTp=2;st.rAimT=RS_TP_AFTER;
-      } else if(st.rAimT>0)st.rAimT-=DT;
-      if(st.rTp!==1&&rm>RS_TP_ON*RS_TP_ON)st.rTp=st.rAimT<=0&&tpRest(f)?1:2;  // frei geworden: gehaltener Stick wird sofort Teleport
-    }
-    if(st.rTp===1&&!out.tele){
-      out.tele=true;out.tpRs=true;out.tdx=0;out.tdy=0;
-      if(rm>RS_TP_ON*RS_TP_ON){const l=Math.sqrt(rm);out.tdx=st.rx/l;out.tdy=st.ry/l;}  // jede Richtung (16.12.h); beim Zurückfedern (unter RS_TP_ON) bleibt die letzte
-    }
     out.dash=b[1]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
     out.guard=b[4]===1;out.spec=out.spec||b[0]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
     out.beam=out.beam||b[7]===1;out.super=out.super||b[10]===1;
     out.ultra=out.ultra||(b[3]===1&&b[6]===1);  // L2 halten + △
+    // L1 + rechter Stick = Teleport (16.12.k, RS_TP_*); st.rTp: 0 frei, 1 Teleport lädt, 2 gekippt ohne Teleport (zielt, bis Mitte)
+    const rm=st.rx*st.rx+st.ry*st.ry,rOff=rm<RS_TP_OFF*RS_TP_OFF;
+    if(st.rTp===1){
+      if(out.shot||out.beam||out.spec){st.rTp=2;if(!out.tele){f.tpHold=0;f.tpX=0;f.tpY=0;}}  // Angriff bricht ab (kostet nichts)
+      else if(rOff||!out.guard){st.rTp=rOff?0:2;out.guard=false;}  // Stick oder L1 los = springen (update: tele fällt weg); Block endet, sonst sperrt er
+    } else if(rOff)st.rTp=0;
+    else if(!st.rTp&&rm>RS_TP_ON*RS_TP_ON)st.rTp=out.guard&&!out.shot&&!out.beam&&!out.spec&&!sickleSteer(index)?1:2;
+    if(st.rTp===1&&!out.tele){
+      out.tele=true;out.tpRs=true;out.tdx=0;out.tdy=0;
+      if(rm>RS_TP_ON*RS_TP_ON){const l=Math.sqrt(rm);out.tdx=st.rx/l;out.tdy=st.ry/l;}  // jede Richtung; beim Zurückfedern bleibt die letzte
+    }
   }
   // Zielrichtung für Ki-Schüsse: Tasten/Touch-Joystick; mit Controller nur der rechte Stick (Mitte = geradeaus)
   out.aimX=(keys[map.right]?1:0)-(keys[map.left]?1:0);out.aimY=(keys[map.down]?1:0)-(keys[map.up]?1:0);out.rAim=false;
@@ -1744,7 +1741,7 @@ function padGuideHTML(kind){return guideHTML(TXT.guidePadTitle,TXT.guidePad,fmt(
 const TOUCH_GUIDE=guideHTML(TXT.guideTouchTitle,TXT.guideTouch,TXT.ruleTouch),KEY_GUIDE=guideHTML(TXT.guideKeyTitle,TXT.guideKey,TXT.ruleKey);
 const PAD_BUTTONS=18;  // 0–16 Standard, 17 = Touchpad (DualSense, Training: Neustart)
 const PAD_MAX=4,padSlots=[-1,-1,-1,-1];
-const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rTp:0,rAimT:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
+const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rTp:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
 let padCount=-1,menuFocus=0,winner=-1;
 const modeButtons=Array.from(document.querySelectorAll('.menu .modes button'));
 function activateMenuButton(b){if(b.dataset.mode)openSelect(b.dataset.mode);else if(b.id==='menuEditor')openEditor();else if(b.id==='menuHelp')openHelp();else openSettings();}
@@ -6597,7 +6594,7 @@ function render(alpha) {
     for(let i=0;i<MAX_PROJECTILES;i++)if(projectiles[i].active&&projectiles[i].owner===ai)drawProjectile(projectiles[i],alpha);
     drawFighter(f,alpha);
   } else {drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);}
-  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>(inputs[i].tpRs?RS_TP_SHOW:0)&&!f.bot)drawTeleMark(f,alpha);if(f.active&&f.tpZt>0)drawTeleZip(f);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
+  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>0&&!f.bot)drawTeleMark(f,alpha);if(f.active&&f.tpZt>0)drawTeleZip(f);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
