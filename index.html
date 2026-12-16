@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16h</p>
+        <p class="version">v2026-12-16i</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -274,16 +274,16 @@ const TXT={
     ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Strahl (je Figur), hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>H</kbd> + <kbd>T</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
-    ['Teleport · halten = weiter (12–30 Ki), Richtung mit WASD','<kbd>C</kbd>'],
+    ['Teleport · halten = weiter (10–20 Ki), Richtung mit WASD','<kbd>C</kbd>'],
     ['Super-Saiyajin · bei 100 Ki','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln / Teleport','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd> <kbd>M</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 100 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Teleport · Richtung halten = weiter (12–30 Ki)','<kbd>R-Stick</kbd> <kbd>✚</kbd>'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
+    ['Ki laden','l2'],['Teleport · Richtung halten = weiter (10–20 Ki)','<kbd>R-Stick</kbd> <kbd>✚</kbd>'],['Super-Saiyajin · bei 100 Ki','l3'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
-    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Teleport · halten = weiter (12–30 Ki), Richtung mit Stick','<kbd>TP</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
+    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Teleport · halten = weiter (10–20 Ki), Richtung mit Stick','<kbd>TP</kbd>'],['Super-Saiyajin · bei 100 Ki','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
@@ -1201,6 +1201,36 @@ function addParticle(x,y,vx,vy,color,size,life,blood=false) {
   p.active=true;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.color=color;p.size=size;p.life=life;p.max=life;p.blood=blood;
 }
 // Fleck liegt auf dem aktuellen Boden, am Hang schräg (Neigung begrenzt)
+// Kampfspuren (v2026-12-16g): Brandflecken, wo Strahlen den Boden treffen (glühen kurz nach), Schleifspuren beim Wegrutschen; bleiben liegen wie Krater (Pool, Höhen in m.ys, neu bei terrainVer)
+const MARKS=true,MAX_MARKS=48,MARK_N=10,MARK_SKID_V=230,MARK_SKID_MAX=240,MARK_GLOW_T=2.5;
+const marks=Array.from({length:MAX_MARKS},()=>({on:false,k:0,x0:0,x1:0,a:1,seed:0,born:0,id:0,ys:new Float32Array(MARK_N+1),c:'#ff8a3a'}));
+let markCur=0,markId=0;
+function placeMark(m){for(let j=0;j<=MARK_N;j++)m.ys[j]=terrainY(m.x0+(m.x1-m.x0)*j/MARK_N)+1;}
+function addMark(k,x0,x1,c){const m=marks[markCur];markCur=(markCur+1)%MAX_MARKS;m.on=true;m.k=k;m.x0=x0;m.x1=x1;m.a=.75+Math.random()*.25;m.seed=Math.random()*100;m.born=clock;m.id=++markId;m.c=c||'#ff8a3a';placeMark(m);return m;}
+function markOf(f,key,k){const m=f[key];return m&&m.on&&m.k===k&&m.id===f[key+'Id']?m:null;}
+function skidMark(f){let m=markOf(f,'_skid',1);if(!m||Math.abs(f.x-m.x1)>40||Math.abs(m.x1-m.x0)>MARK_SKID_MAX){m=addMark(1,f.x,f.x);f._skid=m;f._skidId=m.id;}else{m.x1=f.x;placeMark(m);}}
+function scorchMark(f,x,c){let m=markOf(f,'_scorch',0);if(m&&x>Math.min(m.x0,m.x1)-24&&x<Math.max(m.x0,m.x1)+24){m.x0=Math.min(m.x0,x-16);m.x1=Math.max(m.x1,x+16);m.born=clock;placeMark(m);return;}
+  m=addMark(0,x-26-Math.random()*10,x+26+Math.random()*10,c);f._scorch=m;f._scorchId=m.id;}
+function drawMarks(){const L=renderCameraX-W/(2*renderZoom)-60,R=renderCameraX+W/(2*renderZoom)+60,n=MARK_N;ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=0;i<MAX_MARKS;i++){const m=marks[i];if(!m.on)continue;const lo=Math.min(m.x0,m.x1),hi=Math.max(m.x0,m.x1);if(hi<L||lo>R||hi-lo<4)continue;
+    const dx=(m.x1-m.x0)/n,sd=m.seed;
+    if(m.k===0){  // Brandfleck: unregelmäßiger Rußfleck im Boden (runde Enden, zackiger Rand), heller Ascherand, Kohlebröckchen obendrauf
+      for(let p=0;p<2;p++){ctx.fillStyle=p?'#07050a':'#1a1210';ctx.globalAlpha=(p?.55:.28)*m.a;ctx.beginPath();ctx.moveTo(m.x0,m.ys[0]);
+        for(let j=1;j<n;j++){const h=Math.pow(Math.sin(j/n*Math.PI),.45),r=crackRnd(sd,j+p*30);ctx.lineTo(m.x0+dx*(j+(r-.5)*.6),m.ys[j]+h*(p?5+6*r:11+8*r));}
+        ctx.lineTo(m.x1,m.ys[n]);for(let j=n-1;j>0;j--)ctx.lineTo(m.x0+dx*j,m.ys[j]-(p?.6:0));ctx.closePath();ctx.fill();}
+      ctx.fillStyle='#07050a';ctx.globalAlpha=.7*m.a;
+      for(let j=0;j<5;j++){const r=crackRnd(sd,j+60),jj=Math.min(n,Math.round(1+r*(n-2))),bx=m.x0+dx*jj+(crackRnd(sd,j+70)-.5)*dx;ctx.beginPath();ctx.ellipse(bx,m.ys[jj]-1.2,1.4+r*1.8,1+r*.8,0,0,Math.PI*2);ctx.fill();}
+      const g=1-(clock-m.born)/MARK_GLOW_T;  // Nachglühen in Strahlfarbe
+      if(g>0){ctx.strokeStyle=m.c;ctx.lineWidth=2.2;ctx.globalAlpha=g*.85*(.8+.2*Math.sin(clock*13+sd));ctx.beginPath();
+        for(let j=1;j<n;j++){const y=m.ys[j]+.8;if(j>1)ctx.lineTo(m.x0+dx*j,y);else ctx.moveTo(m.x0+dx*j,y);}ctx.stroke();}
+    } else {  // Schleifspur: dunkle Furche als eine Fläche (an den Enden spitz), heller Rand oben
+      ctx.fillStyle='#05060a';ctx.globalAlpha=.55*m.a;ctx.beginPath();ctx.moveTo(m.x0,m.ys[0]+1);
+      for(let j=1;j<=n;j++)ctx.lineTo(m.x0+dx*j,m.ys[j]+.6);
+      for(let j=n;j>=0;j--){const h=Math.pow(Math.sin(j/n*Math.PI),.6);ctx.lineTo(m.x0+dx*j,m.ys[j]+.6+h*(3.2+1.2*crackRnd(sd,j)));}
+      ctx.closePath();ctx.fill();
+      ctx.strokeStyle=arena.lit||'#ffffff';ctx.lineWidth=1.2;ctx.globalAlpha=.3*m.a;ctx.beginPath();ctx.moveTo(m.x0+dx,m.ys[1]-.3);for(let j=2;j<n;j++)ctx.lineTo(m.x0+dx*j,m.ys[j]-.3);ctx.stroke();
+    }}
+  ctx.globalAlpha=1;}
 function placeSplat(s){s.y=terrainY(s.x)+1;s.ang=clamp(Math.atan2(terrainY(s.x+5)-terrainY(s.x-5),10),-1,1);}
 function addSplat(x,size) {
   const s=splats[splatCursor];splatCursor=(splatCursor+1)%MAX_SPLATS;
@@ -1267,14 +1297,14 @@ function startDash(f,dx,dy) {
 }
 // Teleport (Idee des Neffen, 13.12.): Steuerkreuz / C / M / Touch TP halten = Ziel wandert weiter (TP_FULL), loslassen = Teleport.
 // Kosten TP_KI0..TP_KI1 je Weite, Abklingzeit TP_CD, kurz unverwundbar; gesperrt wie Ausweichen + festgehalten/Spezial/Finisher/Laden
-const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=12,TP_KI1=30,TP_CD=2.5,TP_INV=.15,BOT_TP=[.1,.35,.6],BOT_TP_GO=[.002,.005,.009];
+const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=10,TP_KI1=20,TP_CD=2.5,TP_INV=.15,BOT_TP=[.1,.35,.6],BOT_TP_GO=[.002,.005,.009];
 // Gefühl: TP_VAN s ganz weg, Spur TP_ZIP s. Konter (tpThreat): Fenster TP_PF_T, nur TP_PF_KI der Kosten, halbe Abklingzeit, Pause TP_PF_STOP; CPU-Chance BOT_TP_PF je Schlag
 const TP_VAN=.06,TP_ZIP=.16,TP_PF_T=.15,TP_PF_KI=0,TP_PF_STOP=.1,BOT_TP_PF=[0,.1,.2];
 // Konter-Schlag nach PERFEKT: Fenster KONTER_T (Anzeige „□ KONTER!“), CPU nutzt ihn mit Chance KONTER_BOT
 const KONTER_T=.55,KONTER_BOT=.6,KONTER_DMG=2,KONTER_KB=1.6;
 // Einbremsen (13.12.): nur aus der Ruhe (canTele), danach TP_REC s kein Angriff; perfekt: Abklingzeit nur TP_CD_PF, Gegner TP_CONF s verwirrt (dreht nicht, blockt nicht)
 const TP_REC=.25,TP_CD_PF=.3,TP_CONF=.35;
-// Rechter Stick = Teleport (16.12.): in Ruhe über RS_TP_ON kippen = Ziel wandert (8 Richtungen), unter RS_TP_OFF loslassen = springen.
+// Rechter Stick = Teleport (16.12.): in Ruhe über RS_TP_ON kippen = Ziel wandert (jede Richtung), unter RS_TP_OFF loslassen = springen.
 // Nur blockiert (Schlag, Block, Betäubung …): gehaltener Stick wird zum Teleport, sobald Ruhe ist. Nach dem Zielen (R1/R2/✕, Strahl, Salve, Sichel) erst nach RS_TP_AFTER s. Markierung erst ab RS_TP_SHOW s (kurzes Vorzielen flackert nicht).
 const RS_TP_ON=.7,RS_TP_OFF=.3,RS_TP_SHOW=.1,RS_TP_AFTER=.5;  // AFTER: so lange nach dem letzten Zielen bleibt der gehaltene Stick Zielen (länger als SHOT_CD)
 function sickleSteer(idx){for(const p of projectiles)if(p.active&&p.kind===4&&p.owner===idx&&p.ph===0)return true;return false;}  // eigene Sichel lenkbar (Hinweg)
@@ -1592,6 +1622,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
   for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;for(let i=0;i<MAX_KROCKS;i++)kRocks[i].on=false;koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
+  for(let i=0;i<MAX_MARKS;i++)marks[i].on=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   screenFlash=0;
@@ -1651,7 +1682,7 @@ function readInput(f,index) {
     }
     if(st.rTp===1&&!out.tele){
       out.tele=true;out.tpRs=true;out.tdx=0;out.tdy=0;
-      if(rm>RS_TP_ON*RS_TP_ON){const a=Math.round(Math.atan2(st.ry,st.rx)/(Math.PI/4))*(Math.PI/4);out.tdx=Math.round(Math.cos(a));out.tdy=Math.round(Math.sin(a));}  // 8 Richtungen; beim Zurückfedern bleibt die letzte
+      if(rm>RS_TP_ON*RS_TP_ON){const l=Math.sqrt(rm);out.tdx=st.rx/l;out.tdy=st.ry/l;}  // jede Richtung (16.12.h); beim Zurückfedern (unter RS_TP_ON) bleibt die letzte
     }
     out.dash=b[1]===1;out.punch=out.punch||b[2]===1;out.heavy=out.heavy||b[3]===1;
     out.guard=b[4]===1;out.spec=out.spec||b[0]===1;out.shot=out.shot||b[5]===1;out.charge=out.charge||b[6]===1;
@@ -4284,6 +4315,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
         f.beamHitCooldown=blocked?.24:(B.tick||.16);
       }
     }
+    if(f.beamHitsGround&&MARKS)scorchMark(f,f.beamEndX,f.beamC[1]);
     if(f.beamHitsGround) {  // erster Kontakt: Krater, danach gräbt jede Welle weiter (Graben, wenn der Strahl wandert)
       if(!f.beamTerrainHit){makeCrater(f.beamEndX,false,f.beamC.slice(1));f.beamTerrainHit=true;f.beamDigT=BEAM_DIG_T;}
       else if((f.beamDigT-=dt)<=0){f.beamDigT=BEAM_DIG_T;dig(f.beamEndX,BEAM_DIG*(f.superTime>0?1.3:1),BEAM_DIG_MAX,70,440,.45,1,f.beamC.slice(1));burst(f.beamEndX,f.beamEndY-4,f.beamC[1],4,140);}
@@ -4819,6 +4851,7 @@ function updateFighter(f,index,dt) {
   const floor=terrainY(f.x);
   if(f.y>floor&&f.stun>0&&vyIn>560){gouge(f.x,30+Math.min(40,vyIn*.03),170);spawnRocks(f.x,floor,4,380,0);burst(f.x,floor-4,arena.dust||'rgb(170,190,210)',8,140);screenShake=Math.max(screenShake,4);playSfx('crater');}  // harter Aufschlag
   if(f.landT>0)f.landT=Math.max(0,f.landT-dt);
+  if(MARKS&&f.y>=floor-3&&f.stun>0&&Math.abs(f.vx)>MARK_SKID_V)skidMark(f);else f._skid=null;  // Schleifspur beim Wegrutschen
   if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)dustPuff(f.x,floor-2,vyIn>600?8:4,60+Math.min(120,vyIn*.12));}  // Landepose (nur Optik)
   if(f.y>floor){f.y=floor;f.vy=Math.min(0,f.vy)*-.15;f.vx*=.97;}
   if(KI_ROCKS&&f.charging&&f.y>=floor-3){f.krT=(f.krT||0)-dt;if(f.krT<=0){f.krT=fxLevel===0?.3:.12;const rx=f.x+(Math.random()-.5)*80;spawnKiRock(rx,terrainY(rx)-2);}if(!f._chW&&DUST)dustPuff(f.x,floor-2,8,170);}
@@ -4923,7 +4956,7 @@ function leash(a,b,k,vk,max) {
 function updateEffects(dt) {
   updateKiRocks(dt);
   {const dr=Math.max(0,1-7*dt);for(let i=0;i<MAX_SPARKS;i++){const s=sparks[i];if(!s.on)continue;if((s.life-=dt)<=0){s.on=false;continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=dr;s.vy=s.vy*dr+500*dt;}}  // Treffer-Funken: bremsen ab, fallen leicht
-  if(splatVer!==terrainVer){splatVer=terrainVer;for(let i=0;i<MAX_SPLATS;i++)if(splats[i].active)placeSplat(splats[i]);}  // Boden hat sich geändert
+  if(splatVer!==terrainVer){splatVer=terrainVer;for(let i=0;i<MAX_SPLATS;i++)if(splats[i].active)placeSplat(splats[i]);for(let i=0;i<MAX_MARKS;i++)if(marks[i].on)placeMark(marks[i]);}  // Boden hat sich geändert
   for(let i=0;i<MAX_PARTICLES;i++) {
     const p=particles[i];if(!p.active)continue;
     p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.blood?900:300)*dt;  // Blut fällt schwer wie Flüssigkeit
@@ -5398,7 +5431,7 @@ function drawSpeedLines(f,alpha){
 // Licht und Schatten an Körper/Gliedern (Licht von vorn oben; Farben je Figur zwischengespeichert in f._sh*)
 let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-Stil (v2026-12-14l): Rand RIM in dunkler Figurfarbe (seit n, vorher hell) statt fast schwarz, Haar-Randlicht und Augen-Schein in Figurfarbe, Körper flach (keine SHADE-Glanzlinien); SILC=Körper schwarz (Schatten-Variante, aus)
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
-const FACE_LOW=.3;
+const FACE_LOW=.3,TIRED=true;  // TIRED: unter FACE_LOW gebückte, keuchende Haltung im Stand (v2026-12-16g)
 const HEAD_K=1.12,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf größer (Unterkante bleibt am Hals), Glieder kräftiger – nur Zeichnung
 function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
 function drawFighter(f,alpha) {
@@ -5546,7 +5579,7 @@ function drawFighter(f,alpha) {
   const k=clamp(ext,0,1),u=clamp((ext+AH)/(1+AH),0,1);
   // 1 Gerade hinten · 2 Kick · 3 Uppercut · 4 Hammer · 5 Heavy · 6 Rush · 7 Jab · 8 Stark tief · 9 Stark hoch
   const kind=spK?spK:atkT<0?0:smashing?(f.bufferedHeavyType===6?8:f.bufferedHeavyType===5?9:5):f.attackType===6?8:f.attackType===5?9:f.attackType===4?6:f.attackType===3?5:f.attackType===2?4:f.attackType===1?3:f.attackStep===3?2:f.attackStep===2?1:7;
-  let hipY=-24,neckX=2,neckY=-50+breathe*.4;
+  let hipY=-24,neckX=2,neckY=-50+breathe*.4,tiredK=0;
   let bkX,bkY,bfX,bfY,fkX,fkY,ffX,ffY,beX=0,beY=0,bhX,bhY,feX=0,feY=0,fhX,fhY;
   if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-22.5+pump*.3;neckX=1;neckY=-49+pump+Math.sin(clock*31)*(.4+ct*.8);bkX=-2+sw;bkY=-11.5;bfX=-5+sw*.5;bfY=0;fkX=4-sw;fkY=-11.5;ffX=6-sw*.5;ffY=0;}
   else if(airborne) {
@@ -5562,6 +5595,7 @@ function drawFighter(f,alpha) {
     // Im Stand Kampfhaltung: Füße weiter, Knie gebeugt, Körper atmet
     const idle=kind||f.guarding?0:1-w;
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+breathe*.6);neckY+=idle*breathe*.5;
+    if(TIRED&&idle>0&&f.hp>0&&f.hp<MAX_HP*FACE_LOW&&!stunned&&!f.winPose&&state==='playing'){tiredK=idle*clamp((MAX_HP*FACE_LOW-f.hp)/(MAX_HP*.15),.5,1);const pa=Math.sin(f.t*7);hipY+=tiredK*(2.5+pa*.8);neckY+=tiredK*(7+pa*2);neckX+=tiredK*7;}  // erschöpft: gebückt, keucht schnell
     if(!L.cross&&STANCE_K){const fs=idle*STANCE_K,bn=Math.abs(Math.sin(f.t*4.2))*1.5;ffX+=fs*4;bfX-=fs*4;hipY+=fs*(3+bn);neckY+=fs*(2.4+bn*.8);neckX+=fs*3;}  // Kampfhaltung: tiefer, breiter, vorgelehnt, federt
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
@@ -5655,7 +5689,7 @@ function drawFighter(f,alpha) {
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
   else if(L.cross&&!airborne&&walking<.08){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}
-  else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
+  else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5+tiredK*11;fhX-=tiredK*4;bhY+=tiredK*9;feY+=tiredK*5;beY+=tiredK*4;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
@@ -5937,7 +5971,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=INK;ctx.beginPath();  // Braue als Keil: dick hinten, spitz zur Nase
     if(fierce||shout||low){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
     ctx.closePath();ctx.fill();
-    if(low){drawTeeth(hx,hy,INK);}
+    if(low){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
   }
   else {
@@ -6465,7 +6499,7 @@ function render(alpha) {
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
   const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),panelOn=state==='over'&&winner>=0&&overT>=PANEL_T,mangaM=mangaOn||panelOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
-  drawTerrain();drawRocks();drawFalls();
+  drawTerrain();if(MARKS)drawMarks();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
