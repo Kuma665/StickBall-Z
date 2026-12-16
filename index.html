@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16b</p>
+        <p class="version">v2026-12-16c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -389,6 +389,11 @@ const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp
 let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für Silhouetten/farbigen Sieger (einmal angelegt)
 // FIGHT!-Einblendung zum Kampfstart (nur KAMPF) und Siegerbild (Ergebnis friert nach PANEL_T als Graustufen-Panel ein, Sieger farbig, Spruch in Sprechblase)
 const FIGHT_T=1.1,PANEL_T=1;let fightT=0,overT=0,fightSeed=0;
+// Kampf-Intro (v2026-12-16c, nur KAMPF): vor FIGHT! fallen beide Kämpfer nacheinander vom Himmel und landen mit Staub (fightT läuft von FIGHT_T+INTRO_T herunter)
+const INTRO=true,INTRO_T=1.05,INTRO_FALL=.42,INTRO_H=420,INTRO_D=[0,.22];
+function introFighter(f,i,dt){f.px=f.x;f.py=f.y;f.t+=dt;const e=FIGHT_T+INTRO_T-fightT,k=clamp((e-INTRO_D[i])/INTRO_FALL,0,1),fl=terrainY(f.x);f.vx=0;
+  if(k<1){f.y=fl-2-INTRO_H*(1-k)*(1-k);f.vy=2*INTRO_H*(1-k)/INTRO_FALL;}
+  else{f.y=fl-2;f.vy=0;if(!f._landed){f._landed=true;f.landT=LAND_T;f.landK=1;dustPuff(f.x,fl-2,14,230);spawnRing(f.x,fl-4,70,arena.dust||'#ffffff',4,.3);screenShake=Math.max(screenShake,7);playSfx('crater');rumble(i,.6,.5,120);}}}
 // Kämpfer auf die Zweit-Leinwand zeichnen (ctx kurz geliehen, Welt-Matrix m), optional schwarz einfärben, dann über das Bild legen
 function fxLayerDraw(m,f0,f1,alpha,black){
   if(!mangaCv){mangaCv=document.createElement('canvas');mangaCx=mangaCv.getContext('2d');}
@@ -401,8 +406,18 @@ function fxLayerDraw(m,f0,f1,alpha,black){
   if(black){mc.globalCompositeOperation='source-in';mc.fillStyle='#000';mc.fillRect(0,0,mangaCv.width,mangaCv.height);mc.globalCompositeOperation='source-over';}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(mangaCv,0,0);ctx.restore();
 }
+// Bild-Riss (v2026-12-16c): bei härtester Wucht (WUCHT[2]), letztem ULTRA-Treffer und K.o.-Finale reißt kurz ein Manga-Riss vom Treffpunkt durchs Bild (Lage aus seed, aus bei Wackeln aus)
+const CRACK=true,CRACK_T=.5,crackFx={t:0,x:0,y:0,seed:0,dx:0,dy:0};
+function crackHit(x,y){if(!CRACK)return;crackFx.t=CRACK_T;crackFx.x=x;crackFx.y=y;crackFx.seed=Math.random()*100;}
+function drawCrack(X,Y){const a=Math.min(1,crackFx.t/.25),sd=crackFx.seed,D=Math.hypot(W,H);ctx.save();ctx.lineJoin='miter';ctx.lineCap='round';ctx.beginPath();
+  for(let i=0;i<8;i++){let an=i/8*6.283+(crackRnd(sd,i)-.5)*.6,px=X,py=Y,bx=0,by=0,ba=0;const L=D*(.15+.3*crackRnd(sd,i+10)),sg=L/6;ctx.moveTo(px,py);
+    for(let j=1;j<=6;j++){an+=(crackRnd(sd,i*7+j)-.5)*.7;px+=Math.cos(an)*sg;py+=Math.sin(an)*sg;ctx.lineTo(px,py);if(j===2){bx=px;by=py;ba=an+(crackRnd(sd,i+40)<.5?-.8:.8);}}
+    ctx.moveTo(bx,by);for(let j=1;j<=3;j++){ba+=(crackRnd(sd,i*5+j+90)-.5)*.6;bx+=Math.cos(ba)*sg*.5;by+=Math.sin(ba)*sg*.5;ctx.lineTo(bx,by);}}
+  for(let i=0;i<=9;i++){const an=i/9*6.283,r=16+crackRnd(sd,i+70)*16;if(i)ctx.lineTo(X+Math.cos(an)*r,Y+Math.sin(an)*r);else ctx.moveTo(X+Math.cos(an)*r,Y+Math.sin(an)*r);}
+  ctx.globalAlpha=a;ctx.strokeStyle='#000';ctx.lineWidth=4.5;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();}
 function mangaHit(x,y,force){if(mangaFx.cd>0&&!force)return;mangaFx.t=MANGA_T;mangaFx.cd=MANGA_CD;mangaFx.x=x;mangaFx.y=y;mangaFx.seed=Math.random()*100;}
 function updateManga(dt){
+  crackFx.t=Math.max(0,crackFx.t-dt);
   mangaFx.t=Math.max(0,mangaFx.t-dt);for(const p of dmgPops)if(p.t>0)p.t=Math.max(0,p.t-dt);mangaFx.cd=Math.max(0,mangaFx.cd-dt);
   for(let i=0;i<2;i++){const f=fighters[i],d=mangaFx.hp[i]-f.hp;  // Strahl-Takte zählen nicht (sonst flackert jedes Kamehameha)
     const hit=d>0&&f.active&&f.hitFlash>0&&!(fighters[1-i].beam>0);
@@ -432,6 +447,7 @@ function bigImpact(f,i,d){
   const k=d>=WUCHT[2]?3:d>=WUCHT[1]?2:1,dir=Math.sign(f.vx)||-f.face;
   hitStop=Math.max(hitStop,WUCHT_STOP[k]);screenShake=Math.max(screenShake,13+k*3);if(k===1)flash(.12,"#fff");
   zoomKick=Math.max(zoomKick,WUCHT_ZOOM[k]);camKick(dir*(4+k*3),-2*k);
+  if(k===3)crackHit(f.x,f.y-44);
   if(k>=2){slowHit(k===3?.32:.2);flash(k===3?.45:.3,'#fff');mangaHit(f.x,f.y-44,true);mangaFx.t=MANGA_T*WUCHT_MANGA[k];}
   playSfx('wumms',k===3);rumble(i,1,.9,140+k*60);rumble(1-i,.5,.5,80+k*40);
 }
@@ -1559,7 +1575,8 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   worldRadius=2400;maxDistance=0;cameraX=0;cameraY=260;zoom=1;
   previousCameraX=0;previousCameraY=260;previousZoom=1;
   refreshInputTexts();
-  winner=-1;overT=0;fightT=mode==='bot'?FIGHT_T:0;fightSeed=Math.random()*100;if(fightT)playSfx('fight');
+  winner=-1;overT=0;fightT=mode==='bot'?FIGHT_T+(INTRO?INTRO_T:0):0;fightSeed=Math.random()*100;if(fightT&&!INTRO)playSfx('fight');
+  for(let i=0;i<2;i++){const f=fighters[i];f._landed=false;if(fightT>FIGHT_T){f.y=f.py=terrainY(f.x)-2-INTRO_H;}}
 }
 // Eingabe kommt vom Spieler, dem der aktive Kämpfer gehört (f.ctrl): Spieler 1 = WASD/Touch + Controller 1, Spieler 2 = Pfeile + Controller 2, Spieler 3/4 = nur Controller
 function readInput(f,index) {
@@ -2168,17 +2185,18 @@ function calmScene(){
   koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;cine.on=false;cine.a=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;
-  screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;mangaFx.t=0;mangaFx.cd=0;
+  screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;mangaFx.t=0;mangaFx.cd=0;crackFx.t=0;
 }
 function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;}
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
-const WIN_POSE=[1,2,1,2,2,2,3,1,3,1];
+// v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
+const WIN_POSE=[4,6,1,10,2,5,3,8,9,7];
 let winQuote='';
 function winPose(f) {
   if(f.spec)endSpecial(f);
   f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
   f.guarding=false;f.shotAnim=0;f.stun=0;f.hitFlash=0;f.boosting=false;
-  f.winPose=WIN_POSE[f.style]||1;f.charging=f.winPose===3;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
+  f.winPose=WIN_POSE[f.style]||1;f.charging=f.winPose===3||f.winPose===9;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
   const q=TXT.winQuotes[f.style]||[''];winQuote=q[Math.floor(Math.random()*q.length)];
 }
 function endMatch(w) {
@@ -2189,7 +2207,7 @@ function endMatch(w) {
 // ---- K.o.-Finale beim letzten K.o.: Treffer-Effekte, Standbild, Zeitlupe mit Kamera-Zoom, dann endMatch (updateKoFinal) ----
 function startKoFinal(w) {
   const a=fighters[w],l=fighters[1-w],dir=Math.sign(l.x-a.x)||1;
-  koFx.on=true;koFx.ph=0;koFx.t=0;koFx.w=w;mangaHit(l.x,l.y-44,true);
+  koFx.on=true;koFx.ph=0;koFx.t=0;koFx.w=w;mangaHit(l.x,l.y-44,true);crackHit(l.x,l.y-44);
   if((ultra.on||a.fin||clock-a.finAt<6)&&terrainY(l.x)-l.y<160)makeCrater(l.x,2);  // Riesenkrater bei ULTRA-/Finisher-K.o.
   ultra.on=false;clash.on=false;slowMo=0;slowT=0;gameSpeed=1;hitStop=0;
   // Verlierer: alles abbrechen, bleibt betäubt (fliegt mit dem Rückstoß weiter); seine Schüsse verschwinden
@@ -2245,7 +2263,7 @@ function updateUltra(dt) {
   for(let n=0;n<3;n++)if(prev<ULTRA_HITS[n]&&ultra.t>=ULTRA_HITS[n]) {
     ultra.hits=n+1;v.xrayHits=n+1;v.hp=Math.max(0,v.hp-ultra.dmg/3);v.hitFlash=.12;
     const hx=v.x,hy=v.y-(n===0?40:n===1?62:50);
-    impactBurst(hx,hy,n===2?'#fff':a.color,n===2);spawnRing(hx,hy,60+n*30,'#fff',3,.25);
+    impactBurst(hx,hy,n===2?'#fff':a.color,n===2);if(n===2)crackHit(hx,hy);spawnRing(hx,hy,60+n*30,'#fff',3,.25);
     if(settings.gore)hurt(v,a.face,ultra.dmg/3,n===2);
     screenShake=Math.max(screenShake,6+n*4);playSfx('hit',true);rumble(ultra.vic,.6+n*.15,.5,90);rumble(ultra.att,.2,.3,40);
   }
@@ -4392,6 +4410,7 @@ const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung koste
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
 function updateFighter(f,index,dt) {
   if(!f.active)return;
+  if(INTRO&&fightT>FIGHT_T&&state==='playing'){introFighter(f,index,dt);return;}
   finArmor(f);
   if(f.dragT>0)f.dragT-=dt;
   if(f.heldT>0)f.heldT-=dt;
@@ -4895,7 +4914,7 @@ function update(dt) {
     return;
   }
   updateKiTrail(dt);
-  updateManga(dt);if(fightT>0)fightT=Math.max(0,fightT-dt);
+  updateManga(dt);if(fightT>0){const was=fightT;fightT=Math.max(0,fightT-dt);if(INTRO&&was>FIGHT_T&&fightT<=FIGHT_T)playSfx('fight');}
   if(koFx.on&&updateKoFinal(dt))return;
   if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
   if(ultra.on){updateUltra(dt);return;}
@@ -5340,7 +5359,7 @@ function drawFighter(f,alpha) {
   const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;
   if(f.candy>0){drawCandyBody(f,x,y);return;}  // Finisher BLOBB: Gegner ist eine Süßigkeit
   const speed=Math.hypot(f.vx,f.vy),walking=clamp(Math.abs(f.vx)/300,0,1);
-  const stride=Math.sin(f.t*12)*walking,bob=Math.sin(f.t*9)*1.2;
+  const stride=Math.sin(f.t*12)*walking,bob=Math.sin(f.t*9)*1.2-(f.winPose===4?Math.abs(Math.sin(clock*5.5))*9:0)+(f.winPose===5||f.winPose===8?Math.sin(clock*30)*.8:0);
   const attackTime=f.punch>0&&f.attackDuration>0?1-f.punch/f.attackDuration:0;
   const attack=f.punch>0?(attackTime<.18?attackTime/.18*.08:attackTime<.55?.08+.92*(attackTime-.18)/.37:clamp(1-(attackTime-.55)/.45,0,1)):0;
   const shot=clamp(f.shotAnim/.18,0,1);
@@ -5551,6 +5570,18 @@ function drawFighter(f,alpha) {
   }
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=17;feY=-55;fhX=25;fhY=-72+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
   else if(f.winPose===2){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}  // Sieg: Arme verschränkt
+  else if(f.winPose>=4){const w=Math.sin(clock*11)*2,P=f.winPose;  // weitere Sieg-Posen (Hände relativ zur Schulter)
+    if(P===4){fhX=sx+21;fhY=sy-18+w;bhX=sx-17;bhY=sy-18-w;}
+    else if(P===5){fhX=sx+5;fhY=sy+15;bhX=sx-6;bhY=sy+15;}
+    else if(P===6){fhX=sx+25;fhY=sy-5;bhX=sx-6;bhY=sy+15;}
+    else if(P===7){fhX=sx+17;fhY=sy+1+Math.sin(clock*9)*3;bhX=sx+8;bhY=sy-3;}
+    else if(P===8){fhX=sx+12;fhY=sy+16+w*.5;bhX=sx+8;bhY=sy+18-w*.5;}
+    else if(P===9){const q=Math.sin(clock*40);fhX=sx+13+q;fhY=sy+19;bhX=sx-11-q;bhY=sy+19;}
+    else {fhX=sx+9;fhY=sy-17;bhX=sx-6;bhY=sy+15;}
+    bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
+    if(P===5||P===6||P===10){beX=sx-13;beY=sy+7;}  // Ellbogen nach außen (Hand in der Hüfte)
+    if(P===5){feX=sx+12;feY=sy+7;}
+    if(P===10){feX=sx+15;feY=sy-5;}}
   else if(f.guarding){beX=4;beY=-36;bhX=13;bhY=-55;feX=11;feY=-36;fhX=5;fhY=-56;}
   else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
   else if(shot>0||ready) {
@@ -5826,8 +5857,9 @@ function drawFighter(f,alpha) {
   }
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
-  const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
-  const low=!shout&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
+  const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
+  const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
   if(low&&!stunned) {
     // Schweißtropfen am Hinterkopf: rutscht am Spieltakt nach unten und verblasst
     const st=(clock*.8+f.style*.37)%1;ctx.globalAlpha=st<.75?1:(1-st)*4;ctx.fillStyle='#9fe2ff';ctx.strokeStyle='#060a14';ctx.lineWidth=1;
@@ -5839,6 +5871,8 @@ function drawFighter(f,alpha) {
     ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+5.3,hy+5.6+o);ctx.lineTo(hx+1.8,hy+6.5+o);ctx.closePath();ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+6,hy+3.6);ctx.lineTo(hx+1.5,hy+5.4);ctx.closePath();ctx.fill();ctx.restore();
   }
+  if(laugh){const o=Math.abs(Math.sin(clock*14))*1.3;ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1,hy+3.6);ctx.lineTo(hx+6.3,hy+2.5);ctx.quadraticCurveTo(hx+5.6,hy+7.2+o,hx+1.8,hy+6.2+o*.6);ctx.closePath();ctx.fill();
+    ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(hx,hy+2,8,2.2);ctx.restore();}
   if(stunned&&f.hp>0&&(f.stun>.6||f.dazed>0)){ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.lineCap="round";ctx.beginPath();const sx0=hx+4,sy0=hy-.2,r0=clock*11;for(let i=0;i<=17;i++){const a=r0+i*.6,r=.2+i*.19;if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
   else if(stunned&&f.hp>0){ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx+1.8,hy-2.4);ctx.lineTo(hx+6,hy-.4);ctx.lineTo(hx+1.8,hy+1.6);ctx.stroke();}  // kurz betäubt: Auge vor Schmerz zugekniffen
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx+1.6,hy-3);ctx.lineTo(hx+6,hy+1.4);ctx.moveTo(hx+6,hy-3);ctx.lineTo(hx+1.6,hy+1.4);ctx.stroke();}
@@ -5855,7 +5889,7 @@ function drawFighter(f,alpha) {
     if(fierce||shout||low){ctx.moveTo(ex-4,ey-5.4);ctx.lineTo(ex+3.6,ey-1.4);ctx.lineTo(ex-4,ey-3.2);}else{ctx.moveTo(ex-3.8,ey-4.8);ctx.lineTo(ex+3.4,ey-1.8);ctx.lineTo(ex-3.8,ey-2.8);}
     ctx.closePath();ctx.fill();
     if(low){drawTeeth(hx,hy,INK);}
-    else if(!shout){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
+    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
   }
   else {
     const ex=hx+4,ey=hy-.2,blink=!fierce&&!shout&&(f.t+f.style*.73)%3.6<.12,ry=blink?.4:shout?1.3:fierce||low?1.7:2.4;
@@ -5871,7 +5905,7 @@ function drawFighter(f,alpha) {
     else{ctx.moveTo(ex-3.6,ey-4);ctx.lineTo(ex+3.2,ey-3.6);ctx.lineTo(ex+3,ey-2.6);ctx.lineTo(ex-3.6,ey-2.6);}
     ctx.closePath();ctx.fill();
     if(low)drawTeeth(hx,hy,INK);
-    else if(!shout){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
+    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
   }
   ctx.restore();
   if(xr) {
@@ -6381,6 +6415,7 @@ function render(alpha) {
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
+  if(crackFx.t>0){const m=ctx.getTransform();crackFx.dx=m.a*crackFx.x+m.c*crackFx.y+m.e;crackFx.dy=m.b*crackFx.x+m.d*crackFx.y+m.f;}  // Riss-Mitte in Gerätepixeln (nur solange aktiv)
   const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),panelOn=state==='over'&&winner>=0&&overT>=PANEL_T,mangaM=mangaOn||panelOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();drawRocks();drawFalls();
   if(settings.gore) {
@@ -6554,6 +6589,7 @@ function render(alpha) {
     ctx.strokeStyle='#050914';ctx.lineWidth=6;ctx.strokeText(tx,W/2,H*.24);ctx.fillStyle=f?f.color:'#fff';ctx.fillText(tx,W/2,H*.24);ctx.globalAlpha=1;
   }
   if(screenFlash>0){ctx.globalAlpha=Math.min(.6,screenFlash);ctx.fillStyle=flashColor;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+  if(crackFx.t>0&&settings.shake&&(state==='playing'||state==='over')){const mb=ctx.getTransform();drawCrack((crackFx.dx-mb.e)/mb.a,(crackFx.dy-mb.f)/mb.d);}
   if(mangaOn) {
     // Manga-Standbild: Szene invertieren + entsättigen, dann schwarze Speedlines vom Treffpunkt (HUD bleibt normal)
     ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
@@ -6574,7 +6610,7 @@ function render(alpha) {
     fxLayerDraw(mangaM,fighters[winner],null,alpha,false);
     ctx.strokeStyle='#000';ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(11,11,W-22,H-22);
   }
-  if(fightT>0&&state==='playing') {
+  if(fightT>0&&fightT<=FIGHT_T&&state==='playing') {
     // FIGHT!: schräges schwarzes Band mit Speedlines, Wort springt groß rein und blendet aus
     const e=FIGHT_T-fightT,k=Math.min(1,e/.12),a=Math.min(1,fightT/.3),y0=H*.36,y1=H*.58,hw=W/2*k;
     ctx.globalAlpha=a*.88;ctx.fillStyle='#000';ctx.beginPath();
