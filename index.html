@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17v</p>
+        <p class="version">v2026-12-17w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5417,7 +5417,8 @@ function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrah
 // Ki-Laden (t = Ki 0–1): Bodenschein, schmale hohe Flamme fast nur als Umriss (außen Figurfarbe, innen hell), Energiestreifen steigen am Körper hoch
 // Super-Aura: spitze, flackernde Flammenzungen rund um den Körper (additiv, damit sie leuchtet statt abdunkelt)
 // Armband am Unterarm kurz vor der Faust (Strich von e = Ellbogen zu h = Hand)
-function wristBand(ex,ey,hx,hy){const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.moveTo(hx-ux*3.2,hy-uy*3.2);ctx.lineTo(hx-ux*8.5,hy-uy*8.5);}
+let WB_OFF=false;  // verschränkte Arme: keine Manschetten
+function wristBand(ex,ey,hx,hy){if(WB_OFF)return;const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.moveTo(hx-ux*3.2,hy-uy*3.2);ctx.lineTo(hx-ux*8.5,hy-uy*8.5);}
 // v2026-12-17k: drei Flammenschichten (außen groß/schwach, innen hell), Zungen schlagen nach oben und wiegen, aufsteigende Flammen-Striche, Bodenschein, Puls
 function drawSuperAura(c,core,seed,K=1) {  // K = Größe (TORAK Legendär 1,4)
   const n=13,t=clock,lo=fxLevel===0,pulse=1+.05*Math.sin(t*9+seed);
@@ -5783,7 +5784,7 @@ function drawFighter(f,alpha) {
     if(finP==='up'){beX=sx-12;beY=sy-5;feX=sx+14;feY=sy-5;}  // Genkidama: Ellbogen seitlich raus
   }
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=17;feY=-55;fhX=25;fhY=-72+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
-  else if(f.winPose===2){beX=sx+7.5;beY=sy+7.5;bhX=sx-3;bhY=sy+5.5;feX=sx+6.5;feY=sy+11;fhX=sx-4.5;fhY=sy+9+breathe*.3;crossP=true;}  // Sieg: Arme verschränkt
+  else if(f.winPose===2){beX=sx+7;beY=sy+8;bhX=sx-5;bhY=sy+7.5;feX=sx+6;feY=sy+11.5;fhX=sx-5.5;fhY=sy+11+breathe*.3;crossP=true;}  // Sieg: Arme verschränkt
   else if(f.winPose>=4){const w=Math.sin(clock*11)*2,P=f.winPose;  // weitere Sieg-Posen (Hände relativ zur Schulter)
     if(P===4){fhX=sx+21;fhY=sy-18+w;bhX=sx-17;bhY=sy-18-w;}
     else if(P===5){fhX=sx+5;fhY=sy+15;bhX=sx-6;bhY=sy+15;}
@@ -5819,9 +5820,10 @@ function drawFighter(f,alpha) {
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
-  else if(L.cross&&!airborne&&walking<.08){beX=sx+7.5;beY=sy+7.5;bhX=sx-3;bhY=sy+5.5;feX=sx+6.5;feY=sy+11;fhX=sx-4.5;fhY=sy+9+breathe*.3;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
+  else if(L.cross&&!airborne&&walking<.08){beX=sx+7;beY=sy+8;bhX=sx-5;bhY=sy+7.5;feX=sx+6;feY=sy+11.5;fhX=sx-5.5;fhY=sy+11+breathe*.3;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
   else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5+tiredK*11;fhX-=tiredK*4;bhY+=tiredK*9;feY+=tiredK*5;beY+=tiredK*4;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
+  if(lie)crossP=false;WB_OFF=crossP;
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
     // leuchtend: breiter farbiger Schein + heller Kern, Geraden mit zwei Tempo-Strichen
@@ -5960,6 +5962,7 @@ function drawFighter(f,alpha) {
     ctx.save();ctx.clip();ctx.fillStyle=mixHex(bc,'#7a2050',.4);ctx.beginPath();ctx.rect(bx-20,by-20,40,40);ctx.ellipse(bx+2.2,by-2.6,8.6,10.2,-.12,0,Math.PI*2);ctx.fill('evenodd');
     ctx.globalAlpha=.45;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(bx+3.2,by-4.6,2.4,3.6,-.45,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     ctx.strokeStyle=mixHex(bc,'#5a1040',.6);ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.arc(bx+5.4,by+2.2,1.2,1.2,4.4);ctx.stroke();ctx.restore();}
+  if(crossP){ctx.lineCap='round';ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=6.6*LIMB_K;ctx.beginPath();limb3(sx,sy,beX,beY,bhX,bhY);ctx.stroke();ctx.strokeStyle=backColor;ctx.lineWidth=4.2*LIMB_K;ctx.stroke();}  // verschränkt: hinterer Unterarm liegt auch vor der Brust (v2026-12-17w)
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=6.6*LIMB_K;ctx.beginPath();limb3(sx,sy,feX,feY,fhX,fhY);ctx.stroke();
   ctx.strokeStyle=lineColor;ctx.lineWidth=4.2*LIMB_K;ctx.beginPath();
