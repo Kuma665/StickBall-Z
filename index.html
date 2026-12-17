@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17c</p>
+        <p class="version">v2026-12-17d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -295,16 +295,16 @@ const TXT={
 // acc = wehendes Teil (band Stirnband · scarf Schal · cape Umhang), cross = verschränkte Arme im Stand, size = nur Darstellung (Trefferzonen gleich),
 // Extras: sword (Schwert auf dem Rücken), tail ('tail' / 'sting' mit Stachel), horns, antenna, belly (runder Bauch), wings (Rücken-Flügel), spots (Flecken)
 const CHARS=[
-  {color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
-  {color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
+  {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#ffb23e',hair:0,hairColor:'#2a0c14',acc:'band',accColor:'#ffb23e',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
+  {supHair:true,color:'#36a9ff',dark:'#155fb6',belt:'#e8f6ff',hair:1,hairColor:'#0c1a33',acc:'scarf',accColor:'#e8f6ff',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {color:'#ff8a2a',dark:'#a34a12',belt:'#f2f0e6',hair:8,hairColor:'#1a0f2e',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
-  {color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
+  {supHair:true,color:'#a46bff',dark:'#5b32a8',belt:'#e2e8f2',hair:9,hairColor:'#2b1a10',acc:'scarf',accColor:'#2b3a4e',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#2b2140',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.1,supWide:1.22,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#f6f4fc',dark:'#a99ad6',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#5a2a7a',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
-  {color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
-  {color:'#e4f3ff',dark:'#2a6ef0',belt:'#ffc23e',hair:10,hairColor:'#0d2a66',acc:'scarf',accColor:'#ffffff',beam:['#ff3f55','#36a9ff','#ffffff']}
+  {supHair:true,color:'#5c6178',dark:'#33374a',belt:'#ffd34d',hair:4,hairColor:'#3a1208',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
+  {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#ffc23e',hair:10,hairColor:'#0d2a66',acc:'scarf',accColor:'#ffffff',beam:['#ff3f55','#36a9ff','#ffffff']}
 ];
 // Farben mischen (#rrggbb), einmalig beim Start: mid = Oberkörper (zwischen vorn/hinten), bootDark = hinterer Stiefel
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);let o='#';for(let s=16;s>=0;s-=8){const v=Math.round(((pa>>s)&255)*(1-t)+((pb>>s)&255)*t);o+=(v<16?'0':'')+v.toString(16);}return o;}
@@ -4502,11 +4502,12 @@ const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung koste
 // pw = Schaden zusätzlich zum Super-Bonus (nicht Finisher/ULTRA), spd = Schlag-Tempo, dodge = Ausweich-Chance (Ultra Instinct),
 // hair = Frisur ('base' = normale Form, sonst FORM_HAIR), sup = Farben wie CHARS[].sup, zap = Blitzfarbe. Figuren ohne Eintrag: 1 Stufe. Endstufen etwa gleich stark.
 const FORM_DOWN_T=.6,FORM_SHOW=1.4,UI_DODGE_CD=.7;
-const FORMS={0:[{hair:'s1'},
-  {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2'},
-  {pw:1.16,spd:1.12,zap:'#bfe6ff',hair:'s3'},
-  {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80']},
-  {pw:1.12,spd:1.2,dodge:.3,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60']}]};
+const FB_GOLD=['#ffb81a','#ffe066','#fffbe0'];  // Kamehameha-Farbe der Super-Stufen (beam je Stufe: Strahlfarbe wie CHARS[].beam)
+const FORMS={0:[{hair:'s1',beam:FB_GOLD},
+  {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',beam:FB_GOLD},
+  {pw:1.16,spd:1.12,zap:'#bfe6ff',hair:'s3',beam:FB_GOLD},
+  {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
+  {pw:1.12,spd:1.2,dodge:.3,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter
 const FORM_HAIR={
   s1:[7,-3, 12,-10, 5,-10, 6,-20, -1,-12, -5,-24, -8,-12, -15,-19, -11,-7, -20,-7, -11,0, -17,5, -8,3],
@@ -4517,6 +4518,7 @@ function supPw(f,m){return f.superTime>0?m*(f.stPw||1):1;}
 function hairOf(f,gold){const h=f.stHair&&f.superTime>0?f.stHair:null;return h==='base'?HAIR[f.look.hair][0]:h?FORM_HAIR[h]:HAIR[f.look.hair][gold?1:0];}
 // Werte und Farben der aktuellen Stufe setzen (supLv 0/1 = normale Super-Farben aus dem Look)
 function applyForm(f){const F=formsOf(f),s=f.supLv>0&&F?F[f.supLv-1]:null,L=f.look,P=s&&s.sup||L.sup;
+  f.beamC=s&&s.beam||L.beam||[L.color,L.color,'#fff'];
   f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap||null;f.stHair=s&&s.hair||null;
   f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;}
 function formFx(f){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');screenShake=Math.max(screenShake,11);if(formsOf(f))f.formShow=FORM_SHOW;}
@@ -4730,7 +4732,7 @@ function updateFighter(f,index,dt) {
       if(f.y>terrainY(f.x)-4&&Math.random()<.18)addParticle(f.x+(Math.random()-.5)*60,f.y-2,(Math.random()-.5)*60,-200-Math.random()*160,'#8c96a8',2.5+Math.random()*2,.8);
       screenShake=Math.max(screenShake,.9);
     }
-    if(f.charging)f.ki=Math.min(100,f.ki+(f.superTime>0?42:32)*dt);
+    if(f.charging)f.ki=Math.min(100,f.ki+32*dt);
     else f.ki=Math.min(100,f.ki+2.4*dt);  // seit 17.12. auch im Super (Form bleibt dauerhaft)
     // R1: antippen = Einzelschuss (beim Loslassen), halten ab VOLLEY_HOLD = Ki-Salve, solange gehalten und Ki reicht
     // (cannonHolding = R1 gehalten, cannonCharge = Haltedauer; Namen von der alten Ki-Kanone). Druck während der Abklingzeit wird gemerkt.
@@ -5496,7 +5498,7 @@ function drawFighter(f,alpha) {
   const charge=clamp(f.beamCharge/BEAM_FULL_T,0,1),bOver=clamp((f.beamCharge-BEAM_FULL_T)/(BEAM_MAX_T-BEAM_FULL_T),0,1);  // bOver: Überladung lässt die Ladekugel weiter wachsen
   const floor=terrainY(x);
   const ssj=f.superTime>0,L=f.look,sz=fSize(f);
-  const ssjB=ssj&&!L.supKeep;  // Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
+  const ssjB=ssj&&!L.supKeep&&!L.supHair;  // supHair (17.12.): Saiyajin – nur Haare/Aura färben sich, Körper bleibt. Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
   ctx.save();ctx.translate(x+attack*(f.attackType===4?10:4),y+bob);ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);ctx.rotate(f._gr=clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24+(MOVE_FX?HIT_BEND*clamp(f.stun/.3,0,1):0):0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
