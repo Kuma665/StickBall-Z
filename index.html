@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-16l</p>
+        <p class="version">v2026-12-17</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -255,6 +255,7 @@ const TXT={
   specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','KLINGENWELLE','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','FUSIONS-ANSTURM'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SCHWERT-ANSTURM','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
+  formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER BLAU!','ULTRA INSTINCT!']},  // Verwandlungs-Stufen je Figur (FORMS)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edNew:' · NEU',edNamePh:'NAME',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
@@ -1393,7 +1394,7 @@ function addGhost(f) {
   if(fxLevel===0&&f.dashTime<=0&&!f.spec)return null;
   const g=ghosts[ghostCursor];ghostCursor=(ghostCursor+1)%MAX_GHOSTS;
   g.active=true;g.x=f.x;g.y=f.y;g.life=g.max=f.dashTime>0?.28:.2;g.color=f.superTime>0?f.supC:f.color;g.lean=clamp(f.vx/2400,-.35,.35);
-  const L=f.look;g.face=f.face||1;g.sz=fSize(f);g.hair=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null;
+  const L=f.look;g.face=f.face||1;g.sz=fSize(f);g.hair=L&&L.hair>=0?hairOf(f,f.superTime>0&&!L.fixHair):null;
   g.pose=GHOST_POSE&&!!f._gp;if(g.pose){g.p.set(f._gp);g.rot=f._gr||0;}
   return g;
 }
@@ -1610,7 +1611,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supGrace=0;f.supStepT=0;f.formShow=0;f.uiCd=0;if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.landT=0;f.landK=0;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -2421,7 +2422,7 @@ function updateClash(dt) {
       let nw=bits&~clash.btn[i],n=0;clash.btn[i]=bits;while(nw){n+=nw&1;nw>>=1;}
       if(n)press=n*(m==='touch'?CLASH_TOUCH:1);
     }
-    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*(f.superTime>0?1.25:1)*clashPow(i);rumble(i,.25,.35,40);}
+    if(press){clash.pos+=(i===0?1:-1)*CLASH_PUSH*(press===true?1:press)*supPw(f,1.25)*clashPow(i);rumble(i,.25,.35,40);}
   }
   clashPoint();
   for(let i=0;i<2;i++)if(clash.pb[i]>=0){const p=projectiles[clash.pb[i]],o=clash.ball===2?fighters[i].face*p.r*.75:0;p.x=p.px=clash.x-o;p.y=p.py=clash.y;}  // Kugel sitzt am Treffpunkt (Kugel gegen Kugel: beide drücken aneinander)
@@ -2599,7 +2600,7 @@ function spawnShot(f,index,input) {
   p.r=s.r||SHOT_R;p.speed=s.spd||560;
   p.active=true;p.owner=index;p.x=f.x+ux*30;p.y=f.y-42+uy*12;p.px=p.x;p.py=p.y;
   p.vx=ux*p.speed;p.vy=uy*p.speed+(s.lift||0);
-  p.life=2.1;p.power=(s.dmg||SHOT_DMG)*(f.superTime>0?1.4:1);p.color=s.col||f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
+  p.life=2.1;p.power=(s.dmg||SHOT_DMG)*supPw(f,1.4);p.color=s.col||f.color;p.big=false;p.kind=0;p.hit=false;p.ph=0;p.t=0;  // ph = Anzahl Rückschläge (Wegschlagen)
   p.st=s.st||'';p.boom=s.boom||0;p.g=s.g||0;p.bn=s.bn||0;p.push=s.push||1;p.col2=s.col2||'';
   burst(p.x,p.y,p.color,5,110);spawnRing(p.x,p.y,26,'#fff',2,.13);  // Mündungsblitz
   playSfx('shot');
@@ -2625,7 +2626,7 @@ function spawnVolley(f,index,input) {
   p.r=s.vr||6.5;p.speed=s.vspd||640;p.acc=0;p.ph=0;p.t=0;
   p.active=true;p.owner=index;p.x=f.x+Math.cos(a)*(back?20:28);p.y=f.y-(back?38:44)+Math.sin(a)*12;p.px=p.x;p.py=p.y;
   p.vx=Math.cos(a)*p.speed;p.vy=Math.sin(a)*p.speed;
-  p.life=1.4;p.power=(s.vdmg||VOLLEY_DMG)*(f.superTime>0?1.4:1);p.big=false;p.kind=5;p.hit=false;
+  p.life=1.4;p.power=(s.vdmg||VOLLEY_DMG)*supPw(f,1.4);p.big=false;p.kind=5;p.hit=false;
   p.color=f.superTime>0?f.supC:s.col2?(back?s.col2:s.col):s.col||f.color;if(s.st==='needle')p.st='needle';
   addParticle(p.x,p.y,ux*90,uy*90-20,'#ffffff',2,.12);
   screenShake=Math.max(screenShake,.8);rumble(index,.12,.25,25);
@@ -2695,7 +2696,7 @@ function throwKiBall(f,input,k,over=0) {
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
-  p.chg=k+over*.85;p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(1+BEAM_OVER*over)*(f.superTime>0?1.35:1);p.color=(f.beamC||[f.color,f.color])[1];
+  p.chg=k+over*.85;p.life=3.2;p.power=(TORAK_BALL_DMG[0]+(TORAK_BALL_DMG[1]-TORAK_BALL_DMG[0])*k)*(1+BEAM_OVER*over)*supPw(f,1.35);p.color=(f.beamC||[f.color,f.color])[1];
   burst(p.x,p.y,p.color,14+Math.round(14*k),160+80*k);screenShake=Math.max(screenShake,4+5*k);f.vx-=f.face*(60+60*k);
 }
 // Strahlwinkel aus dem rechten Stick (positiv = nach unten), relativ zur Blickrichtung; nach hinten zielen = fast senkrecht
@@ -2784,7 +2785,7 @@ function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=fals
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
-  const scale=blocked?1:registerCombo(a,v),d=dmg*(a.superTime>0?1.35:1);
+  const scale=blocked?1:registerCombo(a,v),d=dmg*supPw(a,1.35);
   v.hp=Math.max(0,v.hp-d*(blocked?.2:scale));
   if(blocked) {
     v.hitFlash=.1;v.vx+=dir*140;
@@ -2895,7 +2896,7 @@ function smashShots(o,x,y,r){for(let i=0;i<MAX_PROJECTILES;i++){const q=projecti
 function smashShotsLine(o,sx,sy,ex,ey,w){const dx=ex-sx,dy=ey-sy,l2=dx*dx+dy*dy||1;for(let i=0;i<MAX_PROJECTILES;i++){const q=projectiles[i];if(!smallShot(q,o))continue;const t=clamp(((q.x-sx)*dx+(q.y-sy)*dy)/l2,0,1);if(Math.hypot(q.x-sx-dx*t,q.y-sy-dy*t)<w+q.r)popShot(q);}}
 function specTick(a,ai,v,dmg,dir,color) {
   const blocked=v.guarding&&v.face===-dir;
-  const scale=blocked?1:registerCombo(a,v),d=dmg*(a.superTime>0?1.35:1);
+  const scale=blocked?1:registerCombo(a,v),d=dmg*supPw(a,1.35);
   v.hp=Math.max(0,v.hp-d*(blocked?.2:scale));
   if(blocked){v.hitFlash=.08;v.vx+=dir*45;burst(v.x,v.y-45,'rgb(145,220,255)',9,90);screenShake=Math.max(screenShake,1.5);hitStop=Math.max(hitStop,.02);playSfx('block');guardLoad(v,d,dir);return false;}
   v.stun=comboStun(v,.24);v.hitFlash=.18;v.vx+=dir*90;v.vy-=55;
@@ -3233,6 +3234,7 @@ function fistClash(f,e,fi) {
 // Nahangriffe: SAGE taucht hinter dem Angreifer auf und kontert. Geschosse (shot = Projektil oder true): Umhang wirft es zurück bzw. fängt es ab, kein Teleport.
 // Strahlen (Kamehameha, Fusion) und Beben-Welle fragen parry nicht: zu viel Kraft für den Umhang.
 function parry(v,ai,shot) {
+  if(v.stDodge>0&&v.superTime>0&&!v.spec&&v.stun<=0&&!(v.uiCd>0)&&!(shot&&shot.fin)&&Math.random()<v.stDodge)return uiDodge(v,ai);  // Ultra Instinct
   if(!v.spec||v.stun>0||v.specPh!==0)return false;
   if(shot&&shot.fin)return false;  // Finisher (auch Kugeln) lassen sich nicht kontern: voller Treffer, Abwehr nur per Block/Ausweichen
   const s=curSpec(v);if(!s)return false;
@@ -3566,7 +3568,7 @@ function drawRush(f,alpha) {
   }
   if(f.specPh!==2)return;
   const e=fighters[f===fighters[0]?1:0],ex=e.px+(e.x-e.px)*alpha,ey=e.py+(e.y-e.py)*alpha,sz=fSize(f),L=f.look,fc=f.face;
-  const hr=L&&L.hair>=0?HAIR[L.hair][f.superTime>0&&!L.fixHair?1:0]:null,t=f.specT,last=RUSH_HITS.length-1,fin=RUSH_HITS[last],cy=ey-44*sz;
+  const hr=L&&L.hair>=0?hairOf(f,f.superTime>0&&!L.fixHair):null,t=f.specT,last=RUSH_HITS.length-1,fin=RUSH_HITS[last],cy=ey-44*sz;
   // Kraftlinien um den Gegner (drehen über specT), bis zum Finale
   if(t<fin+.1) {
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineWidth=4;
@@ -4257,7 +4259,7 @@ function burnBoom(f,enemy) {
   screenShake=Math.max(screenShake,7);playSfx('crater');
   if(f.beamHitsGround)makeCrater(x,false,[c[1],c[2]]);
   if(!enemy.active||enemy.dashInvuln>0||enemy.brkImm>0||Math.hypot(enemy.x-x,enemy.y-45-y)>BURN_R)return;
-  const dmg=B.boom*(f.superTime>0?1.35:1);
+  const dmg=B.boom*supPw(f,1.35);
   if(enemy.guarding&&enemy.face===-f.face){enemy.hp=Math.max(0,enemy.hp-dmg*.2);enemy.hitFlash=.1;guardLoad(enemy,GUARD_LOAD_MAX*.3,f.face);playSfx('block');return;}
   const scale=registerCombo(f,enemy);
   enemy.hp=Math.max(0,enemy.hp-dmg*scale);enemy.stun=comboStun(enemy,.35);enemy.hitFlash=.2;enemy.vx+=f.face*260;enemy.vy-=160;
@@ -4301,7 +4303,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         const scale=blocked?1:registerCombo(f,enemy);
-        let bd=(f.superTime>0?23:16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;
+        let bd=(f.superTime>0?23*(f.stPw||1):16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;
         enemy.hp=Math.max(0,enemy.hp-bd);
         if(blocked) {
           enemy.hitFlash=.08;enemy.vx+=f.face*110;  // geblockter Strahl schiebt (Füße ziehen eine Furche)
@@ -4313,7 +4315,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
         } else {
           enemy.stun=comboStun(enemy,.22);enemy.hitFlash=.18;enemy.vx+=f.face*(B.pull?-140:115);enemy.vy-=65;if(B.slow)enemy.slow=B.slow;
           impactBurst(enemy.x,enemy.y-45,f.color,false,f.face);screenShake=Math.max(screenShake,3.5);
-          hurt(enemy,f.face,(f.superTime>0?23:16)*(B.dmg||1)*scale,false);
+          hurt(enemy,f.face,(f.superTime>0?23*(f.stPw||1):16)*(B.dmg||1)*scale,false);
           hitStop=Math.max(hitStop,.035);
           playSfx('hit');rumble(1-index,.4,.3,60);
         }
@@ -4473,6 +4475,7 @@ function startPunch(f,step,type=0) {
   f.queuedAttack=0;f.queuedAttackType=0;
   f.comboWindow=0;
   f.punchCooldown=heavy?.62:type===4?.5:.12;
+  if(f.superTime>0&&f.stSpd>1){f.attackDuration/=f.stSpd;f.punch=f.attackDuration;f.punchCooldown/=f.stSpd;}  // höhere Verwandlungs-Stufe schlägt schneller (FORMS spd)
   if(type===4) {
     f.vx=f.face*(f.heavyPowered?820:670);
     f.vy*=.55;
@@ -4490,6 +4493,32 @@ function bufPunch(f,input){const forward=f.face>0?input.right:input.left,airborn
 function bufHeavy(f,input){f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;f.heavyBuffer=f.bot?.14:INPUT_BUF;f.ultraWant=!!input.ultra;f.specBuf=0;}
 // Super-Verwandlung (v2026-12-07zg, Wunsch): dauert SUPER_T s und lässt SUPER_KI Ki übrig (vorher 12 s und Ki 0 – man konnte im Super erst mal nichts)
 const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung kostet mehr Ki)
+// Verwandlungs-Stufen (v2026-12-17, Wunsch): im Super L3 nochmal = nächste Stufe, L3 halten = durchstufen (alle FORM_STEP_T s).
+// Ab Stufe 2 steht der Super-Timer, dafür kostet die Stufe drain Ki/s; bei 0 Ki eine Stufe zurück, dann FORM_GRACE s ohne Verbrauch.
+// pw = Schaden zusätzlich zum Super-Bonus (nicht Finisher/ULTRA), spd = Schlag-Tempo, cost = Ki fürs Hochstufen, dodge = Ausweich-Chance (Ultra Instinct),
+// hair = Frisur ('base' = normale Form, sonst FORM_HAIR), sup = Farben wie CHARS[].sup, zap = Blitzfarbe. Figuren ohne Eintrag: 1 Stufe. Endstufen etwa gleich stark.
+const FORM_GRACE=2,FORM_STEP_T=.5,FORM_SHOW=1.4,UI_DODGE_CD=.7;
+const FORMS={0:[{},
+  {pw:1.08,spd:1.08,cost:35,drain:2,zap:'#9fd8ff',hair:'s2'},
+  {pw:1.16,spd:1.12,cost:40,drain:3.5,zap:'#bfe6ff',hair:'s3'},
+  {pw:1.25,spd:1.15,cost:45,drain:5,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80']},
+  {pw:1.12,spd:1.2,cost:50,drain:6.5,dodge:.4,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60']}]};
+// Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s2 = Super-Stacheln höher/spitzer, s3 = lange Mähne den Rücken hinunter
+const FORM_HAIR={
+  s2:[7,-3, 14,-13, 5,-13, 7,-29, -1,-16, -6,-34, -8,-15, -20,-27, -12,-8, -26,-9, -11,0, -21,7, -8,3],
+  s3:[7,-3, 13,-11, 5,-12, 6,-24, -1,-14, -5,-27, -8,-14, -16,-23, -12,-9, -21,-8, -16,1, -25,12, -18,13, -27,28, -19,27, -27,44, -18,40, -21,56, -11,36, -12,20, -9,6]};
+const formsOf=f=>FORMS[f.style]||null;
+function supPw(f,m){return f.superTime>0?m*(f.stPw||1):1;}
+function hairOf(f,gold){const h=f.stHair&&f.superTime>0?f.stHair:null;return h==='base'?HAIR[f.look.hair][0]:h?FORM_HAIR[h]:HAIR[f.look.hair][gold?1:0];}
+// Werte und Farben der aktuellen Stufe setzen (supLv 0/1 = normale Super-Farben aus dem Look)
+function applyForm(f){const F=formsOf(f),s=f.supLv>1&&F?F[f.supLv-1]:null,L=f.look,P=s&&s.sup||L.sup;
+  f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap||null;f.stHair=s&&s.hair||null;
+  f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;}
+function formFx(f){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');screenShake=Math.max(screenShake,11);if(formsOf(f))f.formShow=FORM_SHOW;}
+// Ultra Instinct: weicht Schlägen/Schüssen mit Chance stDodge aus (über parry, also nicht Strahlen/Beben/Finisher); Nachbild, kurzer Schritt weg
+function uiDodge(v,ai){const a=fighters[ai],side=a&&a.x>=v.x?1:-1,nx=clamp(v.x-side*48,-worldRadius,worldRadius);
+  addGhost(v);v.x=nx;v.px=nx;v.y=Math.min(v.y,terrainY(nx));v.py=v.y;v.dashInvuln=Math.max(v.dashInvuln,.35);v.uiCd=UI_DODGE_CD;v.escShow=.8;
+  spawnRing(v.x,v.y-40,50,v.supC,3,.2);playSfx('blink');return true;}
 // Ki durch Schläge (v2026-12-07zi, wie in Kampfspielen): ungeblockter Schlag-Treffer gibt dem Angreifer KI_HIT_ATK und dem Getroffenen KI_HIT_VIC des Schadens als Ki.
 // Nur Schläge (keine Strahlen/Schüsse, sonst lädt ein Kamehameha den nächsten mit auf), nicht beim ULTRA (eigene Ki-Rechnung).
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
@@ -4508,7 +4537,7 @@ function updateFighter(f,index,dt) {
   f.comboWindow=Math.max(0,f.comboWindow-dt);f.comboDisplay=Math.max(0,f.comboDisplay-dt);f.comboPop=Math.max(0,(f.comboPop||0)-dt);
   if(f.punch<=0&&f.comboQueued)startPunch(f,f.queuedAttack,f.queuedAttackType);
   if(f.comboWindow<=0&&f.punch<=0&&!f.comboQueued){f.attackStep=0;f.attackType=0;f.heavyPowered=false;}
-  f.superTime=Math.max(0,f.superTime-dt);f.specCd=Math.max(0,f.specCd-dt);
+  f.superTime=Math.max(0,f.superTime-(f.supLv>1?0:dt));f.specCd=Math.max(0,f.specCd-dt);
   if(f.superTime>0&&f.look.supSlim&&Math.random()<.35){const s=fSize(f);addParticle(f.x+(Math.random()-.5)*16*s,f.y-82*s,(Math.random()-.5)*30,-60-Math.random()*50,Math.random()<.5?'#ffffff':'#ffd6ee',2.5+Math.random()*2.5,.55);}  // Super-Buu: Dampf aus dem Kopf
   const enemy=fighters[1-index];
   let input=readInput(f,index);
@@ -4516,7 +4545,7 @@ function updateFighter(f,index,dt) {
     if(mode==='train'&&settings.train.bot<2){for(const k in input)if(input[k]===true)input[k]=false;input.guard=settings.train.bot===1;}  // Trainingspuppe: steht still oder blockt dauernd
     else {
     updateBot(f,enemy,input,index);
-    input.super=f.ki>=100&&f.superTime<=0&&!BOT_MEM[index].wantUltra;input.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
+    {const F=formsOf(f),nx=F&&f.superTime>0?F[f.supLv]:null;input.super=f.superTime<=0?f.ki>=100&&!BOT_MEM[index].wantUltra:!!nx&&settings.bot>0&&f.ki>=nx.cost+30;}  // CPU stuft hoch (nicht auf Leicht), wenn danach noch Ki übrig istinput.spec=false;  // KI startet Spezialangriffe selbst (updateBot)
     }
   }
   if(koFx.on||fightT>0)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
@@ -4525,12 +4554,18 @@ function updateFighter(f,index,dt) {
   f.charging=input.charge&&!f.chargeLock&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
   f.transT=Math.max(0,(f.transT||0)-dt);
   if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
+  f.supStepT=Math.max(0,(f.supStepT||0)-dt);f.formShow=Math.max(0,(f.formShow||0)-dt);f.uiCd=Math.max(0,(f.uiCd||0)-dt);
   if(input.super&&!f.superHeld&&f.ki>=100&&f.superTime<=0) {
-    f.ki=SUPER_KI;f.superTime=SUPER_T;
-    burst(f.x,f.y-52,f.supC,32,210);
-    screenShake=Math.max(screenShake,7);
-    f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');
-    screenShake=Math.max(screenShake,11);
+    f.ki=SUPER_KI;f.superTime=SUPER_T;f.supLv=1;f.supStepT=FORM_STEP_T;applyForm(f);formFx(f);
+  } else if(input.super&&f.superTime>0&&f.supStepT<=0) {  // Hochstufen (auch gehalten)
+    const F=formsOf(f),n=F&&F[f.supLv];
+    if(n&&f.ki>=n.cost){f.ki-=n.cost;f.supLv++;f.supStepT=FORM_STEP_T;f.supGrace=0;applyForm(f);formFx(f);}
+  }
+  if(f.superTime>0&&f.supLv>1) {  // höhere Stufe: Ki-Verbrauch statt Timer, bei 0 Ki eine Stufe zurück
+    const F=formsOf(f),s=F&&F[f.supLv-1];
+    if(!s){f.supLv=1;applyForm(f);}
+    else if(f.supGrace>0)f.supGrace-=dt;
+    else if((f.ki-=s.drain*dt)<=0){f.ki=0;f.supLv--;f.supGrace=FORM_GRACE;applyForm(f);burst(f.x,f.y-50,'#cfd6e4',14,150);if(formsOf(f))f.formShow=FORM_SHOW;}
   }
   f.superHeld=input.super;
   if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec&&f.beam<=0&&!(f.confT>0))f.face=enemy.x>f.x?1:-1;  // im Strahl nicht umdrehen (sonst springt er auf die andere Seite)
@@ -4783,7 +4818,7 @@ function updateFighter(f,index,dt) {
         // Block-Brecher: voll aufgeladener schwerer Schlag oder ULTRA-SCHLAG geht durch den Block
         const guardBreak=blockedRaw&&(f.ultra||f.smashPower>=2),blocked=blockedRaw&&!guardBreak;
         const scale=blocked?1:registerCombo(f,enemy);
-        const damage=baseDamage*(f.superTime>0?1.35:1)*f.smashPower*(f.kontPunch?KONTER_DMG:1);
+        const damage=baseDamage*supPw(f,1.35)*f.smashPower*(f.kontPunch?KONTER_DMG:1);
         const kb=(1+(f.smashPower-1)*.6)*(f.kontPunch?KONTER_KB:1);
         const shrug=unstopOn(enemy)&&!f.ultra&&f.smashPower<2;  // TORAK Unaufhaltsam: normale Schläge prallen ab (voll geladener △ macht 35 %)
         if(shrug){spawnRing(enemy.x,enemy.y-44*fSize(enemy),40,'#7cff3a',3,.15);playSfx('clang');}
@@ -5549,10 +5584,10 @@ function drawFighter(f,alpha) {
   if(ssj) {
     // Super: zuckende Blitze an wechselnden Stellen
     const bt=Math.floor(clock*9);
-    if(Math.sin(bt*12.9898+f.style*7.1)>(L.supZap?-.7:.1)) {
+    const ZC=f.stZap||L.supZap;if(Math.sin(bt*12.9898+f.style*7.1)>(ZC?-.7:.1)) {
       const side=bt%2?1:-1,j=Math.sin(bt*3.7)*3,by0=-64+(bt%3)*15;
-      ctx.globalAlpha=.85;ctx.strokeStyle=L.supZap||'#e8fbff';ctx.lineWidth=L.supZap?1.8:1.4;ctx.beginPath();
-      ctx.moveTo(side*(15+j*.5),by0);ctx.lineTo(side*21,by0+6+j);ctx.lineTo(side*16,by0+11);ctx.lineTo(side*23,by0+19-j);if(L.supZap){const b2=-64+((bt+1)%3)*15;ctx.moveTo(-side*14,b2);ctx.lineTo(-side*22,b2+7-j);ctx.lineTo(-side*15,b2+12);ctx.lineTo(-side*24,b2+20+j);}ctx.stroke();ctx.globalAlpha=1;
+      ctx.globalAlpha=.85;ctx.strokeStyle=ZC||'#e8fbff';ctx.lineWidth=ZC?1.8:1.4;ctx.beginPath();
+      ctx.moveTo(side*(15+j*.5),by0);ctx.lineTo(side*21,by0+6+j);ctx.lineTo(side*16,by0+11);ctx.lineTo(side*23,by0+19-j);if(ZC){const b2=-64+((bt+1)%3)*15;ctx.moveTo(-side*14,b2);ctx.lineTo(-side*22,b2+7-j);ctx.lineTo(-side*15,b2+12);ctx.lineTo(-side*24,b2+20+j);}ctx.stroke();ctx.globalAlpha=1;
     }
     if(!f.charging)drawSuperAura(f.supC,f.supCore,f.style*3.7);
   }
@@ -5898,7 +5933,7 @@ function drawFighter(f,alpha) {
   if(L.hair>=0&&L.hair!==6&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
-    const gold=ssj&&!L.fixHair&&!L.supKeep,hair=HAIR[L.hair][gold?1:0],fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
+    const gold=ssj&&!L.fixHair&&!L.supKeep,hair=hairOf(f,gold),fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
     // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
     const hwx=L.fixHair?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5;
@@ -5911,7 +5946,7 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=gold?f.supCore:lineColor;ctx.lineWidth=1.6;ctx.stroke();
     ctx.save();ctx.clip();
     if(SIL&&!gold){ctx.globalAlpha=.9;ctx.strokeStyle=ACC;ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<hair.length;i+=2){const yy=hair[i+1],h=yy<0?-yy/20:0,px=hx+hair[i]*hsX+hwx*h+1.3,py=hy+yy*(yy<0?hsY:hsX)+hwy*h-1.3;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.closePath();ctx.stroke();}  // Leuchtrand-Stil: Haar-Randlicht in Figurfarbe
-    ctx.globalAlpha=gold?.22:.3;ctx.fillStyle='#000';ctx.fillRect(hx-40,hy-5,80,24);  // Schatten unten = Tiefe
+    ctx.globalAlpha=gold?.22:.3;ctx.fillStyle='#000';ctx.fillRect(hx-40,hy-5,80,f.stHair==='s3'&&ssj?80:24);  // Schatten unten = Tiefe
     if(SHADE&&!SIL) {
       // Lichtkante oben/vorn: Haarform nach hinten-unten verschoben hell nachziehen (auf die Haarform beschnitten)
       ctx.globalAlpha=gold?.75:.7;ctx.strokeStyle=gold?f._shH1:f._shH0;ctx.lineWidth=2.4;ctx.beginPath();
@@ -6090,6 +6125,10 @@ function drawFighter(f,alpha) {
     const pf=f.perfShow>0,esc=pf||f.escShow>0,t=pf?TXT.perfect:esc?TXT.escape:TXT.chaseHit+f.chaseShowN;
     ctx.save();ctx.scale(f.face,1);ctx.globalAlpha=clamp((pf?f.perfShow:esc?f.escShow:f.chaseShow)/.3,0,1);ctx.textAlign='center';ctx.font='900 12px system-ui';
     ctx.fillStyle='#050914';ctx.fillText(t,1,-127);ctx.fillStyle=esc?'#a8f3ff':'#ffe66d';ctx.fillText(t,0,-128);ctx.restore();ctx.globalAlpha=1;
+  }
+  if(f.formShow>0) {  // Name der Verwandlungs-Stufe kurz groß über dem Kopf
+    const nm=(TXT.formNames[f.style]||[])[f.supLv-1];
+    if(nm){ctx.save();ctx.scale(f.face,1);ctx.globalAlpha=clamp(f.formShow/.3,0,1);ctx.textAlign='center';ctx.font='900 16px system-ui';ctx.fillStyle='#050914';ctx.fillText(nm,1,-141);ctx.fillStyle=f.supC;ctx.fillText(nm,0,-142);ctx.restore();ctx.globalAlpha=1;}
   }
   if(f.tagShow>0) {
     // Name nach dem Einwechseln kurz über dem Kopf (Spiegelung aufheben)
@@ -6451,7 +6490,7 @@ function drawHud() {
       ctx.lineCap='round';ctx.strokeStyle='#000';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(15,17);ctx.lineTo(35,37);ctx.moveTo(35,17);ctx.lineTo(15,37);ctx.stroke();ctx.strokeStyle='#ff2a2a';ctx.lineWidth=4;ctx.stroke();ctx.lineCap='butt';}
     ctx.strokeStyle=ko?'#555b6a':won?(Math.sin(clock*8)>0?'#ffd23d':'#fff6c4'):hu>.5?'#ff2a2a':f.color;ctx.lineWidth=won?4.5:3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
     // Super: goldener Ring läuft wie eine Uhr ab (von oben), letzte 3 s blinkend
-    if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle='#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
+    if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle=f.supLv>1?f.supC:'#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
     // Leben: grün > 50 %, gelb > 25 %, sonst rot; Schaden rot nachlaufend (auf Rot weiß), Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
     hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp&&!ko?clamp(hpLag[i]/MAX_HP,0,1):0,hudHpCol(hk),MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
