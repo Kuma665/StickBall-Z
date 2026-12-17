@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17r</p>
+        <p class="version">v2026-12-17s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -298,13 +298,13 @@ const TXT={
 const SKIN_C='#e8b07c',FACE_C='#f6cfa2';
 const CHARS=[
   {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',collar:'#2453c8',hair:0,hairColor:'#17101a',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
-  {supHair:true,color:'#36a9ff',dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
+  {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',collar:'#4a2a8a',hair:8,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
-  {supHair:true,color:'#a46bff',dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',collar:'#151520',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
-  {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',pants:'#5b3aa0',sash:'#4fa8e0',collar:'#3a2470',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.1,supWide:1.22,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
-  {color:'#f6f4fc',dark:'#a99ad6',belt:'#c04bff',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
-  {color:'#c2ea5a',dark:'#6c8f1f',belt:'#2c3318',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
-  {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',torso:'#2a2236',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
+  {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',collar:'#151520',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
+  {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',collar:'#3a2470',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.1,supWide:1.22,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
+  {color:'#f6f4fc',noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
+  {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
+  {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',torso:'#2a2236',bellyC:'#ff9fd6',acc:'cape',accColor:'#5a2a7a',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {supHair:true,color:'#3fbf5a',dark:'#1f7034',belt:'#ffd34d',limb:'#c98552',face:'#e3a878',torso:'#c98552',pants:'#efebe0',pantsD:'#b9b2a0',sash:'#c8202e',circlet:true,necklace:true,hair:4,hairColor:'#120d16',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
   {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#f4f2ea',limb:'#1f2f6e',face:FACE_C,torso:'#ff8a20',hands:'#f4f2ea',pants:'#1f2f6e',sash:'#1f2f6e',collar:'#1f2f6e',hair:10,hairColor:'#0d0d1a',beam:['#ff3f55','#36a9ff','#ffffff']}
 ];
@@ -5967,14 +5967,15 @@ function drawFighter(f,alpha) {
   if(L.gems){ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(neckX+1,neckY+3.5,4.6,3.6,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform)
   if(SHADE&&!SIL){ctx.save();ctx.translate(1,-1);ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ffX-ftx*1.2,ffY-fty*1.2);ctx.lineTo(ffX+ftx*4.4,ffY+fty*4.4);wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.restore();}
   ctx.strokeStyle=lineColor;
-  if(L.belly&&!(ssj&&L.supSlim)){ctx.fillStyle='#0b1120';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(neckX*.5+2,(hipY+neckY)*.5+3,7.5,9.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  if(L.belly&&!(ssj&&L.supSlim)){ctx.fillStyle=L.bellyC||'#0b1120';ctx.lineWidth=2.6;ctx.beginPath();ctx.ellipse(neckX*.5+2,(hipY+neckY)*.5+3,7.5,9.5,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
   // Gürtel mit wehenden Enden
   // Schärpe: breiter, Knoten hinten, zwei Enden
+  if(!L.noBelt){  // noBelt: kein Gürtel (VOLT, VEXA, KRYX, RAZOR; v2026-12-17s)
   ctx.strokeStyle=ssjB?'#fff2b0':L.sash||f.belt;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=L.sash?4.4:3.4;ctx.beginPath();ctx.moveTo(-5,hipY+1);ctx.lineTo(5,hipY);ctx.stroke();
   if(SHADE&&!SIL){ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle=f._shG;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-4.5,hipY-.2);ctx.lineTo(4.5,hipY-1.1);ctx.stroke();ctx.restore();}
   ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-7-wind*5,hipY+3+wave*.6,-11-wind*10,hipY+8+lift*.4-wave);
   ctx.moveTo(-3,hipY+1);ctx.quadraticCurveTo(-5-wind*3,hipY+6-wave*.4,-7-wind*6,hipY+12+lift*.3+wave*.6);ctx.stroke();
-  ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();}
   const gore=f.wounds?settings.gore:0,woundMax=gore===2?5:3;
   if(gore) drawWounds(f,false,hipY,neckX,neckY,0,0,woundMax,gore);
   if(spId==='blade') {
@@ -6049,6 +6050,7 @@ function drawFighter(f,alpha) {
     }
     ctx.restore();ctx.globalAlpha=1;  // Glanzstreifen entfernt (v2026-12-07h: wirkte wie ein Kopfumriss im Haar)
   }
+  if(L.ears){ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(hx-8.2,hy-2.4);ctx.lineTo(hx-15.5,hy-8);ctx.lineTo(hx-8.3,hy+2.2);ctx.fillStyle=FACEC;ctx.fill();ctx.strokeStyle=!ssjB&&L.faceR||lineColor;ctx.lineWidth=1.6;ctx.stroke();}  // spitzes Ohr (SAGE, v2026-12-17s)
   if(L.circlet&&!(ssj&&f.supLv>=2)){ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx-8.4,hy-1.5);ctx.quadraticCurveTo(hx-1,hy-6.4,hx+7.6,hy-3.4);ctx.strokeStyle='#060a14';ctx.lineWidth=4.2;ctx.stroke();ctx.strokeStyle=f.belt;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle='#3fd06a';ctx.beginPath();ctx.arc(hx+3.6,hy-4.6,1.4,0,6.283);ctx.fill();}  // goldener Stirnreif (TORAK), zerbricht in der Legendären Form
   if(L.hair===6&&!(ssj&&L.supBare)) {
     // Freezer-Kopfkuppel: liegt genau im Kopfkreis (kein Schirm), dünner Rand, Glanzpunkt (v2026-12-13)
@@ -6073,6 +6075,7 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(af?hx+3:hx-2,hy-20,ax,ay);ctx.stroke();
     ctx.fillStyle=af?'#ff7ad0':lineColor;ctx.beginPath();ctx.arc(ax,ay,af?3.6:2.6,0,Math.PI*2);ctx.fill();
   }
+  if(L.cheek){ctx.strokeStyle=L.cheek;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+1);ctx.lineTo(hx-.3,hy+5.6);ctx.stroke();}  // Streifen unter dem Auge (KRYX, VEXA; v2026-12-17s)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
   const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
