@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17g</p>
+        <p class="version">v2026-12-17h</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4517,16 +4517,17 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.1,spd:1.08,zap:'#9fd8ff',hair:'v2',beam:FB_GOLD},
   {pw:1.2,spd:1.12,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.12,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
-  2:[{keep:false,zap:'',sup:SUP_GOLD,beam:FB_GOLD},
+  2:[{keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:1.08,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:1.16,spd:1.12,keep:true},
   {pw:1.25,spd:1.15,keep:false,zap:'#f0d8ff',hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}]};
-// Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
+// Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
 const FORM_HAIR={
   s1:[7,-3, 12,-10, 5,-10, 6,-20, -1,-12, -5,-24, -8,-12, -15,-19, -11,-7, -20,-7, -11,0, -17,5, -8,3],
   s2:[7,-3, 11,3, 9.5,-4, 15,-15, 5,-14, 8,-32, -1,-17, -6,-38, -9,-16, -22,-31, -13,-9, -28,-11, -12,0, -22,8, -8,3],
   s3:[7,-3, 12,-9, 6,-10, 5,-18, -1,-12, -6,-20, -9,-10, -17,-11, -12,-4, -19,2, -13,7, -20,16, -13,18, -19,30, -12,30, -16,44, -10,40, -11,55, -6,36, -8,24, -5,12, -6,5],
   v2:[7,-3, 13,-23, 5,-17, 8,-43, 0,-19, -4,-47, -6,-18, -17,-41, -10,-10, -24,-24, -8,0],
+  z1:[5,-7, 10,-2, 14.5,2, 10.5,-9.5, 8,-11, 7.5,-15, 7,-25, 1.5,-14, -1,-25, -5.5,-13, -9,-23, -8.5,-10, -15,-17, -10.5,-6, -17,-8, -10.5,-1, -16,5, -8,2],
   z2:[5,-7, 10,-2, 15,2.5, 11,-10.5, 8.5,-12, 8,-19, 8,-37, 1.5,-18, -1.5,-37, -6,-17, -11.5,-35, -9,-13, -19,-27, -11,-6, -23,-12, -11,0, -19,7, -8,3],
   zb:[5,-7, 10,-2, 14,1, 10,-11, 8,-14, 9,-24, 7,-46, 2,-22, -2,-48, -6,-20, -12,-44, -10,-16, -20,-34, -12,-8, -24,-16, -12,0, -19,6, -8,3]};
 const formsOf=f=>FORMS[f.style]||null;
