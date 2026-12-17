@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17h</p>
+        <p class="version">v2026-12-17i</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -810,7 +810,7 @@ const teams=[0,1].map(()=>({size:1,cur:0,cd:0,m:[0,1,2,3].map(()=>({c:0,ctrl:0,h
 const tagReq=new Uint8Array(4);  // Wechsel-Wunsch je Spieler 1–4 (Tastendruck, wird im nächsten Physikschritt ausgewertet)
 let ctrlTags=false;  // Name im HUD mit „· S2“, wenn mehrere Spieler mitspielen
 // Aussehen setzen (auch für die Editor-Vorschau mit ungespeichertem Entwurf)
-function applyLook(f,L){f.look=L;f.stKeep=!!L.supKeep;f.auraC=null;f.stEgo=false;f.beamC=L.beam||[L.color,L.color,'#fff'];f.supC=L.sup?L.sup[0]:'#ffe66d';f.supCore=L.sup?L.sup[1]:'#fff6c4';f.supDark=L.sup?L.sup[2]:'#c9a640';f.supMid=L.sup?L.sup[3]:'#e0bd4f';f.supBoot=L.sup?L.sup[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;f.color=L.color;f.dark=L.dark;f.belt=L.belt;}
+function applyLook(f,L){f.look=L;f.stBolts=false;f.stKeep=!!L.supKeep;f.auraC=null;f.stEgo=false;f.beamC=L.beam||[L.color,L.color,'#fff'];f.supC=L.sup?L.sup[0]:'#ffe66d';f.supCore=L.sup?L.sup[1]:'#fff6c4';f.supDark=L.sup?L.sup[2]:'#c9a640';f.supMid=L.sup?L.sup[3]:'#e0bd4f';f.supBoot=L.sup?L.sup[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;f.color=L.color;f.dark=L.dark;f.belt=L.belt;}
 function applyMember(f,m){
   applyLook(f,CHARS[m.c]);f.style=m.c;f.name=TXT.charNames[m.c];
   f.ctrl=m.ctrl;f.bot=m.ctrl<0;f.hp=m.hp;f.ki=m.ki;
@@ -4509,16 +4509,16 @@ const FB_GOLD=['#ffb81a','#ffe066','#fffbe0'];  // Kamehameha-Farbe der Super-St
 const SUP_GOLD=['#ffe66d','#fff6c4','#c9a640','#e0bd4f','#a8892f'];  // normale Super-Farben (fÃ¼r Figuren, deren Look-Super anders ist, z. B. ZAP = Ultimativ)
 const EGO_K=.8,EGO_MAX=.4,EGO_GUARD=1.6;  // Ultra Ego: Schaden +EGO_K Ã (eingesteckter Schaden / MAX_HP), hÃ¶chstens +EGO_MAX; Block belastet ÃEGO_GUARD
 const FORMS={0:[{hair:'s1',beam:FB_GOLD},
-  {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',beam:FB_GOLD},
-  {pw:1.16,spd:1.12,zap:'#bfe6ff',hair:'s3',beam:FB_GOLD},
+  {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
+  {pw:1.16,spd:1.12,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
   {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.12,spd:1.2,dodge:.3,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
   1:[{beam:FB_GOLD},
-  {pw:1.1,spd:1.08,zap:'#9fd8ff',hair:'v2',beam:FB_GOLD},
+  {pw:1.1,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
   {pw:1.2,spd:1.12,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.12,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
   2:[{keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:1.08,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',sup:SUP_GOLD,beam:FB_GOLD},
+  {pw:1.08,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
   {pw:1.16,spd:1.12,keep:true},
   {pw:1.25,spd:1.15,keep:false,zap:'#f0d8ff',hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
@@ -4538,7 +4538,7 @@ function hairOf(f,gold){const h=f.stHair&&f.superTime>0?f.stHair:null;return h==
 function applyForm(f){const F=formsOf(f),s=f.supLv>0&&F?F[f.supLv-1]:null,L=f.look,P=s&&s.sup||L.sup;
   f.beamC=s&&s.beam||L.beam||[L.color,L.color,'#fff'];
   f.stKeep=s&&s.keep!=null?s.keep:!!L.supKeep;f.auraC=s&&s.aura||null;{const ego=!!(s&&s.ego);if(ego&&!f.stEgo){f.egoDmg=0;f.egoHp=f.hp;}f.stEgo=ego;}
-  f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap!==undefined?s.zap:undefined;f.stHair=s&&s.hair||null;
+  f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap!==undefined?s.zap:undefined;f.stBolts=!!(s&&s.bolts);f.stHair=s&&s.hair||null;
   f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=f.stKeep?L.color:f.supC;}
 // Verwandeln/Hochstufen (17.12.): Druckwelle schubst nahe Gegner weg (kein Schaden), kurz unverwundbar; Ton je Stufe; Endstufe (ab 3 Stufen) = Mini-Kino (Zeitlupe, Blitz, großer Name)
 const FORM_PUSH_R=150,FORM_PUSH_V=650,FORM_CINE_T=1.2;
@@ -5625,6 +5625,15 @@ function drawFighter(f,alpha) {
       ctx.moveTo(side*(15+j*.5),by0);ctx.lineTo(side*21,by0+6+j);ctx.lineTo(side*16,by0+11);ctx.lineTo(side*23,by0+19-j);if(ZC){const b2=-64+((bt+1)%3)*15;ctx.moveTo(-side*14,b2);ctx.lineTo(-side*22,b2+7-j);ctx.lineTo(-side*15,b2+12);ctx.lineTo(-side*24,b2+20+j);}ctx.stroke();ctx.globalAlpha=1;
     }
     if(!f.charging)drawSuperAura(f.auraC||f.supC,f.supCore,f.style*3.7);
+    if(f.stBolts) {  // Super 2/3 (17.12.): ständig knisternde Blitze mit Leuchten, springen 16×/s an neue Stellen um den Körper
+      const zc=ZC||'#bfe6ff',bt3=Math.floor(clock*16),fr=v=>v-Math.floor(v);ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+      for(let n=0;n<4;n++) {
+        const q=(bt3*3+n)*12.9898+f.style*7.1,h1=fr(Math.sin(q)*43758.5),h2=fr(Math.sin(q*1.7)*24634.6),s=n===0?1:n===1?-1:(h1>.5?1:-1),x0=s*(9+h1*12),y0=-84+h2*64,k=1.1+h1*.5;
+        ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+s*6*k,y0+5*k);ctx.lineTo(x0+s*k,y0+10*k);ctx.lineTo(x0+s*8*k,y0+17*k);ctx.lineTo(x0+s*3*k,y0+23*k);
+        ctx.globalAlpha=.55;ctx.strokeStyle=zc;ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
