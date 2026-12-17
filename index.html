@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17j</p>
+        <p class="version">v2026-12-17k</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5363,69 +5363,111 @@ const HAIR=[
    [7,-3, 12,-15, 5,-13, 6,-29, -0.5,-15, -5,-32.5, -7,-14, -15.5,-27, -10.5,-8, -21,-12.5, -11,0, -19,6, -8,3]]
 ];
 // Flammen-Aura um den Körper (lokale Koordinaten): Zungen steigen nach oben, zwei Schichten + Umriss
-function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer)
+// Effekt-Helfer (v2026-12-17k): fester Zufall aus Zahl (kein Math.random im Render), Nachkomma
+function fxFr(v){return v-Math.floor(v);}
+function fxH(v){return fxFr(Math.sin(v)*43758.5453);}
+// Blitz (v2026-12-17k): gezackter Pfad von (x0,y0) nach (x1,y1), Form aus seed; fork = Abzweigung; drei Leucht-Schichten (Schein, Farbe, weißer Kern). Aufrufer setzt 'lighter'
+const ZP={x:0,y:0};
+function zapPath(x0,y0,x1,y1,seed,n,amp){
+  const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,m=n>>1;ctx.moveTo(x0,y0);
+  for(let i=1;i<n;i++){const t=i/n,o=(fxH(seed+i*7.13)-.5)*2*amp*(i===1||i===n-1?.6:1),x=x0+dx*t+nx*o,y=y0+dy*t+ny*o;ctx.lineTo(x,y);if(i===m){ZP.x=x;ZP.y=y;}}
+  ctx.lineTo(x1,y1);
+}
+function drawBolt(x0,y0,x1,y1,seed,col,w,fork){
+  const l=Math.hypot(x1-x0,y1-y0),n=l>45?8:6;
+  ctx.beginPath();zapPath(x0,y0,x1,y1,seed,n,l*.2);
+  if(fork){const mx=ZP.x,my=ZP.y,a=Math.atan2(y1-y0,x1-x0)+(fxH(seed+3.3)>.5?.8:-.8),fl=l*(.35+fxH(seed+5.1)*.25);zapPath(mx,my,mx+Math.cos(a)*fl,my+Math.sin(a)*fl,seed+11,4,fl*.25);}
+  ctx.lineJoin='round';ctx.lineCap='round';
+  if(fxLevel>0){ctx.globalAlpha=.22;ctx.strokeStyle=col;ctx.lineWidth=w*5;ctx.stroke();}
+  ctx.globalAlpha=.75;ctx.strokeStyle=col;ctx.lineWidth=w*2.2;ctx.stroke();
+  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.8;ctx.stroke();
+}
+// Blitze rund um den Körper (lokal): n Stück, wechseln rate×/s die Stelle; jeder springt vom Aura-Rand ein Stück am Körper entlang
+function bodyBolts(n,rate,col,w,seed,big){
+  const bt=Math.floor(clock*rate);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<n;i++){const q=bt*3.17+i*19.3+seed,h1=fxH(q),h2=fxH(q*1.7),h3=fxH(q*2.3),s=i&1?1:-1;
+    if(h3<.18)continue;  // kurze Lücken = Flackern
+    const x0=s*(10+h1*14),y0=-88+h2*62,len=(16+h3*14)*big,x1=s*(9+fxH(q*3.1)*18);  // bleibt nah an der Aura (|x| ≤ ~27)
+    drawBolt(x0,y0,x1,y0+len,q,col,w,big>1.1&&h1>.4);}
+  ctx.restore();
+}
+function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer); seit v2026-12-17k additiv mit hellem Innenrand
   const N=22,cy=-36,rx=16+level*10,ry=32+level*15;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
   for(let layer=0;layer<2;layer++) {
     const s=layer?.7:1;
     ctx.beginPath();
     for(let i=0;i<=N;i++) {
       const a=i/N*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),up=Math.max(0,-sa);
       const flick=.55+.45*Math.sin(clock*(12+layer*5)+i*2.3+seed);
-      const tongue=up*up*(8+level*20)*flick*(i%2?1:.35);
-      const px=ca*rx*s*(1-up*.3),py=cy+sa*ry*s-tongue;
+      const tongue=up*up*(10+level*24)*flick*(i%2?1:.35);
+      const px=ca*rx*s*(1-up*.3)+up*Math.sin(clock*7+i+seed)*2,py=cy+sa*ry*s-tongue;
       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
-    ctx.closePath();
-    ctx.globalAlpha=(layer?.22:.15)*(.55+level*.45)*k;ctx.fillStyle=layer?core:color;ctx.fill();
-    if(!layer){ctx.globalAlpha=(.5+.25*level)*k;ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();}
+    ctx.closePath();ctx.globalCompositeOperation=layer?'lighter':'source-over';  // Farbschicht normal (auf hellem Boden nicht weiß), Kern additiv
+    ctx.globalAlpha=Math.min(1,(layer?.16:.12)*(.55+level*.45)*k);ctx.fillStyle=layer?core:color;ctx.fill();
+    if(!layer&&fxLevel>0){ctx.globalAlpha=Math.min(1,(.18+.1*level)*k);ctx.strokeStyle=color;ctx.lineWidth=5;ctx.stroke();}
+    ctx.globalAlpha=Math.min(1,(layer?.35:.55+.25*level)*k);ctx.strokeStyle=layer?core:color;ctx.lineWidth=layer?1.1:1.8;ctx.stroke();
   }
-  ctx.globalAlpha=1;
+  ctx.restore();ctx.globalAlpha=1;
 }
 // Ki-Laden (t = Ki 0–1): Bodenschein, schmale hohe Flamme fast nur als Umriss (außen Figurfarbe, innen hell), Energiestreifen steigen am Körper hoch
 // Super-Aura: spitze, flackernde Flammenzungen rund um den Körper (additiv, damit sie leuchtet statt abdunkelt)
 // Armband am Unterarm kurz vor der Faust (Strich von e = Ellbogen zu h = Hand)
 function wristBand(ex,ey,hx,hy){const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.moveTo(hx-ux*3.2,hy-uy*3.2);ctx.lineTo(hx-ux*8.5,hy-uy*8.5);}
+// v2026-12-17k: drei Flammenschichten (außen groß/schwach, innen hell), Zungen schlagen nach oben und wiegen, aufsteigende Flammen-Striche, Bodenschein, Puls
 function drawSuperAura(c,core,seed) {
-  const n=14,t=clock;
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let layer=0;layer<2;layer++) {
-    const k=layer?.72:1;ctx.beginPath();
+  const n=13,t=clock,lo=fxLevel===0,pulse=1+.05*Math.sin(t*9+seed);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
+  ctx.globalAlpha=.2;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,0,34,6,0,0,6.283);ctx.fill();
+  for(let layer=0;layer<3;layer++) {
+    if(lo&&layer===0)continue;
+    const k=[1.22,1,.7][layer]*pulse;ctx.beginPath();
     for(let i=0;i<n*2;i++) {
-      const a=i/(n*2)*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
-      let px=sa*20*k,py=-36-ca*44*k;
-      if(i&1){const len=(6+12*(.5+.5*ca)+5*Math.sin(t*15+i*2.1+seed+layer))*k;px+=sa*len*.5;py-=len;}
+      const a=i/(n*2)*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),up=.5+.5*ca;
+      let px=sa*20*k,py=-38-ca*42*k;
+      if(i&1){const ph=fxFr(t*(2.4+layer*.5)+i*.37+seed*.1),len=(5+19*up*up)*(.55+.9*Math.sin(ph*Math.PI))*k;
+        px+=sa*len*.35+Math.sin(t*6+i*1.3+seed)*3*up;py-=len;}
       if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);
     }
-    // keine flächige Füllung (wirkte matschig): breiter Schein + heller Flammenrand
-    ctx.closePath();ctx.lineJoin='round';
-    ctx.globalAlpha=layer?.18:.32;ctx.strokeStyle=c;ctx.lineWidth=layer?4:7;ctx.stroke();
-    ctx.globalAlpha=layer?.55:.75+.2*Math.sin(t*17+seed);ctx.strokeStyle=layer?c:core;ctx.lineWidth=layer?1.4:2;ctx.stroke();
+    ctx.closePath();
+    ctx.globalAlpha=[.07,.1,.16][layer];ctx.fillStyle=layer===2?core:c;ctx.fill();
+    if(layer<2){ctx.globalAlpha=layer?.3:.16;ctx.strokeStyle=c;ctx.lineWidth=layer?6:9;ctx.stroke();}
+    ctx.globalAlpha=layer===1?.8+.2*Math.sin(t*17+seed):layer?.6:.4;ctx.strokeStyle=layer===1?core:c;ctx.lineWidth=layer===1?2:1.4;ctx.stroke();
   }
+  ctx.lineCap='round';
+  for(let i=0,m=lo?5:10;i<m;i++){const ph=fxFr(t*1.9+i/m+seed*.07),x=(fxH(i*1.61+seed+Math.floor(t*1.9+i/m))-.5)*34,y=-6-ph*84,l=7+ph*12;
+    ctx.globalAlpha=Math.sin(ph*Math.PI)*.75;ctx.strokeStyle=i%3?c:core;ctx.lineWidth=i%3?2.4:1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x*.9,y-l);ctx.stroke();}
   ctx.restore();
 }
+// v2026-12-17k: additiv, drei Schichten mit hochschlagenden Zungen, Schein-Rand, mehr Energiestreifen, wächst mit Ki
 function drawChargeAura(t,color,core,seed) {
-  ctx.globalAlpha=.25+.15*t;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,26+t*10,5+t*2,0,0,Math.PI*2);ctx.fill();
-  const N=20,cy=-36;
-  for(let layer=0;layer<2;layer++) {
-    const rx=(layer?13:19)+t*5,ry=(layer?34:42)+t*8;
+  const lo=fxLevel===0;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.globalAlpha=.25+.2*t;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,28+t*14,5+t*3,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.3+.2*t;ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(0,0,12+t*6,2.5+t,0,0,Math.PI*2);ctx.fill();
+  const N=22,cy=-36;
+  for(let layer=0;layer<3;layer++) {
+    if(lo&&layer===0)continue;
+    const rx=[24,19,12][layer]+t*6,ry=[50,42,32][layer]+t*10;
     ctx.beginPath();
     for(let i=0;i<=N;i++) {
       const a=i/N*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),up=Math.max(0,-sa);
-      const flick=.5+.5*Math.sin(clock*(16+layer*6)+i*1.9+seed);
-      const tongue=up*up*up*(14+t*26)*flick*(i%2?1:.2);
-      const px=ca*rx*(1-up*.45),py=cy+sa*ry-tongue;
+      const ph=fxFr(clock*(2.6+layer*.7)+i*.41+seed*.1),flick=.35+.65*Math.sin(ph*Math.PI);
+      const tongue=up*up*(16+t*34)*flick*(i%2?1:.25);
+      const px=ca*rx*(1-up*.4)+up*Math.sin(clock*8+i*1.7+seed)*3,py=cy+sa*ry-tongue;
       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
     }
-    ctx.closePath();
-    if(!layer){ctx.globalAlpha=.1+.08*t;ctx.fillStyle=color;ctx.fill();}
-    ctx.globalAlpha=layer?.55:.8;ctx.strokeStyle=layer?core:color;ctx.lineWidth=layer?1.2:2.2;ctx.stroke();
+    ctx.closePath();ctx.globalCompositeOperation=layer===2?'lighter':'source-over';
+    ctx.globalAlpha=([.05,.08,.14][layer])*(1+t*.6);ctx.fillStyle=layer===2?core:color;ctx.fill();
+    if(layer===1&&!lo){ctx.globalAlpha=.25+.1*t;ctx.strokeStyle=color;ctx.lineWidth=7;ctx.stroke();}
+    ctx.globalAlpha=[.35,.85,.6][layer];ctx.strokeStyle=layer===2?core:color;ctx.lineWidth=[1.2,2.2,1.3][layer];ctx.stroke();
   }
-  ctx.lineWidth=2;
-  for(let i=0;i<8;i++) {
-    const ph=(clock*(1.6+t)+i*.125+seed*.1)%1,x=(i%2?1:-1)*(6+(i*7%5)*3),y=-2-ph*78,len=10+t*14;
-    ctx.globalAlpha=Math.sin(ph*Math.PI)*.8;ctx.strokeStyle=i%3?color:core;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-len);ctx.stroke();
+  for(let i=0,m=lo?7:12;i<m;i++) {
+    const ph=(clock*(1.6+t)+i/m+seed*.1)%1,x=(i%2?1:-1)*(5+(i*7%6)*3.2),y=-2-ph*86,len=10+t*18;
+    ctx.globalAlpha=Math.sin(ph*Math.PI)*.85;ctx.strokeStyle=i%3?color:core;ctx.lineWidth=i%3?2.2:1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x*.92,y-len);ctx.stroke();
   }
-  ctx.globalAlpha=1;
+  ctx.restore();ctx.globalAlpha=1;
 }
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
 // Figuren-Feinschliff (v2026-12-15): CEL = flache Schattenseite unten-hinten (weg vom Licht oben rechts), LIGHT_FX = Kämpfer werden von Ki-Kugeln, Strahlen und Ki-Laden in deren Farbe angeleuchtet
@@ -5598,12 +5640,10 @@ function drawFighter(f,alpha) {
         for(let r=0;r<2;r++){const t=(clock*1.5+seed+r*.5)%1;ctx.globalAlpha=(1-t)*.55;ctx.beginPath();ctx.ellipse(0,1,14+t*50,3+t*6,0,0,Math.PI*2);ctx.stroke();}
         ctx.globalAlpha=1;
       }
-      if(f.charging&&ssj&&Math.sin(clock*31+seed)>.25) {
-        // Blitze im Super-Modus
-        const j=Math.sin(clock*47+seed)*4;
-        ctx.globalAlpha=.9;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();
-        ctx.moveTo(-18,-66);ctx.lineTo(-11+j,-55);ctx.lineTo(-19,-47);ctx.lineTo(-12-j,-36);
-        ctx.moveTo(17,-30);ctx.lineTo(11-j,-20);ctx.lineTo(19,-12);ctx.lineTo(12+j,-3);ctx.stroke();ctx.globalAlpha=1;
+      if(f.charging&&(ssj||f.ki>=100)) {
+        // Blitze beim Laden im Super-Modus oder mit voller Ki (v2026-12-17k: echte Blitze mit Leuchten)
+        const zc=ssj?(f.stZap||L.supZap||'#bfe6ff'):auraColor;
+        bodyBolts(ssj?3:2,14,zc,1.05,seed,f.stBolts?1.35:1.15);ctx.globalAlpha=1;
       }
     }
     // Kraft-Ausstrahlung (nicht beim Ki-Laden, das hat eigene Funken): ab KI_GLOW_MIN aufsteigende Funken, volle Ki mehr + Knistern; Super kleine Blitze am Körper
@@ -5613,9 +5653,8 @@ function drawFighter(f,alpha) {
       for(let i=0;i<n;i++){const u=clock*.9+i/n+seed*.13,t=u%1,x=(i&1?1:-1)*(10+Math.abs(Math.sin(i*2.7+seed+Math.floor(u)*1.9))*11);
         const r=2.6-t*1.4,py=-10-t*62;ctx.globalAlpha=(1-t)*(t<.15?t/.15:1);ctx.fillStyle=auraColor;ctx.beginPath();ctx.arc(x,py,r+1.3,0,6.283);ctx.fill();ctx.fillStyle=auraCore;ctx.beginPath();ctx.arc(x,py,r,0,6.283);ctx.fill();}
       const zap=(ssj&&Math.sin(clock*19+seed)>.55)||(f.ki>=100&&Math.sin(clock*23+seed*2)>.45);
-      if(zap){const k=Math.floor(clock*7+seed)%4,bx=[-12,11,-9,13][k],by=[-52,-40,-24,-58][k],s=bx<0?-1:1,j=Math.sin(clock*53+seed)*2.5;
-        ctx.globalAlpha=.85;ctx.strokeStyle=ssj?'#fff':auraCore;ctx.lineWidth=1.3;ctx.beginPath();
-        ctx.moveTo(bx,by);ctx.lineTo(bx+s*4,by+4+j);ctx.lineTo(bx+s*1,by+8);ctx.lineTo(bx+s*6,by+13-j);ctx.stroke();}
+      if(zap){const k=Math.floor(clock*7+seed)%4,bx=[-12,11,-9,13][k],by=[-52,-40,-24,-58][k],s=bx<0?-1:1;
+        ctx.save();ctx.globalCompositeOperation='lighter';drawBolt(bx,by,bx+s*7,by+17,Math.floor(clock*20)+seed,auraColor,.75,false);ctx.restore();}
       ctx.globalAlpha=1;
     }
   }
@@ -5631,21 +5670,14 @@ function drawFighter(f,alpha) {
   if(ssj) {
     // Super: zuckende Blitze an wechselnden Stellen
     const bt=Math.floor(clock*9);
-    const ZC=f.stZap!==undefined?f.stZap:L.supZap;if(Math.sin(bt*12.9898+f.style*7.1)>(ZC?-.7:.1)) {
-      const side=bt%2?1:-1,j=Math.sin(bt*3.7)*3,by0=-64+(bt%3)*15;
-      ctx.globalAlpha=.85;ctx.strokeStyle=ZC||'#e8fbff';ctx.lineWidth=ZC?1.8:1.4;ctx.beginPath();
-      ctx.moveTo(side*(15+j*.5),by0);ctx.lineTo(side*21,by0+6+j);ctx.lineTo(side*16,by0+11);ctx.lineTo(side*23,by0+19-j);if(ZC){const b2=-64+((bt+1)%3)*15;ctx.moveTo(-side*14,b2);ctx.lineTo(-side*22,b2+7-j);ctx.lineTo(-side*15,b2+12);ctx.lineTo(-side*24,b2+20+j);}ctx.stroke();ctx.globalAlpha=1;
-    }
+    const ZC=f.stZap!==undefined?f.stZap:L.supZap;
     if(!f.charging)drawSuperAura(f.auraC||f.supC,f.supCore,f.style*3.7);
-    if(f.stBolts) {  // Super 2/3 (17.12.): ständig knisternde Blitze mit Leuchten, springen 16×/s an neue Stellen um den Körper
-      const zc=ZC||'#bfe6ff',bt3=Math.floor(clock*16),fr=v=>v-Math.floor(v);ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-      for(let n=0;n<4;n++) {
-        const q=(bt3*3+n)*12.9898+f.style*7.1,h1=fr(Math.sin(q)*43758.5),h2=fr(Math.sin(q*1.7)*24634.6),s=n===0?1:n===1?-1:(h1>.5?1:-1),x0=s*(9+h1*12),y0=-84+h2*64,k=1.1+h1*.5;
-        ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+s*6*k,y0+5*k);ctx.lineTo(x0+s*k,y0+10*k);ctx.lineTo(x0+s*8*k,y0+17*k);ctx.lineTo(x0+s*3*k,y0+23*k);
-        ctx.globalAlpha=.55;ctx.strokeStyle=zc;ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();
-      }
-      ctx.restore();
+    if(!f.stBolts&&Math.sin(bt*12.9898+f.style*7.1)>(ZC?-.7:.1))bodyBolts(ZC?2:1,10,ZC||'#e8fbff',ZC?.95:.8,f.style*3.7,1);  // Super 1: einzelne zuckende Blitze (v2026-12-17k: gezackt mit Leuchten)
+    if(f.stBolts) {  // Super 2/3 (17.12., v2026-12-17k): ständig knisternde Blitze mit Abzweigungen, dazu ab und zu ein großer Blitz vom Kopf bis zu den Füßen
+      const zc=ZC||'#bfe6ff',sd=f.style*3.7;bodyBolts(fxLevel===0?3:5,16,zc,1.15,sd,1.35);
+      const bb=Math.floor(clock*12);if(fxH(bb*.71+sd)>.72){const s=fxH(bb*1.3+sd)>.5?1:-1;ctx.save();ctx.globalCompositeOperation='lighter';drawBolt(s*(10+fxH(bb+sd)*8),-92,-s*(8+fxH(bb*2.1)*10),-4,bb*5.3+sd,zc,1.3,true);ctx.restore();}
     }
+    ctx.globalAlpha=1;
   }
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
