@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17u</p>
+        <p class="version">v2026-12-17v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -301,7 +301,7 @@ const CHARS=[
   {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',cross:true,beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',collar:'#4a2a8a',hair:8,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',collar:'#151520',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
-  {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',collar:'#3a2470',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.1,supWide:1.22,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
+  {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',collar:'#3a2470',hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.2,supWide:1.08,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',cross:true,beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#f6f4fc',noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],cross:true,gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',torso:'#2a2236',bellyC:'#ff9fd6',acc:'cape',accColor:'#5a2a7a',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
@@ -4531,7 +4531,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   7:[{},
   {pw:1.1,spd:1.25,grow:.82,aura:'#ff7ad0'}],
   8:[{grow:1,white:false,sup:SUP_GOLD,beam:FB_GOLD},  // TORAK Gebändigt = normales Super-Gold (v2026-12-17l, vorher bläulich-silber)
-  {pw:1.28,spd:1.08,grow:1.27,aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
+  {pw:1.28,spd:1.08,grow:1.32,aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
   9:[{beam:FB_GOLD},
   {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
@@ -5747,7 +5747,7 @@ function drawFighter(f,alpha) {
   if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
   if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?(MOVE_FX?-5:-3):pwr?-1.5:1),hy=neckY-10;
-  let pfX=0,pfY=0;
+  let pfX=0,pfY=0,crossP=false;  // crossP: verschränkte Arme (Hände unter den Oberarmen versteckt, keine Fäuste)
   if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
   else if(stunned){beX=-9;beY=-46;bhX=-17;bhY=-55;feX=8;feY=-44;fhX=16;fhY=-53;}
   else if(kind) {
@@ -5783,7 +5783,7 @@ function drawFighter(f,alpha) {
     if(finP==='up'){beX=sx-12;beY=sy-5;feX=sx+14;feY=sy-5;}  // Genkidama: Ellbogen seitlich raus
   }
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=17;feY=-55;fhX=25;fhY=-72+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
-  else if(f.winPose===2){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}  // Sieg: Arme verschränkt
+  else if(f.winPose===2){beX=sx+7.5;beY=sy+7.5;bhX=sx-3;bhY=sy+5.5;feX=sx+6.5;feY=sy+11;fhX=sx-4.5;fhY=sy+9+breathe*.3;crossP=true;}  // Sieg: Arme verschränkt
   else if(f.winPose>=4){const w=Math.sin(clock*11)*2,P=f.winPose;  // weitere Sieg-Posen (Hände relativ zur Schulter)
     if(P===4){fhX=sx+21;fhY=sy-18+w;bhX=sx-17;bhY=sy-18-w;}
     else if(P===5){fhX=sx+5;fhY=sy+15;bhX=sx-6;bhY=sy+15;}
@@ -5819,7 +5819,7 @@ function drawFighter(f,alpha) {
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
-  else if(L.cross&&!airborne&&walking<.08){beX=13;beY=-37;bhX=-3;bhY=-40;feX=14;feY=-35;fhX=-1;fhY=-43+breathe*.4;}
+  else if(L.cross&&!airborne&&walking<.08){beX=sx+7.5;beY=sy+7.5;bhX=sx-3;bhY=sy+5.5;feX=sx+6.5;feY=sy+11;fhX=sx-4.5;fhY=sy+9+breathe*.3;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
   else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5+tiredK*11;fhX-=tiredK*4;bhY+=tiredK*9;feY+=tiredK*5;beY+=tiredK*4;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
@@ -5934,7 +5934,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=SILC?SIL_B:ssjB?f.supBoot:L.bootDark;ctx.lineWidth=5.4;ctx.beginPath();wristBand(beX,beY,bhX,bhY);ctx.stroke();
   ctx.strokeStyle=SILC?SIL_B:ssjB?f.supBoot:L.bootDark;ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);ctx.stroke();
   if(SHADE&&!SIL){ctx.save();ctx.translate(.9,-.9);ctx.globalAlpha=.6;ctx.strokeStyle=f._shBt;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(bfX-btx*1.2,bfY-bty*1.2);ctx.lineTo(bfX+btx*4.4,bfY+bty*4.4);wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.restore();}
-  ctx.fillStyle=!ssjB&&L.handsD?L.handsD:backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(!crossP){ctx.fillStyle=!ssjB&&L.handsD?L.handsD:backColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bhX,bhY,kind===1?4.2:3.6,0,Math.PI*2);ctx.fill();ctx.stroke();}
   // Oberkörper: Kampfanzug (Mischfarbe aus vorn/hinten), Rand, Kragen
   ctx.fillStyle=SILC?SIL_C:ssjB?f.supMid:(ssj&&L.supSlim?L.mid:L.torso||L.mid);ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fill();ctx.stroke();
   if(CEL){const tm=ctx.fillStyle;ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();ctx.fillStyle=mixHex(tm,'#140c28',CEL_K);ctx.beginPath();ctx.rect(-40,hipY-60,80,90);ctx.save();ctx.translate(-CSG*3.4,-3.4);torsoPath(hipY,neckX,neckY);ctx.restore();ctx.fill('evenodd');ctx.restore();ctx.strokeStyle=lineColor;ctx.lineWidth=1.4;ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.stroke();}  // Schattenseite am Rumpf
@@ -5990,8 +5990,8 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=ssjB?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(fhX+ux*4,fhY+uy*4);ctx.lineTo(tx,ty);ctx.stroke();
     ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
   }
-  ctx.fillStyle=f.guarding?'#9cefff':(!ssjB&&L.hands||lineColor);ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();
-  if(SHADE&&!SIL&&!f.guarding){ctx.globalAlpha=.9;ctx.fillStyle=f._shL;ctx.beginPath();ctx.arc(fhX+1.1,fhY-1.3,1.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  if(!crossP){ctx.fillStyle=f.guarding?'#9cefff':(!ssjB&&L.hands||lineColor);ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(fhX,fhY,f.guarding?4.6:kind===5||kind>=8?4+k*2.2:4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  if(SHADE&&!SIL&&!f.guarding&&!crossP){ctx.globalAlpha=.9;ctx.fillStyle=f._shL;ctx.beginPath();ctx.arc(fhX+1.1,fhY-1.3,1.7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
   if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
     const p=.5+.5*Math.sin(clock*9);
