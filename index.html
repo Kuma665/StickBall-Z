@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17s</p>
+        <p class="version">v2026-12-17t</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5474,7 +5474,7 @@ function drawChargeAura(t,color,core,seed) {
 }
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
 // Figuren-Feinschliff (v2026-12-15): CEL = flache Schattenseite unten-hinten (weg vom Licht oben rechts), LIGHT_FX = Kämpfer werden von Ki-Kugeln, Strahlen und Ki-Laden in deren Farbe angeleuchtet
-const CEL=true,CEL_K=.5,LIGHT_FX=true;
+const CEL=true,CEL_K=.5,LIGHT_FX=false;  // LIGHT_FX aus (v2026-12-17t, Wunsch: leuchtendes Gerüst wirkte mit Kostümen wie ein Skelett)
 const SWING=true,SWING_K=170,SWING_D=7.8;  // Feder für Haare/Bänder/Umhang/Gürtel (v2026-12-15h): folgt der Geschwindigkeit mit Trägheit, schwingt bei Stopp/Landung/Treffer über
 const GHOST_POSE=true;  // Nachbilder in der echten Pose (Gelenke aus dem letzten drawFighter, f._gp)
 const FLT={a:0,c:'#fff',dx:0,dy:0};
@@ -5909,7 +5909,7 @@ function drawFighter(f,alpha) {
     const kx=sx-1,ky=sy-3,len=16+wind*20;
     ctx.strokeStyle=sp?f._shA:ssjB?'#fff2b0':L.accColor;ctx.lineWidth=sp?1.4:3.6;
     ctx.moveTo(kx+4,ky);ctx.lineTo(kx-2,ky);ctx.quadraticCurveTo(kx-len*.5,ky+2+wave,kx-len,ky+5+lift-wave*1.3);
-  } else if(L.acc==='cape'&&!(ssj&&L.supBare)) {
+  } else if(L.acc==='cape'&&!(ssj&&(L.supBare||L.supSlim))) {  // supSlim: Super-BLOBB ohne Umhang
     // Umhang: hängt von den Schultern, weht bei Tempo nach hinten
     const my=(sy+hipY)*.5,bx=-12-wind*30,by=hipY+10-wind*16+lift;
     ctx.fillStyle=ssjB?'#fff2b0':L.accColor;ctx.strokeStyle='#060a14';ctx.lineWidth=1.2;
