@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17</p>
+        <p class="version">v2026-12-17b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -756,7 +756,7 @@ function updateSpecBtn() {
   const key=!sp?'':f.ki>=sp.cost&&f.specCd<=0&&!f.spec?'r':'n';
   if(key!==specBtnKey){specBtnKey=key;touchControls.classList.toggle('spec',!!key);tSpecBtn.classList.toggle('rdy',key==='r');}
   // H leuchtet rot, wenn ULTRA-SCHLAG bereit ist (volle Ki)
-  const ult=!!(f&&f.active&&f.ki>=100);
+  const ult=!!(f&&f.active&&f.ki>=ULTRA_COST);
   if(ult!==heavyUltOn){heavyUltOn=ult;tHeavyBtn.classList.toggle('ult',ult);}
 }
 function updateCornerUI() {
@@ -4421,12 +4421,12 @@ function updateBot(f,target,input,index) {
       mem.down=true;
       mem.left=dx>0;mem.right=dx<0;
     }
-    mem.beam=!rest&&!save&&d<360&&f.beamCooldown<=0&&f.ki>=(lv.beamFull?100:BEAM_COST)&&!(mem.wantUltra&&f.ki>=100);
+    mem.beam=!rest&&!save&&d<360&&f.beamCooldown<=0&&f.ki>=(lv.beamFull?100:BEAM_COST)&&!(mem.wantUltra&&f.ki>=ULTRA_COST);
     const attackPulse=Math.sin(clock*7.5);
     mem.heavy=false;mem.punch=false;mem.shot=false;
     if(rest){}  // Pause: keine Angriffe
     else if(d<125&&Math.abs(dy)<100&&f.punchCooldown<=0) {
-      if(mem.wantUltra&&f.ki>=100)mem.heavy=true;
+      if(mem.wantUltra&&f.ki>=ULTRA_COST)mem.heavy=true;
       else if(!save&&f.ki>=12&&attackPulse>lv.heavy)mem.heavy=true;
       else mem.punch=attackPulse>lv.punch;
     } else if(!save&&d<590&&f.fire<=0&&!f.cannonHolding&&mem.shotT<=0&&f.ki>=(shotOf(f).ki||SHOT_KI)&&Math.random()<lv.shot) {
@@ -4435,7 +4435,7 @@ function updateBot(f,target,input,index) {
     mem.charge=(f.ki<(rest?80:35)||save)&&d>220;
     mem.dash=!rest&&d>520&&!mem.charge;
     // Spezialangriff nur bei passendem Abstand/Lage (Hinweis in SPECIALS[c].ai)
-    if(sp&&mem.wantSpec&&mem.sd&&(!rest||sp.ai.counter)&&!(mem.wantUltra&&f.ki>=100)&&f.stun<=0&&!f.beamHeld&&f.beam<=0&&f.punch<=0&&target.active) {
+    if(sp&&mem.wantSpec&&mem.sd&&(!rest||sp.ai.counter)&&!(mem.wantUltra&&f.ki>=ULTRA_COST)&&f.stun<=0&&!f.beamHeld&&f.beam<=0&&f.punch<=0&&target.active) {
       const a=sp.ai,low=target.y>terrainY(target.x)-70;
       const fit=a.counter?(d<a.max&&Math.abs(dy)<a.dy&&(target.punch>0||target.smashHolding||target.spec))||target.beam>0||shotNear(f,index,150):a.low?low&&((d<=a.max&&Math.abs(dy)<a.dy)||(d<70&&dy>60)):d>=a.min&&d<=a.max&&Math.abs(dy)<a.dy||(!!a.shots&&shotNear(f,index,150));  // KRYX: auch gegen nahe Schüsse
       if(fit&&startSpecial(f,index,target))mem.wantSpec=false;
@@ -4466,7 +4466,7 @@ function startPunch(f,step,type=0) {
   // Typen: 0 Combo · 1 Uppercut · 2 Slam · 3 Stark mittig · 4 Rush · 5 Stark hoch · 6 Stark tief
   const heavy=type===3||type===5||type===6;
   f.heavyPowered=heavy||type===4;  // Stark/Rush immer mit voller Wucht, kostet seit v2026-12-06p kein Ki mehr (vorher 12/10 Ki, unsichtbar)
-  f.ultra=heavy&&f.ki>=100&&(f.ultraWant||f.bot);f.ultraWant=false;  // seit v2026-12-06n nur bewusst (L2 halten + △ / H+V / Touch-H), CPU wie bisher
+  f.ultra=heavy&&f.ki>=ULTRA_COST&&(f.ultraWant||f.bot);f.ultraWant=false;  // seit v2026-12-06n nur bewusst (L2 halten + △ / H+V / Touch-H), CPU wie bisher
   if(f.ultra){f.ki-=ULTRA_COST/2;f.heavyPowered=true;}  // Einsatz: halbe Kosten (bleiben bei Fehlschlag/Block weg), Treffer nimmt die andere Hälfte
   f.attackDuration=heavy?.5:type===4?.4:type===1||type===2?.42:step===3?.46:.34;
   f.punch=f.attackDuration;
@@ -4498,20 +4498,21 @@ const SUPER_T=15,SUPER_KI=25;  // 11.12.: 25 statt 50 (Wunsch: Verwandlung koste
 // pw = Schaden zusätzlich zum Super-Bonus (nicht Finisher/ULTRA), spd = Schlag-Tempo, cost = Ki fürs Hochstufen, dodge = Ausweich-Chance (Ultra Instinct),
 // hair = Frisur ('base' = normale Form, sonst FORM_HAIR), sup = Farben wie CHARS[].sup, zap = Blitzfarbe. Figuren ohne Eintrag: 1 Stufe. Endstufen etwa gleich stark.
 const FORM_GRACE=2,FORM_STEP_T=.5,FORM_SHOW=1.4,UI_DODGE_CD=.7;
-const FORMS={0:[{},
+const FORMS={0:[{hair:'s1'},
   {pw:1.08,spd:1.08,cost:35,drain:2,zap:'#9fd8ff',hair:'s2'},
   {pw:1.16,spd:1.12,cost:40,drain:3.5,zap:'#bfe6ff',hair:'s3'},
   {pw:1.25,spd:1.15,cost:45,drain:5,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80']},
   {pw:1.12,spd:1.2,cost:50,drain:6.5,dodge:.4,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60']}]};
-// Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s2 = Super-Stacheln höher/spitzer, s3 = lange Mähne den Rücken hinunter
+// Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter
 const FORM_HAIR={
-  s2:[7,-3, 14,-13, 5,-13, 7,-29, -1,-16, -6,-34, -8,-15, -20,-27, -12,-8, -26,-9, -11,0, -21,7, -8,3],
-  s3:[7,-3, 13,-11, 5,-12, 6,-24, -1,-14, -5,-27, -8,-14, -16,-23, -12,-9, -21,-8, -16,1, -25,12, -18,13, -27,28, -19,27, -27,44, -18,40, -21,56, -11,36, -12,20, -9,6]};
+  s1:[7,-3, 12,-10, 5,-10, 6,-20, -1,-12, -5,-24, -8,-12, -15,-19, -11,-7, -20,-7, -11,0, -17,5, -8,3],
+  s2:[7,-3, 11,3, 9.5,-4, 15,-15, 5,-14, 8,-32, -1,-17, -6,-38, -9,-16, -22,-31, -13,-9, -28,-11, -12,0, -22,8, -8,3],
+  s3:[7,-3, 12,-9, 6,-10, 5,-18, -1,-12, -6,-20, -9,-10, -17,-11, -12,-4, -19,2, -13,7, -20,16, -13,18, -19,30, -12,30, -16,44, -10,40, -11,55, -6,36, -8,24, -5,12, -6,5]};
 const formsOf=f=>FORMS[f.style]||null;
 function supPw(f,m){return f.superTime>0?m*(f.stPw||1):1;}
 function hairOf(f,gold){const h=f.stHair&&f.superTime>0?f.stHair:null;return h==='base'?HAIR[f.look.hair][0]:h?FORM_HAIR[h]:HAIR[f.look.hair][gold?1:0];}
 // Werte und Farben der aktuellen Stufe setzen (supLv 0/1 = normale Super-Farben aus dem Look)
-function applyForm(f){const F=formsOf(f),s=f.supLv>1&&F?F[f.supLv-1]:null,L=f.look,P=s&&s.sup||L.sup;
+function applyForm(f){const F=formsOf(f),s=f.supLv>0&&F?F[f.supLv-1]:null,L=f.look,P=s&&s.sup||L.sup;
   f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap||null;f.stHair=s&&s.hair||null;
   f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;}
 function formFx(f){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');screenShake=Math.max(screenShake,11);if(formsOf(f))f.formShow=FORM_SHOW;}
@@ -4795,7 +4796,7 @@ function updateFighter(f,index,dt) {
       // Richtung beim Aufladen jederzeit änderbar (Stick hoch/neutral/runter)
       f.bufferedHeavyType=input.padAim?(input.up?5:input.down?6:3):input.aimY<-.5?5:input.aimY>.5?6:3;
       // △ hält schon, L2 kommt dazu (bei voller Ki): ULTRA gemerkt, weiter laden, Schlag beim Loslassen (Umentscheiden). Nur wenn ULTRA nicht schon beim Drücken gewählt war (Touch-H, L2 zuerst)
-      if(!f.ultraWant&&input.ultra&&f.ki>=100)f.ultraWant=true;
+      if(!f.ultraWant&&input.ultra&&f.ki>=ULTRA_COST)f.ultraWant=true;
       if(!input.heavy||f.smashCharge>=SMASH_HOLD_MAX) {
         const c=Math.min(1,f.smashCharge);
         f.smashHolding=false;startPunch(f,4,f.bufferedHeavyType);f.smashPower=1+c;
