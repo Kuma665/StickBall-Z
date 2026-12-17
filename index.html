@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17m</p>
+        <p class="version">v2026-12-17n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6025,9 +6025,9 @@ function drawFighter(f,alpha) {
     const gold=ssj&&!L.fixHair&&!f.stKeep,hair=hairOf(f,gold),fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
     // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
-    const hwx=L.fixHair?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5,hwy=L.fixHair?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5;
+    const hk=gold?.5:1,hwx=L.fixHair?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,hwy=L.fixHair?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk;  // Super-Haare federn halb so stark (v2026-12-17m)
     ctx.beginPath();
-    for(let i=0;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+(hair[i]+tip*.5)*hsX+hwx*h,py=hy+yy*(yy<0?hsY:hsX)+hwy*h;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+    for(let i=0;i<hair.length;i+=2){const tip=gold&&hair[i+1]<-8?-(.5+.5*Math.sin(fl*.6+i*.35))*1.3:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+hair[i]*hsX+hwx*h,py=hy+yy*(yy<0?hsY:hsX)+hwy*h;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
     ctx.closePath();
     if(gold){ctx.globalAlpha=.3+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=10;ctx.stroke();ctx.globalAlpha=1;}
     ctx.strokeStyle=SIL&&!gold?RIM:'#060a14';ctx.lineWidth=SIL?3.2:4;ctx.stroke();
@@ -6039,7 +6039,7 @@ function drawFighter(f,alpha) {
     if(SHADE&&!SIL) {
       // Lichtkante oben/vorn: Haarform nach hinten-unten verschoben hell nachziehen (auf die Haarform beschnitten)
       ctx.globalAlpha=gold?.75:.7;ctx.strokeStyle=gold?f._shH1:f._shH0;ctx.lineWidth=2.4;ctx.beginPath();
-      for(let i=0;i<hair.length;i+=2){const tip=gold&&(i>>1)%2===1?Math.sin(fl+i)*2.4:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+(hair[i]+tip*.5)*hsX+hwx*h-1.6,py=hy+yy*(yy<0?hsY:hsX)+hwy*h+1.8;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
+      for(let i=0;i<hair.length;i+=2){const tip=gold&&hair[i+1]<-8?-(.5+.5*Math.sin(fl*.6+i*.35))*1.3:0,yy=hair[i+1]+tip,h=yy<0?-yy/20:0,px=hx+hair[i]*hsX+hwx*h-1.6,py=hy+yy*(yy<0?hsY:hsX)+hwy*h+1.8;if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
       ctx.closePath();ctx.stroke();
     }
     ctx.restore();ctx.globalAlpha=1;  // Glanzstreifen entfernt (v2026-12-07h: wirkte wie ein Kopfumriss im Haar)
