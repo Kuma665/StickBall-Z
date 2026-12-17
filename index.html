@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-17e</p>
+        <p class="version">v2026-12-17f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -688,6 +688,9 @@ function playSfx(kind,heavy=false) {
   else if(kind==='beam'){playSweep(90,180,.6,'sawtooth',.35,t,b);playSweep(180,420,.5,'triangle',.25,t,b);playNoise(.7,.5,'lowpass',900,300,t,b);playNoise(.5,.35,'bandpass',3000,1200,t+.05,b);}
   else if(kind==='crater'){playSweep(110,28,.55,'sine',1,t,b);playNoise(.6,.85,'lowpass',900,120,t,b);playNoise(.15,.5,'bandpass',1800,500,t,b);if(heavy){playSweep(70,18,1.1,"sine",1,t,getDrive());playNoise(1,.7,"lowpass",400,60,t,b);}}
   else if(kind==='kiai'){playSweep(95,70,.32,'sawtooth',.45,t,b);playSweep(480,240,.18,'square',.16,t,b);playNoise(.3,.5,'bandpass',1200,400,t,b);playSweep(160,40,.35,'sine',.7,t+.02,b);}
+  else if(kind==='form'){const lv=+heavy||1,k=1+lv*.12;playSweep(95/k,70/k,.32+lv*.05,'sawtooth',.45,t,b);playSweep(480/k,240/k,.18,'square',.16,t,b);playNoise(.3+lv*.06,.5+lv*.05,'bandpass',1200/k,400/k,t,b);playSweep(160/k,40/k,.35+lv*.08,'sine',.7,t+.02,b);if(lv>1)playNoise(.4+lv*.1,.35,'lowpass',300,60,t+.05,b);}  // Verwandlung: je Stufe tiefer und länger (17.12.)
+  else if(kind==='uiform'){playSweep(660,990,.6,'sine',.14,t,b);playTone(1320,.8,'sine',.07,t+.05,b);playTone(1980,.6,'sine',.04,t+.1,b);playNoise(.5,.25,'highpass',3000,9000,t,b);playSweep(120,50,.5,'sine',.45,t,b);}  // Ultra Instinct: ruhig, hell
+  else if(kind==='uidodge'){playNoise(.16,.45,'bandpass',2500,6000,t,b);playSweep(1800,900,.12,'sine',.12,t,b);}  // Ultra Instinct weicht aus: Wusch
   else if(kind==='dash'){playNoise(.16,.45,'bandpass',3200,900,t,b);playSweep(680,300,.1,'sine',.25,t,b);}
   else if(kind==='tele'){playNoise(.08,.5,'highpass',2000,8000,t,b);playSweep(300,1800,.07,'sine',.22,t,b);}  // Teleport: Wegzischen
   else if(kind==='telepop'){playSweep(1400,500,.06,'triangle',.2,t,b);playNoise(.04,.35,'bandpass',4000,1500,t,b);}  // Auftauchen
@@ -1611,7 +1614,7 @@ function resetFighter(f,index) {
   f.transT=0;f.rockT=0;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
-  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.uiCd=0;if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
+  f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.formCine=0;f.uiCd=0;if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.landT=0;f.landK=0;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
@@ -4521,11 +4524,18 @@ function applyForm(f){const F=formsOf(f),s=f.supLv>0&&F?F[f.supLv-1]:null,L=f.lo
   f.beamC=s&&s.beam||L.beam||[L.color,L.color,'#fff'];
   f.stPw=s&&s.pw||1;f.stSpd=s&&s.spd||1;f.stDodge=s&&s.dodge||0;f.stZap=s&&s.zap||null;f.stHair=s&&s.hair||null;
   f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;}
-function formFx(f){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);playSfx('kiai');screenShake=Math.max(screenShake,11);if(formsOf(f))f.formShow=FORM_SHOW;}
+// Verwandeln/Hochstufen (17.12.): Druckwelle schubst nahe Gegner weg (kein Schaden), kurz unverwundbar; Ton je Stufe; Endstufe (ab 3 Stufen) = Mini-Kino (Zeitlupe, Blitz, großer Name)
+const FORM_PUSH_R=150,FORM_PUSH_V=650,FORM_CINE_T=1.2;
+function formFx(f,e){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,8,1.4);spawnRing(f.x,f.y-40,150,f.supC,5,.45);screenShake=Math.max(screenShake,11);
+  const F=formsOf(f),last=!!F&&F.length>=3&&f.supLv===F.length;
+  playSfx(f.stDodge?'uiform':'form',f.supLv);if(F)f.formShow=last?0:FORM_SHOW;
+  f.dashInvuln=Math.max(f.dashInvuln,TRANS_T*.7);spawnRing(f.x,f.y-40,FORM_PUSH_R,'#ffffff',3,.3);
+  if(e&&e.active&&!e.spec&&!(e.beam>0)&&Math.hypot(e.x-f.x,e.y-f.y)<FORM_PUSH_R){const d=e.x>=f.x?1:-1;e.vx=d*FORM_PUSH_V;e.vy=Math.min(e.vy,-220);e.stun=Math.max(e.stun,.25);if(e.charging){e.charging=false;e.chargeLock=true;}}
+  if(last){f.formCine=FORM_CINE_T;slowHit(.7);flash(.35,'#ffffff');screenShake=Math.max(screenShake,18);rumble(fighters.indexOf(f),.8,.8,300);}}
 // Ultra Instinct: weicht Schlägen/Schüssen mit Chance stDodge aus (über parry, also nicht Strahlen/Beben/Finisher); Nachbild, kurzer Schritt weg
-function uiDodge(v,ai){const a=fighters[ai],side=a&&a.x>=v.x?1:-1,nx=clamp(v.x-side*48,-worldRadius,worldRadius);
+function uiDodge(v,ai){const ox=v.x,oy=v.y,a=fighters[ai],side=a&&a.x>=v.x?1:-1,nx=clamp(v.x-side*48,-worldRadius,worldRadius);
   addGhost(v);v.x=nx;v.px=nx;v.y=Math.min(v.y,terrainY(nx));v.py=v.y;v.dashInvuln=Math.max(v.dashInvuln,.35);v.uiCd=UI_DODGE_CD;v.escShow=.8;
-  spawnRing(v.x,v.y-40,50,v.supC,3,.2);playSfx('blink');return true;}
+  spawnRing(ox,oy-40,40,'#ffffff',3,.18);spawnRing(v.x,v.y-40,55,v.supC,3,.22);burst(ox,oy-44,v.supC,10,160);flash(.08,'#dfe8ff');playSfx('uidodge');return true;}
 // eine Stufe zurück (Stufe 1 -> normal); formDown = selbst (L3 halten), formDrop = von ULTRA/Finisher getroffen (key: einmal je Angriff)
 function formDown(f){if(!(f.superTime>0))return;const was=f.supC;if(f.supLv>1)f.supLv--;else{f.supLv=0;f.superTime=0;}applyForm(f);
   burst(f.x,f.y-50,f.supLv?f.supC:was,16,160);spawnRing(f.x,f.y-40,70,was,3,.25);if(f.supLv>0&&formsOf(f))f.formShow=FORM_SHOW;else f.formShow=0;}
@@ -4565,14 +4575,14 @@ function updateFighter(f,index,dt) {
   f.charging=input.charge&&!f.chargeLock&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
   f.transT=Math.max(0,(f.transT||0)-dt);
   if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
-  f.formShow=Math.max(0,(f.formShow||0)-dt);f.uiCd=Math.max(0,(f.uiCd||0)-dt);
+  f.formShow=Math.max(0,(f.formShow||0)-dt);f.formCine=Math.max(0,(f.formCine||0)-dt);f.uiCd=Math.max(0,(f.uiCd||0)-dt);
   // L3 kurz (beim Loslassen) = Super bzw. nächste Stufe (je volle Leiste, danach SUPER_KI übrig); L3 halten FORM_DOWN_T = eine Stufe zurück (bis normal)
   if(input.super){f.supHoldT=(f.supHoldT||0)+dt;if(!f.supDownDone&&f.supHoldT>=FORM_DOWN_T&&f.superTime>0){f.supDownDone=true;formDown(f);}}
   else {
     if(f.superHeld&&!f.supDownDone&&f.ki>=100&&!koFx.on&&fightT<=0) {
       const F=formsOf(f),n=F&&F[f.supLv];
-      if(f.superTime<=0){f.ki=SUPER_KI;f.superTime=SUPER_T;f.supLv=1;applyForm(f);formFx(f);}
-      else if(n){f.ki=SUPER_KI;f.supLv++;applyForm(f);formFx(f);}
+      if(f.superTime<=0){f.ki=SUPER_KI;f.superTime=SUPER_T;f.supLv=1;applyForm(f);formFx(f,enemy);}
+      else if(n){f.ki=SUPER_KI;f.supLv++;applyForm(f);formFx(f,enemy);}
     }
     f.supHoldT=0;f.supDownDone=false;
   }
@@ -6500,6 +6510,7 @@ function drawHud() {
     ctx.strokeStyle=ko?'#555b6a':won?(Math.sin(clock*8)>0?'#ffd23d':'#fff6c4'):hu>.5?'#ff2a2a':f.color;ctx.lineWidth=won?4.5:3;ctx.beginPath();ctx.arc(25,27,21.5,0,Math.PI*2);ctx.stroke();
     // Super: goldener Ring läuft wie eine Uhr ab (von oben), letzte 3 s blinkend
     if(sup&&!(f.superTime<3&&Math.sin(clock*14)<0)){const sk=clamp(f.superTime/SUPER_T,0,1);ctx.strokeStyle=f.supLv>1?f.supC:'#ffd23d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,27,21.5,-Math.PI/2,-Math.PI/2+Math.PI*2*sk);ctx.stroke();}
+    {const F=formsOf(f);if(F&&F.length>1)for(let k=0;k<F.length;k++){const px=25+(k-(F.length-1)/2)*10,on=sup&&k<f.supLv;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(px,61,5,0,Math.PI*2);ctx.fill();ctx.fillStyle=on?(k===f.supLv-1?f.supC:mixHex(f.supC,'#ffffff',.35)):'#2a3044';ctx.beginPath();ctx.arc(px,61,3.7,0,Math.PI*2);ctx.fill();}}  // Verwandlungs-Stufen als Punkte unterm Porträt (17.12.)
     // Leben: grün > 50 %, gelb > 25 %, sonst rot; Schaden rot nachlaufend (auf Rot weiß), Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
     hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp&&!ko?clamp(hpLag[i]/MAX_HP,0,1):0,hudHpCol(hk),MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
@@ -6695,6 +6706,10 @@ function render(alpha) {
   }
   ctx.globalAlpha=1;
   ctx.restore();
+  for(const f of fighters)if(f.formCine>0&&state==='playing'){  // Endstufen-Kino: großer Name, wächst kurz an und blendet aus
+    const p=1-f.formCine/FORM_CINE_T,a=Math.min(1,p/.08)*Math.min(1,f.formCine/.25),s=1+.25*Math.max(0,1-p/.15),nm=(TXT.formNames[f.style]||[])[f.supLv-1]||'';
+    ctx.save();ctx.globalAlpha=clamp(a,0,1);ctx.translate(W/2,H*.3);ctx.scale(s,s);ctx.textAlign='center';ctx.font='900 40px system-ui';ctx.lineJoin='round';
+    ctx.strokeStyle='#050914';ctx.lineWidth=7;ctx.strokeText(nm,0,0);ctx.fillStyle=f.supC;ctx.fillText(nm,0,0);ctx.restore();ctx.globalAlpha=1;}
   if(ultra.on) {
     const a=Math.min(1,ultra.t/.04)*(ultra.t>ULTRA_T-.04?(ULTRA_T-ultra.t)/.04:1);
     ctx.globalAlpha=clamp(a,0,1);ctx.textAlign='center';ctx.font='900 34px system-ui';ctx.lineJoin='round';
