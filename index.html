@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18p</p>
+        <p class="version">v2026-12-18q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2641,9 +2641,25 @@ function beamSX(f){return f.x+f.face*(beamOf(f).src||BEAM_SRC)[0];}
 function beamSY(f){return f.y+(beamOf(f).src||BEAM_SRC)[1];}
 // TORAK: riesige, langsame Ki-Kugel (kind 0, groß -> Krater), Richtung über hoch/runter
 // TORAK-Kugel: langsam und gut sichtbar; wächst mit dem Laden (k 0 = Mindestladung … 1 = voll): Radius, Schaden; nur voll geladen bricht sie geblockt den Schild sofort (in damage)
-const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
+const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];
+// Pflügen (v2026-12-18q): berührt die TORAK-Kugel den Boden, explodiert sie nicht mehr sofort (traf sonst bei leicht ansteigendem Boden kurz vor dem Gegner),
+// sondern rollt halb eingesunken weiter (PLOW_SINK × r über dem Boden), gräbt alle PLOW_STEP px eine Furche (dig), Erde spritzt nach hinten; Explosion am Gegner oder am Ende (ballPlowBoom)
+const PLOW_SINK=.72,PLOW_STEP=26,PLOW_MINV=.8,PLOW_D=28,PLOW_W=96;
+// Furchen-Mulde: eigene dicht gesetzte Mulden (weich vereinigt = glatter Graben); dig/gouge würden Nachbarn zu Buckeln verschmelzen. Voller Pool: flachste überschreiben
+function plowPit(x,p){terrainVer++;let slot=-1,low=Infinity;const d=terrainBase(x)-GROUND+PLOW_D;
+  for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(c.active&&Math.abs(c.x-x)<8){c.depth=Math.max(c.depth,d);return;}
+    if(!c.active){if(low>-1){slot=i;low=-1;}}else if(low>-1&&c.depth<low){low=c.depth;slot=i;}}
+  const c=craters[slot];c.active=true;c.x=x;c.w=PLOW_W;c.depth=d;c.seed=Math.random()*100;c.heat=.8;c.col=p.color;c.core='#fff4dc';}
+function ballPlow(p,dt){const gy=terrainY(p.x),dir=Math.sign(p.vx)||1;
+  if(!p.plowing){p.plowing=true;p.pAcc=0;const sp=Math.hypot(p.vx,p.vy);if(Math.abs(p.vx)<sp*PLOW_MINV)p.vx=dir*sp*PLOW_MINV;
+    burst(p.x,gy-4,arena.dust||'rgb(170,190,210)',14,220);spawnRing(p.x,gy-6,70+p.r,p.color,4,.3);dustPuff(p.x,gy-2,12,220);spawnRocks(p.x,gy,5,480,.6);screenShake=Math.max(screenShake,8);playSfx('crater');}
+  p.y=gy-p.r*PLOW_SINK;p.vy=0;
+  p.pAcc+=Math.abs(p.vx)*dt;if(p.pAcc>=PLOW_STEP){p.pAcc-=PLOW_STEP;plowPit(p.x-dir*p.r*.3,p);if(Math.random()<.35)spawnRocks(p.x,gy,1,420,.6);dustPuff(p.x-dir*p.r*.5,gy-2,4,140);}
+  if(Math.random()<.7)addParticle(p.x-dir*p.r*.55,gy-3,-dir*(90+Math.random()*170),-(160+Math.random()*220),Math.random()<.5?(arena.rock||'#8c7a66'):(arena.dust||'#b9a58a'),2+Math.random()*2.5,.7);
+  screenShake=Math.max(screenShake,2.5);}
+function ballPlowBoom(p){makeCrater(p.x,true,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,26,300);burst(p.x,p.y,'#fff',10,340);}  // Radius 13.12. von 30–46 vergrößert (Start höher, damit sie den Boden nicht berührt)
 function throwKiBall(f,input,k,over=0) {
-  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;
+  const p=projectiles[projectileCursor];projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=1;p.plowing=false;p.pAcc=0;
   const ay=input.rAim?clamp(Math.tan(rAimAng(f,input)),-.6,.8):aimDown(input)?.55:aimUp(input)?-.3:0,l=Math.hypot(1,ay);
   p.active=true;p.kind=0;p.hit=false;p.owner=f===fighters[0]?0:1;p.big=true;p.r=(TORAK_BALL_R[0]+(TORAK_BALL_R[1]-TORAK_BALL_R[0])*k)*(1+BEAM_OVER*over);p.speed=290;p.acc=0;p.brk=k>=.999;
   p.x=f.x+f.face*50;p.y=f.y-Math.max(46,p.r+8);p.px=p.x;p.py=p.y;p.vx=f.face/l*p.speed;p.vy=ay/l*p.speed;
@@ -2733,7 +2749,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.grab=false;f.specPh=0;f.fin=false;}
 function specPose(f){spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
-function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
+function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=0;p.plowing=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   const blocked=v.guarding&&v.face===-dir;
@@ -5001,7 +5017,7 @@ function updateProjectiles(dt) {
     const p=projectiles[i];if(!p.active)continue;
     p.px=p.x;p.py=p.y;
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
-    if(p.life<=0){p.active=false;continue;}
+    if(p.life<=0){if(p.plowing)ballPlowBoom(p);p.active=false;continue;}
     const enemy=fighters[1-p.owner];
     if(p.kind===1) {
       // Klingenwelle: zerschneidet gegnerische Ki-Schüsse, ignoriert den Boden, verschwindet beim Treffer
@@ -5054,6 +5070,7 @@ function updateProjectiles(dt) {
       continue;
     }
     if(p.boom&&p.y+p.r>=terrainY(p.x)){bangFx(p);p.active=false;continue;}
+    if(p.plow&&(p.plowing||p.y+p.r>=terrainY(p.x))){ballPlow(p,dt);continue;}  // TORAK-Kugel pflügt weiter statt zu explodieren
     if(p.y+p.r>=terrainY(p.x)) {
       if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
