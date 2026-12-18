@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18o</p>
+        <p class="version">v2026-12-18p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2519,12 +2519,12 @@ const PUNCH_LOAD=9,PUNCH_LOAD_FIN=12,PUNCH_LOAD_HEAVY=24,VOLLEY_LOAD=1.4;
 const COMBO_GAP=.06;
 const GUARD_LOAD_MAX=80,GUARD_LOAD_HOLD=1.5,GUARD_LOAD_DECAY=25,GUARD_BREAK_IMM=.4;
 // Ausgepowert nach Schild-Bruch (v2026-12-06za): DAZE_T s wehrlos (f.dazed), Hämmern verkürzt je Druck um DAZE_MASH bis DAZE_MIN,
-// der erste Treffer (Leben sinkt) weckt auf, Bruch kostet DAZE_KI. CPU hämmert DAZE_BOT Drücke/s je Stärke.
+// der erste starke Treffer weckt auf (seit 18.12.: leichte Schläge/kleine Schüsse setzen dazeKeep und halten benommen), Bruch kostet DAZE_KI. CPU hämmert DAZE_BOT Drücke/s je Stärke.
 // Kamehameha gegen Block (v2026-12-06zd): Belastung aus der Strahldauer, Bruch nach BEAM_BREAK (85 %, Treffer-Raster .24 s) eines voll geladenen Strahls, egal welche Figur/Super/Ladung
 const BEAM_BREAK=.85;
 const BEAM_W0=.85,BEAM_WK=.3,BEAM_V0=.7,BEAM_VK=.6;  // Kamehameha je Ladung (f.beamK 0..1): Trefferbreite 0,85–1,15×, Dicke 0,7–1,3×
 const KI_ORB=true,ORB_PT=new Float32Array(28);  // Ki-Kugel-Look (drawKiOrb, Ladekugel, Spezial-Schüsse; false = alter Look), Puffer Flammenrand (max. 14 Punkte)
-const DAZE_T=2.2,DAZE_MIN=1,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
+const DAZE_T=3,DAZE_MIN=1.5,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEYS=['punch','heavy','shot','beam','charge','spec','guard','dash','up','down','left','right'];
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 // Schussrichtung (Einzelschuss, Salve): nur nach vorn wie Kamehameha/TORAK-Kugel (±1,2 rad relativ zur Blickrichtung, nach hinten zielen = steil), ohne Zielrichtung geradeaus
 function shotAim(f,input){const aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09)return [f.face,0];const a=clamp(Math.atan2(aimY,Math.max(.25,aimX*f.face)),-1.2,1.2);return [Math.cos(a)*f.face,Math.sin(a)];}
@@ -4395,6 +4395,7 @@ const ARMOR_SMASH=.4;  // △ ab so vielen Sekunden geladen
 function kiArmor(f){return (f.smashHolding&&f.smashCharge>=ARMOR_SMASH)||(f.punch>0&&f.attackType===4&&f.smashPower>=1+ARMOR_SMASH)||(f.beamHeld&&f.beamCharge>0)||f.beam>0||!!f.spec||!!f.ultra;}
 function damage(f,from,p) {
   const blocked=f.guarding&&f.face===-from.face,dir=Math.sign(f.x-from.x||1);
+  if(f.dazed>0&&(p.kind===5||(p.kind===0&&!p.big)))f.dazeKeep=true;  // kleine Schüsse: bleibt benommen
   if(p.fin&&!blocked)formDrop(f,from.finAt);  // Finisher-Kugel wirft eine Verwandlungs-Stufe zurück
   if(!blocked&&f.charging){f.charging=false;f.chargeLock=true;}  // Ki-Geschoss bricht L2-Laden ab, neu laden erst nach Loslassen
   if(unstopOn(f)&&(p.kind===5||(p.kind===0||p.kind===3)&&!p.big)){burst(p.x,p.y,'#7cff3a',4,90);if(Math.random()<.4)playSfx('clang');return;}  // TORAK Unaufhaltsam: kleine Ki-Schüsse prallen ab
@@ -4667,7 +4668,7 @@ function updateFighter(f,index,dt) {
   if(enemy.active&&Math.abs(enemy.x-f.x)>4&&!f.spec&&f.beam<=0&&!(f.confT>0))f.face=enemy.x>f.x?1:-1;  // im Strahl nicht umdrehen (sonst springt er auf die andere Seite)
   if(f.dazed>0) {  // ausgepowert nach Schild-Bruch: wehrlos, bis Zeit um oder erster Treffer
     if(f.dazeHp<0)f.dazeHp=f.hp;
-    if(f.hp<f.dazeHp-.01||koFx.on){f.dazed=0;if(f.stun===f.dazeSt)f.stun=Math.min(f.stun,.45);}  // getroffen: wach, normale Treffer-Betäubung läuft
+    if((f.hp<f.dazeHp-.01&&!f.dazeKeep)||koFx.on){f.dazed=0;if(f.stun===f.dazeSt)f.stun=Math.min(f.stun,.45);}  // getroffen: wach, normale Treffer-Betäubung läuft
     else {
       f.dazeHp=f.hp;f.dazeE+=dt;
       let m=0;for(let i=0;i<DAZE_KEYS.length;i++)if(input[DAZE_KEYS[i]])m|=1<<i;
@@ -4677,6 +4678,7 @@ function updateFighter(f,index,dt) {
       if(f.dazed<=0)f.stun=0;else{f.stun=f.dazed+dt;if(Math.random()<.35)addParticle(f.x+(Math.random()-.5)*26,f.y-20-Math.random()*40,(Math.random()-.5)*70,-40-Math.random()*90,Math.random()<.3?'#ffffff':f.superTime>0?f.supC:f.color,1.5+Math.random()*1.5,.4);}  // Ki-Funken fließen ab
       f.dazeSt=f.stun-dt;  // Wert nach dem Abzug unten: bleibt er gleich, hat kein Treffer die Betäubung gesetzt
     }
+    f.dazeKeep=false;
   }
   if(f.stun>0)f.stun-=dt;
   const stunned=f.stun>0;
@@ -4898,6 +4900,7 @@ function updateFighter(f,index,dt) {
         const shrug=unstopOn(enemy)&&!f.ultra&&f.smashPower<2;  // TORAK Unaufhaltsam: normale Schläge prallen ab (voll geladener △ macht 35 %)
         if(shrug){spawnRing(enemy.x,enemy.y-44*fSize(enemy),40,'#7cff3a',3,.15);playSfx('clang');}
         enemy.hp=Math.max(0,enemy.hp-damage*(blocked?.12:scale)*(shrug?0:1));
+        if(enemy.dazed>0&&!f.ultra&&(f.attackType<=2||f.attackType===4))enemy.dazeKeep=true;  // leichter Schlag: bleibt benommen
         airShock(f,enemy,(f.x+enemy.x)/2,(f.y+enemy.y)/2-44);
         enemy.hitFlash=blocked?.08:.22;
         if(blocked) {
