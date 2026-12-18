@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18u</p>
+        <p class="version">v2026-12-18v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6548,17 +6548,15 @@ function drawProjectile(p,alpha) {
 // (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
 // Große Finisher-Kugeln (Todesball orange-rot, Genkidama blau): deckende Sonne, flackernder Rand, heller Kern; deckend statt additiv
 const BIG_ORB={dball:['#ff4a14','#c42a12','#ff5a1e','#ff8a2e','#ffc05a','#fff0b0'],genki:['#5cc0ff','#3a8ee8','#62bcff','#9edcff','#d4f3ff','#ffffff']};  // Schein, Rand, Körper, Mitte, innen, Kern
-function drawBigOrb(x,y,r,t,c) {  // v2026-12-18u: leuchtet (weiter Schein, Strahlenkranz, Energiewirbel, Bodenlicht), Körper bleibt deckend
+function drawBigOrb(x,y,r,t,c) {  // v2026-12-18v: leuchtet (weiter Schein, Lichtring, glatter Rand, Energiewirbel, Bodenlicht), Körper bleibt deckend
   const TAU=Math.PI*2,add=!arena._br,pul=1+.025*Math.sin(t*9);r*=pul;
   orbGroundLight(x,y,r*1.5,c[0],1);
   ctx.save();ctx.globalCompositeOperation=add?'lighter':'source-over';ctx.fillStyle=c[0];
   for(let i=0;i<ORB_GLOW.length;i+=2){ctx.globalAlpha=ORB_GLOW[i+1]*(add?1:.7);ctx.beginPath();ctx.arc(x,y,r*ORB_GLOW[i],0,TAU);ctx.fill();}  // weicher Schein in Stufen
-  if(fxLevel>0){ctx.fillStyle=c[3];ctx.globalAlpha=add?.32:.22;ctx.beginPath();  // Strahlenkranz: dünne flackernde Spitzen, dreht langsam
-    for(let i=0;i<18;i++){const a=i/18*TAU+t*.35,l=r*(1.22+.38*(.5+.5*Math.sin(t*7+i*2.9))),w=.055;
-      ctx.moveTo(x+Math.cos(a-w)*r*.94,y+Math.sin(a-w)*r*.94);ctx.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);ctx.lineTo(x+Math.cos(a+w)*r*.94,y+Math.sin(a+w)*r*.94);}
-    ctx.fill();}
+  if(fxLevel>0){ctx.strokeStyle=c[3];  // weicher Lichtring statt Stacheln, atmet leicht
+    for(let i=0;i<3;i++){ctx.globalAlpha=(add?.16:.11)*(1+.25*Math.sin(t*5+i));ctx.lineWidth=r*(.34-i*.1);ctx.beginPath();ctx.arc(x,y,r*1.07,0,TAU);ctx.stroke();}}
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=c[1];ctx.beginPath();  // flackernder Rand
-  for(let i=0;i<24;i++){const a=i/24*TAU,q=r*(1.02+.06*Math.sin(t*11+i*2.3)+.03*Math.sin(t*23+i*5.1));i?ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):ctx.moveTo(x+q,y);}
+  for(let i=0;i<48;i++){const a=i/48*TAU,q=r*(1.02+.022*Math.sin(a*3+t*4)+.014*Math.sin(a*5-t*6));i?ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q):ctx.moveTo(x+q,y);}
   ctx.closePath();ctx.fill();
   ctx.fillStyle=c[2];ctx.beginPath();ctx.arc(x,y,r*.9,0,TAU);ctx.fill();
   ctx.fillStyle=c[3];ctx.beginPath();ctx.arc(x-r*.05,y-r*.05,r*.7,0,TAU);ctx.fill();
@@ -6572,7 +6570,7 @@ function drawBigOrb(x,y,r,t,c) {  // v2026-12-18u: leuchtet (weiter Schein, Stra
   ctx.restore();
 }
 // Schein-Stufen der großen Kugeln: Radius × r, Deckkraft
-const ORB_GLOW=[2.6,.035,2.15,.055,1.75,.09,1.4,.13,1.18,.16];
+const ORB_GLOW=[2.6,.022,2.35,.028,2.1,.036,1.88,.046,1.68,.058,1.5,.072,1.34,.088,1.2,.1];
 // Lichtfleck auf dem Boden unter leuchtenden Kugeln (heller, je näher); k = Stärke
 function orbGroundLight(x,y,r,col,k){if(!ORB_LIGHT||fxLevel===0)return;const gy=terrainY(x),h=gy-y;if(h<-r||h>r*5+220)return;
   const a=clamp(1-(h-r*.5)/(r*5+220),0,1)*.3*k;if(a<.02)return;const add=!arena._br,w=Math.min(r*(1.1+Math.max(0,h)/400),240);
