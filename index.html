@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18m</p>
+        <p class="version">v2026-12-18n</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -274,18 +274,18 @@ const TXT={
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
   guideKey:[['Fliegen / lenken','<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','<kbd>F</kbd>'],
     ['Heavy · nach Treffer nochmal: Verfolgen · 75 Ki + <kbd>H</kbd> halten: ULTRA','<kbd>V</kbd>'],['Hoch + Schlag: Uppercut · Runter + Schlag: Slam','<kbd>W/S</kbd> + <kbd>F</kbd>'],
-    ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Blitz: Perfekt-Block · beim Strahl: abwehren (40 Ki)','<kbd>S</kbd> + <kbd>A/D</kbd>'],
+    ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Blitz: Perfekt-Block · beim Strahl: abwehren (25 Ki)','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo · knapp vor Treffer: Nachbild','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Strahl (je Figur), hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>H</kbd> + <kbd>T</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Packen & Werfen · geht durch den Block · Richtung beim Halten = Wurfrichtung','<kbd>C</kbd> · <kbd>F</kbd> + <kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
-    ['Verwandeln · 100 Ki · halten: zurück','<kbd>R</kbd>'],['Partner-Hilfe (Team) · Spieler 2: 8 9 0','<span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln / Packen','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd> <kbd>M</kbd></span>']],
+    ['Verwandeln · 100 Ki · halten: zurück','<kbd>R</kbd>'],['Partner-Hilfe (Team, 15 Ki) · Spieler 2: 8 9 0','<span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln / Packen','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd> <kbd>M</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
-  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Blitz (starker Schlag): Perfekt-Block · beim Strahl: abwehren (40 Ki)','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 75 Ki + {l2} halten: ULTRA','y'],
+  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Blitz (starker Schlag): Perfekt-Block · beim Strahl: abwehren (25 Ki)','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 75 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo · knapp vor Treffer: Nachbild','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Packen & Werfen · geht durch den Block · Stick beim Halten = Wurfrichtung · {a} +','x'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Verwandeln · 100 Ki · halten: zurück','l3'],['Partner-Hilfe (Team) · ← ↑ → = Partner 1–3','<kbd>✚</kbd>'],['Kämpfer wechseln','r3']],
+    ['Ki laden','l2'],['Verwandeln · 100 Ki · halten: zurück','l3'],['Partner-Hilfe (Team, 15 Ki) · ← ↑ → = Partner 1–3','<kbd>✚</kbd>'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo · knapp vor Treffer: Nachbild','<kbd>DASH</kbd>'],
     ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Blitz: Perfekt · beim Strahl: abwehren','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
-    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Packen & Werfen · geht durch den Block · Stick = Wurfrichtung','<kbd>GRIFF</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Verwandeln · 100 Ki · halten: zurück','<kbd>SSJ</kbd>'],['Partner-Hilfe (Team) · Knopf mit dem Namen','<kbd>VOLT</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
+    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Packen & Werfen · geht durch den Block · Stick = Wurfrichtung','<kbd>GRIFF</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Verwandeln · 100 Ki · halten: zurück','<kbd>SSJ</kbd>'],['Partner-Hilfe (Team, 15 Ki) · Knopf mit dem Namen','<kbd>VOLT</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
@@ -763,7 +763,7 @@ const tAsBtns=[...document.querySelectorAll('.tpad .t-as')],asBtnKey=['','',''];
 function updateAssistBtns(f,t) {
   for(let n=1;n<=3;n++) {
     const k=f&&f.active&&teams[t].size>1?assistMember(t,n):-1,m=k>=0?teams[t].m[k]:null;
-    const key=!m||m.out?'':(m.acd>0?'c':'r')+m.c;
+    const key=!m||m.out?'':(m.acd>0||teams[t].alock>0||f.ki<ASSIST_KI?'c':'r')+m.c;
     if(key===asBtnKey[n-1])continue;
     asBtnKey[n-1]=key;const b=tAsBtns[n-1];b.hidden=!key;if(key){b.textContent=TXT.charNames[m.c];b.classList.toggle('cd',key[0]==='c');}
   }
@@ -1574,7 +1574,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   const cfg=settings.teams[mode],humans=new Set();
   fixTeams(cfg,mode);
   for(let t=0;t<2;t++) {
-    const tm=teams[t];tm.size=t===1&&mode==='free'?1:cfg.size;tm.cur=0;tm.cd=0;
+    const tm=teams[t];tm.size=t===1&&mode==='free'?1:cfg.size;tm.cur=0;tm.cd=0;tm.alock=0;
     for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
     applyMember(fighters[t],tm.m[0]);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
   }
@@ -2417,13 +2417,13 @@ function tagIn(t,k,ko) {
 }
 // Partner-Hilfe (18.12., Team): Steuerkreuz ← ↑ → / Tasten 1–3 (P2 8, 9, 0) = 1.–3. Partner (Team-Reihenfolge ohne den aktiven).
 // Partner erscheint ASSIST_DX hinter dem Kämpfer (Grafik-Kopie wie K.o.-Hülle, assistBodies), schießt ASSIST_N Ki-Schüsse seiner Figur (shotOf) auf den Gegner,
-// verschwindet. Abklingzeit je Partner ASSIST_CD (m.acd, HUD: Mini-Kopf dunkel). Schüsse gehören dem Team (owner = t): Block/Wegschlagen/Nachbild wirken normal.
-const ASSIST_CD=12,ASSIST_DX=85,ASSIST_IN=.22,ASSIST_GAP=.16,ASSIST_N=3,ASSIST_OUT=.3,BOT_ASSIST=[0,.06,.12];
+// verschwindet. Kostet ASSIST_KI, danach alle Partner ASSIST_LOCK gesperrt (tm.alock), je Partner ASSIST_CD (m.acd); HUD: Mini-Kopf dunkel. Schüsse gehören dem Team (owner = t): Block/Wegschlagen/Nachbild wirken normal.
+const ASSIST_KI=15,ASSIST_LOCK=5,ASSIST_CD=12,ASSIST_DX=85,ASSIST_IN=.22,ASSIST_GAP=.16,ASSIST_N=3,ASSIST_OUT=.3,BOT_ASSIST=[0,.06,.12];
 const assistBodies=[{on:false},{on:false}];
 function assistMember(t,n){const tm=teams[t];let i=0;for(let k=0;k<tm.size;k++){if(k===tm.cur)continue;if(++i===n)return k;}return -1;}
 function tryAssist(t,n) {
   const f=fighters[t],tm=teams[t],k=assistMember(t,n),m=k>=0?tm.m[k]:null;
-  if(!m||m.out||m.acd>0){if(!f.bot&&m)burst(f.x-f.face*40,f.y-50,'rgb(150,155,165)',6,60);return false;}
+  if(!m||m.out||m.acd>0||tm.alock>0||f.ki<ASSIST_KI){if(!f.bot&&m)burst(f.x-f.face*40,f.y-50,'rgb(150,155,165)',6,60);return false;}
   const e=fighters[1-t],b=assistBodies[t],w=b.myW,gp=b.myGp;
   Object.assign(b,f);b.wounds=w||null;clearWounds(b);b.myW=b.wounds;b._gp=b.myGp=gp||new Float32Array(24);
   applyLook(b,CHARS[m.c]);b.style=m.c;b.name=TXT.charNames[m.c];
@@ -2431,13 +2431,14 @@ function tryAssist(t,n) {
   b.punch=0;b.attackDuration=0;b.attackType=0;b.attackStep=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;
   b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
   b.x=clamp(f.x-f.face*ASSIST_DX,-worldRadius,worldRadius);b.y=Math.min(f.y-20,terrainY(b.x));b.px=b.x;b.py=b.y;b.vx=0;b.vy=0;b.face=e.x>=b.x?1:-1;
+  f.ki-=ASSIST_KI;tm.alock=ASSIST_LOCK;
   m.acd=ASSIST_CD;
   spawnRing(b.x,b.y-40,80,b.color,4,.3);burst(b.x,b.y-40,b.color,16,200);playSfx('dash');rumble(t,.2,.4,60);
   return true;
 }
 function updateAssists(dt) {
   for(let t=0;t<2;t++) {
-    const tm=teams[t];for(let k=0;k<4;k++)if(tm.m[k].acd>0)tm.m[k].acd-=dt;
+    const tm=teams[t];if(tm.alock>0)tm.alock-=dt;for(let k=0;k<4;k++)if(tm.m[k].acd>0)tm.m[k].acd-=dt;
     const b=assistBodies[t];if(!b.on)continue;
     const e=fighters[1-t];b.aT+=dt;b.t+=dt;b.px=b.x;b.py=b.y;b.shotAnim=Math.max(0,b.shotAnim-dt);
     if(e.active&&Math.abs(e.x-b.x)>4)b.face=e.x>b.x?1:-1;
@@ -3309,7 +3310,7 @@ function perfectDodge(v,ai) {
 }
 // Strahl abwehren (18.12.): L1 genau beim Aufprall (Perfekt-Block-Fenster pbT) mit BDEF_KI Ki → Strahl wird nach oben abgelenkt und endet,
 // kein Schaden; danach BDEF_TIRED s keine Angriffe. Finisher-Strahlen nie. CPU würfelt einmal je Strahl (BOT_BDEF, f.bdefR). Streifen: drawDeflect (bdT).
-const BDEF_KI=40,BDEF_TIRED=.5,BDEF_SHOW=.4,BOT_BDEF=[0,.1,.25];
+const BDEF_KI=25,BDEF_TIRED=.5,BDEF_SHOW=.4,BOT_BDEF=[0,.1,.25];
 function beamDeflect(f,index,v) {
   const c=f.beamC||[f.color,f.color,'#fff'],x=v.x+v.face*14,y=v.y-50;
   f.beam=0;f.beamHeld=false;f.beamCharge=0;f.vx-=f.face*160;
@@ -6646,7 +6647,7 @@ function drawHud() {
       ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,9.5,0,Math.PI*2);ctx.fill();
       if(m.out)ctx.globalAlpha=.3;
       ctx.drawImage(hudHead(hudMinis[i][k],m.c),cx-6.5,cy-6.5,13,13);ctx.globalAlpha=1;
-      if(m.acd>0&&!m.out&&k!==tm.cur){ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,9.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(m.acd/ASSIST_CD,0,1));ctx.closePath();ctx.fill();}  // Partner-Hilfe lädt
+      if((m.acd>0||tm.alock>0)&&!m.out&&k!==tm.cur){ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,9.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(Math.max(m.acd/ASSIST_CD,tm.alock/ASSIST_LOCK),0,1));ctx.closePath();ctx.fill();}  // Partner-Hilfe lädt
       if(!m.out){ctx.lineWidth=2.2;ctx.strokeStyle='#3a1016';ctx.beginPath();ctx.arc(cx,cy,7.8,0,Math.PI*2);ctx.stroke();
         if(hk>0){ctx.strokeStyle=hudHpCol(hk)[0];ctx.beginPath();ctx.arc(cx,cy,7.8,-Math.PI/2,-Math.PI/2+Math.PI*2*hk);ctx.stroke();}}
     }
