@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18</p>
+        <p class="version">v2026-12-18b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5784,7 +5784,7 @@ function drawFighter(f,alpha) {
     if(finP==='up'){beX=sx-12;beY=sy-5;feX=sx+14;feY=sy-5;}  // Genkidama: Ellbogen seitlich raus
   }
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=17;feY=-55;fhX=25;fhY=-72+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
-  else if(f.winPose===2){beX=sx+2;beY=sy+10;bhX=sx-3;bhY=sy+8.5;feX=sx+3;feY=sy+12.5;fhX=sx-4.5;fhY=sy+11.5+breathe*.3;crossP=true;}  // Sieg: Arme verschränkt
+  else if(f.winPose===2){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=sx+4.5;feY=sy+11+breathe*.3;fhX=sx+4.7;fhY=sy+10.7+breathe*.3;crossP=true;}  // Sieg: Arme verschränkt
   else if(f.winPose>=4){const w=Math.sin(clock*11)*2,P=f.winPose;  // weitere Sieg-Posen (Hände relativ zur Schulter)
     if(P===4){fhX=sx+21;fhY=sy-18+w;bhX=sx-17;bhY=sy-18-w;}
     else if(P===5){fhX=sx+5;fhY=sy+15;bhX=sx-6;bhY=sy+15;}
@@ -5820,7 +5820,7 @@ function drawFighter(f,alpha) {
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
   } else if(flyFast){if(flyK>.3){feX=sx+9;feY=sy-7;fhX=sx+18;fhY=sy-14;beX=sx-3;beY=sy+9;bhX=sx-5;bhY=sy+18;}else{feX=10;feY=-51;fhX=20;fhY=-56;beX=-8;beY=-42;bhX=-16;bhY=-35;}}  // Superhelden-Flug: Faust voraus, andere Hand am Körper
-  else if(L.cross&&!airborne&&walking<.08){beX=sx+2;beY=sy+10;bhX=sx-3;bhY=sy+8.5;feX=sx+3;feY=sy+12.5;fhX=sx-4.5;fhY=sy+11.5+breathe*.3;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
+  else if(L.cross&&!airborne&&walking<.08){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=sx+4.5;feY=sy+11+breathe*.3;fhX=sx+4.7;fhY=sy+10.7+breathe*.3;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
   else {const sw=Math.sin(f.t*12)*walking*RUN_SWING;beX=sx-3-sw;beY=sy+8;bhX=sx+4-sw;bhY=sy-1;feX=sx+8+sw;feY=sy+5;fhX=sx+14+sw;fhY=sy-6+breathe*.5+tiredK*11;fhX-=tiredK*4;bhY+=tiredK*9;feY+=tiredK*5;beY+=tiredK*4;}  // Deckung: Hände folgen dem Körper (Schulter sx/sy)
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   if(lie)crossP=false;WB_OFF=crossP;
