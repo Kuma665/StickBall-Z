@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18s</p>
+        <p class="version">v2026-12-18t</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1510,7 +1510,7 @@ const crackRnd=(s,i)=>{const v=Math.sin(s*12.9898+i*78.233)*43758.5453;return v-
 const CRACK_N=7,CRACK_PT=new Float32Array(CRACK_N*16),CRACK_B=new Uint8Array(CRACK_N),CRACK_W=[3.4,2.4,1.5,.85],DAMB=new Float32Array(1600);
 function drawDamageBand(z) {
   let k0=-1,k1=-1;
-  for(let k=0;k<tbN;k++){const d=TB[k]-terrainBase(tbLeft+k*tbStep),t=d>1?Math.min(17,d*.36):0;DAMB[k]=t;if(t>0){if(k0<0)k0=k;k1=k;}}
+  for(let k=0;k<tbN;k++){const xk=tbLeft+k*tbStep,d=TB[k]-terrainBase(xk),t=d>1?Math.min(28,d*.5)*(.75+.5*crackRnd(3,Math.round(xk/14))):0;DAMB[k]=t;if(t>0){if(k0<0)k0=k;k1=k;}}
   if(k0<0)return;
   k0=Math.max(0,k0-1);k1=Math.min(tbN-1,k1+1);
   for(let pass=0;pass<2;pass++) {
@@ -1518,7 +1518,7 @@ function drawDamageBand(z) {
     ctx.beginPath();ctx.moveTo(tbLeft+k0*tbStep,TB[k0]);
     for(let k=k0+1;k<=k1;k++)ctx.lineTo(tbLeft+k*tbStep,TB[k]);
     for(let k=k1;k>=k0;k--)ctx.lineTo(tbLeft+k*tbStep,TB[k]+DAMB[k]*s);
-    ctx.closePath();ctx.fillStyle=pass?'rgba(0,0,0,.2)':'rgba(0,0,0,.26)';ctx.fill();
+    ctx.closePath();ctx.fillStyle=pass?'rgba(0,0,0,.24)':'rgba(0,0,0,.4)';ctx.fill();
   }
   ctx.beginPath();let on=false;  // feine helle Kante an der Unterseite der Schicht
   for(let k=k0;k<=k1;k++){if(DAMB[k]<2){on=false;continue;}const x=tbLeft+k*tbStep,y=TB[k]+DAMB[k];if(on)ctx.lineTo(x,y);else{ctx.moveTo(x,y);on=true;}}
@@ -1531,6 +1531,29 @@ function crackPath(n,j) {  // Stufe j: Hauptsegment j aller Risse + Zweigsegment
     for(let m=0;m<2;m++)if(Math.min(3,CRACK_B[k]+1+m)===j){ctx.moveTo(CRACK_PT[o+10+m*2],CRACK_PT[o+11+m*2]);ctx.lineTo(CRACK_PT[o+12+m*2],CRACK_PT[o+13+m*2]);}
   }
 }
+// Zerstörter Boden (v2026-12-18t): Steinbrocken in der aufgerissenen Kraterwand, Risse vom Kraterrand über den heilen Boden (glühen mit c.heat), Rauch aus heißen Kratern (eigener Pool smokes)
+const RUIN=true,SMOKE=true,MAX_SMOKE=24;
+const smokes=Array.from({length:MAX_SMOKE},()=>({on:false,x:0,y:0,vx:0,vy:0,r:0,life:0,max:1}));let smokeCur=0;
+function addSmoke(x,y,r){const s=smokes[smokeCur];smokeCur=(smokeCur+1)%MAX_SMOKE;s.on=true;s.x=x;s.y=y;s.vx=(Math.random()-.5)*14;s.vy=-(22+Math.random()*22);s.r=r;s.life=s.max=2.2+Math.random()*1.2;}
+function updateSmoke(dt){for(let i=0;i<MAX_SMOKE;i++){const s=smokes[i];if(!s.on)continue;if((s.life-=dt)<=0){s.on=false;continue;}s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy*=Math.pow(.97,dt*60);s.r+=dt*10;}}
+function drawSmoke(){let col=null;for(let i=0;i<MAX_SMOKE;i++){const s=smokes[i];if(!s.on)continue;if(!col){col=mixHex(arena.dust||'#8a93a8','#2a2624',.45);ctx.fillStyle=col;}
+    const k=s.life/s.max,a=Math.min(1,(1-k)*6)*k*.3;ctx.globalAlpha=a;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();
+    ctx.globalAlpha=a*.6;ctx.beginPath();ctx.arc(s.x+s.r*.4,s.y-s.r*.25,s.r*.7,0,6.283);ctx.fill();}
+  ctx.globalAlpha=1;}
+// Boden-Höhe aus dem Bild-Puffer TB (nur in drawTerrain gültig)
+function tbY(x){const f=(x-tbLeft)/tbStep,k=Math.floor(f);if(k<0)return TB[0];if(k>=tbN-1)return TB[tbN-1];return TB[k]+(TB[k+1]-TB[k])*(f-k);}
+function drawCraterStones(c,ed){const m=ed>100?14:ed>50?9:5;ctx.beginPath();let any=false;
+  for(let i=0;i<m;i++){const x=c.x+(crackRnd(c.seed,i+200)-.5)*c.w*.92,b=tbY(x),dd=b-terrainBase(x);if(dd<6)continue;
+    const sz=3.4+crackRnd(c.seed,i+220)*4,y=b+4+crackRnd(c.seed,i+240)*Math.min(18,dd*.4),sh=ROCK_SHAPES[i&3],a=crackRnd(c.seed,i+260)*6.283,ca=Math.cos(a)*sz,sa=Math.sin(a)*sz;
+    ctx.moveTo(x+sh[0]*ca-sh[1]*sa,y+sh[0]*sa+sh[1]*ca);for(let j=2;j<sh.length;j+=2)ctx.lineTo(x+sh[j]*ca-sh[j+1]*sa,y+sh[j]*sa+sh[j+1]*ca);ctx.closePath();any=true;}
+  if(!any)return;ctx.globalAlpha=.85;ctx.fillStyle=arena.rock;ctx.fill();ctx.lineWidth=1.1;ctx.strokeStyle='#0d1a2c';ctx.stroke();ctx.globalAlpha=1;}
+function drawRimCracks(c,half,ed,z){const L=40+Math.min(130,ed*.7),n=6,sl=L/n;ctx.beginPath();
+  for(let sd=-1;sd<=1;sd+=2){let x=c.x+sd*half*(.9+.12*crackRnd(c.seed,300+sd)),off=3;ctx.moveTo(x,tbY(x)+off);let bx=0,by=0;
+    for(let j=1;j<=n;j++){x+=sd*sl*(.75+.5*crackRnd(c.seed,310+j+sd*20));off=clamp(off+(crackRnd(c.seed,330+j+sd*20)-.5)*6,1.5,9);ctx.lineTo(x,tbY(x)+off);if(j===2){bx=x;by=tbY(x)+off;}}
+    ctx.moveTo(bx,by);let ba=Math.PI/2-sd*(.5+.4*crackRnd(c.seed,350+sd));for(let j=0;j<3;j++){ba+=(crackRnd(c.seed,360+j+sd*7)-.5)*.6;bx+=Math.cos(ba)*sl*.7;by+=Math.sin(ba)*sl*.7;ctx.lineTo(bx,by);}}
+  ctx.globalAlpha=.14;ctx.lineWidth=3.4*z;ctx.strokeStyle=arena.line;ctx.stroke();ctx.globalAlpha=1;
+  ctx.lineWidth=1.8*z;ctx.strokeStyle='rgba(0,0,0,.55)';ctx.stroke();
+  if(c.heat>0&&fxLevel>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*c.heat;ctx.lineWidth=4*z;ctx.strokeStyle=c.col;ctx.stroke();ctx.globalAlpha=c.heat;ctx.lineWidth=1*z;ctx.strokeStyle=c.core;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;}}
 function drawCraterFx(left,right,step,phase) {
   ctx.lineCap='round';ctx.lineJoin='round';
   const z=1/renderZoom;
@@ -1539,6 +1562,8 @@ function drawCraterFx(left,right,step,phase) {
     const c=craters[i];if(!c.active||c.x+c.w<left||c.x-c.w>right)continue;
     const half=c.w*.5,ed=GROUND+c.depth-terrainBase(c.x);  // echte Tiefe unter dem welligen Boden
     if(phase===0) {
+      if(RUIN&&ed>=14)drawCraterStones(c,ed);
+      if(RUIN&&ed>=40)drawRimCracks(c,half,ed,z);
       if(ed<30)continue;
       const n=ed>150?7:ed>70?5:3,sz=Math.min(1.5,.75+ed/220),L0=24+ed*.45;
       for(let k=0;k<n;k++) {
@@ -1598,7 +1623,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;for(let i=0;i<MAX_KROCKS;i++)kRocks[i].on=false;koBodies[0].on=koBodies[1].on=false;
   for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
   for(let i=0;i<MAX_MARKS;i++)marks[i].on=false;
-  for(let i=0;i<MAX_RUBBLE;i++)rubble[i].on=false;for(let i=0;i<MAX_SLABS;i++)slabs[i].on=false;
+  for(let i=0;i<MAX_RUBBLE;i++)rubble[i].on=false;for(let i=0;i<MAX_SMOKE;i++)smokes[i].on=false;for(let i=0;i<MAX_SLABS;i++)slabs[i].on=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   screenFlash=0;
@@ -5140,8 +5165,9 @@ function updateEffects(dt) {
   screenFlash=Math.max(0,screenFlash-dt*2.6);
   screenShake=Math.max(0,screenShake-26*dt);
   const kd=Math.pow(.8,dt*60);shakeKX*=kd;shakeKY*=kd;zoomKick*=Math.pow(.86,dt*60);impactFx.t=Math.max(0,impactFx.t-dt);
-  updateRocks(dt);updateFalls(dt);
+  updateRocks(dt);updateFalls(dt);if(SMOKE)updateSmoke(dt);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(!c.active||c.heat<=0)continue;c.heat=Math.max(0,c.heat-dt/3.5);
+    if(SMOKE&&fxLevel>0&&c.depth>40&&c.w>=200&&Math.random()<c.heat*dt*3){const x=c.x+(Math.random()-.5)*c.w*.5;addSmoke(x,terrainY(x)-6,8+c.w*.02);}  // Rauch steigt aus heißen Kratern
     if(c.heat>.25&&c.depth>40&&Math.random()<c.heat*dt*10){const x=c.x+(Math.random()-.5)*c.w*.7;addParticle(x,terrainY(x)-3,(Math.random()-.5)*40,-80-Math.random()*90,Math.random()<.5?c.core:c.col,1.6,.8);}}  // Glutfunken
 }
 function update(dt) {
@@ -6732,7 +6758,7 @@ function render(alpha) {
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
   const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),panelOn=state==='over'&&winner>=0&&overT>=PANEL_T,mangaM=mangaOn||panelOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
-  drawTerrain();if(MARKS)drawMarks();drawRubble();drawRocks();drawFalls();
+  drawTerrain();if(MARKS)drawMarks();drawRubble();if(SMOKE)drawSmoke();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
