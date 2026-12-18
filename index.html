@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18r</p>
+        <p class="version">v2026-12-18s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1455,9 +1455,9 @@ function clearRubble(x,w){for(let i=0;i<MAX_RUBBLE;i++){const u=rubble[i];if(u.o
   for(let i=0;i<MAX_SLABS;i++){const b=slabs[i];if(b.on&&Math.abs(b.x-x)<w*.45){b.on=false;spawnRocks(b.x,b.gy,3,420,0);}}}
 // große Krater: n Platten am Rand, kippen vom Zentrum weg, fahren in SLAB_RISE s aus dem Boden
 function spawnSlabs(c,n){if(!SLABS)return;if(fxLevel===0)n=Math.min(n,2);
-  for(let k=0;k<n;k++){const side=k%2?1:-1,b=slabs[slabCur];slabCur=(slabCur+1)%MAX_SLABS;b.on=true;
-    b.x=c.x+side*c.w*(.5+Math.random()*.07)+(k>1?side*(14+Math.random()*16):0);b.gy=terrainY(b.x);b.side=side;
-    b.ang=-Math.PI/2+side*(.4+Math.random()*.45);b.L=(26+Math.random()*24)*(c.w>500?1.35:1);b.T=16+Math.random()*10;b.j1=Math.random();b.j2=Math.random();b.j3=Math.random();b.born=clock;dustPuff(b.x,b.gy-2,5,160);}}
+  for(let k=0;k<n;k++){const side=k%2?1:-1;addSlab(c.x+side*c.w*(.5+Math.random()*.07)+(k>1?side*(14+Math.random()*16):0),side,c.w>500?1.35:1);}}
+function addSlab(x,side,sc){if(!SLABS)return;const b=slabs[slabCur];slabCur=(slabCur+1)%MAX_SLABS;b.on=true;b.x=x;b.gy=terrainY(x);b.side=side;
+  b.ang=-Math.PI/2+side*(.4+Math.random()*.45);b.L=(26+Math.random()*24)*sc;b.T=(16+Math.random()*10)*Math.min(1,sc);b.j1=Math.random();b.j2=Math.random();b.j3=Math.random();b.born=clock;dustPuff(x,b.gy-2,5,160);}
 function slabPoly(b,g){const L=b.L*g,dx=Math.cos(b.ang),dy=Math.sin(b.ang),ix=dy*b.side,iy=-dx*b.side,h=b.T*.5,x0=b.x,y0=b.gy+4;  // i = zur Kratermitte (alte Oberseite)
   return [x0+ix*h,y0+iy*h, x0+ix*h+dx*L,y0+iy*h+dy*L, x0+dx*L*(1.1+.15*b.j1)+ix*b.T*(b.j2-.5),y0+dy*L*(1.1+.15*b.j1)+iy*b.T*(b.j2-.5), x0-ix*h+dx*L*(.72+.25*b.j3),y0-iy*h+dy*L*(.72+.25*b.j3), x0-ix*h,y0-iy*h];}
 function drawRubble(){const L=renderCameraX-W/(2*renderZoom)-80,R=renderCameraX+W/(2*renderZoom)+80;ctx.lineJoin='round';
@@ -2680,10 +2680,10 @@ const TORAK_BALL_DMG=[40,70],TORAK_BALL_R=[44,68];
 // sondern rollt halb eingesunken weiter (PLOW_SINK × r über dem Boden), gräbt alle PLOW_STEP px eine Furche (dig), Erde spritzt nach hinten; Explosion am Gegner oder am Ende (ballPlowBoom)
 const PLOW_SINK=.72,PLOW_STEP=26,PLOW_MINV=.8,PLOW_D=28,PLOW_W=96;
 // Furchen-Mulde: eigene dicht gesetzte Mulden (weich vereinigt = glatter Graben); dig/gouge würden Nachbarn zu Buckeln verschmelzen. Voller Pool: flachste überschreiben
-function plowPit(x,p){terrainVer++;let slot=-1,low=Infinity;const d=terrainBase(x)-GROUND+PLOW_D;
+function plowPit(x,p,d0){terrainVer++;let slot=-1,low=Infinity;const d=terrainBase(x)-GROUND+(d0||PLOW_D);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(c.active&&Math.abs(c.x-x)<8){c.depth=Math.max(c.depth,d);return;}
     if(!c.active){if(low>-1){slot=i;low=-1;}}else if(low>-1&&c.depth<low){low=c.depth;slot=i;}}
-  const c=craters[slot];c.active=true;c.x=x;c.w=PLOW_W;c.depth=d;c.seed=Math.random()*100;c.heat=.8;c.col=p.color;c.core='#fff4dc';}
+  const c=craters[slot];c.active=true;c.x=x;c.w=PLOW_W;c.depth=d;c.seed=Math.random()*100;c.heat=.8;c.col=p.color||p;c.core='#fff4dc';}
 function ballPlow(p,dt){const gy=terrainY(p.x),dir=Math.sign(p.vx)||1;
   if(!p.plowing){p.plowing=true;p.pAcc=0;const sp=Math.hypot(p.vx,p.vy);if(Math.abs(p.vx)<sp*PLOW_MINV)p.vx=dir*sp*PLOW_MINV;
     burst(p.x,gy-4,arena.dust||'rgb(170,190,210)',14,220);spawnRing(p.x,gy-6,70+p.r,p.color,4,.3);dustPuff(p.x,gy-2,12,220);spawnRocks(p.x,gy,5,480,.6);screenShake=Math.max(screenShake,8);playSfx('crater');}
@@ -4236,7 +4236,7 @@ function drawCandyBody(f,x,y) {
 // TORAK Berserker-Ansturm: Brüllen, dann unaufhaltsamer Ansturm (kleine Schüsse zerplatzen, shotProof); packt (nicht blockbar), fliegt hoch, stürzt schräg in den Boden, schleift den Gegner über den Boden (Furche), wirft
 const BRK_ROAR=.45,BRK_RUN=1.1,BRK_SPEED=700,BRK_HOLD=1.15,BRK_REC=.45,BRK_DIVE=1150;  // BRK_DIVE: in der Luft gepackt -> Sturzflug mit dem Gegner (px/s)
 // Griff neu (13.12.): hochfliegen BRK_LIFT, Sturz, Schleifen BRK_GRIND s mit BRK_GRIND_V; Schaden Einschlag/Schleifen/Wurf = .2/.3/.5 × FIN_DMG
-const BRK_LIFT=.4,BRK_GRIND=1.05,BRK_GRIND_V=620,BRK_TICK=.12,BRK_BODY=92,BRK_HIT1=.2,BRK_GRIND_DMG=.3,BRK_HIT3=.5;
+const BRK_FURROW=40,BRK_SLAB=105,BRK_LIFT=.4,BRK_GRIND=1.05,BRK_GRIND_V=620,BRK_TICK=.12,BRK_BODY=92,BRK_HIT1=.2,BRK_GRIND_DMG=.3,BRK_HIT3=.5;
 function startBrk(f){f.vx*=.2;f.vy*=.2;playSfx('stomp');}
 function updBrk(f,index,enemy,dt) {
   if(f.specPh===0){finStop(f,dt,.7);screenShake=Math.max(screenShake,3);if(f.specT>=BRK_ROAR){f.specPh=1;f.specT=0;playSfx('dash');}return;}
@@ -4270,7 +4270,7 @@ function updBrk(f,index,enemy,dt) {
       enemy.x=f.x+f.face*40;enemy.y=Math.min(terrainY(enemy.x),f.y+10);enemy.face=-f.face;
       if((f.ghostTimer-=dt)<=0){f.ghostTimer=.035;const g=addGhost(f);if(g)g.color='#7cff3a';}
       if(f.y>=terrainY(f.x)-2||f.specT>1) {
-        f.y=terrainY(f.x);f.vy=0;f.specN=2;f.specT=0;f.ghostTimer=0;f.specX=f.x+f.face*36;
+        f.y=terrainY(f.x);f.vy=0;f.specN=2;f.specT=0;f.ghostTimer=0;f.specX=f.x+f.face*36;f.brkAcc=0;f.brkSl=0;
         makeCrater(enemy.x,true);dmg(BRK_HIT1);hurt(enemy,f.face,FIN_DMG*BRK_HIT1,true);
         impactBurst(enemy.x,terrainY(enemy.x)-10,'#7cff3a',true);spawnRing(enemy.x,terrainY(enemy.x)-10,160,'#fff',6,.35);flash(.25,'#fff');
         screenShake=Math.max(screenShake,16);hitStop=Math.max(hitStop,.09);playSfx('crater');playSfx('hit',true);rumble(1-index,1,.8,220);rumble(index,.8,.6,160);
@@ -4284,6 +4284,9 @@ function updBrk(f,index,enemy,dt) {
     for(let i=0;i<2;i++)addParticle(gx+(Math.random()-.5)*30,gy-4,-f.face*(120+Math.random()*260),-80-Math.random()*200,i?'#ffd29a':'#fff3a0',1.6+Math.random()*1.6,.3);   // Funken
     if(Math.random()<.6)addParticle(f.x-f.face*10,gy-6,-f.face*(60+Math.random()*80),-30-Math.random()*60,'rgba(200,180,150,.6)',4+Math.random()*4,.6);   // Staub
     screenShake=Math.max(screenShake,5);
+    {const d=BRK_GRIND_V*dt;f.brkAcc=(f.brkAcc||0)+d;f.brkSl=(f.brkSl||0)+d;  // Boden reißt auf (v2026-12-18s): Graben unter dem geschleiften Gegner, alle BRK_SLAB px eine aufgeworfene Erdplatte dahinter
+      while(f.brkAcc>=PLOW_STEP){f.brkAcc-=PLOW_STEP;plowPit(enemy.x,'#7cff3a',BRK_FURROW);}
+      if(f.brkSl>=BRK_SLAB){f.brkSl=0;addSlab(enemy.x-f.face*(30+Math.random()*20),-f.face,.75);spawnRocks(enemy.x,terrainY(enemy.x),3,420,.8);}}
     if((f.ghostTimer-=dt)<=0) {   // Takt: Furche, Schaden, Rumpeln
       f.ghostTimer=BRK_TICK;spawnRocks(gx,gy,2,300,1);dmg(BRK_GRIND_DMG*BRK_TICK/BRK_GRIND);hurt(enemy,f.face,4,false);
       playSfx('stomp');rumble(1-index,.7,.5,90);rumble(index,.4,.4,70);
