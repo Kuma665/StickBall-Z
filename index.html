@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18n</p>
+        <p class="version">v2026-12-18o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -698,7 +698,6 @@ function playSfx(kind,heavy=false) {
   else if(kind==='tele'){playNoise(.08,.5,'highpass',2000,8000,t,b);playSweep(300,1800,.07,'sine',.22,t,b);}  // Teleport: Wegzischen
   else if(kind==='telepop'){playSweep(1400,500,.06,'triangle',.2,t,b);playNoise(.04,.35,'bandpass',4000,1500,t,b);}  // Auftauchen
   else if(kind==='tpfull'){playSweep(1100,1500,.05,'sine',.13,t,b);}  // Teleport voll geladen (16.12.)
-  else if(kind==='glint'){playTone(2600,.12,'sine',.12,t,b);playTone(3900,.1,'sine',.06,t+.03,b);}  // Warn-Blitz starker Schlag
   // Eigene Klänge der Spezialangriffe (v2026-11-26o)
   else if(kind==='fire'){playNoise(.55,.8,'lowpass',1800,300,t,b);playNoise(.4,.45,'bandpass',900,2600,t,b);playSweep(70,140,.45,'sawtooth',.3,t,b);playSweep(140,45,.4,'sine',.7,t+.05,getDrive());}  // BLAZE: Feuer faucht
   else if(kind==='shing'){[1320,2480,3710].forEach((f,i)=>playSweep(f,f*.97,.5-i*.1,'sine',.18-i*.04,t,b));playNoise(.18,.6,'highpass',4000,9000,t,b);playNoise(.12,.4,'bandpass',2200,800,t,b);}  // RAZOR: Klinge singt
@@ -4528,7 +4527,7 @@ function startPunch(f,step,type=0) {
   f.queuedAttack=0;f.queuedAttackType=0;
   f.comboWindow=0;
   f.punchCooldown=heavy?.62:type===4?.5:.12;
-  if(heavy){f.glint=GLINT_SHOW;const e=fighters[f===fighters[0]?1:0];if(e&&e.active&&Math.abs(e.x-f.x)<320)playSfx('glint');}  // Warn-Blitz: jetzt Perfekt-Block möglich
+  if(heavy)f.glint=GLINT_SHOW;  // Warn-Blitz (ohne Ton, 18.12.): jetzt Perfekt-Block möglich
   if(f.superTime>0&&f.stSpd>1){f.attackDuration/=f.stSpd;f.punch=f.attackDuration;f.punchCooldown/=f.stSpd;}  // höhere Verwandlungs-Stufe schlägt schneller (FORMS spd)
   if(type===4) {
     f.vx=f.face*(f.heavyPowered?820:670);
