@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18i</p>
+        <p class="version">v2026-12-18j</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -272,17 +272,17 @@ const TXT={
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
   guideKey:[['Fliegen / lenken','<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','<kbd>F</kbd>'],
     ['Heavy · nach Treffer nochmal: Verfolgen · 75 Ki + <kbd>H</kbd> halten: ULTRA','<kbd>V</kbd>'],['Hoch + Schlag: Uppercut · Runter + Schlag: Slam','<kbd>W/S</kbd> + <kbd>F</kbd>'],
-    ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block','<kbd>S</kbd> + <kbd>A/D</kbd>'],
+    ['Im Flug vorwärts + Schlag: Rush','<kbd>A/D</kbd> + <kbd>F</kbd>'],['Blocken · runter + weg · genau beim Schlag: Perfekt-Block · beim Strahl: abwehren (40 Ki)','<kbd>S</kbd> + <kbd>A/D</kbd>'],
     ['Ausweichen · Richtung doppelt antippen, halten: Turbo · knapp vor Treffer: Nachbild','<kbd>A/D · ←/→</kbd>'],['Ki-Schuss · halten: Ki-Salve, lenkbar','<kbd>G</kbd> + <kbd>WASD</kbd>'],
     ['Antippen: Ki-Druckwelle (20 Ki) · halten: Strahl (je Figur), hoch/runter lenkt','<kbd>T</kbd> + <kbd>W/S</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>H</kbd> + <kbd>T</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>E</kbd>'],['Packen & Werfen · geht durch den Block · Richtung beim Halten = Wurfrichtung','<kbd>C</kbd> · <kbd>F</kbd> + <kbd>E</kbd>'],['Ki laden','<kbd>H</kbd>'],
     ['Verwandeln · 100 Ki · halten: zurück','<kbd>R</kbd>'],['Kämpfer wechseln (Team)','<kbd>Q</kbd>'],['Spieler 2 · Combo / Heavy / Schuss / Spezial / Wechseln / Packen','<span><kbd>J</kbd> <kbd>U</kbd> <kbd>K</kbd> <kbd>N</kbd> <kbd>P</kbd> <kbd>M</kbd></span>']],
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
-  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 75 Ki + {l2} halten: ULTRA','y'],
+  guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Schlag: Perfekt-Block · beim Strahl: abwehren (40 Ki)','l1'],['Leichte Combo · bis zu 3 Treffer · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 75 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo · knapp vor Treffer: Nachbild','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Packen & Werfen · geht durch den Block · Stick beim Halten = Wurfrichtung · {a} +','x'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
     ['Ki laden','l2'],['Verwandeln · 100 Ki · halten: zurück','l3'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo · knapp vor Treffer: Nachbild','<kbd>DASH</kbd>'],
-    ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
+    ['Leichte Combo · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Schlag: Perfekt · beim Strahl: abwehren','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
     ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Packen & Werfen · geht durch den Block · Stick = Wurfrichtung','<kbd>GRIFF</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Verwandeln · 100 Ki · halten: zurück','<kbd>SSJ</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
@@ -2619,6 +2619,7 @@ function fireKamehameha(f,input) {
   f.beamShow=.9;
   if(B.ball){f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,bk,over);beamSfx(f);return true;}
   f.beamK=bk+over*.85;f.beamDmg=over>0?1+BEAM_OVER*.4*over:.6+.4*bk;  // Ladung 0..1 (+ Überladung bis 1,85): Dicke 0,7–1,8×, Trefferbreite 0,85–1,4×; Schaden je Treffer 60–110 % (breiterer Strahl hält länger fest: gesamt ~125 %)
+  f.bdefR=false;
   f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+(.18+.21*bk))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=f.beam+BEAM_REST;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;f.beamA0=f.beamAngle;
@@ -3259,6 +3260,25 @@ function perfectDodge(v,ai) {
   v.ki=Math.min(100,v.ki+PD_KI);v.dashInvuln=Math.max(v.dashInvuln,PD_INV);v.perfShow=1.1;
   if(a&&a.active){a.confT=Math.max(a.confT||0,PD_CONF);a.punchCooldown=Math.max(a.punchCooldown,.25);}
   spawnRing(v.x,v.y-42,60,'#ffffff',3,.25);slowHit(.2);playSfx('tpfull');rumble(vi,.2,.4,50);
+}
+// Strahl abwehren (18.12.): L1 genau beim Aufprall (Perfekt-Block-Fenster pbT) mit BDEF_KI Ki → Strahl wird nach oben abgelenkt und endet,
+// kein Schaden; danach BDEF_TIRED s keine Angriffe. Finisher-Strahlen nie. CPU würfelt einmal je Strahl (BOT_BDEF, f.bdefR). Streifen: drawDeflect (bdT).
+const BDEF_KI=40,BDEF_TIRED=.5,BDEF_SHOW=.4,BOT_BDEF=[0,.1,.25];
+function beamDeflect(f,index,v) {
+  const c=f.beamC||[f.color,f.color,'#fff'],x=v.x+v.face*14,y=v.y-50;
+  f.beam=0;f.beamHeld=false;f.beamCharge=0;f.vx-=f.face*160;
+  v.ki-=BDEF_KI;v.pbT=0;v.perfShow=1.1;v.vx+=f.face*60;v.bdT=BDEF_SHOW;v.bdX=x;v.bdY=y;v.bdDir=f.face;v.bdC=c[1];
+  v.punchCooldown=Math.max(v.punchCooldown,BDEF_TIRED);v.specCd=Math.max(v.specCd,BDEF_TIRED);v.fire=Math.max(v.fire,BDEF_TIRED);v.kiaiCooldown=Math.max(v.kiaiCooldown||0,BDEF_TIRED);
+  for(let i=0;i<16;i++)addParticle(x,y,f.face*(60+Math.random()*120),-260-Math.random()*380,i%3?c[1]:'#ffffff',2+Math.random()*3,.6);
+  spawnRing(x,y,110,'#ffffff',5,.3);impactLines(x,y,'#ffffff',true);flash(.18,'#fff');hitStop=Math.max(hitStop,.08);screenShake=Math.max(screenShake,8);slowHit(.3);
+  playSfx('clang');rumble(1-index,.6,.8,120);rumble(index,.3,.4,80);
+}
+function drawDeflect(v) {
+  const a=clamp(v.bdT/BDEF_SHOW,0,1),ex=v.bdX+v.bdDir*260,ey=v.bdY-560;
+  ctx.save();ctx.lineCap='round';
+  ctx.globalAlpha=a*.6;ctx.strokeStyle=v.bdC;ctx.lineWidth=30*a+4;ctx.beginPath();ctx.moveTo(v.bdX,v.bdY);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=10*a+2;ctx.stroke();
+  ctx.restore();
 }
 function poseCounter(f){if(f.specPh===0){spK=5;spA=.12;}else if(f.specPh===1){spK=5;spA=.15+.25*Math.min(1,f.specT/COUNTER_IN);}else if(f.specPh===2){spK=5;spA=Math.min(1,.45+.55*f.specT/COUNTER_REC);}else{spK=0;spA=-1;}}
 // Haltung: weißer Schimmer-Ring; nach dem Konter: Umhang-Nachbild an der alten Stelle, sinkt und verblasst
@@ -4285,6 +4305,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
       const ex=sx+dx*t,ey=sy+dy*t;
       if(Math.hypot(enemy.x-ex,enemy.y-45-ey)<(B.w||46)*(BEAM_W0+BEAM_WK*(f.beamK==null?.5:f.beamK))) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
+        if(!f.finBeam&&enemy.ki>=BDEF_KI&&((blocked&&enemy.pbT>0)||(enemy.bot&&!f.bdefR&&(f.bdefR=true)&&Math.random()<(BOT_BDEF[settings.bot]||0)))){beamDeflect(f,index,enemy);return;}  // Strahl abwehren
         const scale=blocked?1:registerCombo(f,enemy);
         let bd=(f.superTime>0?23*stK(f):16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;if(f.finBeam&&!blocked)formDrop(enemy,f.finAt);
         enemy.hp=Math.max(0,enemy.hp-bd);
@@ -5048,7 +5069,7 @@ function update(dt) {
   fistCd=Math.max(0,fistCd-dt);airEx.t=Math.max(0,airEx.t-dt);
   processTags(dt);
   for(let t=0;t<2;t++)if(fighters[t].tagShow>0)fighters[t].tagShow-=dt;
-  for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
+  for(let t=0;t<2;t++){const f=fighters[t];if(f.breakShow>0)f.breakShow-=dt;if(f.bdT>0)f.bdT-=dt;if(f.wallShow>0)f.wallShow-=dt;if(f.chaseShow>0)f.chaseShow-=dt;if(f.escShow>0)f.escShow-=dt;if(f.perfShow>0)f.perfShow-=dt;}
   for(let t=0;t<2;t++)if(fighters[t].specShow>0)fighters[t].specShow-=dt;
   for(let t=0;t<2;t++)if(fighters[t].beamShow>0)fighters[t].beamShow-=dt;
   updateKoBodies(dt);
@@ -6686,7 +6707,7 @@ function render(alpha) {
     for(let i=0;i<MAX_PROJECTILES;i++)if(projectiles[i].active&&projectiles[i].owner===ai)drawProjectile(projectiles[i],alpha);
     drawFighter(f,alpha);
   } else {drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);}
-  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
+  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.bdT>0)drawDeflect(f);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
