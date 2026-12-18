@@ -153,7 +153,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18f</p>
+        <p class="version">v2026-12-18g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6125,7 +6125,6 @@ function drawFighter(f,alpha) {
   else {
     const ex=hx+4,ey=hy-.2,blink=!fierce&&!shout&&(f.t+f.style*.73)%3.6<.12,ry=blink?.4:shout?1.3:fierce||low?1.7:2.4;
     if(ssj){ctx.globalAlpha=.35+.2*Math.sin(clock*12);ctx.fillStyle='#fff6c4';ctx.beginPath();ctx.arc(ex,ey,5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
-    else if(KI_GLOW&&(ready||smashing||f.spec)&&!blink){ctx.globalAlpha=.65+.15*Math.sin(clock*14);ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ex,ey,5.8,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}  // leuchtendes Auge bei starken Angriffen
     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,2.9,ry,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.stroke();
     if(!blink&&!ssj){
       const pr=Math.min(1.45,ry*.75);ctx.fillStyle='#0b1120';ctx.beginPath();ctx.arc(ex+1,ey+.1,pr,0,Math.PI*2);ctx.fill();
