@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-18y</p>
+        <p class="version">v2026-12-19</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -378,6 +378,8 @@ let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY =
 let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, maxDistance = 0, screenShake = 0, hitStop = 0;
 // Kampfgefühl (18.12.x): Getroffener zittert im Hitstop (f.hitSh, HIT_SH_MAX px), Super-Freeze beim Spezial (SF_T s alles steht, Bild dunkel, Angreifer hell),
 // Combo-Bewertung ab COMBO_RATE[0] Treffern (TXT.comboRate, Schaden seit Combo-Start comboHp0)
+// Combo-/Combo-Ende-Texte: Grundgröße und Ausgleich des Kamera-Zooms (gleich groß auf dem Bildschirm, 19.12.)
+const COMBO_TXT=26,END_TXT=19;function TXT_ZK(){return 1/Math.max(.5,renderZoom);}
 const HIT_SH_MAX=5,SF_T=.28,SF_DARK=.55,COMBO_RATE=[5,10,15];
 let hitShN=0,sfT=0,sfI=0;
 let padKind = '', overParts = null, overText = TXT.overKey;
@@ -6389,8 +6391,8 @@ function drawFighter(f,alpha) {
   }
   if(f.endShow>0&&!(f.formShow>0)) {  // Combo-Ende bzw. Konter kurz über dem Kopf
     const t=f.endK===4?TXT.counterHit:TXT.enderNames[f.endK]||'';
-    ctx.save();ctx.scale(f.face,1);ctx.globalAlpha=clamp(f.endShow/.3,0,1);ctx.textAlign='center';ctx.font='900 13px system-ui';
-    ctx.fillStyle='#050914';ctx.fillText(t,1,-141);ctx.fillStyle=f.endK===4?'#ffe66d':'#ffb04a';ctx.fillText(t,0,-142);ctx.restore();ctx.globalAlpha=1;
+    ctx.save();ctx.scale(f.face,1);ctx.globalAlpha=clamp(f.endShow/.3,0,1);ctx.textAlign='center';const ez=Math.round(END_TXT*TXT_ZK()/fSize(f));ctx.font='italic 900 '+ez+'px system-ui';
+    ctx.lineJoin='round';ctx.lineWidth=ez*.22;ctx.strokeStyle='#050914';ctx.strokeText(t,0,-136-ez*.5);ctx.fillStyle=f.endK===4?'#ffe66d':'#ffb04a';ctx.fillText(t,0,-136-ez*.5);ctx.restore();ctx.globalAlpha=1;
   }
   if(f.formShow>0) {  // Name der Verwandlungs-Stufe kurz groß über dem Kopf
     const nm=(TXT.formNames[f.style]||[])[f.supLv-1];
@@ -6939,11 +6941,11 @@ function render(alpha) {
   ctx.save();ctx.lineJoin="round";
   const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+80/renderZoom;
   for(let i=0;i<2;i++){const f=fighters[i],v=fighters[1-i];if(!f.active||!v.active||!(f.comboDisplay>0)||f.comboHits<3)continue;
-    const n=Math.min(f.comboHits,20),sz=Math.round((18+n*1.6)*(1+(f.comboPop||0)*2.5)),s=fmt(TXT.comboHits,{n:f.comboHits}),hw=sz*2.2;
+    const n=Math.min(f.comboHits,20),sz=Math.round((COMBO_TXT+n*1.8)*(1+(f.comboPop||0)*2.5)*TXT_ZK()),s=fmt(TXT.comboHits,{n:f.comboHits}),hw=sz*2.2;
     const x=clamp(v.px+(v.x-v.px)*alpha+(v.x<f.x?-1:1)*(40+hw),vl+hw,vr-hw),y=Math.max(vt,v.py+(v.y-v.py)*alpha-80);
     ctx.font="italic 900 "+sz+"px system-ui";ctx.globalAlpha=clamp(f.comboDisplay/.25,0,1);ctx.lineWidth=4;ctx.strokeStyle="#050914";ctx.strokeText(s,x,y);ctx.fillStyle=f.comboHits>=8?"#ffe66d":"#fff";ctx.fillText(s,x,y);
     const rl=f.comboHits>=COMBO_RATE[2]?2:f.comboHits>=COMBO_RATE[1]?1:f.comboHits>=COMBO_RATE[0]?0:-1;
-    if(rl>=0){const d=Math.max(0,Math.round((f.comboHp0||0)-v.hp)),rs=TXT.comboRate[rl]+(d>0?' · '+d:''),rz=Math.round(14+rl*4);ctx.font="italic 900 "+rz+"px system-ui";ctx.lineWidth=4;ctx.strokeText(rs,x,y+sz*.55+rz*.9);ctx.fillStyle=rl===2?"#ff6a3a":rl===1?"#ffb04a":"#a8f3ff";ctx.fillText(rs,x,y+sz*.55+rz*.9);}}
+    if(rl>=0){const d=Math.max(0,Math.round((f.comboHp0||0)-v.hp)),rs=TXT.comboRate[rl]+(d>0?' · '+d:''),rz=Math.round((COMBO_TXT*.62+rl*5)*TXT_ZK());ctx.font="italic 900 "+rz+"px system-ui";ctx.lineWidth=4*TXT_ZK();ctx.strokeText(rs,x,y+sz*.55+rz*.9);ctx.fillStyle=rl===2?"#ff6a3a":rl===1?"#ffb04a":"#a8f3ff";ctx.fillText(rs,x,y+sz*.55+rz*.9);}}
   for(const p of dmgPops){if(!(p.t>0)||p.v<DMG_POP_MIN)continue;const u=1-p.t/DMG_POP_T,sc=u<.12?1.7-u/.12*.7:1,y=Math.max(vt+p.s,p.y-u*45);
     ctx.font="italic 900 "+Math.round(p.s*sc)+"px system-ui";ctx.globalAlpha=clamp(p.t/.3,0,1);ctx.lineWidth=5;ctx.strokeStyle="#050914";ctx.strokeText(p.txt,p.x,y);ctx.fillStyle=p.col;ctx.fillText(p.txt,p.x,y);}
   ctx.restore();ctx.globalAlpha=1;
