@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22v</p>
+        <p class="version">v2026-12-22w</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5948,7 +5948,12 @@ function chgFinalKame(c,o){const k=clamp((c-NK0)/(NK1-NK0),0,1),A=o.col2,B=o.f.b
   if(m<1){const R=(1-m)*13+3,a=clock*17;for(let i=0;i<2;i++){const b=a+i*3.1416,C=i?B:A;ctx.strokeStyle=C;ctx.globalAlpha=.6;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R,b-1.7,b);ctx.stroke();flashOrb(x+Math.cos(b)*R,y+Math.sin(b)*R,r*.62,C,i*2);}}
   else{ctx.fillStyle=A;ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.2832);ctx.fill();fxSparks(x,y,r,3,A,1,2.6,4.2);fxSparks(x+1,y,r,3,B,1,2.9,4.2);flashOrb(x,y,r,B,1);
     for(let i=0;i<4;i++){const b=clock*9+i*1.5708;ctx.strokeStyle=i&1?B:A;ctx.globalAlpha=.9;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,r*1.28,b,b+1.1);ctx.stroke();}if(c>=1)fxFull(x,y,r);}}
-const CHG_FX={star:chgFinalKame,ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// BLAZE Kamehameha: ruhige, wachsende Kugel mit Lichtkeilen und Lichtschein am Boden, bei .7 Lichtblitz, danach Energiebögen
+function chgKame(c,o){chgHip(c,o,o.col,o.col2);const x=HIP.x,y=HIP.y,r=HIP.r;ctx.fillStyle=o.col;ctx.globalAlpha=.1+.16*c;ctx.beginPath();ctx.ellipse(x*.6,3,20+c*34,3+c*3,0,0,6.2832);ctx.fill();
+  if(c>=.7)fxSparks(x,y,r,3,o.col,1,2.6,4.2);flashOrb(x,y,r,o.col,0);
+  ctx.strokeStyle='#fff';for(let i=0;i<2;i++){const a=clock*(7+i*3)+i*2.6;ctx.globalAlpha=.75*Math.min(1,c*2);ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y,r*1.32,r*(.5+i*.3),.6+i*1.3,a,a+2.1);ctx.stroke();}
+  if(c>=1)fxFull(x,y,r);}
+const CHG_FX={kame:chgKame,star:chgFinalKame,ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6723,10 +6728,10 @@ function drawKamehameha(f) {
     ctx.stroke();
   } else if(st==='kame') {
     // Kamehameha: runder, pulsierender Kopf am Strahlende + Glanz an der Hand
-    const r=(26+4*Math.sin(clock*38))*pulse;
-    ctx.globalAlpha=.3;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,r*1.6,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(ex,ey,r,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(ex,ey,r*.55,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sx,sy,15*pulse,0,Math.PI*2);ctx.fill();
+    // v2026-12-22w: Druckringe und Strahlenkranz an den Händen, zwei Energiewellen, Stoßwellen laufen nach vorn, spritzender Kopf
+    ctx.lineWidth=3.2;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);const stp=Math.max(8,len/120);for(let t=stp;t<len;t+=stp){const o=Math.sin(t*.042-clock*27+s*Math.PI)*25*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    {const n=Math.min(6,Math.ceil(len/150));ctx.fillStyle=bc[2];ctx.globalAlpha=.5;ctx.beginPath();for(let i=0;i<n;i++){const t=(i*len/n+clock*850)%len,h=19*pulse*Math.min(1,.3+t/80),X=sx+ux*t,Y=sy+uy*t;ctx.moveTo(X+nx*h,Y+ny*h);ctx.quadraticCurveTo(X+ux*30,Y+uy*30,X-nx*h,Y-ny*h);ctx.quadraticCurveTo(X+ux*12,Y+uy*12,X+nx*h,Y+ny*h);}ctx.fill();}
+    drawMuzzle(f,sx,sy,ux,uy,.9*pulse,9,bc,2);drawBeamHead(ex,ey,ux,uy,(27+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='laser') {
     // Todesstrahl (v2026-12-22r): Schallringe am Lauf, flirrende Begleitlinien, Funkelstern an Finger und Ziel
     const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
