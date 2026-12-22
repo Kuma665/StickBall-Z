@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zp</p>
+        <p class="version">v2026-12-22zq</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -1637,7 +1637,7 @@ function drawCraterFx(left,right,step,phase) {
   }
 }
 function resetFighter(f,index) {
-  f.finAt=-99;
+  f.finAt=-99;f.kneeT0=-9;f.kneeHp=0;f.kneeAir=0;
   f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
@@ -2850,7 +2850,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.grab=false;f.specPh=0;f.fin=false;}
 let spQ=0;  // Gummi-Verformung in Szenen (>0 breit und flach, <0 lang), gesetzt von pose()
-function specPose(f){spS=null;spQ=0;spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(f.finBeam&&f.beam>0&&f.stun<=0)spS=scnAt(FSK_F,clock-f.beamT0,SCN_T);else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
+function specPose(f){spS=null;spQ=0;if(kneelOn(f)){spK=0;spA=-1;spId='';finP='';spS=scnAt(FEXP_A[2],clock-f.kneeT0,SCN_T);return;}spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(f.finBeam&&f.beam>0&&f.stun<=0)spS=scnAt(FSK_F,clock-f.beamT0,SCN_T);else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
 function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=0;p.plowing=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
@@ -4037,6 +4037,7 @@ function drawOrbBoom() {
   for(let q=0;q<5;q++){const r=R*[1.16,1,.9,.76,.58][q],i0=R*h*1.02;if(i0>=r)continue;ctx.globalCompositeOperation=q?'source-over':beamMix();ctx.globalAlpha=q?Math.min(1,fa*1.5)*(1-h*.35):.28*fa;ctx.fillStyle=[c[0],c[2],c[3],c[4],c[5]][q];ctx.beginPath();rim(r,q,false);if(i0>4)rim(i0,q+2,true);ctx.fill();}
   ctx.globalCompositeOperation=beamMix();ctx.strokeStyle='#ffffff';ctx.globalAlpha=fa;ctx.lineWidth=2+7*fa;ctx.beginPath();rim(R*(1+.12*t),1,false);ctx.stroke();
   for(let i=0;i<2;i++){const u=clamp((t-i*.09)/.45,0,1);if(u<=0||u>=1)continue;ctx.strokeStyle=i?c[3]:'#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=12*(1-u)+1;ctx.beginPath();ctx.ellipse(x,y+R*.55,R*(.8+u*1.2),R*(.12+u*.2),0,0,6.2832);ctx.stroke();}  // Druckwelle am Boden
+  if(orbBoom.k==='fexp'){const w=R*.34*ease(Math.min(1,t/.1))*Math.pow(fa,1.6),top=y-R*3.2,b=gy+4;for(let q=0;q<3;q++){const s=w*[1.5,1,.5][q];ctx.globalAlpha=[.22,.4,.85][q]*fa;ctx.fillStyle=[c[0],c[3],'#ffffff'][q];ctx.beginPath();ctx.moveTo(x-s*1.5,b);ctx.quadraticCurveTo(x-s*.9,y-R*.4,x-s*.75,top);ctx.lineTo(x+s*.75,top);ctx.quadraticCurveTo(x+s*.9,y-R*.4,x+s*1.5,b);ctx.closePath();ctx.fill();}}  // VOLT: Lichtsäule
   ctx.fillStyle=c[4];for(let i=0;i<(fxLevel===0?8:18);i++){const h=fxH(i*3.3),X=x+(fxH(i*1.9)-.5)*R*1.9+Math.sin(t*8+i)*6,Y=gy-(30+h*R*1.3)*ease(clamp(t/ORB_BOOM_T,0,1))-6;ctx.globalAlpha=Math.min(1,t*8)*fa;ctx.beginPath();ctx.arc(X,Y,(2+h*4)*fa+.6,0,6.2832);ctx.fill();}
   ctx.restore();ctx.globalAlpha=1;
 }
@@ -4047,6 +4048,8 @@ function drawOrbTail(p,x,y) {
   ctx.restore();ctx.globalAlpha=1;
 }
 // VOLT Final Explosion: leuchtet auf, dann Explosion rund um sich (FEXP_R), kostet ihn selbst FEXP_SELF Leben (nie unter 1)
+// Danach (v2026-12-22zq): KNEE_T s wehrlos auf einem Knie (echte Betäubung f.stun, Haltung FEXP_A[2]); ein Treffer beendet das Knien
+const KNEE_T=.9,kneelOn=f=>{const t=clock-f.kneeT0;return t>=0&&t<KNEE_T&&f.stun>0&&f.hp>=f.kneeHp;};
 const FEXP_T=1.1,FEXP_R=240,FEXP_SELF=.2,FEXP_DMG_K=1.35;  // FEXP_DMG_K (14.12.): mehr Schaden als Ausgleich für den Selbstschaden
 function startFexp(f){f.vx*=.2;f.vy*=.2;}
 function updFexp(f,index,enemy,dt) {
@@ -4054,8 +4057,9 @@ function updFexp(f,index,enemy,dt) {
   if(f.specPh===0) {
     const k=f.specT/FEXP_T;screenShake=Math.max(screenShake,1+k*5);
     if(Math.random()<.4+k*.6)addParticle(f.x+(Math.random()-.5)*60,f.y-44+(Math.random()-.5)*70,(Math.random()-.5)*90,-80-Math.random()*120,Math.random()<.5?'#fff':'#9fd8ff',2+Math.random()*2,.4);
+    if(f.specT>.99)f.hitFlash=.24;  // kurz ganz weiß
     if(f.specT>=FEXP_T) {
-      f.specPh=1;f.specT=0;
+      f.specPh=1;f.specT=0;orbBoomAt({x:f.x,y:f.y-44,r:FEXP_R/1.6,look:'fexp'},f.x);
       const cx=f.x,cy=f.y-44;
       f.hp=Math.max(1,f.hp-MAX_HP*FEXP_SELF);f.hitFlash=.3;
       spawnRing(cx,cy,FEXP_R*1.15,'#fff',10,.6);spawnRing(cx,cy,FEXP_R*1.6,'#9fd8ff',6,.8);burst(cx,cy,'#fff',40,520);burst(cx,cy,'#9fd8ff',30,420);
@@ -4065,24 +4069,34 @@ function updFexp(f,index,enemy,dt) {
     }
     return;
   }
-  if(f.specT>=.6)endSpecial(f);
+  if(f.specT>=.35){endSpecial(f);f.stun=KNEE_T;f.kneeT0=clock;f.kneeHp=f.hp;f.kneeAir=.6;}
 }
-function poseFexp(f){spS=scnAt(FEXP_A[f.specPh?1:0],f.specT,SCN_T);}
+function poseFexp(f){spS=scnAt(FEXP_A[f.specPh?1:0],f.specT,SCN_T);if(!f.specPh)spS[2]+=Math.sin(clock*75)*1.1*clamp((f.specT-.3)/.6,0,1);}
+// Lichtrisse am Körper: Linienzüge in Körper-Einheiten (Anteil u: 0 Hüfte bis 1 Hals, seitlicher Versatz)
+const FEXP_CR=[[.95,-5,.72,1,.6,-3,.34,2,.18,-2],[.8,6,.62,2,.45,5,.3,3],[.5,-5,.4,-1,.2,-4]];
 function drawFexp(f,alpha) {
-  const [x,y0]=finPos(f,alpha),y=y0-44*fSize(f),A='#4f9dff',B='#9fd8ff',lo=fxLevel===0;
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
-  if(f.specPh===0) {
-    const k=Math.min(1,f.specT/FEXP_T),k2=k*k,im=clamp((k-.84)/.13,0,1),r=(16+k*44+Math.sin(clock*40)*2.5)*(1-im*.72);  // im: kurz vor dem Knall zieht sich alles zusammen
-    if(terrainY(x)-y0<30)fxCracks(x,34+k*170,k,B);
-    // Licht bricht in Keilen aus dem Körper, immer mehr und länger
-    const n=Math.floor((lo?5:11)*clamp((k-.18)/.5,0,1));
-    for(let q=0;q<2;q++){ctx.fillStyle=q?'#ffffff':A;ctx.globalAlpha=(q?.75:.4)*(1-im*.6);ctx.beginPath();
-      for(let i=0;i<n;i++){const a=i*2.399+Math.sin(clock*1.7+i)*.12,l=(50+k2*150)*(.65+.5*fxH(i*3.7+Math.floor(clock*18)))*(1-im*.75),w=(q?.022:.06)+.03*k2;ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-w)*l,y+Math.sin(a-w)*l);ctx.lineTo(x+Math.cos(a+w)*l,y+Math.sin(a+w)*l);ctx.closePath();}ctx.fill();}
-    for(let q=0;q<3;q++){ctx.globalAlpha=[.22,.3,.3+.6*k2][q];ctx.fillStyle=[A,B,'#ffffff'][q];ctx.beginPath();ctx.arc(x,y,r*[1.5,1.05,.35+.35*k][q],0,6.2832);ctx.fill();}
-    kiStream(x,y,r,k,B);
-    if(k>.3)fxSparks(x,y,r*1.1,3+Math.floor(k*4),B,1+k);
-  } else fxBlast(x,y,FEXP_R,f.specT,.6,A,B,terrainY(x)-y0<FEXP_R*.5?.62:1);
-  ctx.restore();ctx.globalAlpha=1;
+  if(f.specPh)return;  // Knall: Lichtkuppel orbBoom ('fexp')
+  const [x,y0]=finPos(f,alpha),sz=fSize(f),y=y0-40*sz,A='#4f9dff',B='#9fd8ff',lo=fxLevel===0,t=f.specT,k=Math.min(1,t/FEXP_T),c=clamp((t-.3)/.6,0,1),im=clamp((t-.74)/.2,0,1),bu=clamp((t-.99)/.08,0,1);  // c: Risse wachsen, im: alles zieht sich zusammen, bu: Ausbruch
+  ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';ctx.lineJoin='round';
+  if(terrainY(x)-y0<30&&c>0)fxCracks(x,20+c*180,c,B);
+  // weicher Schein um den ganzen Körper
+  const rw=(20+c*30)*(1-im*.45)+bu*34+Math.sin(clock*40)*1.5*c;for(let q=0;q<3;q++){ctx.globalAlpha=[.14,.18,.2][q]*(.35+.65*c)+bu*.16;ctx.fillStyle=q<2?A:B;ctx.beginPath();ctx.ellipse(x,y,rw*[1.7,1.25,.85][q],rw*[2.1,1.6,1.15][q],0,0,6.2832);ctx.fill();}
+  ctx.restore();ctx.save();ctx.translate(x,y0);ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';if(c>0){kiRise(c,B);kiStream(0,-40*sz,30,c*(1-bu),B);}ctx.restore();
+  // Risse aus Licht auf Rumpf, Armen und Beinen + schmale Strahlen, die daraus hervorbrechen
+  if(c>0){const o=scnAt(FEXP_A[0],t,SCN_A),sh=Math.sin(clock*75)*1.1*c,px=(u,w)=>o[6]*u+w,py=u=>o[5]+(o[7]+4-o[5])*u;ctx.save();ctx.translate(x,y0);ctx.scale(f.face*sz,sz*.9);ctx.translate(o[2]+sh,o[3]-40);ctx.rotate(o[4]);ctx.translate(0,40);ctx.lineCap='round';ctx.lineJoin='round';
+    const g=clamp(c*1.5,0,1),n=lo?3:7;
+    ctx.globalCompositeOperation=beamMix();for(let q=0;q<2;q++){ctx.fillStyle=q?'#ffffff':A;ctx.globalAlpha=(q?.7:.4)*c*(1-im*.7);ctx.beginPath();for(let i=0;i<n;i++){const u=.15+.8*fxH(i*3.1),a=i*2.399+Math.sin(clock*1.5+i)*.15,l=(24+c*c*100)*(.6+.5*fxH(i*1.7))*(1-im*.8),w=(q?1:2.6)*(.6+c),X=px(u,0),Y=py(u),ca=Math.cos(a),sa=Math.sin(a);ctx.moveTo(X-sa*w,Y+ca*w);ctx.lineTo(X+ca*l,Y+sa*l);ctx.lineTo(X+sa*w,Y-ca*w);ctx.closePath();}ctx.fill();}
+    ctx.restore();}
+  ctx.globalAlpha=1;
+}
+// Lichtrisse auf der Figur (aus drawFighter, Körper-Einheiten): Rumpf, dann Unterarme und Beine
+function fexpBody(c,hipY,nx,ny,fex,fey,fhx,fhy,fkx,fky,ffx,ffy,bkx,bky,bfx,bfy) {
+  const g=clamp(c*1.5,0,1),z=(ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay;ctx.moveTo(ax+dx*.1-dy*.1,ay+dy*.1+dx*.1);ctx.lineTo(ax+dx*.35+dy*.1,ay+dy*.35-dx*.1);ctx.lineTo(ax+dx*.6-dy*.1,ay+dy*.6+dx*.1);ctx.lineTo(ax+dx*.85+dy*.06,ay+dy*.85-dx*.06);};
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(let q=0;q<2;q++){ctx.strokeStyle=q?'#ffffff':'#4f9dff';ctx.lineWidth=q?1.3:3.4;ctx.globalAlpha=(q?1:.75)*g*(.85+.15*Math.sin(clock*50));ctx.beginPath();
+    for(const l of FEXP_CR){const m=Math.max(2,Math.ceil(l.length/2*g));for(let i=0;i<m;i++){const u=l[i*2],X=nx*u+l[i*2+1],Y=hipY+(ny+4-hipY)*u;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}}
+    if(c>.3)z(fex,fey,fhx,fhy);if(c>.5)z(fkx,fky,ffx,ffy);if(c>.65)z(bkx,bky,bfx,bfy);ctx.stroke();}
+  ctx.restore();
 }
 // Leuchtende Risse im Boden, wachsen von x nach beiden Seiten (len px)
 function fxCracks(x,len,k,col) {
@@ -4995,6 +5009,8 @@ function updateFighter(f,index,dt) {
   if(f.stun>0)f.stun-=dt;else{f.endN=0;f.bounce=0;}
   if(f.ctrT>0)f.ctrT-=dt;
   const stunned=f.stun>0;
+  if(f.kneeAir>0&&kneelOn(f)&&f.y<terrainY(f.x)-4){f.kneeAir-=dt;f.vx*=.9;f.vy=Math.max(f.vy,700);f.kneeT0=clock;f.stun=KNEE_T+dt;}  // unter ihm ist der Krater: erst hineinfallen, dann knien (höchstens .6 s)
+  if(kneelOn(f)&&Math.random()<.3)addParticle(f.x+(Math.random()-.5)*26,f.y-24-Math.random()*30,(Math.random()-.5)*20,-50-Math.random()*50,Math.random()<.5?'#7d8798':'#aab4c4',2.5+Math.random()*2,.6);  // VOLT raucht nach dem Finisher
   if(stunned&&f.spec)endSpecial(f);
   if(stunned){if(input.beam||f.beamHeld){f.beamLock=true;f.r2Time=99;}f.smashHolding=false;f.cannonHolding=false;f.beamHeld=false;f.beamCharge=0;}  // betäubt (z. B. von Kamehameha oder großer Kugel getroffen): Laden bricht ab, Ki bleibt
   const backingAway=f.face>0?input.left:input.right;
@@ -6208,6 +6224,13 @@ const UP={
   fk1:[-18,-1,-44,25,-5,-21,9,15,0,-17,0,2,1,0,0],
   fk2:[-15,-3,-40,25,-3,-22,8,17,0,-19,0,3,2,0,0],
   fkF:[-18,8,-45,-9,13,27,0,18,0,-20,0,2,1,0,0],
+  fx0:[-24,1,-50,4,23,-4,23,6,0,-7,0,2,3,0,0],
+  fx1:[-19,1,-46,16,16,-15,16,14,0,-16,0,1,1,0,0],
+  fx2:[-14,6,-36,11,8,4,13,14,0,-16,0,3,4,0,0],
+  fxB:[-22,-3,-48,17,18,-19,16,12,0,-13,0,-3,-2,0,0],
+  fxS:[-20,6,-44,7,20,-7,20,11,0,-13,0,3,3,0,0],
+  kn0:[-10,8,-33,8,17,-6,21,14,0,-15,0,4,4,0,0],
+  kn1:[-10,7,-35,8,18,-6,22,14,0,-15,0,3,2,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6256,7 +6279,8 @@ const mkScn=l=>{for(let i=0;i<l.length;i++){const k=l[i];l[i]=Float32Array.from(
 for(const s of ULTRA_SCN){mkScn(s.a);mkScn(s.v);}
 // Szenen für Spezial/Finisher (spS in den pose-Funktionen); x/y = Verschiebung der Figur, nur Optik
 const HEAT_A=mkScn([[0,0,0,0,0,'rdy',0],[.12,0,0,2,0,'hcross',0],[.16,0,0,2,0,'hcross',0],[.2,1,0,-3,0,'hopen',3],[.27,0,0,-3,0,'hopen',3],[.3,1,0,-1,0,'hup',3],[.56,0,0,-1,0,'hup',3],[.78,0,0,0,0,'rdy',2]]);
-const FEXP_A=[mkScn([[0,0,0,0,0,'rdy',0],[.16,0,0,1,.02,'hcross',0],[.3,0,0,2,.03,'hcross',0],[.42,1,0,-2,0,'burst',3],[.9,0,0,-4,0,'burst',3],[1.04,0,0,3,.05,'hcross',0],[1.1,1,0,-6,0,'burst',3]]),mkScn([[0,0,0,-6,0,'burst',3],[.36,0,0,-3,0,'burst',2],[.6,0,0,0,0,'rdy',0]])];
+const FEXP_A=[mkScn([[0,0,0,0,0,'rdy',0],[.1,0,0,0,0,'fx0',128],[.3,0,0,0,0,'fx0',128],[.42,0,0,1,0,'fx1',0],[.74,0,0,0,0,'fx1',0],[.92,0,0,3,.05,'fx2',128],[.98,0,0,3,.05,'fx2',128],[1.05,1,0,-6,-.05,'fxB',1],[1.1,0,0,-8,-.07,'fxB',1]]),mkScn([[0,0,0,-8,-.07,'fxB',1],[.2,0,0,-3,-.05,'fxB',1],[.35,0,0,0,.04,'fxS',128]]),
+  mkScn([[0,0,0,0,.04,'fxS',128],[.08,0,-3,0,-.04,'fxS',128],[.16,1,0,1,.04,'kn0',128],[.34,0,0,0,0,'kn1',128],[.48,0,0,0,.02,'kn0',128],[.62,0,0,0,0,'kn1',128],[.74,0,0,0,.02,'kn0',0],[.9,0,0,0,0,'rdy',0]])];  // letzte Szene: sackt aufs Knie, keucht, steht auf (KNEE_T)
 const SW_A=[mkScn([[0,0,0,0,0,'rdy',16],[.14,0,0,0,-.08,'slashA',16],[.2,0,0,0,-.05,'slashA',17]]),mkScn([[0,0,0,-4,.1,'swfly',17],[1,0,0,-4,.1,'swfly',17]]),
   mkScn([[0,0,0,-10,-.05,'slashA',17],[.045,1,0,0,.12,'slashB',17],[.09,0,0,0,.1,'slashB',17],[.12,1,0,-2,-.05,'slashC',17],[.18,0,0,-1,0,'slashA',17],[.24,1,0,0,.08,'slashH',17],[.3,0,0,0,0,'slashA',17],[.36,1,0,0,.12,'slashB',17],[.42,0,0,0,.08,'slashB',17],[.48,1,0,-2,-.05,'slashC',17],[.54,0,0,-1,0,'slashA',17],[.6,1,0,0,.08,'slashH',17],[.64,0,0,0,.02,'slashH',16],[.69,0,0,0,.02,'palm',18],[.8,0,0,0,.02,'palm',18]]),
   mkScn([[0,0,-3,0,-.02,'palm',19],[.05,0,-6,0,-.08,'palm',19],[.35,0,0,0,0,'palm',18]])];
@@ -6371,7 +6395,7 @@ function drawFighter(f,alpha) {
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   const ST=STANCES[f.style]||STANCES[STANCES.length-1];
   const flyK=FLY_TILT&&y<floor-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
-  ctx.save();ctx.translate(x+(f._scn?0:attack*(f.attackType===4?10:4)),y+(f._scn?0:bob));ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);let SC=f._scn||null;if(SC){f._gr=SC[4];ctx.translate(0,-40);ctx.rotate(SC[4]);ctx.translate(0,40);}else ctx.rotate(f._gr=clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)?.24+(MOVE_FX?HIT_BEND*clamp(f.stun/.3,0,1):0):0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
+  ctx.save();ctx.translate(x+(f._scn?0:attack*(f.attackType===4?10:4)),y+(f._scn?0:bob));ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);let SC=f._scn||null;if(SC){f._gr=SC[4];ctx.translate(0,-40);ctx.rotate(SC[4]);ctx.translate(0,40);}else ctx.rotate(f._gr=clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)-(f.stun>0&&!(f.dazed>0)&&!kneelOn(f)?.24+(MOVE_FX?HIT_BEND*clamp(f.stun/.3,0,1):0):0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   if(MOVE_FX){let sq=0;  // Gummi-Effekt um die Füße: >0 gestreckt (Absprung/Steigen), <0 gestaucht (Landung, Treffer)
     if(y<floor-6&&f.vy<-150&&f.stun<=0)sq=clamp(-f.vy/1400,0,SQ_JUMP);
@@ -6480,7 +6504,7 @@ function drawFighter(f,alpha) {
     ctx.beginPath();ctx.moveTo(-2,-39);ctx.lineTo(-30-attack*32,-40);ctx.stroke();ctx.globalAlpha=1;
   }
   // ---- Strichmännchen: Pose berechnen (lokal, Blick nach rechts, Fuß bei y=0) ----
-  const stunned=f.stun>0,airborne=y<floor-28,flyFast=airborne&&speed>170;
+  const knee=kneelOn(f),stunned=f.stun>0&&!knee,airborne=y<floor-28,flyFast=airborne&&speed>170;
   const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
   const SILC=false;const CSG=-f.face;const RIM=mixHex(ssjB?f.supC:f.color,'#05060c',.8);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj&&!L.supHair?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:(L.limb||f.color),backColor=SILC?SIL_B:ssjB?f.supDark:(L.limbD||f.dark);
   if(f._shK!==lineColor||f._shA0!==ACC){f._shK=lineColor;f._shA0=ACC;const lt=(c,t)=>mixHex(c,ACC,t);f._shL=lt(lineColor,.55);f._shB=lt(backColor,.38);f._shM=lt(ssjB?f.supMid:L.mid,.5);  // Licht in Arenafarbe
@@ -6830,7 +6854,7 @@ function drawFighter(f,alpha) {
   const shout=scream||!stunned&&!smirk&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
   const grit=!shout&&!stunned&&!smirk&&f.beamHeld;  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
-  const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
+  const low=!shout&&!laugh&&f.hp>0&&(knee||f.hp<MAX_HP*FACE_LOW);
   if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
   if(scream) {
     // Schrei: großer offener Mund mit Zahnreihen und Zunge
@@ -6851,7 +6875,7 @@ function drawFighter(f,alpha) {
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx-.2,hy-2.4);ctx.lineTo(hx+3.4,hy+1.4);ctx.moveTo(hx+3.4,hy-2.4);ctx.lineTo(hx-.2,hy+1.4);ctx.moveTo(hx+5.7,hy-2.2);ctx.lineTo(hx+8,hy+1.2);ctx.moveTo(hx+8,hy-2.2);ctx.lineTo(hx+5.7,hy+1.2);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle=INK;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}
   else {
-    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12,wh=ssj&&L.evil&&f.stWhite;
+    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=ssj&&L.evil&&f.stWhite;
     dbEyes(hx,hy,blink?0:wh?2.2:L.evil?1.3:shout?1.7:fr?1.9:2.6,fr,wh?'':L.evil?'#d0142a':ssj&&!f.stKeep?(L.supHair&&f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):'#14161f',INK,ssj&&f.stHair==='s3'?shd(shd(FACEC)):'');  // Super-Saiyajin: türkise Augen
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
@@ -6971,6 +6995,7 @@ function drawFighter(f,alpha) {
     ctx.beginPath();ctx.arc(hx,hyS,8.5*HS,0,Math.PI*2);ctx.fill();
     ctx.translate(lt.dx*2.2,lt.dy*2.2);ctx.globalAlpha=Math.min(1,lt.a*1.3);ctx.lineWidth=2.2;ctx.beginPath();limb3(0,hipY,bkX,bkY,bfX,bfY);limb3(0,hipY,fkX,fkY,ffX,ffY);limb3(sx,sy,beX,beY,bhX,bhY);limb3(sx,sy,feX,feY,fhX,fhY);ctx.moveTo(0,hipY);ctx.lineTo(neckX,neckY);ctx.stroke();
     ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx,hyS,8.5*HS-1,Math.atan2(lt.dy,lt.dx)-1,Math.atan2(lt.dy,lt.dx)+1);ctx.stroke();ctx.restore();}}
+  if(spId==='fexp'&&f.specPh===0&&f.specT>.3)fexpBody(clamp((f.specT-.3)/.6,0,1),hipY,neckX,neckY,feX,feY,fhX,fhY,fkX,fkY,ffX,ffY,bkX,bkY,bfX,bfY);
   if(HIT_WHITE&&f.hitFlash>.1){const a=clamp((f.hitFlash-.1)/.1,0,1)*.85;  // Treffer-Blitz: Figur kurz weiß (nur ungeblockt, Block setzt hitFlash .1)
     ctx.save();ctx.globalAlpha=a;ctx.fillStyle='#ffffff';ctx.beginPath();sil();ctx.fill();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly);ctx.fill();ctx.restore();}
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
@@ -7248,7 +7273,7 @@ function drawProjectile(p,alpha) {
 // Ki-Kugel (Einzelschuss, Salve, große Kugeln, Blitzkugeln): spitz zulaufender Kometenschweif, flackernder Flammenrand
 // (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
 // Große Finisher-Kugeln (Todesball orange-rot, Genkidama blau): deckende Sonne, flackernder Rand, heller Kern; deckend statt additiv
-const BIG_ORB={dball:['#ff4a14','#c42a12','#ff5a1e','#ff8a2e','#ffc05a','#fff0b0'],genki:['#5cc0ff','#3a8ee8','#62bcff','#9edcff','#d4f3ff','#ffffff']};  // Schein, Rand, Körper, Mitte, innen, Kern
+const BIG_ORB={dball:['#ff4a14','#c42a12','#ff5a1e','#ff8a2e','#ffc05a','#fff0b0'],fexp:['#3f8dff','#2f6fe0','#4f9dff','#8cc8ff','#cfeaff','#ffffff'],genki:['#5cc0ff','#3a8ee8','#62bcff','#9edcff','#d4f3ff','#ffffff']};  // Schein, Rand, Körper, Mitte, innen, Kern
 function drawBigOrb(x,y,r,t,c) {  // v2026-12-18v: leuchtet (weiter Schein, Lichtring, glatter Rand, Energiewirbel, Bodenlicht), Körper bleibt deckend
   const TAU=Math.PI*2,add=!arena._br,pul=1+.025*Math.sin(t*9);r*=pul;
   orbGroundLight(x,y,r*1.5,c[0],1);
