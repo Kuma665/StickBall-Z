@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22n</p>
+        <p class="version">v2026-12-22o</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5857,6 +5857,34 @@ function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
     flashOrb(x,y,r,col,1);
     if(c>=1){const p=.5+.5*Math.sin(clock*30);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.globalAlpha=.35+.45*p;ctx.beginPath();ctx.arc(x,y,r*1.45+4*p,0,6.2832);ctx.stroke();}}  // voll geladen: pulsierender Ring
   ctx.restore();}
+// Bausteine der Strahl-Animationen (v2026-12-22o): alle im Aufruf-Koordinatensystem, Aufrufer setzt die Mischart
+const beamMix=()=>arena._br?'source-over':'lighter';
+function kiRise(c,col){const n=fxLevel>0?7:4;ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.7;ctx.beginPath();  // Energie steigt vom Boden auf
+  for(let i=0;i<n;i++){const v=clock*(1.5+c)+i/n,u=v%1,x=(fxH(i*3.1+Math.floor(v)*1.7)-.5)*76,y=-2-u*(50+c*45);ctx.moveTo(x,y);ctx.lineTo(x,y-5-10*(1-u));}ctx.stroke();}
+function kiStream(x,y,r,c,col){const n=fxLevel>0?9:5;ctx.strokeStyle=col;ctx.lineWidth=1.9;ctx.globalAlpha=.85;ctx.beginPath();  // Energie strömt in gebogenen Bahnen in die Kugel
+  for(let i=0;i<n;i++){const v=clock*(1.5+c*1.6)+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=r*1.2+(1-u)*(26+c*26),d2=d+4+(1-u)*11;ctx.moveTo(x+Math.cos(a+u*.9)*d,y+Math.sin(a+u*.9)*d);ctx.quadraticCurveTo(x+Math.cos(a+u*.9-.12)*(d+d2)*.5,y+Math.sin(a+u*.9-.12)*(d+d2)*.5,x+Math.cos(a+u*.9-.32)*d2,y+Math.sin(a+u*.9-.32)*d2);}ctx.stroke();}
+function fxPop(x,y,u,k){if(u<=0||u>=1)return;ctx.strokeStyle='#fff';ctx.lineWidth=(5*(1-u)+1)*k;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(x,y,(12+u*60)*k,0,6.2832);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.5*(1-u);ctx.beginPath();ctx.arc(x,y,30*(1-u*.5)*k,0,6.2832);ctx.fill();}  // Höhepunkt: Lichtblitz + Druckring
+function fxFull(x,y,r){const p=.5+.5*Math.sin(clock*30);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.globalAlpha=.35+.45*p;ctx.beginPath();ctx.arc(x,y,r*1.45+4*p,0,6.2832);ctx.stroke();}  // voll geladen: pulsierender Ring
+function fxSparks(x,y,r,n,col,w,am=0,aw=6.2832){const q=Math.floor(clock*15);if(fxLevel===0)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=am+(fxH(q*1.3+i*2.9)-.5)*aw,l=r*(1.8+fxH(q+i)*1.1);drawBolt(x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,x+Math.cos(a)*l,y+Math.sin(a)*l,q*3.1+i,col,w,false);}}  // Blitze springen von der Kugel ab
+// Abschuss an den Händen: Druckringe, Strahlenkranz, Lichtscheibe (k = Größe, n = Zahl der Lichtstrahlen)
+function drawMuzzle(f,x,y,ux,uy,k,n,bc,rings){const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
+  for(let i=0;i<rings;i++){const u=e<0?1:clamp((e-i*.07)/.28,0,1);if(u>=1||e<i*.07)continue;ctx.strokeStyle=i&1?bc[1]:'#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=(7*(1-u)+1)*k;ctx.beginPath();ctx.ellipse(x+ux*u*i*22,y+uy*u*i*22,(12+u*30)*k,(26+u*84)*k,rot,0,6.2832);ctx.stroke();}
+  const b=e<0?0:1-clamp(e/.28,0,1);ctx.fillStyle=bc[2];ctx.globalAlpha=.55;ctx.beginPath();
+  for(let i=0;i<n;i++){const a=i*6.2832/n+clock*1.5,c=Math.cos(a),s=Math.sin(a),l=(46+20*Math.sin(clock*37+i*2.3))*k*(1+.7*b)*(c*ux+s*uy<0?.6:1),w=4.5*k;ctx.moveTo(x+c*l,y+s*l);ctx.lineTo(x-s*w,y+c*w);ctx.lineTo(x+s*w,y-c*w);ctx.closePath();}ctx.fill();
+  const r=26*k*(.9+.1*Math.sin(clock*60));ctx.fillStyle=bc[0];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.6,0,6.2832);ctx.fill();ctx.fillStyle=bc[2];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x,y,r*.75,0,6.2832);ctx.fill();}
+// Kopf des Strahls am Ziel: runder Druckkopf mit nach hinten wegspritzender Energie
+function drawBeamHead(x,y,ux,uy,r,bc){ctx.fillStyle=bc[1];ctx.globalAlpha=.6;ctx.beginPath();
+  for(let i=0;i<8;i++){const s=i&1?1:-1,a=s*(1.25+(i>>1)*.42+.12*Math.sin(clock*31+i*2)),c=ux*Math.cos(a)-uy*Math.sin(a),d=uy*Math.cos(a)+ux*Math.sin(a),l=r*(1.75+.35*Math.sin(clock*43+i*1.9)),w=r*.2;ctx.moveTo(x+c*l,y+d*l);ctx.lineTo(x-d*w,y+c*w);ctx.lineTo(x+d*w,y-c*w);ctx.closePath();}ctx.fill();
+  ctx.globalAlpha=.3;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(x,y,r*1.6,0,6.2832);ctx.fill();ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(x,y,r*.58,0,6.2832);ctx.fill();}
+// Leuchtspur der Hände beim Schwung: Bogen um die Schulter von Winkel a0 nach a1, Deckkraft k
+function armTrail(sx,sy,R,a0,a1,k,col){if(k<=0)return;const cc=a1<a0;ctx.strokeStyle=col;for(let i=0;i<2;i++){ctx.globalAlpha=(i?.6:.28)*k;ctx.lineWidth=i?6:15;ctx.beginPath();ctx.arc(sx,sy,R,a0,a1,cc);ctx.stroke();}}
+// ZAP Masenko laden: Blitze laufen die Arme hoch, Kugel über der Stirn, bei .7 Lichtblitz und große Kugel
+function chgMasenko(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?3+7.5*clamp(c/.7,0,1):13.5+4*u)+Math.sin(clock*38)*.7,q=Math.floor(clock*15),x=o.x+r*.35,y=o.y-r*.75;
+  kiRise(c,o.col);if(c>.12)kiStream(x,y,r,c,o.col);
+  if(c>.1){drawBolt(o.ex,o.ey,o.fx+2,o.fy,q*1.7,o.col,.6+c*.4,false);drawBolt(o.ex,o.ey+5,x,y,q*2.3,o.col,.6+c*.4,false);}
+  if(c>=.7){fxPop(x,y,u,1);fxSparks(x,y,r,4,o.col,1,-.6,3.8);}
+  flashOrb(x,y,r,o.col,0);if(c>=1)fxFull(x,y,r);}
+const CHG_FX={flame:chgMasenko},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6107,10 +6135,12 @@ function drawFighter(f,alpha) {
   else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
-    if(ready){beX=8;beY=-38;bhX=punchX;bhY=punchY+4;if(f.beam>0&&!bPose){fire=true;fhX=sx+60;fhY=sy-1;feX=sx+30;feY=sy;bhX=sx+60;bhY=sy+9;beX=sx+30;beY=sy+5;openH=3;}  // Feuern: beide Arme ganz ausgestreckt (armFix kürzt auf Armlänge), Handflächen vorn
+    if(ready){beX=8;beY=-38;bhX=punchX;bhY=punchY+4;if(f.beam>0&&!bPose){fire=true;fhX=sx+60;fhY=sy-1;feX=sx+30;feY=sy;bhX=sx+60;bhY=sy+9;beX=sx+30;beY=sy+5;openH=3;
+      const q=beamOf(f).st==='flame'?1-clamp((clock-(f.beamT0||-9))/.09,0,1):0;if(q>0){const a=-.95*q*q;fhX=sx+Math.cos(a)*27;fhY=sy+Math.sin(a)*27;bhX=sx+Math.cos(a+.2)*27;bhY=sy+Math.sin(a+.2)*27;feX=(sx+fhX)/2;feY=(sy+fhY)/2+2;beX=(sx+bhX)/2;beY=(sy+bhY)/2+2;}}  // Masenko: Arme schlagen von der Stirn nach vorn. Feuern: beide Arme ganz ausgestreckt (armFix kürzt auf Armlänge), Handflächen vorn
       const w=Math.sin(clock*26);
       switch(bPose){
-        case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
+        case 'flame':{const k=ease(clamp(charge/.18,0,1)),a=.25-1.2*k,b=.6-1.72*k,tr=Math.sin(clock*70)*.4*(1+charge);   // Masenko (v2026-12-22o): Hände schwingen vor die Stirn, Handflächen nach außen, übereinander
+          fhX=sx+Math.cos(a)*26;fhY=sy+Math.sin(a)*26+tr;bhX=sx+Math.cos(b)*26;bhY=sy+Math.sin(b)*26-tr;feX=sx+15;feY=sy-4;beX=sx+14;beY=sy-3;openH=3;orbX=(fhX+bhX)/2+4;orbY=(fhY+bhY)/2-3;break;}
         case 'bolt':{  // Final Flash (v2026-12-22m): Arme reißen auseinander, schwingen im Bogen nach vorn, Handflächen übereinander
           if(f.beam>0){fire=true;fhX=sx+60;fhY=sy-8;feX=sx+30;feY=sy-4;bhX=sx+60;bhY=sy+10;beX=sx+30;beY=sy+5;openH=3;orbX=sx+31;orbY=sy;break;}
           const o=ease(clamp(charge/.14,0,1)),k=ease(clamp((charge-.6)/.22,0,1)),tr=Math.sin(clock*70)*.5*(1+charge),R=26.5;
@@ -6469,7 +6499,7 @@ function drawFighter(f,alpha) {
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
-    if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else
+    if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else if(CHG_FX[bPose]&&f.beam<=0){const o=CHG_O;o.x=orbX;o.y=orbY;o.ex=feX;o.ey=feY;o.fx=fhX;o.fy=fhY;o.bx=bhX;o.by=bhY;o.sx=sx;o.sy=sy;o.hx=hx;o.hy=hy;o.col=arena._br&&f.beamC?f.beamC[0]:oc;o.col2=f.beamC?f.beamC[0]:oc;o.f=f;ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';CHG_FX[bPose](charge,o);ctx.restore();}else
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
       const cx=orbX,cy=orbY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
@@ -6559,11 +6589,12 @@ function drawKamehameha(f) {
   }
   // Extras je Form
   if(st==='flame') {
-    // Flammenzungen abwechselnd oben/unten
-    ctx.beginPath();
-    for(let t=24;t<len-10;t+=22){const s=(Math.floor(t/22)&1)?1:-1,h=(9+7*Math.sin(t*.7+clock*40))*pulse,bx=sx+ux*t+nx*s*16,by=sy+uy*t+ny*s*16;
-      ctx.moveTo(bx-ux*9,by-uy*9);ctx.lineTo(bx+nx*s*h+ux*5,by+ny*s*h+uy*5);ctx.lineTo(bx+ux*9,by+uy*9);ctx.closePath();}
-    ctx.globalAlpha=.75;ctx.fillStyle='#ffb040';ctx.fill();
+    // Masenko (v2026-12-22o): flackernder Flammensaum, zwei Energiewellen, Abschuss-Ringe, Druckkopf am Ziel
+    for(let s=-1;s<2;s+=2){ctx.beginPath();ctx.moveTo(sx,sy);const st0=Math.max(16,len/70);let i=0;
+      for(let t=0;t<len;t+=st0,i++){const h=(20+(i&1?0:13+9*Math.sin(clock*34+i*1.7+s)))*pulse*Math.min(1,.4+t/70);ctx.lineTo(sx+ux*(t-(i&1?0:14))+nx*s*h,sy+uy*(t-(i&1?0:14))+ny*s*h);}
+      ctx.lineTo(ex,ey);ctx.closePath();ctx.globalAlpha=.5;ctx.fillStyle=bc[1];ctx.fill();}
+    ctx.lineWidth=3;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=10){const o=Math.sin(t*.05-clock*28+s*Math.PI)*24*pulse*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    drawMuzzle(f,sx,sy,ux,uy,.85*pulse,8,bc,2);drawBeamHead(ex,ey,ux,uy,(26+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='bolt') {
     // zwei zuckende Blitze um den Strahl
     const seed=Math.floor(clock*30);ctx.lineWidth=2.5;
