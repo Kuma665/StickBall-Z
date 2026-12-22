@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22l</p>
+        <p class="version">v2026-12-22m</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2778,7 +2778,7 @@ function fireKamehameha(f,input) {
   if(B.ball){f.ki-=BEAM_COST;f.beamCharge=0;f.beamCooldown=1.3;throwKiBall(f,input,bk,over);beamSfx(f);return true;}
   f.beamK=bk+over*.85;f.beamDmg=over>0?1+BEAM_OVER*.4*over:.6+.4*bk;  // Ladung 0..1 (+ Überladung bis 1,85): Dicke 0,7–1,8×, Trefferbreite 0,85–1,4×; Schaden je Treffer 60–110 % (breiterer Strahl hält länger fest: gesamt ~125 %)
   f.bdefR=false;
-  f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+(.18+.21*bk))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
+  f.beamT0=clock;f.ki-=BEAM_COST;f.beam=((f.superTime>0?1.15:.72)+(.18+.21*bk))*(B.dur||1);f.beamTot=((f.superTime>0?1.15:.72)+.5)*(B.dur||1);  // volle mögliche Dauer: nur voll geladen bricht sicher
   f.beamCooldown=f.beam+BEAM_REST;f.beamHitCooldown=0;f.beamTerrainHit=false;
   f.beamAngle=input.rAim?rAimAng(f,input):aimDown(input)?1.15:aimUp(input)?-.22:0;f.beamA0=f.beamAngle;
   f.beamCharge=0;traceBeam(f);
@@ -5838,6 +5838,25 @@ let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-St
 const FACE_LOW=.3,TIRED=true;  // TIRED: unter FACE_LOW gebückte, keuchende Haltung im Stand (v2026-12-16g)
 const HEAD_K=1.2,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf größer (Unterkante bleibt am Hals), Glieder kräftiger – nur Zeichnung
 function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
+// Final Flash laden: zwei gleiche Kugeln in den Händen, Blitze vom Körper hinein, dann eine große Kugel (k = 0 getrennt … 1 vereint)
+function flashOrb(x,y,r,col,sd){const br=arena._br;ctx.fillStyle=col;ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y,r*2.3,0,6.2832);ctx.fill();ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.5+Math.sin(clock*33+sd)*r*.12,0,6.2832);ctx.fill();
+  ctx.globalAlpha=br?.8:1;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r*.6,0,6.2832);ctx.fill();
+  ctx.beginPath();for(let i=0;i<4;i++){const a=clock*2.4+sd+i*1.5708,l=r*(i&1?1.7:2.4)*(1+.18*Math.sin(clock*41+i*2)),w=r*.16,c=Math.cos(a),s=Math.sin(a);ctx.moveTo(x+c*l,y+s*l);ctx.lineTo(x-s*w,y+c*w);ctx.lineTo(x+s*w,y-c*w);ctx.closePath();}ctx.globalAlpha=.75;ctx.fill();}  // vier Lichtzacken
+function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
+  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
+  const n=fxLevel>0?7:4,q=Math.floor(clock*15);
+  ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.globalAlpha=.7;ctx.beginPath();  // Energie steigt vom Boden auf
+  for(let i=0;i<n;i++){const v=clock*(1.5+c)+i/n,u=v%1,x=(fxH(i*3.1+Math.floor(v)*1.7)-.5)*76,y=-2-u*(50+c*45);ctx.moveTo(x,y);ctx.lineTo(x,y-5-10*(1-u));}ctx.stroke();
+  if(k<1){const r=(3+9*Math.min(1,c/.6))*(1-.15*k),fd=Math.hypot(fx-sx,fy-sy)||1,bd=Math.hypot(bx-sx,by-sy)||1,ox=fx+(fx-sx)/fd*6,oy=fy+(fy-sy)/fd*6,px=bx+(bx-sx)/bd*6,py=by+(by-sy)/bd*6;
+    if(k>0){const a1=Math.atan2(py-sy,px-sx),R=bd+6;ctx.strokeStyle=col;for(let i=0;i<2;i++){ctx.globalAlpha=i?.55:.25;ctx.lineWidth=r*(i?.7:1.7);ctx.beginPath();ctx.arc(sx,sy,R,a1,Math.min(3.6,a1+1.1));ctx.stroke();}}  // Leuchtspur beim Schwung nach vorn
+    for(let i=0;i<(fxLevel>0?2:1);i++){drawBolt(sx,sy+4+i*9,ox,oy,q*1.7+i*5,col,.8+c*.4,i>0);drawBolt(sx,sy+4+i*9,px,py,q*2.3+i*7,col,.8+c*.4,i>0);}
+    flashOrb(ox,oy,r,col,0);flashOrb(px,py,r,col,2);
+  }else{const u=clamp((c-.82)/.18,0,1),r=13+7*u+Math.sin(clock*38),x=(fx+bx)/2+r*.75,y=(fy+by)/2;
+    if(u<1){ctx.strokeStyle='#fff';ctx.lineWidth=5*(1-u)+1;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(x,y,14+u*62,0,6.2832);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55*(1-u);ctx.beginPath();ctx.arc(x,y,34*(1-u*.5),0,6.2832);ctx.fill();}  // Zusammenprall: Lichtblitz + Druckring
+    for(let i=0;i<(fxLevel>0?4:2);i++){const a=fxH(q*1.3+i*2.9)*6.2832,l=r*(1.8+fxH(q+i)*1.1);drawBolt(x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,x+Math.cos(a)*l,y+Math.sin(a)*l,q*3.1+i,col,1,false);}
+    flashOrb(x,y,r,col,1);
+    if(c>=1){const p=.5+.5*Math.sin(clock*30);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.globalAlpha=.35+.45*p;ctx.beginPath();ctx.arc(x,y,r*1.45+4*p,0,6.2832);ctx.stroke();}}  // voll geladen: pulsierender Ring
+  ctx.restore();}
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6003,7 +6022,7 @@ function drawFighter(f,alpha) {
     const idle=L.cross?(kind||f.guarding?0:1-w):stW*(1-w);
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+breathe*.6);neckY+=idle*breathe*.5;
     if(TIRED&&idle>0&&f.hp>0&&f.hp<MAX_HP*FACE_LOW&&!stunned&&!f.winPose&&state==='playing'){tiredK=idle*clamp((MAX_HP*FACE_LOW-f.hp)/(MAX_HP*.15),.5,1);const pa=Math.sin(f.t*7);hipY+=tiredK*(2.5+pa*.8);neckY+=tiredK*(7+pa*2);neckX+=tiredK*7;}  // erschöpft: gebückt, keucht schnell
-    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;ffX+=fs*(ST.ff-12);bfX+=fs*(ST.bf+11);hipY+=fs*(ST.h-1.4+bn);neckY+=fs*((ready?2.4:ST.k)+bn*.8);if(!kind)neckX+=fs*(ready?(f.beam>0?-5:bPose==='flame'||bPose==='ball'?ST.n:3):ST.n);}  // eigene Kampfhaltung je Figur, federt
+    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;ffX+=fs*(ST.ff-12);bfX+=fs*(ST.bf+11);hipY+=fs*(ST.h-1.4+bn);neckY+=fs*((ready?2.4:ST.k)+bn*.8);if(!kind)neckX+=fs*(ready?(f.beam>0?-5:bPose==='bolt'?-2:bPose==='flame'||bPose==='ball'?ST.n:3):ST.n);}  // eigene Kampfhaltung je Figur, federt
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
     if(!kind&&!gl){const a=Math.max(0,Math.cos(ph))*w,b=Math.max(0,-Math.cos(ph))*w;fkX+=a*5;fkY-=a*2.5;bkX+=b*5;bkY-=b*2.5;}  // Laufen: Knie hoch
@@ -6026,7 +6045,7 @@ function drawFighter(f,alpha) {
   if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
   if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   const sx=neckX,sy=neckY+4,hx=neckX+(stunned?(MOVE_FX?-5:-3):pwr?-1.5:1),hy=neckY-10;
-  let twist=false,fire=false;  // Kamehameha laden / Strahl feuern
+  let flash=0,twist=false,fire=false;  // Kamehameha laden / Strahl feuern
   let openH=0;  // offene Hände (1 vorn, 2 hinten)
   const sw=Math.sin(f.t*12)*walking*(ST.run===2?10:RUN_SWING),wk=ST.wink&&Math.sin(f.t*1.1)>.55?Math.max(0,Math.sin(f.t*9))*5:0,hb=breathe*.6;
   const si=1-walking,rn=ST.run===3;  // si: Haltung, sonst Laufarme
@@ -6092,11 +6111,15 @@ function drawFighter(f,alpha) {
       const w=Math.sin(clock*26);
       switch(bPose){
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
-        case 'bolt':{const k=f.beam>0?1:ease(clamp((charge-.55)/.35,0,1));  // Final Flash (13.12.): Arme weit zur Seite gestreckt (Energie in beiden Händen), dann Handflächen vorn zusammen; beim Feuern bleiben sie vorn
-          feX=15-k;feY=-48+k*2;fhX=29-k*2;fhY=-52+k*6;beX=-13+k*25;beY=-48+k*4;bhX=-27+k*53;bhY=-52+k*9;orbX=31;orbY=-52+k*7;break;}
+        case 'bolt':{  // Final Flash (v2026-12-22m): Arme reißen auseinander, schwingen im Bogen nach vorn, Handflächen übereinander
+          if(f.beam>0){fire=true;fhX=sx+60;fhY=sy-8;feX=sx+30;feY=sy-4;bhX=sx+60;bhY=sy+10;beX=sx+30;beY=sy+5;openH=3;orbX=sx+31;orbY=sy;break;}
+          const o=ease(clamp(charge/.14,0,1)),k=ease(clamp((charge-.6)/.22,0,1)),tr=Math.sin(clock*70)*.5*(1+charge),R=26.5;
+          const fa=-.62*o*(1-k)-.13*k,ba=Math.PI*(1+.17*o)*(1-k)+.17*k;  // Winkel der Arme: hinten über unten nach vorn
+          fhX=sx+Math.cos(fa)*R*(.6+.4*o);fhY=sy+Math.sin(fa)*R+tr;bhX=sx+Math.cos(ba)*R*(.6+.4*o);bhY=sy+Math.sin(ba)*R-tr;
+          feX=(sx+fhX)/2;feY=(sy+fhY)/2+1;beX=(sx+bhX)/2;beY=(sy+bhY)/2+1;openH=3;flash=1+k;orbX=sx+R+7;orbY=sy;break;}
         case 'star':   // NOVA Final Kamehameha: lädt wie Gokus Kamehameha (Hände an der Hüfte)
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
-        case 'kame':twist=true;fhX=sx-13;fhY=sy+18;bhX=sx-10;bhY=sy+12.6;orbX=sx-20;orbY=sy+15;openH=3;break;   // Kamehameha: Oberkörper eingedreht, beide Hände an der Hüfte hinter der Kugel, beide Arme gleich angewinkelt (Ellbogen hinten bzw. vor dem Bauch)
+        case 'kame':twist=true;fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;openH=3;break;   // Kamehameha: beide Arme parallel mit genau gleichem Knick (Hand je Arm gleich weit von ihrer Schulter), Hände an der Hüfte
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
         case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
         case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
@@ -6114,9 +6137,9 @@ function drawFighter(f,alpha) {
     bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   if(lie)crossP=false;WB_OFF=crossP;
-  const aB=twist?5:fire?2.2:0,aF=twist?-4:fire?-1.6:0;  // Schulterversatz
-  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose,twist?-1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose,twist?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
-    if(fire){orbX=fhX+5;orbY=fhY+2;}
+  const aB=twist?4:fire?2.2:0,aF=twist?-4:fire?-1.6:0;  // Schulterversatz
+  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose,twist?1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose,twist?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+    if(fire&&!bPose){orbX=fhX+5;orbY=fhY+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
@@ -6182,7 +6205,7 @@ function drawFighter(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftx=(ffY-fkY)/dl,fty=-(ffX-fkX)/dl;
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
-  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:-1.6,sB=lie?0:twist?5:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
+  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:-1.6,sB=lie?0:twist?4:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty);bootP(ffX,ffY,fkX,fkY,ftx,fty);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=3.6;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly);ctx.stroke();ctx.restore();
@@ -6446,10 +6469,7 @@ function drawFighter(f,alpha) {
     if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
       if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
       ctx.stroke();ctx.lineCap='butt';}
-    if(bPose==='bolt'&&f.beam<=0&&charge<.9){const q=1-clamp((charge-.55)/.35,0,1),r=(4+orb*.7)*q;  // Final Flash: zweite Energiekugel in der hinteren Hand, solange die Arme zur Seite gestreckt sind
-      ctx.fillStyle=oc;ctx.globalAlpha=.3*glow*q;ctx.beginPath();ctx.arc(bhX-3,bhY,r*1.8,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=.9*q;ctx.beginPath();ctx.arc(bhX-3,bhY,r,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bhX-3,bhY,r*.45,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
       const cx=orbX,cy=orbY,full=charge>=1,TAU=Math.PI*2,P=ORB_PT,sp=1.6+charge*1.6;
@@ -6519,7 +6539,7 @@ function drawKamehameha(f) {
   if(f.beam<=0)return;
   if(clash.on){f.beamEndX=clash.x;f.beamEndY=clash.y;}
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
-  const sx=beamSX(f)+(B.src||/^(laser|wobble)$/.test(st)?0:f.face*Math.min(8,Math.abs(f.beamEndX-beamSX(f)))),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;  // +8: beginnt vor den ausgestreckten Händen (nur Optik)
+  const sx=beamSX(f)+(B.src||/^(laser|wobble)$/.test(st)?0:f.face*Math.min(st==='bolt'?27:8,Math.abs(f.beamEndX-beamSX(f)))),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;  // +8 (Final Flash +27, dicker): beginnt vor den ausgestreckten Händen (nur Optik)
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
   const sc=(st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.6:1)*(B.vis||1);  // vis: Finisher-Strahl dicker
   if(B.ghost)drawSpiritGhost(f);  // Vater-Sohn-Kamehameha: Geist von BLAZE dahinter
@@ -6550,6 +6570,11 @@ function drawKamehameha(f) {
     for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
       for(let t=18;t<len;t+=18){const o=(crackRnd(seed+s*13,t)-.5)*44;ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
       ctx.lineTo(ex,ey);ctx.globalAlpha=.9;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
+    // gewundene Energiebänder um den Strahl (v2026-12-22m)
+    ctx.lineWidth=3.2;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=8){const o=Math.sin(t*.045-clock*26+s*Math.PI)*36*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    // Abschuss: Druckring + Strahlenkranz an den Händen
+    {const e=clock-(f.beamT0||-9),u=e<0?1:clamp(e/.28,0,1);if(u<1){ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=7*(1-u)+1;ctx.beginPath();ctx.ellipse(sx,sy,14+u*34,30+u*90,Math.atan2(uy,ux),0,Math.PI*2);ctx.stroke();}
+      ctx.fillStyle=bc[2];ctx.globalAlpha=.55;ctx.beginPath();for(let i=0;i<9;i++){const a=i*.698+clock*1.5,l=(50+22*Math.sin(clock*37+i*2.3))*pulse*(1+.7*(1-u))*(Math.cos(a)*ux+Math.sin(a)*uy<0?.55:1),c=Math.cos(a),s=Math.sin(a);ctx.moveTo(sx+c*l,sy+s*l);ctx.lineTo(sx-s*5,sy+c*5);ctx.lineTo(sx+s*5,sy-c*5);ctx.closePath();}ctx.fill();}
     // Final Flash (13.12.): große Lichtscheibe an den Händen + dicker Kopf am Ende
     const fr=34*pulse*(.9+.1*Math.sin(clock*60));ctx.fillStyle=bc[0];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(sx,sy,fr*1.6,0,Math.PI*2);ctx.moveTo(ex+fr*1.7,ey);ctx.arc(ex,ey,fr*1.7,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=bc[2];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(sx,sy,fr*.8,0,Math.PI*2);ctx.moveTo(ex+fr,ey);ctx.arc(ex,ey,fr,0,Math.PI*2);ctx.fill();
