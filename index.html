@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zv</p>
+        <p class="version">v2026-12-22zw</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -256,6 +256,7 @@ const TXT={
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
   specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','HEAT DOME ATTACK','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','LÄSSIGER KONTER'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
+  fskSolo:'ULTIMATIVES KAMEHAMEHA',  // ZAP-Finisher ohne BLAZE im Team
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],5:['GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
@@ -4144,7 +4145,7 @@ function fxBlast(x,y,R,t,T,A,B,dn=1) {
   if(fxLevel>0){const q=Math.floor(clock*20);for(let i=0;i<5;i++){const a=fxH(q+i*3.3)*6.2832,b=a+.5,r=R*g*.95,p=Math.sin(a),w=Math.sin(b);ctx.globalAlpha=fa;drawBolt(x+Math.cos(a)*r,y+p*r*(p>0?dn:1),x+Math.cos(b)*r,y+w*r*(w>0?dn:1),q+i*2,B,1.8*fa,true);}}
 }
 // ZAP Vater-Sohn-Kamehameha: normale Kamehameha-Haltung (seit v2026-12-22zu beidhändig), dann ein extra dicker Strahl über das normale Strahl-System (f.finBeam, Duell möglich).
-// BLAZE hilft (nur Optik, nicht angreifbar): lebt er im eigenen Team, springt er wirklich dazu und feuert mit; sonst (K.o., nicht im Team, 1v1) steht sein Geist dahinter
+// BLAZE hilft (nur Optik, nicht angreifbar): lebt er im eigenen Team, springt er wirklich dazu und feuert mit; ist er im Team K.o., steht sein Geist dahinter; ohne BLAZE im Team (auch 1v1) feuert ZAP allein mit weißer Aura, Name TXT.fskSolo (seit v2026-12-22zw)
 const FSK_T=.9,FSK_HITS=6,FSK_BONUS=45,FSK_BEAM={st:'kame',w:84,dmg:.95,full:true,dur:1.5,vis:1.7,ghost:true};
 // Volltreffer (14.12.): war der Gegner fast den ganzen Strahl über drin (≥ FSK_HITS Takte ungeblockt; mehr schafft ein stehender Gegner nicht, er fliegt dann raus), explodiert der Strahl am Ende auf ihm (+FSK_BONUS, ohne Combo-Abzug)
 function fskFull(f,index,enemy) {
@@ -4159,12 +4160,13 @@ function fskFull(f,index,enemy) {
 function startFsk(f){f.vx*=.2;f.vy*=.2;}
 const PAL_T0=.06,PAL_T1=.34,PAL_DX=44,PAL_DY=7;  // Sprung von BLAZE: Beginn, Landung; Platz hinter ZAP
 function fskK(f){return f.spec&&f.stun<=0&&curSpec(f).id==='fsk'?clamp(f.specT/FSK_T,.001,1):0;}  // Ladestand 0..1, 0 = lädt nicht
-function fskPal(f){const t=f===fighters[0]?0:f===fighters[1]?1:-1;if(t<0)return null;const tm=teams[t];for(let k=0;k<tm.size;k++)if(k!==tm.cur&&tm.m[k].c===0&&!tm.m[k].out)return tm.m[k];return null;}  // lebender BLAZE im Team
-function fskPalFx(f,big){if(!fskPal(f))return;const x=f.x-f.face*PAL_DX,y=f.y-PAL_DY,c=CHARS[0].color;burst(x,y-40,c,big?18:12,200);spawnRing(x,y-(big?40:6),big?70:55,c,3,.28);}
+function fskPal(f){const t=f===fighters[0]?0:f===fighters[1]?1:-1;if(t<0)return null;const tm=teams[t];let r=null;for(let k=0;k<tm.size;k++)if(k!==tm.cur&&tm.m[k].c===0&&(!r||r.out))r=tm.m[k];return r;}  // BLAZE im Team (lebender zuerst), null = nicht dabei
+function finName(f){const n=TXT.finNames[f.style];return n===TXT.finNames[2]&&!fskPal(f)?TXT.fskSolo:n;}
+function fskPalFx(f,big){const m=fskPal(f);if(!m||m.out)return;const x=f.x-f.face*PAL_DX,y=f.y-PAL_DY,c=CHARS[0].color;burst(x,y-40,c,big?18:12,200);spawnRing(x,y-(big?40:6),big?70:55,c,3,.28);}
 function updFsk(f,index,enemy,dt) {
   finStop(f,dt,.8);
   if(Math.random()<.7){const a=Math.random()*6.283,d=60+Math.random()*60,hx=f.x-f.face*12,hy=f.y-32;addParticle(hx+Math.cos(a)*d,hy+Math.sin(a)*d,-Math.cos(a)*d*2,-Math.sin(a)*d*2,Math.random()<.5?'#ffd27a':'#fff',2,.4);}
-  if(f.specT>=PAL_T1&&f.specT-dt<PAL_T1&&fskPal(f)){fskPalFx(f,false);playSfx('dash');}
+  if(f.specT>=PAL_T1&&f.specT-dt<PAL_T1){const m=fskPal(f);if(m&&!m.out){fskPalFx(f,false);playSfx('dash');}}
   if(f.specT<FSK_T)return;
   endSpecial(f);
   let a=0;if(enemy.active)a=clamp(Math.atan2(enemy.y-f.y,(enemy.x-f.x)*f.face),-.5,.9);
@@ -4181,7 +4183,10 @@ function drawFsk(f,alpha) {
 // Helfer zeichnen: echter BLAZE oder Geist, beim Laden (specT) und während des Strahls (beamT0). Kein Zustand, keine Logik
 function drawFskHelp(f,x,y) {
   const m=fskPal(f),fire=f.beam>0;
-  if(!m){const a=fire?1:clamp((f.specT-.3)/.45,0,1);if(a>0)drawSpiritGhost(f,x,y,a);return;}
+  if(!m){  // allein: weiße Aura schwillt beim Laden an und verweht nach dem Schuss
+    if(f.superTime>0)return;const k=fire?1-ease(clamp((clock-f.beamT0-.35)/.45,0,1)):ease(clamp((f.specT-.4)/.4,0,1));if(k<.05)return;
+    ctx.save();ctx.translate(x,y);drawSuperAura('#dff0ff','#ffffff',7.4,1.12*k*fSize(f));ctx.restore();ctx.globalAlpha=1;return;}
+  if(m.out){const a=fire?1:clamp((f.specT-.3)/.45,0,1);if(a>0)drawSpiritGhost(f,x,y,a);return;}
   const t=f===fighters[0]?0:1,s=fire?1:clamp((f.specT-PAL_T0)/(PAL_T1-PAL_T0),0,1);if(s<=0||(assistBodies[t].on&&assistBodies[t].style===0))return;
   const g=helpF(f,m.hp),gr=terrainY(x)-y<30,u=1-s,x1=x-f.face*PAL_DX,y1=gr?terrainY(x1)-PAL_DY:y-PAL_DY;
   g.x=g.px=x1-f.face*150*u;g.y=g.py=y1-Math.sin(Math.PI*Math.min(1,.25+.75*s))*70*(s<1?1:0);
@@ -7564,7 +7569,7 @@ function drawCine() {
   const bh=H*CINE_BAR*(1-(1-a)*(1-a));
   ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,bh);ctx.fillRect(0,H-bh,W,bh);
   // Name knallt herein (groß → normal), sitzt im unteren Balken
-  const nm=TXT.finNames[f.style];
+  const nm=finName(f);
   if(nm) {
     const u=clamp((cine.t-.12)/.18,0,1);
     ctx.save();ctx.font='italic 900 44px system-ui';const tw=ctx.measureText(nm).width,fit=Math.min(1,W*.86/(tw+20));
@@ -7757,7 +7762,7 @@ function render(alpha) {
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
-    const f=fighters[i],sp=f.specShow>0,show=sp?f.specShow:f.beamShow,nm=sp?(f.finShow?TXT.finNames:TXT.specNames)[f.style]:TXT.beamNames[f.style];if(!f.active||!(show>0)||!nm)continue;  // Name von Spezialangriff oder Strahl
+    const f=fighters[i],sp=f.specShow>0,show=sp?f.specShow:f.beamShow,nm=sp?(f.finShow?finName(f):TXT.specNames[f.style]):TXT.beamNames[f.style];if(!f.active||!(show>0)||!nm)continue;  // Name von Spezialangriff oder Strahl
     const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
