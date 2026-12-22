@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zg</p>
+        <p class="version">v2026-12-22zh</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -904,6 +904,7 @@ const MOVE_FX=true,ANTIC=.55,ANTIC_HEAVY=.7,HIT_BEND=.16,SQ_JUMP=.14,SQ_LAND=.16
 // Kampfhaltung (v2026-12-22j): alle in der Art von ZAP – beide Hände vorn, Knie gebeugt – mit kleinen Unterschieden je Figur. Index = f.style; letzter Eintrag = eigene Kämpfer aus dem Editor. Nur Optik.
 // n = Oberkörper vor, h/k = Hüfte/Hals tiefer, ff/bf = Füße, F/B = vordere/hintere Hand [x,y ab Schulter], o = offene Hände (1 vorn, 2 hinten, 3 beide), v/a = Federn (Tempo, Höhe)
 // run: 0 Armschwung, 2 stampfen, 3 gleiten · fly: 0 Faust voraus, 2 beide Fäuste
+const STAND_W=.58;  // Beine im Stand: Anteil der Weite ff/bf aus STANCES (volle Weite nur beim Strahl)
 const STANCES=[
   {n:4,h:7,k:5,ff:19,bf:-17,F:[16,-2],B:[13,9],o:3,v:4.2,a:1.6,run:0,fly:0},      // BLAZE
   {n:3,h:5,k:3,ff:17,bf:-15,F:[15,-1],B:[12,8],o:0,v:2.8,a:1,run:0,fly:0},        // VOLT: aufrechter, Fäuste
@@ -6292,7 +6293,7 @@ function drawFighter(f,alpha) {
     const idle=L.cross?(kind||f.guarding?0:1-w):stW*(1-w);
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+breathe*.6);neckY+=idle*breathe*.5;
     if(TIRED&&idle>0&&f.hp>0&&f.hp<MAX_HP*FACE_LOW&&!stunned&&!f.winPose&&state==='playing'){tiredK=idle*clamp((MAX_HP*FACE_LOW-f.hp)/(MAX_HP*.15),.5,1);const pa=Math.sin(f.t*7);hipY+=tiredK*(2.5+pa*.8);neckY+=tiredK*(7+pa*2);neckX+=tiredK*7;}  // erschöpft: gebückt, keucht schnell
-    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;ffX+=fs*(ST.ff-12);bfX+=fs*(ST.bf+11);hipY+=fs*(ST.h-1.4+bn);neckY+=fs*((ready?2.4:ST.k)+bn*.8);if(!kind)neckX+=fs*(ready?(f.beam>0?-5:bPose==='bolt'?-2:bPose==='flame'||bPose==='ball'?ST.n:3):ST.n);}  // eigene Kampfhaltung je Figur, federt
+    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;const legW=ready?(f.beam>0?1:STAND_W+(1-STAND_W)*clamp(f.beamCharge/.1,0,1)):STAND_W;ffX+=fs*(ST.ff*legW-12);bfX+=fs*(ST.bf*legW+11);hipY+=fs*(ST.h*(.4+.6*(legW-STAND_W)/(1-STAND_W))-1.4+bn);neckY+=fs*((ready?2.4:ST.k*.6)+bn*.8);if(!kind)neckX+=fs*(ready?(f.beam>0?-5:bPose==='bolt'?-2:bPose==='flame'||bPose==='ball'?ST.n:3):ST.n);}  // eigene Kampfhaltung je Figur, federt
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
     if(!kind&&!gl){const a=Math.max(0,Math.cos(ph))*w,b=Math.max(0,-Math.cos(ph))*w;fkX+=a*5;fkY-=a*2.5;bkX+=b*5;bkY-=b*2.5;}  // Laufen: Knie hoch
