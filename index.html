@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22u</p>
+        <p class="version">v2026-12-22v</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5938,7 +5938,17 @@ function chgGiant(c,o){const u=clamp((c-.7)/.2,0,1),w=ease(clamp((c-.7)/.1,0,1))
   if(c>=.7){fxPop(x,y,u,1.35);fxSparks(x,y,r,5,o.col,1.4,-1.3,4);}flashOrb(x,y,r,o.col,0);
   ctx.strokeStyle='#fff';ctx.lineCap='round';for(let i=0;i<3;i++){const a=clock*(3+i)+i*2.1;ctx.globalAlpha=.55;ctx.lineWidth=Math.max(1.1,r*.09);ctx.beginPath();ctx.ellipse(x,y,r*.92,r*(.3+i*.16),i*1.05+clock*.5,a,a+1.9);ctx.stroke();}  // Energiewirbel
   if(c>=1){fxFull(x,y,r);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(x,y,r*1.3+4,-clock*11,-clock*11+3.45);ctx.stroke();}}  // voll: zweiter, schneller Ring (bricht den Schild)
-const CHG_FX={ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// NOVA Final Kamehameha: zwei Kugeln (Final Flash) an ausgebreiteten Armen, Schwung an die Hüfte, dort kreisen beide Farben ineinander, bei .7 Lichtblitz
+const NK0=.26,NK1=.48;
+function chgFinalKame(c,o){const k=clamp((c-NK0)/(NK1-NK0),0,1),A=o.col2,B=o.f.beamC?o.f.beamC[1]:o.col,q=Math.floor(clock*15);
+  if(k<1){const r=(2.5+6*Math.min(1,c/NK0))*(1-.25*k),fd=Math.hypot(o.fx-o.sx,o.fy-o.sy)||1,bd=Math.hypot(o.bx-o.sx,o.by-o.sy)||1,ax=o.fx+(o.fx-o.sx)/fd*6,ay=o.fy+(o.fy-o.sy)/fd*6,bx=o.bx+(o.bx-o.sx)/bd*6,by=o.by+(o.by-o.sy)/bd*6;kiRise(c,B);
+    if(k>0){const a=Math.atan2(ay-o.sy,ax-o.sx),b=Math.atan2(by-o.sy,bx-o.sx);armTrail(o.sx,o.sy,fd+6,Math.max(-.62,a-1.1),a,1-k*.4,A);armTrail(o.sx,o.sy,bd+6,b,b+.7,1-k*.4,B);}
+    drawBolt(o.ex,o.ey,ax,ay,q*1.7,A,.9,fxLevel>0);drawBolt(o.sx-6,o.sy+6,bx,by,q*2.3,B,.9,fxLevel>0);flashOrb(ax,ay,r,A,0);flashOrb(bx,by,r,B,2);return;}
+  chgHip(c,o,B,A);const m=clamp((c-NK1)/(.7-NK1),0,1),x=HIP.x,y=HIP.y,r=HIP.r;
+  if(m<1){const R=(1-m)*13+3,a=clock*17;for(let i=0;i<2;i++){const b=a+i*3.1416,C=i?B:A;ctx.strokeStyle=C;ctx.globalAlpha=.6;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R,b-1.7,b);ctx.stroke();flashOrb(x+Math.cos(b)*R,y+Math.sin(b)*R,r*.62,C,i*2);}}
+  else{ctx.fillStyle=A;ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.2832);ctx.fill();fxSparks(x,y,r,3,A,1,2.6,4.2);fxSparks(x+1,y,r,3,B,1,2.9,4.2);flashOrb(x,y,r,B,1);
+    for(let i=0;i<4;i++){const b=clock*9+i*1.5708;ctx.strokeStyle=i&1?B:A;ctx.globalAlpha=.9;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,r*1.28,b,b+1.1);ctx.stroke();}if(c>=1)fxFull(x,y,r);}}
+const CHG_FX={star:chgFinalKame,ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6203,7 +6213,9 @@ function drawFighter(f,alpha) {
           const fa=-.62*o*(1-k)-.13*k,ba=Math.PI*(1+.17*o)*(1-k)+.17*k;  // Winkel der Arme: hinten über unten nach vorn
           fhX=sx+Math.cos(fa)*R*(.6+.4*o);fhY=sy+Math.sin(fa)*R+tr;bhX=sx+Math.cos(ba)*R*(.6+.4*o);bhY=sy+Math.sin(ba)*R-tr;
           feX=(sx+fhX)/2;feY=(sy+fhY)/2+1;beX=(sx+bhX)/2;beY=(sy+bhY)/2+1;openH=3;flash=1+k;orbX=sx+R+7;orbY=sy;break;}
-        case 'star':   // NOVA Final Kamehameha: lädt wie Gokus Kamehameha (Hände an der Hüfte)
+        case 'star':if(charge<NK1){   // NOVA Final Kamehameha (v2026-12-22v): erst Arme ausgebreitet, dann Schwung in die Kamehameha-Haltung an der Hüfte
+          const o=ease(clamp(charge/.12,0,1)),k=clamp((charge-NK0)/(NK1-NK0),0,1),e=k*k*(3-2*k),fa=-.55*o+(2.2+.55)*e,ba=Math.PI*(1+.15*o)+(1.9-Math.PI*1.15)*e,R=26.3-2*e;twist=k>.55;
+          fhX=sx+Math.cos(fa)*R*(.6+.4*o);fhY=sy+Math.sin(fa)*R;bhX=sx+Math.cos(ba)*R*(.6+.4*o);bhY=sy+Math.sin(ba)*R;feX=(sx+fhX)/2;feY=(sy+fhY)/2+1;beX=(sx+bhX)/2;beY=(sy+bhY)/2+1;openH=3;orbX=sx-21;orbY=sy+18;break;}
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
         case 'kame':twist=true;fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;openH=3;break;   // Kamehameha: beide Arme parallel mit genau gleichem Knick (Hand je Arm gleich weit von ihrer Schulter), Hände an der Hüfte
         case 'blade':{const k=ease(clamp((charge-.72)/.1,0,1)),o=ease(clamp(charge/.1,0,1));signAt(clock*SIGN_V);   // Burning Attack (v2026-12-22p): schnelle Handzeichen, dann beide Hände als Raute nach vorn
@@ -6724,7 +6736,11 @@ function drawKamehameha(f) {
     ctx.save();ctx.translate(ex,ey);ctx.rotate(rot+.785+clock*3);const h=1+.3*Math.sin(clock*63);ctx.globalAlpha=.7;starFlare(0,0,46*h,46*h,6,bc[1]);ctx.rotate(.785);ctx.globalAlpha=.95;starFlare(0,0,30*h,30*h,5,'#ffffff');ctx.restore();
     ctx.globalAlpha=.4;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,24*h,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(ex,ey,10*h,0,6.2832);ctx.fill();
   } else if(st==='star') {
-    // funkelnde Sterne entlang des Strahls
+    // Final Kamehameha (v2026-12-22v): rotes und blaues Energieband umschlingen den Strahl, dazu Funkelsterne
+    ctx.globalCompositeOperation='source-over';for(let p=0;p<2;p++)for(let s=0;s<2;s++){ctx.beginPath();let on=false;const stp=Math.max(6,len/140);for(let t=0;t<len;t+=stp){const w=t*.045-clock*24+s*Math.PI;if((Math.cos(w)>-.1)!==!!p){on=false;continue;}const o=Math.sin(w)*27*pulse*Math.min(1,.25+t/60),X=sx+ux*t+nx*o,Y=sy+uy*t+ny*o;on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}
+      ctx.strokeStyle=bc[s];if(p){ctx.globalAlpha=.35;ctx.lineWidth=13*pulse;ctx.stroke();}ctx.globalAlpha=p?.95:.4;ctx.lineWidth=(p?5.5:3)*pulse;ctx.stroke();if(p){ctx.strokeStyle='#ffffff';ctx.globalAlpha=.8;ctx.lineWidth=1.6;ctx.stroke();}}
+    ctx.globalCompositeOperation='lighter';drawMuzzle(f,sx,sy,ux,uy,.95*pulse,9,bc,3);
+    {const r=(29+4*Math.sin(clock*38))*pulse;drawBeamHead(ex,ey,ux,uy,r,bc);ctx.lineWidth=4;for(let i=0;i<4;i++){const b=clock*11+i*1.5708;ctx.strokeStyle=bc[i&1];ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(ex,ey,r*1.35,b,b+1.1);ctx.stroke();}}
     ctx.fillStyle='#ffffff';ctx.beginPath();
     const n=Math.min(24,Math.floor(len/36));
     for(let i=0;i<n;i++){const t=(i*36+clock*260)%len,o=Math.sin(i*2.3)*20,cx=sx+ux*t+nx*o,cy=sy+uy*t+ny*o,r=(3+2.5*Math.sin(clock*20+i))*pulse;
