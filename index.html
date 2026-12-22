@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zk</p>
+        <p class="version">v2026-12-22zl</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2849,7 +2849,8 @@ function startSpecial(f,index,enemy) {
 }
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.grab=false;f.specPh=0;f.fin=false;}
-function specPose(f){spS=null;spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}}
+let spQ=0;  // Gummi-Verformung in Szenen (>0 breit und flach, <0 lang), gesetzt von pose()
+function specPose(f){spS=null;spQ=0;spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
 function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=0;p.plowing=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
@@ -4284,7 +4285,7 @@ function updCandy(f,index,enemy,dt) {
       burst(mx,my,'#ff7ad0',10,160);screenShake=Math.max(screenShake,4);playSfx('boing');rumble(1-index,.5,.4,80);
     }
     if(f.specT>=CANDY_CHEW) {  // ausspucken
-      enemy.candy=0;enemy.stun=0;f.specPh=5;f.specT=0;
+      f.spitT0=clock;enemy.candy=0;enemy.stun=0;f.specPh=5;f.specT=0;
       specHit(f,index,enemy,FIN_DMG*.4,f.face,f.face*720,-320,.7,'#ff7ad0');
       spawnRing(mx,my,90,'#fff',5,.3);playSfx('crater');
     }
@@ -4292,22 +4293,48 @@ function updCandy(f,index,enemy,dt) {
   }
   if(f.specT>=CANDY_REC)endSpecial(f);
 }
-function poseCandy(f){finP=f.specPh===0||f.specPh===1?'antenna':f.specPh===3?'chew':'';}
+// Ausspucken läuft nur als Bild nach (die Attacke selbst ist da schon vorbei): f.spitT0 = Zeitpunkt
+const SPIT_T=.45,spitAge=f=>clock-(f.spitT0||-9),spitOn=f=>{const t=spitAge(f);return t>=0&&t<SPIT_T;};
+function spitPose(f){const t=spitAge(f);spS=scnAt(CND_A[5],t,SCN_T);spQ=t<.1?-.16:.12*Math.cos((t-.1)*26)*(1-clamp((t-.1)/.3,0,1));}
+// Antennenspitze in Weltkoordinaten (Lage im Kopf merkt sich drawFighter in anX/anY)
+function antTip(f,x,y){poseCandy(f);const o=spS,sz=fSize(f),px=(f.anX==null?14:f.anX)*(1+spQ),py=(f.anY==null?-80:f.anY)*(1-spQ)+40,c=Math.cos(o[4]),s=Math.sin(o[4]);return [x+f.face*sz*(o[2]+px*c-py*s),y+sz*.9*(o[3]-40+px*s+py*c)];}
+function poseCandy(f){const p=f.specPh,t=f.specT;finP=p<3||p===4?'antenna':'';spS=scnAt(CND_A[p],t,SCN_T);
+  spQ=p===0?.16*clamp((t-.05)/.1,0,1)*(1-clamp((t-.2)/.1,0,1))-.12*clamp((t-.24)/.1,0,1)+.03*Math.sin(clock*44)*clamp(t/.3,0,1):p===3?.09*Math.sin(t*23):0;}  // spQ: Gummi-Verformung
 function drawCandy(f,alpha) {
-  if(f.specPh!==1&&!(f.specPh===2&&f.specT<.25))return;
-  const [x,y]=finPos(f,alpha),sx=x+f.face*14,sy=y-80,t=f.specPh===1?f.specT:0,fade=clamp(1-t/.3,0,1);
-  if(fade<=0)return;
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
-  const dx=f.specX-sx,dy=f.specY-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
-  ctx.beginPath();ctx.moveTo(sx,sy);for(let d=14;d<len;d+=14){const o=(d/14&1?1:-1)*7;ctx.lineTo(sx+ux*d+nx*o,sy+uy*d+ny*o);}
-  ctx.globalAlpha=.4*fade;ctx.strokeStyle='#ff7ad0';ctx.lineWidth=12;ctx.stroke();
-  ctx.globalAlpha=fade;ctx.strokeStyle='#fff0fa';ctx.lineWidth=3.5;ctx.stroke();
-  ctx.restore();
+  const [x,y]=finPos(f,alpha),p=f.specPh,t=f.specT,D=f.face,[sx,sy]=p<5?antTip(f,x,y):[x,y],P='#ff5cc4',W='#fff0fa',lo=fxLevel===0;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(p===0) {  // Antenne lädt: Zuckerperlen kreisen in die Spitze
+    const k=clamp(t/CANDY_WIND,0,1),n=lo?6:12;
+    for(let i=0;i<n;i++){const u=(clock*1.5+i/n)%1,a=i*2.4+u*5,r=(1-u)*(1-u)*62+4;ctx.globalAlpha=Math.min(1,u*3)*k;ctx.fillStyle=i&1?W:P;ctx.beginPath();ctx.arc(sx+Math.cos(a)*r,sy+Math.sin(a)*r,1.6+(1-u)*2.4,0,6.2832);ctx.fill();}
+    ctx.globalCompositeOperation=beamMix();flashOrb(sx,sy,2.5+5.5*k+Math.sin(clock*40)*.6,P,0);if(k>.75)fxPop(sx,sy,(k-.75)/.25*.95,.6);
+  } else if(p===1||p===4||(p===2&&t<.42)) {  // Zuckerband: zwei Stränge umeinander gedreht; fängt den Gegner ein und läuft mit ihm zurück
+    const e=fighters[f===fighters[0]?1:0],c=p===2,ex=c?e.px+(e.x-e.px)*alpha:f.specX,ey=c?e.py+(e.y-e.py)*alpha-40:f.specY,fade=c?clamp((.42-t)/.1,0,1):clamp(1-t/.3,0,1);
+    const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,N=Math.max(8,Math.min(lo?34:70,Math.ceil(len/8))),am=d=>9*Math.min(1,d/40)*(c?Math.min(1,(len-d)/30+.25):1);
+    if(fade>0){const path=s=>{ctx.beginPath();for(let i=0;i<=N;i++){const d=i/N*len,o=Math.sin(d*.075-clock*34+s*3.1416)*am(d);i?ctx.lineTo(sx+ux*d-uy*o,sy+uy*d+ux*o):ctx.moveTo(sx,sy);}ctx.stroke();};
+      ctx.globalCompositeOperation=beamMix();ctx.strokeStyle=P;ctx.globalAlpha=.22*fade;ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.globalCompositeOperation='source-over';
+      for(let s=0;s<2;s++){ctx.globalAlpha=fade;ctx.strokeStyle='#8a1f66';ctx.lineWidth=7.5;path(s);ctx.strokeStyle=s?W:P;ctx.lineWidth=5;path(s);}
+      if(c){ctx.globalAlpha=fade;for(let q=0;q<2;q++){ctx.strokeStyle=q?W:P;ctx.lineWidth=q?2:5;ctx.beginPath();ctx.ellipse(ex,ey,19+Math.sin(clock*30)*2,7,clock*5,0,6.2832);ctx.stroke();}}  // Schlinge um das Bonbon
+      ctx.globalCompositeOperation=beamMix();flashOrb(sx,sy,6*fade,P,0);}
+  } else if(p===3) {  // kauen: Herzen steigen auf (er heilt sich)
+    for(let i=0;i<4;i++){const u=(t*1.5+i/4)%1,X=x-D*(4+i*7)+Math.sin(u*6+i)*5,Y=y-(74+u*46)*fSize(f),r=(3+i%2*1.4)*Math.min(1,u*5);ctx.globalAlpha=(1-u)*clamp(t/.15,0,1);ctx.fillStyle=i&1?W:P;ctx.beginPath();ctx.moveTo(X,Y+r*1.3);ctx.bezierCurveTo(X-r*2.2,Y-r*.4,X-r*1.1,Y-r*1.9,X,Y-r*.6);ctx.bezierCurveTo(X+r*1.1,Y-r*1.9,X+r*2.2,Y-r*.4,X,Y+r*1.3);ctx.fill();}
+  }
+  ctx.restore();ctx.globalAlpha=1;
+}
+function drawSpit(f,alpha) {  // ausspucken: Dampfstoß und Zuckersterne
+  const t=spitAge(f);if(t<0||t>=.4||!f.active)return;
+  const [x,y]=finPos(f,alpha),D=f.face,P='#ff5cc4',W='#fff0fa',lo=fxLevel===0;ctx.save();
+  {const u=t/.4,mx=x+D*22*fSize(f),my=y-54*fSize(f),fa=1-u;
+    ctx.globalCompositeOperation=beamMix();ctx.fillStyle=P;ctx.globalAlpha=.5*fa;const L=60+190*ease(Math.min(1,t/.14));ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+D*L*.5,my-20,mx+D*L,my-64*fa-14);ctx.quadraticCurveTo(mx+D*L*1.18,my-12,mx+D*L,my+30*fa+6);ctx.quadraticCurveTo(mx+D*L*.5,my+10,mx,my);ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    for(let i=0;i<(lo?7:14);i++){const g=fxH(i*2.1),d=(30+g*170)*ease(Math.min(1,t/.18))+t*60,h=(fxH(i*4.7)-.6)*d*.5,r=(5+fxH(i*1.7)*9)*(.6+u);ctx.globalAlpha=fa*.8;ctx.fillStyle=i%3?W:'#ff9ad8';ctx.beginPath();if(i%4===3){for(let j=0;j<10;j++){const a=j*.6283+t*9+i,q=j&1?r*.45:r;ctx.lineTo(mx+D*d+Math.cos(a)*q,my+h+Math.sin(a)*q);}ctx.closePath();}else ctx.arc(mx+D*d,my+h,r,0,6.2832);ctx.fill();}
+  }
+  ctx.restore();ctx.globalAlpha=1;
 }
 // Süßigkeit statt Figur (f.candy > 0): kleines rundes Pfefferminz-Bonbon (Windrad in Figurenfarbe/Weiß) mit kurzen Wickel-Enden
 function drawCandyBody(f,x,y) {
   const c=f.look?f.look.color:f.color,w=Math.sin(clock*20)*.15,TAU=Math.PI*2,R=11;
-  ctx.save();ctx.translate(x,y-40);ctx.rotate(w);ctx.lineJoin='round';
+  const o=f===fighters[0]?fighters[1]:fighters[0],eat=o.spec&&o.fin&&o.specPh===3&&curSpec(o).id==='candy'?1-clamp(o.specT/.1,0,1):1;if(eat<=0)return;  // im Mund verschwunden
+  ctx.save();ctx.translate(x-o.face*12*(1-eat),y-40+12*(1-eat));ctx.rotate(w);ctx.scale(eat,eat);ctx.lineJoin='round';
   ctx.fillStyle=c;ctx.strokeStyle='#060a14';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(-R+2,0);ctx.lineTo(-R-8,-6);ctx.lineTo(-R-7,6);ctx.closePath();ctx.moveTo(R-2,0);ctx.lineTo(R+8,-6);ctx.lineTo(R+7,6);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();
@@ -6079,6 +6106,12 @@ const UP={
   spsUp:[-21,0,-48,5,-26,-13,11,12,0,-15,0,1,-1,0,0],
   spsMid:[-19,8,-45,26,-3,-15,6,17,0,-16,0,1,0,0,0],
   spsLo2:[-16,12,-40,15,21,-18,-4,20,0,-18,0,2,2,0,0],
+  puff:[-22,-1,-48,9,17,-10,17,12,0,-13,0,-1,-1,0,0],
+  zap:[-21,3,-48,-12,14,-17,8,14,0,-15,0,2,0,0,0],
+  want:[-21,6,-46,25,-6,22,4,16,0,-15,0,2,-1,0,0],
+  chew:[-22,1,-48,13,6,9,13,11,0,-11,0,1,0,0,0],
+  spit:[-19,11,-42,-13,12,-18,6,18,0,-16,0,4,0,0,0],
+  pat:[-23,-2,-49,9,16,-8,14,10,0,-10,0,-1,-1,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6144,6 +6177,10 @@ const BRK_V=[mkScn([[0,0,0,0,0,'vgut',0],[.1,0,0,0,-.1,'vhang',0],[.4,0,0,0,-.25
 // NOVA Geist-Schwert: Hand hebt sich, Klinge wächst, Hieb von oben nach vorn-unten (Hand folgt spsAng), Ausklang
 const SPS_P=[mkScn([[0,0,0,0,0,'cool',4],[.1,0,0,0,0,'spsLow',0],[.24,0,0,0,-.03,'spsUp',0],[.6,0,0,-1,-.06,'spsUp',0],[.7,0,-3,0,-.1,'spsUp',1]]),
   mkScn([[0,0,-3,0,-.1,'spsUp',1],[.17,0,3,0,.02,'spsMid',1],[.35,0,8,0,.1,'spsLo2',1]]),mkScn([[0,0,8,0,.1,'spsLo2',1],[.2,0,7,0,.08,'spsLo2',0],[.4,0,0,0,0,'cool',0]])];
+// BLOBB Süßigkeiten-Strahl: aufpumpen, Strahl, heranziehen, kauen, geblockt, ausspucken und Bauch reiben
+const CND_A=[mkScn([[0,0,0,0,0,'rdy',0],[.12,0,0,2,0,'crou',0],[.2,0,0,2,0,'crou',0],[.32,0,0,0,-.05,'puff',32],[.45,0,0,0,-.08,'puff',32],[.5,1,0,0,.04,'zap',32]]),mkScn([[0,0,0,0,.04,'zap',32],[.45,0,0,0,0,'rdy',0]]),
+  mkScn([[0,0,0,0,.04,'zap',32],[.12,0,0,0,.05,'want',3],[.4,0,0,0,.02,'want',3],[.45,0,0,0,0,'want',3]]),mkScn([[0,0,0,0,0,'want',3],[.08,0,0,0,0,'chew',0],[.72,0,0,0,0,'chew',0],[.9,0,0,0,-.16,'puff',0]]),
+  mkScn([[0,0,0,0,.04,'zap',0],[.45,0,0,0,0,'rdy',0]]),mkScn([[0,1,0,0,-.16,'puff',1],[.05,1,3,0,.1,'spit',1],[.2,0,2,0,.06,'spit',1],[.32,0,0,0,-.03,'pat',32],[.45,0,0,0,0,'pat',32]])];
 const SCN_A=new Float32Array(21),SCN_V=new Float32Array(21),SCN_T=new Float32Array(21),SCN_P={x:0,y:0};
 function scnAt(l,t,o){let i=0;while(i<l.length-1&&l[i+1][0]<=t)i++;const p=l[i],q=l[Math.min(i+1,l.length-1)];
   if(p===q||q[1]===2){for(let j=0;j<21;j++)o[j]=p[j];return o;}
@@ -6237,7 +6274,7 @@ function drawFighter(f,alpha) {
     if(f.hitFlash>0)sq-=SQ_HIT*clamp(f.hitFlash/.2,0,1);
     if(sq)ctx.scale(1-sq*.6,1+sq);}
   specPose(f);
-  if(spS&&!SC){SC=spS;ctx.translate(SC[2],SC[3]-40);ctx.rotate(SC[4]);ctx.translate(0,40);}
+  if(spS&&!SC){SC=spS;ctx.translate(SC[2],SC[3]-40);ctx.rotate(SC[4]);ctx.translate(0,40);if(spQ)ctx.scale(1+spQ,1-spQ);}
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
   // Kometenfaust: im Sturz in Flugrichtung neigen (keine Aura: wirkte als bräunliches Oval, Feuer kommt von Schweif + Partikeln)
   if(spId==='comet'&&f.specPh===1)ctx.rotate(clamp(f.specY,-.9,.9)*.55);
@@ -6677,6 +6714,7 @@ function drawFighter(f,alpha) {
   if(ssj&&L.supBare){ctx.strokeStyle=lineColor;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+1,hy-7);ctx.quadraticCurveTo(hx+3,hy-14,hx+7,hy-17);ctx.moveTo(hx-3,hy-7.5);ctx.quadraticCurveTo(hx-2,hy-15,hx+1,hy-19);ctx.stroke();ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx+7,hy-17,1.6,0,Math.PI*2);ctx.arc(hx+1,hy-19,1.6,0,Math.PI*2);ctx.fill();}  // Orange-Piccolo ohne Turban: Fühler
   if(L.antenna) {
     const aw=Math.sin(f.t*8)*2,af=finP==='antenna',ax=af?hx+13:hx-9+aw,ay=af?hy-22:hy-20-(ssj&&L.supSlim?9:0);  // Süßigkeiten-Strahl: Antenne zielt nach vorn
+    f.anX=ax;f.anY=ay;
     ctx.strokeStyle=lineColor;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(hx,hy-8);ctx.quadraticCurveTo(af?hx+3:hx-2,hy-20,ax,ay);ctx.stroke();
     ctx.fillStyle=af?'#ff7ad0':lineColor;ctx.beginPath();ctx.arc(ax,ay,af?3.6:2.6,0,Math.PI*2);ctx.fill();
   }
@@ -6689,6 +6727,7 @@ function drawFighter(f,alpha) {
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
   const grit=!shout&&!stunned&&!smirk&&f.beamHeld;  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
+  if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
   if(scream) {
     // Schrei: großer offener Mund mit Zahnreihen und Zunge
     const o=Math.sin(clock*34)*.35;
@@ -7397,6 +7436,7 @@ function render(alpha) {
   const cineOn=cine.a>0;  // Finisher-Kino: Angreifer samt Angriff und Schüssen wird erst nach dem Abdunkeln gezeichnet
   for(let i=0;i<2;i++){if(cineOn&&i===cine.att)continue;const f=fighters[i],s=f.active&&f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.draw)s.draw(f,alpha);}
   drawJuniors(alpha);
+  for(const f of fighters)drawSpit(f,alpha);
   for(let i=0;i<MAX_PROJECTILES;i++)if(projectiles[i].active&&!(cineOn&&projectiles[i].owner===cine.att))drawProjectile(projectiles[i],alpha);
   // ULTRA-SCHLAG: Welt abdunkeln (riesiges Rechteck in Weltkoordinaten), Kämpfer bleiben hell
   if(ultra.on){ctx.globalAlpha=.6*Math.min(1,ultra.t/.05);ctx.fillStyle='#02040a';ctx.fillRect(-1e6,-1e6,2e6,2e6);ctx.globalAlpha=1;}
