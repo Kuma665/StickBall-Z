@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zr</p>
+        <p class="version">v2026-12-22zs</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -3439,8 +3439,38 @@ function throwGrab(f,index,e) {
   specHit(f,index,e,GRAB_DMG,dir,kx,ky,.6,f.superTime>0?f.supC:f.color);
   e.guarding=g;
 }
-function poseGrab(f){if(f.specPh===0){spK=7;spA=.18+.25*Math.min(1,f.specT/GRAB_REACH);}else if(f.specPh===1){spK=7;spA=.5;}else if(f.specPh===2){spK=f.gFy<0?9:f.gFy>0?8:5;spA=Math.min(1,.4+.6*f.specT/GRAB_THROW);}else{spK=7;spA=Math.min(1,.5+.5*f.specT/GRAB_MISS);}}
-const GRAB_SPEC={id:'grab',start(){},update:updGrab,pose:poseGrab};
+function poseGrab(f){const p=f.specPh,c=scnIdx(f);if(p===0){spK=7;spA=.18+.25*Math.min(1,f.specT/GRAB_REACH);}else if(p===1){spS=scnAt(GR_A[c],f.specT,SCN_T);if(c===6)spS[2]+=Math.sin(clock*80)*.9;if(c===7)spQ=-.12*clamp((f.specT-.1)/.2,0,1);}
+  else if(p===2){spS=scnAt(GR_T[c][f.gFy<0?1:f.gFy>0?2:0],f.specT,SCN_T);if(c===7)spQ=.2*Math.cos(f.specT*34)*(1-clamp(f.specT/.26,0,1));}else{spK=7;spA=Math.min(1,.5+.5*f.specT/GRAB_MISS);}}
+// Haltung des Gepackten: hängt am Griff der Figur; beim Wurf gleitet er in GRAB_FLY s vom letzten Griffpunkt auf seine echte Bahn (nach hinten: im Bogen über den Werfer)
+const GRAB_FLY=.1;
+function vicGrab(f){const c=scnIdx(f);if(f.specPh===1)return scnAt(GR_V[c],f.specT,SCN_G);if(f.specPh!==2)return null;
+  const u=clamp(f.specT/GRAB_FLY,0,1),h=scnAt(GR_V[c],GRAB_HOLD,SCN_V),hx=h[2],hy=h[3],hr=h[4],o=scnAt(GR_F,f.specT,SCN_G),bk=f.gFx<0;
+  o[2]=(bk?80-hx:hx)*(1-u);o[3]=hy*(1-u)-(bk?46*Math.sin(Math.PI*Math.min(1,u+.2)):0);o[4]=f.gFy>0&&!bk?hr+(-1.5-hr)*u:hr+(o[4]-hr)*u;
+  if(f.gFy>0){const e=fighters[f===fighters[0]?1:0],g=terrainY(e.x)-e.y;if(g<130){const G=Math.max(0,g)+30,w=clamp(u/.55,0,1),b=clamp((u-.7)/.3,0,1);o[3]=(hy+(G-hy)*w*w)*(1-b);o[4]=hr+(-1.57-hr)*w;}}  // runter: schlägt sichtbar flach auf, prallt dann hoch
+  return o;}
+// Zutaten je Figur: VOLT/NOVA Lichtstoß, KRYX Energie-Schalen, SAGE gedehnter Arm, BLOBB Prall-Ringe, RAZOR/ZAP Schwungspur
+function drawGrab(f,alpha) {
+  const p=f.specPh,c=scnIdx(f),t=f.specT;if(p!==1&&p!==2)return;
+  const [x,y]=finPos(f,alpha),sz=fSize(f),D=f.face,C=f.superTime>0?f.supC:f.color;ctx.save();ctx.translate(x,y);ctx.lineCap='round';ctx.lineJoin='round';
+  const tip=(l,w)=>{scnTip(scnAt(l,t,SCN_A),w,sz);return [SCN_P.x*D,SCN_P.y];};
+  if(p===2){const S=GR_T[c][f.gFy<0?1:f.gFy>0?2:0],k=clamp(t/.2,0,1),fa=1-k,[hx,hy]=tip(S,c===2?3:c===3?7:c===1&&!f.gFy?2:1);
+    if((c===1||c===9||c===6)&&fa>0){ctx.globalCompositeOperation=beamMix();const R=(c===9?16:c===6?46:34)*sz*(.4+.6*ease(k)),X=c===6?D*20*sz:hx+D*8,Y=c===6?-42*sz:hy;  // glatter Lichtstoß an der Hand
+      for(let q=0;q<3;q++){ctx.globalAlpha=[.3,.5,.95][q]*fa;ctx.fillStyle=q<2?C:'#ffffff';ctx.beginPath();ctx.arc(X,Y,R*[1.3,.9,.5][q],0,6.2832);ctx.fill();}
+      ctx.strokeStyle='#ffffff';ctx.lineWidth=4*fa+.5;ctx.globalAlpha=fa;ctx.beginPath();ctx.arc(X,Y,R*(1.4+k*.8),0,6.2832);ctx.stroke();}
+    if(c===7&&fa>0){ctx.globalAlpha=fa;ctx.strokeStyle='#ff9fd6';for(let i=0;i<2;i++){ctx.lineWidth=5*fa;ctx.beginPath();ctx.ellipse(D*(26+k*16)*sz,-34*sz,(6+k*12-i*4)*sz,(14+k*26-i*8)*sz,0,0,6.2832);ctx.stroke();}}
+    if(c===8&&fa>0&&terrainY(x)-y<30){ctx.globalAlpha=fa*.8;ctx.strokeStyle='#e8e0d0';ctx.lineWidth=5*fa;ctx.beginPath();ctx.ellipse(0,0,(20+k*50)*sz,(4+k*9)*sz,0,0,6.2832);ctx.stroke();}
+  } else {const k=clamp(t/GRAB_HOLD,0,1),v=scnAt(GR_V[c],t,SCN_V),vx=D*(40-v[2])*sz,vy=v[3]*.9*sz;
+    if(c===4&&t>.03){const [hx,hy]=tip(GR_A[4],1),tx=vx-D*5*sz,ty=vy-41*sz,mx=(hx+tx)/2-D*4,my=(hy+ty)/2-6,ac=f.superTime>0&&!f.stKeep&&!f.look.supHair?f.supL:f.look.limb||f.color;  // gedehnter Arm bis zum Gepackten
+      for(let q=0;q<3;q++){ctx.strokeStyle=['#060a14',shd(ac),ac][q];ctx.lineWidth=[8.6,6,3.8][q]*sz;ctx.beginPath();ctx.moveTo(hx,hy);ctx.quadraticCurveTo(mx,my-(q>1?.8:0),tx,ty-(q>1?.8:0));ctx.stroke();}
+      ctx.beginPath();ctx.arc(tx,ty,5*sz,0,6.2832);ctx.fillStyle=ac;ctx.fill();ctx.strokeStyle='#060a14';ctx.lineWidth=1.4;ctx.stroke();}
+    ctx.globalCompositeOperation=beamMix();
+    if(c===1&&t>.18){const [hx,hy]=tip(GR_A[1],2),r=(3+7*clamp((t-.18)/.14,0,1))*sz;for(let q=0;q<3;q++){ctx.globalAlpha=[.25,.55,1][q];ctx.fillStyle=q<2?C:'#ffffff';ctx.beginPath();ctx.arc(hx,hy,r*[2,1.3,.7][q],0,6.2832);ctx.fill();}}
+    if(c===6){ctx.strokeStyle=C;for(let i=0;i<2;i++){const u=(k*2+i*.5)%1;ctx.globalAlpha=(1-u)*.9*k;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(vx,vy-38*sz,(12+(1-u)*22)*sz,(24+(1-u)*22)*sz,0,0,6.2832);ctx.stroke();}}
+    if(c===0&&t>.1){ctx.strokeStyle=C;ctx.lineWidth=3;for(let i=0;i<3;i++){const a=t*26+i*2.1;ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(0,(-20-i*16)*sz,(44-i*5)*sz,(7-i)*sz,0,a,a+1.5);ctx.stroke();}}
+  }
+  ctx.restore();ctx.globalAlpha=1;
+}
+const GRAB_SPEC={id:'grab',start(){},update:updGrab,pose:poseGrab,vic:vicGrab,draw:drawGrab};
 // Nachbild (18.12.): trifft ein Angriff genau in ein laufendes Ausweichen (dashTime + unverwundbar), bleibt ein Nachbild stehen:
 // Angreifer kurz verwirrt (confT) und Schlag-Sperre, Ausweichender +PD_KI Ki und PD_INV länger unverwundbar. Einmal je Ausweichen (pdDone, startDash).
 // noDodge steht in der Treffer-Bedingung nach der Reichweite (Schlag, Geschoss, Griff): true = darf treffen.
@@ -6269,6 +6299,14 @@ const UP={
   fxS:[-20,6,-44,7,20,-7,20,11,0,-13,0,3,3,0,0],
   kn0:[-10,8,-33,8,17,-6,21,14,0,-15,0,4,4,0,0],
   kn1:[-10,7,-35,8,18,-6,22,14,0,-15,0,3,2,0,0],
+  gr2:[-20,8,-45,25,-3,23,5,16,0,-16,0,1,0,0,0],
+  grS:[-20,-3,-47,24,5,21,10,13,0,-15,0,-1,0,0,0],
+  grK:[-25,3,-46,23,3,21,9,14,-19,-6,0,2,1,0,0],
+  grF:[-24,0,-50,25,-9,-5,15,8,0,-9,0,0,0,0,0],
+  grU:[-24,0,-50,17,-21,-5,15,8,0,-9,0,1,-1,0,0],
+  grD:[-22,4,-47,20,18,-7,13,11,0,-12,0,2,2,0,0],
+  grC:[-21,3,-47,22,-9,21,10,13,0,-15,0,1,0,0,0],
+  grB:[-21,2,-48,24,-10,-21,4,14,0,-16,0,0,0,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6348,6 +6386,42 @@ const FSK_A=mkScn([[0,0,0,0,0,'rdy',2],[.14,0,0,0,0,'fk0',2],[.3,0,-2,0,-.04,'fk
   FSK_F=mkScn([[0,0,-6,0,-.13,'fk2',3],[.075,1,3,0,.07,'fkF',3],[.2,0,0,0,.02,'fkF',3],[1,0,-3,0,-.03,'fkF',3]]);
 // VEXA Todesball: Finger hebt sich, Schwanz pendelt, kurzer Fingerzeig nach vorn
 const DB_A=[mkScn([[0,0,0,0,0,'db0',32],[.07,0,0,0,-.02,'dbm',96],[.14,0,0,-1,-.03,'db1',96],[.36,0,0,1,-.03,'db2',96],[.58,0,0,-1,-.03,'db1',96],[.8,0,0,0,-.05,'db2',96]]),mkScn([[0,0,0,0,-.05,'db2',96],[.05,0,0,0,-.12,'dbw',96],[.11,1,2,1,.12,'dbf',96],[.3,0,1,0,.08,'dbf',96],[.4,0,0,0,0,'db0',32]])];
+// Packen je Figur (v2026-12-22zs, nur Optik): GR_A = Festhalten (GRAB_HOLD), GR_T = Wurf [waagerecht, hoch, runter] (GRAB_THROW), GR_V = Gepackter (x + = zum Angreifer hin)
+const grT=(p,q,r,z,fl)=>[mkScn([[0,0,p[1],p[2],p[3],p[0],p[4]],[.12,0,p[1]*.8,p[2]*.6,p[3]*.8,p[0],p[4]],[.3,0,0,0,0,z,fl]]),mkScn([[0,0,q[1],q[2],q[3],q[0],q[4]],[.12,0,q[1]*.8,q[2]*.6,q[3]*.8,q[0],q[4]],[.3,0,0,0,0,z,fl]]),mkScn([[0,0,r[1],r[2],r[3],r[0],r[4]],[.12,0,r[1]*.8,r[2]*.6,r[3]*.8,r[0],r[4]],[.3,0,0,0,0,z,fl]])];
+const GR_A=[
+  mkScn([[0,0,0,0,0,'gr2',1],[.09,0,2,2,.05,'gr2',0],[.14,0,0,0,-.08,'grS',1],[.15,2,0,0,-.1,'grS',9],[.23,0,0,0,-.12,'grS',9],[.24,2,0,0,-.12,'grS',1],[.32,0,-3,0,-.18,'grS',1]]),   // BLAZE wirbelt einmal herum
+  mkScn([[0,0,0,0,0,'grab',0],[.1,0,0,0,-.03,'hold',0],[.2,0,0,0,-.06,'hold',0],[.32,0,-2,0,-.08,'grB',1]]),   // VOLT hebt hoch, holt mit der Lichthand aus
+  mkScn([[0,0,0,0,0,'gr2',0],[.07,0,0,2,.05,'gr2',0],[.12,1,9,-5,-.08,'grK',1],[.19,0,2,0,.04,'gr2',0],[.24,1,9,-6,-.08,'grK',1],[.32,0,0,0,.02,'kwind',0]]),   // ZAP zwei Kniestöße
+  mkScn([[0,0,0,0,0,'grab',0],[.1,0,0,4,.08,'duck',0],[.16,1,0,-3,-.08,'up2',1],[.24,0,-6,0,-.08,'slashA',16],[.32,0,-8,0,-.14,'slashA',16]]),   // RAZOR wirft hoch, holt mit der flachen Klinge aus
+  mkScn([[0,0,0,0,0,'grab',2],[.1,0,-14,0,-.06,'grF',2],[.2,0,-16,0,-.1,'grU',3],[.32,0,-14,0,-.04,'grF',3]]),   // SAGE Dehnarm
+  mkScn([[0,0,0,0,0,'still',36],[.05,0,0,0,.03,'tn1',44],[.12,0,0,0,0,'tn2',44],[.2,0,0,0,0,'tn3',44],[.32,0,0,0,-.05,'tn3',44]]),   // VEXA hebt mit dem Schwanz, Arme verschränkt
+  mkScn([[0,0,0,0,0,'gr2',2],[.08,0,3,0,0,'grC',2],[.26,0,3,2,.06,'grC',2],[.32,0,0,1,-.05,'grC',3]]),   // KRYX Klammergriff
+  mkScn([[0,0,0,0,0,'gr2',2],[.1,0,6,0,-.04,'gr2',2],[.22,0,8,2,-.16,'puff',0],[.32,0,2,3,-.22,'puff',0]]),   // BLOBB drückt an den Bauch
+  mkScn([[0,0,0,0,.05,'grab',1],[.09,0,2,3,.08,'gr2',0],[.2,0,4,0,-.06,'up2',1],[.32,0,2,2,-.12,'up2',1]]),   // TORAK stemmt über den Kopf
+  mkScn([[0,0,0,0,0,'grF',32],[.1,0,0,0,0,'grF',32],[.2,0,0,0,-.03,'grU',96],[.32,0,0,0,-.05,'grU',96]])];   // NOVA hebt mit einem Finger
+const GR_T=[
+  grT(['hurl',2,0,.12,3],['upper',4,-6,-.12,1],['slam',0,0,.12,1],'rdy',2),
+  grT(['palm',5,0,.08,3],['upper',4,-3,-.08,3],['chop',4,0,.14,3],'rdy',0),
+  grT(['kmid',6,-3,-.08,1],['khigh',6,-4,-.12,1],['axe',10,-4,.1,1],'rdy',0),
+  grT(['slashH',8,0,.1,17],['slashC',6,-3,-.08,17],['slashB',8,0,.14,17],'rdy',16),
+  grT(['far',-8,0,-.02,2],['grU',-6,0,-.1,3],['grD',-6,0,.1,3],'rdy',2),
+  grT(['tn4',0,0,.12,44],['tn3',0,-3,-.1,44],['tn4',0,3,.16,44],'still',36),
+  grT(['spawn',0,-3,-.08,3],['hup',0,-4,-.04,3],['slam',0,0,.08,3],'rdy',2),
+  grT(['belly',10,-4,-.14,1],['belly',8,-8,-.34,1],['slam',4,0,.12,1],'rdy',0),
+  grT(['hammer',6,0,.1,1],['up2',2,-7,-.08,1],['slam',4,0,.14,1],'rdy',2),
+  grT(['grF',3,0,.03,98],['grU',2,-2,-.03,98],['grD',2,0,.05,98],'cool',36)];
+const GR_V=[
+  mkScn([[0,0,0,0,0,'vs',0],[.09,0,4,-4,.1,'vhang',0],[.14,0,10,-16,-.5,'vflat',0],[.19,0,40,-26,-1.2,'vflat',0],[.235,0,76,-20,-1.9,'vflat',0],[.28,0,40,-24,-2.4,'vflat',0],[.32,0,0,-18,-1.3,'vflat',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.1,0,2,-14,.05,'vhang',0],[.2,0,2,-20,0,'vhang',0],[.32,0,2,-18,.05,'vhang',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.11,0,1,0,.05,'vs',0],[.14,1,-5,-9,.1,'vgut',0],[.2,0,-2,-1,.05,'vgut',0],[.26,1,-7,-12,.12,'vgut',0],[.32,0,-4,-6,.1,'vgut',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.11,0,4,2,.1,'vgut',0],[.17,1,4,-22,-.6,'vup',0],[.24,0,2,-40,-1.7,'vflat',0],[.32,0,2,-16,-1.5,'vflat',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.08,0,-26,-4,.1,'vhang',0],[.15,0,-10,-50,.2,'vhang',0],[.22,0,42,-86,.7,'vhang',0],[.28,0,6,-66,-.4,'vhang',0],[.32,0,-22,-26,-.5,'vhang',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.06,0,2,0,.1,'vface',0],[.12,0,4,-3,.05,'vhang',0],[.2,0,4,-18,0,'vhang',0],[.32,0,3,-22,-.12,'vhang',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.08,0,6,-3,0,'vhang',0],[.26,0,7,-7,0,'vhang',0],[.32,0,4,-8,-.1,'vup',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.1,0,0,-3,.05,'vgut',0],[.22,0,3,-6,.12,'vgut',0],[.32,0,6,-7,.2,'vgut',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.09,0,6,-6,.2,'vhang',0],[.2,0,34,-60,-1.3,'vflat',0],[.32,0,36,-63,-1.5,'vflat',0]]),
+  mkScn([[0,0,0,0,0,'vs',0],[.1,0,2,-4,0,'vhang',0],[.2,0,3,-22,.05,'vhang',0],[.32,0,3,-26,-.05,'vhang',0]])];
+const GR_F=mkScn([[0,0,0,0,-1.3,'vflat',0],[.1,0,0,0,-1.6,'vflat',0]]),SCN_G=new Float32Array(21);  // fliegt los
 const SCN_A=new Float32Array(21),SCN_V=new Float32Array(21),SCN_T=new Float32Array(21),SCN_P={x:0,y:0};
 function scnAt(l,t,o){let i=0;while(i<l.length-1&&l[i+1][0]<=t)i++;const p=l[i],q=l[Math.min(i+1,l.length-1)];
   if(p===q||q[1]===2){for(let j=0;j<21;j++)o[j]=p[j];return o;}
@@ -6417,7 +6491,7 @@ function drawUltraScene(alpha){
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
-  if(f.heldT>0&&!f._scn){const o=f===fighters[0]?fighters[1]:f===fighters[1]?fighters[0]:null,s=o&&o.active&&o.spec?curSpec(o):null,v=s&&s.vic?s.vic(o):null;if(v){f._scn=v;try{drawFighter(f,alpha);}finally{f._scn=null;}return;}}  // festgehalten: Haltung bestimmt der Angreifer
+  if(f.heldT>0&&!f._scn){const o=f===fighters[0]?fighters[1]:f===fighters[1]?fighters[0]:null,s=o&&o.active&&o.spec?curSpec(o):null,v=s&&s.vic?s.vic(o):null;if(v){const dx=f.face*v[2],dy=v[3],X=f.x,Y=f.y,PX=f.px,PY=f.py;f.x+=dx;f.px+=dx;f.y+=dy;f.py+=dy;f._scn=v;try{drawFighter(f,alpha);}finally{f._scn=null;f.x=X;f.y=Y;f.px=PX;f.py=PY;}return;}}  // festgehalten: Haltung bestimmt der Angreifer
   const x=f.px+(f.x-f.px)*alpha+(f.hitSh||0),y=f.py+(f.y-f.py)*alpha;
   if(f.candy>0){drawCandyBody(f,x,y);return;}  // Finisher BLOBB: Gegner ist eine Süßigkeit
   const speed=Math.hypot(f.vx,f.vy),walking=clamp(Math.abs(f.vx)/300,0,1);
@@ -6441,7 +6515,7 @@ function drawFighter(f,alpha) {
     if(f.hitFlash>0)sq-=SQ_HIT*clamp(f.hitFlash/.2,0,1);
     if(sq)ctx.scale(1-sq*.6,1+sq);}
   specPose(f);
-  if(spS&&!SC){SC=spS;ctx.translate(SC[2],SC[3]-40);ctx.rotate(SC[4]);ctx.translate(0,40);if(spQ)ctx.scale(1+spQ,1-spQ);}
+  if(spS&&!SC){SC=spS;ctx.translate(SC[2],SC[3]-40);ctx.rotate(SC[4]);ctx.translate(0,40);if(SC[20]&8)ctx.scale(-1,1);if(spQ)ctx.scale(1+spQ,1-spQ);}
   if(spId==='ball'&&f.specPh===2){const w=Math.sin(f.specT*32)*.2*(1-f.specT/BALL_WOBBLE);ctx.scale(1+w,1-w);}  // Gummibauch: wackelt nach dem Rollen
   // Kometenfaust: im Sturz in Flugrichtung neigen (keine Aura: wirkte als bräunliches Oval, Feuer kommt von Schweif + Partikeln)
   if(spId==='comet'&&f.specPh===1)ctx.rotate(clamp(f.specY,-.9,.9)*.55);
