@@ -155,7 +155,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-23b</p>
+        <p class="version">v2026-12-23c</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -236,7 +236,7 @@ const TXT={
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','TORAK ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
-  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','PLANET VEGETA'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','FEUERPLANET'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {n} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -885,7 +885,7 @@ const ARENAS=[
   {sky:['#1559b0','#3f97de','#97d0ee','#fdeec6'],ground:['#d08a50','#a8623a','#743f29','#40221a'],deep:'#4a2418',line:'#ffe0a4',rock:'#b8794a',turf:['#b56f3c','#e0a263','#ffcf8c'],turfD:9,tuft:2,prop:1,pc:['#c27646','#8a4c33','#e0a070'],lit:'#ffe6b8',dk:'#4a2414',soil:5,amb:1,dust:'#e6b47c'},  // ÖDLAND
   {sky:['#1d1450','#6b2f86','#e0607a','#ffc070'],ground:['#5b5668','#423e50','#2b2836','#17151e'],deep:'#1e1228',line:'#ffd9a0',rock:'#7a7484',turf:['#3a3546','#8d8596','#c9bcc0'],turfD:8,tuft:0,prop:2,pc:['#6a4a78','#46305a','#ffdf8a'],lit:'#ffb98a',dk:'#140c20',soil:2,amb:2,dust:'#a89aa4'},  // WESTSTADT
   {sky:['#0b1f4a','#1f5a98','#6db4dc','#dff5fc'],ground:['#b9e2f4','#7fbcdc','#4a87b2','#245478'],deep:'#174a70',line:'#ffffff',rock:'#bfe4f5',turf:['#9fcfe8','#e2f5fd','#ffffff'],turfD:17,tuft:0,prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',figLit:'#bfe8ff',dk:'#2a5878',soil:3,amb:3,dust:'#f4fbff'},  // EISKONTINENT
-  {sky:['#1c0714','#5e1420','#b8361f','#ff9a48'],ground:['#5c2a28','#3e1a1c','#251014','#12070a'],deep:'#1a060a',line:'#ff9a5a',rock:'#6a3630',turf:['#33141a','#7c3530','#c85c3c'],turfD:8,tuft:2,prop:4,pc:['#6b2c2a','#34141a','#ff8a2a'],lit:'#ff9a5a',dk:'#140509',soil:4,amb:4,dust:'#8a5a50'}  // PLANET VEGETA
+  {sky:['#1c0714','#5e1420','#b8361f','#ff9a48'],ground:['#5c2a28','#3e1a1c','#251014','#12070a'],deep:'#1a060a',line:'#ff9a5a',rock:'#6a3630',turf:['#33141a','#7c3530','#c85c3c'],turfD:8,tuft:2,prop:4,pc:['#6b2c2a','#34141a','#ff8a2a'],lit:'#ff9a5a',dk:'#140509',soil:4,amb:4,dust:'#8a5a50'}  // FEUERPLANET
 ];
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
@@ -1002,7 +1002,7 @@ function iceLight(x,w,tw,gy,top,dl) {
   ctx.beginPath();ctx.moveTo(x+w*.5,gy);ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x-tw*.5,top-dl);ctx.strokeStyle=arena._pl;ctx.lineWidth=7;ctx.stroke();
   ctx.restore();
 }
-// Ganze Säulen aus der Nähe: Kugelbaum (look 1), geschichteter Fels (Ödland), Lavazacke mit glühendem Riss (Vegeta). Treffer-Fläche bleibt P.w × P.h
+// Ganze Säulen aus der Nähe: Kugelbaum (look 1), geschichteter Fels (Ödland), Lavazacke mit glühendem Riss (Feuerplanet). Treffer-Fläche bleibt P.w × P.h
 const PROP_ROCK=['#ffcc92','#c27646','#8a4c33','#ffe0ae','#4a2414'],PROP_LAVA=['#d8603c','#6b2c2a','#34141a','#ff8a4a','#140509'];
 function drawBigProp(P,gy,detail){const s=P.k*7.31,x=P.x,h=P.h;
   if(arena.look&&!detail){const r=h*.21;ctx.fillStyle=NK_T[3];ctx.fillRect(x-h*.03,gy-h,h*.06,h);bgDisc(ctx,x,gy-h*1.12+r,r*1.1,NK_T[2]);bgDisc(ctx,x+r*.15,gy-h*1.12+r*.85,r*.85,NK_T[1]);return;}  // weit weg: vereinfacht
@@ -5645,7 +5645,7 @@ const BG_SKY=[
   (g,w)=>{bgGlow(g,w*.72,H*.24,330,'#fff6d0',.85);bgDisc(g,w*.72,H*.24,27,'#fffdf2');g.globalAlpha=.28;bgDisc(g,w*.3,H*.27,20,'#ffffff');g.globalAlpha=.5;bgDisc(g,w*.3-6,H*.27-3,18,'#6fb0e4');g.globalAlpha=1;},  // ÖDLAND: Sonne, blasser Tagmond
   (g,w)=>{bgStars(g,w,70,.55,.4);const x=w*.7,y=H*.45;bgGlow(g,x,y,400,'#ffb45a',.85);bgDisc(g,x,y,62,'#fff0b0');g.save();g.beginPath();g.arc(x,y,62,0,6.2832);g.clip();g.fillStyle='#ff9a5a';for(let i=0;i<5;i++)g.fillRect(x-70,y+6+i*12,140,2+i*1.7);g.restore();},  // WESTSTADT: große Abendsonne
   (g,w)=>{bgStars(g,w,120,.45,.9);const x=w*.72,y=H*.24;bgGlow(g,x,y,250,'#e8fbff',.6);bgDisc(g,x,y,30,'#f6fdff');g.globalAlpha=.35;for(const q of [[-9,-6,7],[8,5,5],[-3,11,4]])bgDisc(g,x+q[0],y+q[1],q[2],'#a8cfe6');g.globalAlpha=1;},  // EISKONTINENT: Mond
-  (g,w)=>{  // PLANET VEGETA: Riesenplanet mit Ring, zweiter Mond
+  (g,w)=>{  // FEUERPLANET: Riesenplanet mit Ring, zweiter Mond
     bgStars(g,w,150,.6,.8);const x=w*.68,y=H*.27,r=104;bgGlow(g,x,y,330,'#ff7a3a',.55);
     const ring=(a,b)=>{g.save();g.translate(x,y);g.rotate(-.32);for(const [k,al,lw] of [[1.42,.55,9],[1.62,.35,13],[1.82,.2,6]]){g.globalAlpha=al;g.strokeStyle='#ffc08a';g.lineWidth=lw;g.beginPath();g.ellipse(0,0,r*k,r*k*.2,0,a,b);g.stroke();}g.restore();};
     ring(3.1416,6.2832);const l=g.createRadialGradient(x+38,y-42,8,x,y,r*1.05);l.addColorStop(0,'#ffd9a0');l.addColorStop(.45,'#e8733c');l.addColorStop(1,'#5c1420');bgDisc(g,x,y,r,l);
@@ -5777,7 +5777,7 @@ function drawTufts(left,right){const A=arena,T=A.tuft;if(!T||renderZoom<.3||fxLe
   for(let q=0;q<2;q++){ctx.beginPath();for(let k=k0;k<=k1;k++){if(crackRnd(k,64)>p)continue;const x=(k+.8*crackRnd(k,65))*st+q*2.5;if(!turfOK(x))continue;const y=terrainBase(x)+2,h=(6+9*crackRnd(k,66))*(q?.65:1),w=Math.sin(clock*1.6+x*.02)*1.6;for(let d=-1;d<2;d++){ctx.moveTo(x+d*3-1.6,y);ctx.lineTo(x+d*6+w,y-h+Math.abs(d)*2.5);ctx.lineTo(x+d*3+1.6,y);}}
     ctx.fillStyle=A.turf[q+1];ctx.fill();}}
 // Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
-// amb 0 Namek (Meer-Glitzern) · 1 Ödland Sandwehen · 2 Weststadt (fliegende Autos) · 3 Eis Schnee + Polarlicht · 4 Vegeta Glut + Vulkanrauch
+// amb 0 Namek (Meer-Glitzern) · 1 Ödland Sandwehen · 2 Weststadt (fliegende Autos) · 3 Eis Schnee + Polarlicht · 4 Feuerplanet Glut + Vulkanrauch
 const AMBIENT=true,AMB_N=[0,12,0,36,10],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
 // Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
 function drawAurora(){
