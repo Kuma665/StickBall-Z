@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zb</p>
+        <p class="version">v2026-12-22zc</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4069,13 +4069,14 @@ function updFsk(f,index,enemy,dt) {
   if(f.specT<FSK_T)return;
   endSpecial(f);
   let a=0;if(enemy.active)a=clamp(Math.atan2(enemy.y-f.y,(enemy.x-f.x)*f.face),-.5,.9);
-  f.finBeam=FSK_BEAM;f.beamK=1;f.beamDmg=1;f.beamHits=0;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
+  f.finBeam=FSK_BEAM;f.beamT0=clock;f.beamK=1;f.beamDmg=1;f.beamHits=0;f.beam=((f.superTime>0?1.15:.72)+.5)*FSK_BEAM.dur;f.beamTot=f.beam;
   f.beamCooldown=1.5;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamAngle=a;f.beamA0=a;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,'#ffd27a',30,260);flash(.35,'#fff');screenShake=Math.max(screenShake,9);playSfx('beam');playSfx('crater');rumble(index,.8,.7,200);
 }
 function poseFsk(f){finP='onehand';}
 function drawFsk(f,alpha) {
   const [x,y]=finPos(f,alpha),k=Math.min(1,f.specT/FSK_T);
+  ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';if(terrainY(x)-y<30)fxCracks(x,26+k*120,k,'#ffb84a');ctx.translate(x,y);kiRise(k,'#ffd27a');kiStream(-f.face*14,-30,6+16*k,k,'#ffd27a');ctx.restore();ctx.globalAlpha=1;
   FIN_ORB.r=6+16*k;FIN_ORB.color='#ffd27a';FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x-f.face*14,y-30,0,-1);
 }
 // Geist von BLAZE hinter ZAP, während der Vater-Sohn-Strahl läuft (v2026-12-13zz): echte Figur (Frisur, Farben) in Strahl-Haltung,
