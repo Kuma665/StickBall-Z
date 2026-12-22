@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zc</p>
+        <p class="version">v2026-12-22zd</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4137,6 +4137,7 @@ function updHz(f,index,enemy,dt) {
 }
 function poseHz(f){finP=f.specPh===2?'clench':f.specPh===3?'':'push';}
 function drawHz(f,alpha) {
+  if(f.specPh===3||(f.specPh===1&&f.specT<.25)){ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';if(f.specPh===3)fxBlast(f.hzTX,f.hzTY,150,f.specT*1.6,HZ_REC*1.6,'#ffb52e','#ffe066',terrainY(f.hzTX)-f.hzTY<90?.7:1);else fxPop(f.hzSX,f.hzSY,f.specT/.25,1.2);ctx.restore();ctx.globalAlpha=1;}  // Abschussblitz / Explosion
   if(f.specPh!==1&&f.specPh!==2)return;
   const k=f.specPh===2?ease(Math.min(1,f.specT/HZ_CLOSE)):0,rr=HZ_R,fl=f.specPh===1?ease(Math.min(1,f.specT/HZ_FLY)):1;
   FIN_ORB.r=13;FIN_ORB.color='#ffe066';FIN_ORB.t=.5+f.specT;
