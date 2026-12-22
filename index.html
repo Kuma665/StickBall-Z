@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22z</p>
+        <p class="version">v2026-12-22za</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5927,12 +5927,8 @@ function chgFinalKame(c,o){const k=clamp((c-NK0)/(NK1-NK0),0,1),A=o.col2,B=o.f.b
   if(m<1){const R=(1-m)*13+3,a=clock*17;for(let i=0;i<2;i++){const b=a+i*3.1416,C=i?B:A;ctx.strokeStyle=C;ctx.globalAlpha=.6;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,R,b-1.7,b);ctx.stroke();flashOrb(x+Math.cos(b)*R,y+Math.sin(b)*R,r*.62,C,i*2);}}
   else{ctx.fillStyle=A;ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.2832);ctx.fill();fxSparks(x,y,r,3,A,1,2.6,4.2);fxSparks(x+1,y,r,3,B,1,2.9,4.2);flashOrb(x,y,r,B,1);
     for(let i=0;i<4;i++){const b=clock*9+i*1.5708;ctx.strokeStyle=i&1?B:A;ctx.globalAlpha=.9;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x,y,r*1.28,b,b+1.1);ctx.stroke();}if(c>=1)fxFull(x,y,r);}}
-// BLAZE Kamehameha: ruhige, wachsende Kugel mit Lichtkeilen und Lichtschein am Boden, bei .7 Lichtblitz, danach Energiebögen
-function chgKame(c,o){chgHip(c,o,o.col,o.col2);const x=HIP.x,y=HIP.y,r=HIP.r;ctx.fillStyle=o.col;ctx.globalAlpha=.1+.16*c;ctx.beginPath();ctx.ellipse(x*.6,3,20+c*34,3+c*3,0,0,6.2832);ctx.fill();
-  if(c>=.7)fxSparks(x,y,r,3,o.col,1,2.6,4.2);flashOrb(x,y,r,o.col,0);
-  ctx.strokeStyle='#fff';for(let i=0;i<2;i++){const a=clock*(7+i*3)+i*2.6;ctx.globalAlpha=.75*Math.min(1,c*2);ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(x,y,r*1.32,r*(.5+i*.3),.6+i*1.3,a,a+2.1);ctx.stroke();}
-  if(c>=1)fxFull(x,y,r);}
-const CHG_FX={kame:chgKame,star:chgFinalKame,ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// BLAZEs Kamehameha steht hier bewusst nicht: große weiche Ladekugel in den Händen (Wunsch 22.12.), siehe else-Zweig in drawFighter
+const CHG_FX={star:chgFinalKame,ball:chgGiant,wobble:chgMouth,ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 // ---- ULTRA-SZENEN je Figur (v2026-12-22y, nur Optik): Schlüsselbilder für Angreifer und Opfer, Trefferzeiten = ULTRA_HITS ----
 // Haltung: [Hüfte y, Hals x,y, vordere Hand x,y, hintere Hand x,y (zur Schulter), vorderer Fuß x,y, hinterer Fuß x,y, Kopf dx,dy, Schwanzspitze x,y]
 const UP={
