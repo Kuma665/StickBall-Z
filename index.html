@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22j</p>
+        <p class="version">v2026-12-22k</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -905,17 +905,17 @@ const MOVE_FX=true,ANTIC=.55,ANTIC_HEAVY=.7,HIT_BEND=.16,SQ_JUMP=.14,SQ_LAND=.16
 // n = Oberkörper vor, h/k = Hüfte/Hals tiefer, ff/bf = Füße, F/B = vordere/hintere Hand [x,y ab Schulter], o = offene Hände (1 vorn, 2 hinten, 3 beide), v/a = Federn (Tempo, Höhe)
 // run: 0 Armschwung, 2 stampfen, 3 gleiten · fly: 0 Faust voraus, 2 beide Fäuste
 const STANCES=[
-  {n:5,h:7,k:5,ff:19,bf:-17,F:[21,-3],B:[12,7],o:3,v:4.2,a:1.6,run:0,fly:0},      // BLAZE
-  {n:3,h:5,k:3,ff:17,bf:-15,F:[20,-1],B:[11,6],o:0,v:2.8,a:1,run:0,fly:0},        // VOLT: aufrechter, Fäuste
-  {n:6,h:8.5,k:7,ff:21,bf:-18,F:[21,-5],B:[12,7],o:3,v:3.4,a:1.2,run:0,fly:2},    // ZAP: das Vorbild
-  {n:4,h:6,k:4,ff:18,bf:-16,F:[20,-3],B:[12,5],o:0,v:3.2,a:1,run:0,fly:0},        // RAZOR: Fäuste
-  {n:3,h:5,k:3,ff:17,bf:-14,F:[20,-6],B:[11,8],o:3,v:2.2,a:.8,run:0,fly:0},       // SAGE: ruhig, Hand hoch
-  {n:3,h:4,k:2.5,ff:15,bf:-13,F:[20,1],B:[12,9],o:3,v:2,a:1,run:3,fly:0},         // VEXA: Hände tiefer
-  {n:3,h:5,k:3,ff:17,bf:-15,F:[21,0],B:[12,8],o:3,v:2.4,a:.9,run:3,fly:0,wink:true}, // KRYX: winkt ab und zu heran
-  {n:3,h:5.5,k:4,ff:15,bf:-14,F:[20,-1],B:[14,8],o:0,v:5,a:2.2,run:2,fly:2},      // BLOBB: Fäuste, hüpft
-  {n:7,h:8,k:7,ff:21,bf:-18,F:[22,1],B:[14,10],o:3,v:2.6,a:1.6,run:2,fly:2},      // TORAK: am tiefsten, Klauen
-  {n:4,h:6,k:4,ff:18,bf:-16,F:[20,-5],B:[12,5],o:1,v:5.4,a:1.6,run:0,fly:0},      // NOVA: leichtfüßig, hintere Faust
-  {n:5,h:6.5,k:5,ff:18,bf:-16,F:[20,-3],B:[12,6],o:0,v:4,a:1.4,run:0,fly:0}
+  {n:4,h:7,k:5,ff:19,bf:-17,F:[16,-2],B:[13,9],o:3,v:4.2,a:1.6,run:0,fly:0},      // BLAZE
+  {n:3,h:5,k:3,ff:17,bf:-15,F:[15,-1],B:[12,8],o:0,v:2.8,a:1,run:0,fly:0},        // VOLT: aufrechter, Fäuste
+  {n:5,h:8.5,k:7,ff:21,bf:-18,F:[17,-3],B:[14,9],o:3,v:3.4,a:1.2,run:0,fly:2},    // ZAP: das Vorbild
+  {n:4,h:6,k:4,ff:18,bf:-16,F:[16,-2],B:[13,8],o:0,v:3.2,a:1,run:0,fly:0},        // RAZOR: Fäuste
+  {n:3,h:5,k:3,ff:17,bf:-14,F:[17,-3],B:[13,10],o:3,v:2.2,a:.8,run:0,fly:0},       // SAGE: ruhig, Hand hoch
+  {n:3,h:4,k:2.5,ff:15,bf:-13,F:[16,0],B:[13,10],o:3,v:2,a:1,run:3,fly:0},         // VEXA: Hände tiefer
+  {n:3,h:5,k:3,ff:17,bf:-15,F:[16,-1],B:[13,9],o:3,v:2.4,a:.9,run:3,fly:0,wink:true}, // KRYX: winkt ab und zu heran
+  {n:2,h:5.5,k:4,ff:15,bf:-14,F:[16,-1],B:[15,9],o:0,v:5,a:2.2,run:2,fly:2},      // BLOBB: Fäuste, hüpft
+  {n:6,h:8,k:7,ff:21,bf:-18,F:[18,-1],B:[15,10],o:3,v:2.6,a:1.6,run:2,fly:2},      // TORAK: am tiefsten, Klauen
+  {n:4,h:6,k:4,ff:18,bf:-16,F:[16,-2],B:[13,8],o:1,v:5.4,a:1.6,run:0,fly:0},      // NOVA: leichtfüßig, hintere Faust
+  {n:4,h:6.5,k:5,ff:18,bf:-16,F:[16,-3],B:[13,9],o:0,v:4,a:1.4,run:0,fly:0}
 ];
 const RUN_LEAN=4,RUN_SWING=9;  // Laufen: Vorneigung, Armschwung (alt: 0 und 4)
 const FLY_TILT=.6;  // Superhelden-Flug: Vorkippen in rad (0 = aus)
@@ -5507,7 +5507,8 @@ function bendJoint(ax,ay,cx,cy,len) {
 function bendSide(ax,ay,cx,cy,len,s){const dx=cx-ax,dy=cy-ay,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,len*len-d*d*.25))*s;jointX=ax+dx*.5-dy/d*h;jointY=ay+dy*.5+dx/d*h;}
 // Armlänge in jeder Pose gleich (v2026-12-22i): Hand höchstens BONE_L*2 von der Schulter weg, Ellbogen aus fester Knochenlänge, Hand unter der Schulter: Ellbogen immer natürlich hinten/unten (nie wie gebrochen), Arm hinter dem Körper fast gestreckt; Hand oben: Knickseite wie in der Pose
 const BONE_L=13.8,ARM_FX={ex:0,ey:0,hx:0,hy:0};
-function armFix(sx,sy,ex,ey,hx,hy){let dx=hx-sx,dy=hy-sy;const d=Math.hypot(dx,dy)||1,m=BONE_L*1.98,c=dx*(ey-sy)-dy*(ex-sx),lo=clamp((dy+4)/6,0,1),bk=lo*clamp((-dx-1)/9,0,1);
+function armFix(sx,sy,ex,ey,hx,hy,keep){  // keep: Hand bleibt genau dort (Strahl-Haltungen)
+  let dx=hx-sx,dy=hy-sy;const d=Math.hypot(dx,dy)||1,m=BONE_L*1.98,c=dx*(ey-sy)-dy*(ex-sx),lo=clamp((dy+4)/6,0,1),bk=keep?0:lo*clamp((-dx-1)/9,0,1);
   const q=Math.min(m,d+Math.max(0,25-d)*bk)/d;dx*=q;dy*=q;const ps=clamp(c/(d*5),-1,1);ARM_FX.hx=sx+dx;ARM_FX.hy=sy+dy;bendSide(sx,sy,ARM_FX.hx,ARM_FX.hy,BONE_L,ps+(1-ps)*lo);ARM_FX.ex=jointX;ARM_FX.ey=jointY;}
 // Haar-Spitzen relativ zur Kopfmitte (Blick nach rechts): [Stil][0=normal,1=Super]; im Super-Modus flackern die Spitzen
 const HAIR=[
@@ -6002,7 +6003,7 @@ function drawFighter(f,alpha) {
     const idle=L.cross?(kind||f.guarding?0:1-w):stW*(1-w);
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+breathe*.6);neckY+=idle*breathe*.5;
     if(TIRED&&idle>0&&f.hp>0&&f.hp<MAX_HP*FACE_LOW&&!stunned&&!f.winPose&&state==='playing'){tiredK=idle*clamp((MAX_HP*FACE_LOW-f.hp)/(MAX_HP*.15),.5,1);const pa=Math.sin(f.t*7);hipY+=tiredK*(2.5+pa*.8);neckY+=tiredK*(7+pa*2);neckX+=tiredK*7;}  // erschöpft: gebückt, keucht schnell
-    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;ffX+=fs*(ST.ff-12);bfX+=fs*(ST.bf+11);hipY+=fs*(ST.h-1.4+bn);neckY+=fs*(ST.k+bn*.8);if(!kind)neckX+=fs*ST.n;}  // eigene Kampfhaltung je Figur, federt
+    if(!L.cross){const fs=idle*(1-tiredK*.6),bn=Math.abs(Math.sin(f.t*ST.v))*ST.a;ffX+=fs*(ST.ff-12);bfX+=fs*(ST.bf+11);hipY+=fs*(ST.h-1.4+bn);neckY+=fs*((ready?2.4:ST.k)+bn*.8);if(!kind)neckX+=fs*(ready?(f.beam>0?-2:bPose==='flame'||bPose==='ball'?ST.n:3):ST.n);}  // eigene Kampfhaltung je Figur, federt
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
     if(!kind&&!gl){const a=Math.max(0,Math.cos(ph))*w,b=Math.max(0,-Math.cos(ph))*w;fkX+=a*5;fkY-=a*2.5;bkX+=b*5;bkY-=b*2.5;}  // Laufen: Knie hoch
@@ -6086,7 +6087,7 @@ function drawFighter(f,alpha) {
   else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
-    if(ready){beX=8;beY=-40;bhX=16;bhY=-38;
+    if(ready){beX=8;beY=-38;bhX=punchX;bhY=punchY+4;if(f.beam>0&&!bPose){fhX=punchX+1;fhY=punchY-4;openH=3;}  // Feuern: beide Arme durchgestreckt, Handflächen vorn
       const w=Math.sin(clock*26);
       switch(bPose){
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
@@ -6094,7 +6095,7 @@ function drawFighter(f,alpha) {
           feX=15-k;feY=-48+k*2;fhX=29-k*2;fhY=-52+k*6;beX=-13+k*25;beY=-48+k*4;bhX=-27+k*53;bhY=-52+k*9;orbX=31;orbY=-52+k*7;break;}
         case 'star':   // NOVA Final Kamehameha: lädt wie Gokus Kamehameha (Hände an der Hüfte)
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
-        case 'kame':feX=-4;feY=-37;fhX=-11;fhY=-31;beX=-9;beY=-39;bhX=-14;bhY=-33;orbX=-14;orbY=-30;break;   // Kamehameha: Hände hinten an der Hüfte
+        case 'kame':feX=-9;feY=-40;fhX=-7;fhY=-32;beX=-6;beY=-36;bhX=-9;bhY=-21;orbX=-14;orbY=-26;openH=3;break;   // Kamehameha: Hände über und unter der Kugel an der Hüfte, Ellbogen hinten
         case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
         case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
         case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
@@ -6112,7 +6113,7 @@ function drawFighter(f,alpha) {
     bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}
   if(lie){beX=sx+1;beY=sy+9;bhX=sx+2;bhY=sy+18;feX=sx-1;feY=sy-10;fhX=sx+5;fhY=sy-19;}
   if(lie)crossP=false;WB_OFF=crossP;
-  if(!crossP){armFix(sx,sy,beX,beY,bhX,bhY);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx,sy,feX,feY,fhX,fhY);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+  if(!crossP){armFix(sx,sy,beX,beY,bhX,bhY,!!bPose);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx,sy,feX,feY,fhX,fhY,!!bPose);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
