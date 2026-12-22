@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22d</p>
+        <p class="version">v2026-12-22e</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5676,7 +5676,7 @@ function hairCurve(n,cx,cy){const P=HAIR_P;ctx.moveTo(P[0],P[1]);for(let i=1;i<n
   if(P[n*2-2]<cx-4)ctx.quadraticCurveTo(cx-5,cy-6.5,P[0],P[1]);ctx.closePath();}  // Schläfe frei, sonst verdeckt das Haar das Auge
 // Frisuren aus einzelnen geschwungenen Strähnen (v2026-12-22d, vorher ein Zickzack-Umriss): b = hinten, f = Pony (vor dem Haaransatz), peak = Spitze am Haaransatz
 // Strähne: [Ansatz x,y, Spitze x,y, halbe Breite, Biegung] relativ zur Kopfmitte, Blick nach rechts. Zuordnung über die alte Punktliste (HAIR/FORM_HAIR), die weiter für Nachbilder gilt
-const LOCKS=new Map();
+const LOCKS=new Map(),HAIR_LEN=.74;  // HAIR_LEN: Strähnenlänge (kleiner = kürzere Haare)
 {const up=(l,kx,ky)=>({b:l.b.map(a=>[a[0],a[1],a[2]*kx,a[3]<0?a[3]*ky:a[3],a[4],a[5]]),f:l.f,peak:l.peak});
 const bl={b:[[-8,3,-16,11,2.8,.2],[-8,0,-23,2,3.8,.2],[-7,-4,-23,-12,4.8,.2],[7,-6,19,-11,3.4,-.22],[-4,-7,-14,-26,5.4,.16],[5,-7,12,-23,4.6,-.1],[1,-8,-1,-29,5.6,.12]],f:[[7,-8,13.5,-3,2,-.25],[4,-8.5,10,1.5,2.6,-.22]]};
 const vo={b:[[-8,1,-14,-7,3,.2],[-7,-3,-16,-22,4.4,.16],[7,-6,11,-20,3.4,.1],[-4,-6,-11,-32,5.2,.12],[4,-7,6,-31,4.8,.1],[0,-7,-3,-38,5.6,.1]],f:[],peak:true};
@@ -5693,8 +5693,8 @@ for(const [k,l] of [['s1',s1],['s2',s2],['s3',s3],['v2',up(vo,1.2,1.28)],['z1',z
 function lockP(bx,by,tx,ty,w,k,open){const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
   ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo(cx+nx*w*1.05,cy+ny*w*1.05,tx,ty);ctx.quadraticCurveTo(cx-nx*w*.75,cy-ny*w*.75,bx-nx*w,by-ny*w);if(!open)ctx.closePath();}
 function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){
-  const fix=L.fixHair,s=fix?1:1.1,hk=gold?.5:1,wx=fix?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
-  for(let i=0;i<n;i++){const a=i<nb?LK.b[i]:LK.f[i-nb],h=a[3]<0?-a[3]/20:a[3]>12?.4:0,sw=fix?0:Math.sin(f.t*2.3+i*1.3)*.7,fl=gold&&a[3]<-8?(.5+.5*Math.sin(clock*10.8+i*1.9))*1.4:0;P[i*2]=hx+a[2]*s+(wx+sw)*h;P[i*2+1]=hy+a[3]*s+wy*(a[3]<0?h:0)-fl;}
+  const fix=L.fixHair,s=1,hk=gold?.5:1,wx=fix?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
+  for(let i=0;i<n;i++){const a=i<nb?LK.b[i]:LK.f[i-nb],h=a[3]<0?-a[3]/20:a[3]>12?.4:0,sw=fix?0:Math.sin(f.t*2.3+i*1.3)*.7,fl=gold&&a[3]<-8?(.5+.5*Math.sin(clock*10.8+i*1.9))*1.4:0;P[i*2]=hx+(a[0]+(a[2]-a[0])*HAIR_LEN)*s+(wx+sw)*h*HAIR_LEN;P[i*2+1]=hy+(a[1]+(a[3]-a[1])*HAIR_LEN)*s+wy*HAIR_LEN*(a[3]<0?h:0)-fl;}
   const one=(i,dx,dy,w,open)=>{const a=i<nb?LK.b[i]:LK.f[i-nb];lockP(hx+a[0]*s+dx,hy+a[1]*s+dy,P[i*2]+dx*.3,P[i*2+1]+dy*.3,a[4]*s*w,a[5],open);};
   const cap=()=>{ctx.moveTo(hx-9.6,hy+3);ctx.quadraticCurveTo(hx-11.6,hy-4,hx-6,hy-8);ctx.quadraticCurveTo(hx,hy-10.8,hx+6,hy-8.6);ctx.quadraticCurveTo(hx+9,hy-7.6,hx+8.6,hy-4.4);
     if(LK.peak){ctx.quadraticCurveTo(hx+6.4,hy-7,hx+5.2,hy-6.8);ctx.lineTo(hx+3.4,hy-3.8);ctx.quadraticCurveTo(hx+1,hy-7,hx-3,hy-5);}else ctx.quadraticCurveTo(hx+2,hy-7.4,hx-3,hy-5);
@@ -5794,7 +5794,7 @@ function drawSpeedLines(f,alpha){
 let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-Stil (v2026-12-14l): Rand RIM in dunkler Figurfarbe (seit n, vorher hell) statt fast schwarz, Haar-Randlicht und Augen-Schein in Figurfarbe, Körper flach (keine SHADE-Glanzlinien); SILC=Körper schwarz (Schatten-Variante, aus)
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
 const FACE_LOW=.3,TIRED=true;  // TIRED: unter FACE_LOW gebückte, keuchende Haltung im Stand (v2026-12-16g)
-const HEAD_K=1.12,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf größer (Unterkante bleibt am Hals), Glieder kräftiger – nur Zeichnung
+const HEAD_K=1.2,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf größer (Unterkante bleibt am Hals), Glieder kräftiger – nur Zeichnung
 function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
 function drawFighter(f,alpha) {
   if(!f.active)return;
@@ -6221,9 +6221,10 @@ function drawFighter(f,alpha) {
   if(L.cheek){ctx.strokeStyle=L.cheek;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+1);ctx.lineTo(hx-.3,hy+5.6);ctx.stroke();}  // Streifen unter dem Auge (KRYX, VEXA; v2026-12-17s)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
-  const scream=!stunned&&(f.charging||f.beam>0||shot>0||f.cannonHolding||f.ultra||f.transT>0||(f.beamHeld&&f.beamCharge>.25)||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const scream=!stunned&&(f.charging||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
+  const grit=!shout&&!stunned&&f.beamHeld;  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
   if(scream) {
     // Schrei: großer offener Mund mit Zahnreihen und Zunge
@@ -6247,10 +6248,10 @@ function drawFighter(f,alpha) {
     const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12,wh=ssj&&L.evil&&f.stWhite;
     dbEyes(hx,hy,blink?0:wh?2.2:L.evil?1.3:shout?1.7:fr?1.9:2.6,fr,wh?'':L.evil?'#d0142a':ssj&&!f.stKeep?(L.supHair&&f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):'#14161f',INK,ssj&&f.stHair==='s3'?shd(shd(FACEC)):'');  // Super-Saiyajin: türkise Augen
     if(L.evil){
-    if(low){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
+    if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
     }
-    else if(low)drawTeeth(hx,hy,INK);
+    else if(low||grit)drawTeeth(hx,hy,INK);
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.6,hy+4.5);ctx.lineTo(hx+4.6,hy+3.9);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund
   }
   if(L.supHair){ctx.fillStyle=FACEC;ctx.strokeStyle=shd(shd(FACEC));ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(hx-4.6,hy+1.2,1.7,2.5,-.2,0,6.2832);ctx.fill();ctx.stroke();}  // Ohr
