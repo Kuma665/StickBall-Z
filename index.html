@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22e</p>
+        <p class="version">v2026-12-22f</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5677,25 +5677,31 @@ function hairCurve(n,cx,cy){const P=HAIR_P;ctx.moveTo(P[0],P[1]);for(let i=1;i<n
 // Frisuren aus einzelnen geschwungenen Strähnen (v2026-12-22d, vorher ein Zickzack-Umriss): b = hinten, f = Pony (vor dem Haaransatz), peak = Spitze am Haaransatz
 // Strähne: [Ansatz x,y, Spitze x,y, halbe Breite, Biegung] relativ zur Kopfmitte, Blick nach rechts. Zuordnung über die alte Punktliste (HAIR/FORM_HAIR), die weiter für Nachbilder gilt
 const LOCKS=new Map(),HAIR_LEN=.74;  // HAIR_LEN: Strähnenlänge (kleiner = kürzere Haare)
-{const up=(l,kx,ky)=>({b:l.b.map(a=>[a[0],a[1],a[2]*kx,a[3]<0?a[3]*ky:a[3],a[4],a[5]]),f:l.f,peak:l.peak});
+{const up=(l,kx,ky)=>({b:l.b.map(a=>[a[0],a[1],a[2]*kx,a[3]<0?a[3]*ky:a[3],a[4],a[5]]),f:l.f,peak:l.peak,soft:l.soft});
 const bl={b:[[-8,3,-16,11,2.8,.2],[-8,0,-23,2,3.8,.2],[-7,-4,-23,-12,4.8,.2],[7,-6,19,-11,3.4,-.22],[-4,-7,-14,-26,5.4,.16],[5,-7,12,-23,4.6,-.1],[1,-8,-1,-29,5.6,.12]],f:[[7,-8,13.5,-3,2,-.25],[4,-8.5,10,1.5,2.6,-.22]]};
 const vo={b:[[-8,1,-14,-7,3,.2],[-7,-3,-16,-22,4.4,.16],[7,-6,11,-20,3.4,.1],[-4,-6,-11,-32,5.2,.12],[4,-7,6,-31,4.8,.1],[0,-7,-3,-38,5.6,.1]],f:[],peak:true};
 const za={b:[[-8,2,-15,8,2.6,.2],[-8,-2,-20,-6,3.8,.2],[7,-6,15,-11,3,-.2],[-5,-6,-14,-22,4.8,.18],[4,-7,9,-22,4.4,-.08],[0,-8,-2,-27,5.2,.12]],f:[[5,-8.5,10,2.5,2.2,-.24]]};
 const no={b:[[-8,2,-15,8,2.8,.2],[-8,-2,-19,-6,3.8,.2],[-6,-5,-16,-23,4.8,.18],[7,-6,13,-18,3.6,-.1],[3,-7,5,-30,5,.08],[-2,-7,-6,-33,5.4,.12]],f:[[7,-8.5,12.5,-1.5,1.9,-.24],[4,-8.5,9.5,2.5,2.2,-.22]]};
-const s1={b:[[-8,3,-16,9,2.8,.2],[-8,0,-22,-4,4,.2],[-7,-4,-22,-20,5,.18],[7,-6,15,-19,3.8,-.12],[-4,-6,-14,-34,5.6,.14],[5,-7,9,-32,5,.06],[1,-7,-2,-40,6,.1]],f:[[4,-8.5,10,1.5,2.3,-.24]]};
-const zz={b:s1.b,f:[]},s2=up(s1,1.12,1.14);
+const mid={b:[[-8,3,-16,9,2.8,.2],[-8,0,-22,-4,4,.2],[-7,-4,-22,-20,5,.18],[7,-6,15,-19,3.8,-.12],[-4,-6,-14,-34,5.6,.14],[5,-7,9,-32,5,.06],[1,-7,-2,-40,6,.1]],f:[[4,-8.5,10,1.5,2.3,-.24]]};
+// SSJ1 weich und voll (soft = runde Spitzen), SSJ2 schmal, gerade, sehr spitz; mid = Blau/Beast
+const s1={soft:true,b:[[-8,3,-17,9,3.6,.24],[-8,-1,-24,-4,5,.26],[-6,-5,-22,-21,6,.25],[7,-6,16,-15,4.4,-.2],[5,-7,10,-27,5.6,.1],[-1,-7,-8,-34,7,.2]],f:[[7,-8,13.5,-3.5,2.3,-.25],[4,-8.5,10,1.5,2.8,-.26]]};
+const zz={soft:true,b:s1.b,f:[]};
+const s2={b:[[-8,3,-18,6,2.2,.07],[-8,0,-24,-5,2.8,.07],[-7,-3,-25,-19,3.2,.07],[-6,-5,-21,-34,3.6,.06],[8,-5,18,-21,2.6,-.05],[-3,-7,-12,-46,4,.05],[6,-7,14,-36,3.4,-.03],[3,-7,6,-47,4,.03],[0,-7,-3,-55,4.2,.03]],f:[[5,-8.5,10.5,3,1.7,-.2]]};
+const v1={soft:true,peak:true,f:[],b:[[-8,1,-16,-8,3.6,.24],[-7,-3,-19,-23,5.2,.2],[7,-6,12,-21,4,.12],[-4,-6,-13,-35,6,.16],[4,-7,7,-33,5.6,.12],[0,-7,-4,-41,6.6,.13]]};
+const v2={peak:true,f:[],b:[[-8,1,-15,-11,2.2,.07],[-7,-2,-18,-25,2.8,.06],[-6,-4,-16,-40,3.2,.05],[8,-5,15,-26,2.4,.02],[-3,-6,-10,-52,3.8,.04],[6,-7,11,-42,3,.02],[3,-7,5,-54,3.8,.02],[0,-7,-3,-62,4,.03]]};
 const to={b:[[-7,9,-13,35,3.6,.1],[-8,6,-22,27,4.6,.14],[-8,2,-28,15,5,.16],[-8,-1,-29,1,5,.16],[-7,-4,-25,-13,5,.18],[7,-6,15,-12,3.2,-.2],[-4,-7,-16,-26,5.4,.16],[5,-7,9,-24,4.6,-.05],[0,-8,-3,-29,5.6,.12]],f:[[6,-8.5,11.5,-1,2,-.24]]};
 const s3={b:[[-13,2,-17,49,8.5,.1],[-12,20,-9,42,4.6,-.06],[-16,20,-27,44,5.6,.14],[-15,11,-30,32,6.2,.2],[-12,4,-29,19,6.4,.24],[-10,-1,-27,5,6,.25],[-7,-5,-23,-10,5.4,.2],[7,-6,15.5,-14,3.8,-.18],[-3,-6,-13,-27,5.8,.17],[5,-7,10,-26,4.9,-.05],[1,-7,-1,-34,6,.11]],f:[[6,-8.5,11,-2.5,1.9,-.24]]};
 const ku=up(za,.85,.75);ku.f=[];
-for(const [i,a,b] of [[0,bl,s1],[1,vo,up(vo,1.1,1.1)],[2,ku,zz],[4,to,up(to,1.08,1.4)],[8,za,s1],[10,no,up(no,1.1,1.12)]]){LOCKS.set(HAIR[i][0],a);LOCKS.set(HAIR[i][1],b);}
+for(const [i,a,b] of [[0,bl,mid],[1,vo,v1],[2,ku,zz],[4,to,up(to,1.08,1.4)],[8,za,mid],[10,no,up(no,1.1,1.12)]]){LOCKS.set(HAIR[i][0],a);LOCKS.set(HAIR[i][1],b);}
 LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
-for(const [k,l] of [['s1',s1],['s2',s2],['s3',s3],['v2',up(vo,1.2,1.28)],['z1',zz],['z2',s2],['zb',up(s1,1.05,1.42)],['r2',up(s1,1.08,1.16)]])LOCKS.set(FORM_HAIR[k],l);}
-function lockP(bx,by,tx,ty,w,k,open){const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
-  ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo(cx+nx*w*1.05,cy+ny*w*1.05,tx,ty);ctx.quadraticCurveTo(cx-nx*w*.75,cy-ny*w*.75,bx-nx*w,by-ny*w);if(!open)ctx.closePath();}
+for(const [k,l] of [['s1',s1],['s2',up(s2,.95,.84)],['s3',s3],['v2',up(v2,1,.82)],['z1',zz],['z2',up(s2,.95,.84)],['zb',up(mid,1.05,1.42)],['r2',up(s2,.95,.84)]])LOCKS.set(FORM_HAIR[k],l);}
+function lockP(bx,by,tx,ty,w,k,open,rt=0){  // rt = Rundung der Spitze
+  const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
+  ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo(cx+nx*w*1.05,cy+ny*w*1.05,tx+nx*rt,ty+ny*rt);if(rt)ctx.quadraticCurveTo(tx+dx/l*rt*1.6,ty+dy/l*rt*1.6,tx-nx*rt,ty-ny*rt);ctx.quadraticCurveTo(cx-nx*w*.75,cy-ny*w*.75,bx-nx*w,by-ny*w);if(!open)ctx.closePath();}
 function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){
   const fix=L.fixHair,s=1,hk=gold?.5:1,wx=fix?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
   for(let i=0;i<n;i++){const a=i<nb?LK.b[i]:LK.f[i-nb],h=a[3]<0?-a[3]/20:a[3]>12?.4:0,sw=fix?0:Math.sin(f.t*2.3+i*1.3)*.7,fl=gold&&a[3]<-8?(.5+.5*Math.sin(clock*10.8+i*1.9))*1.4:0;P[i*2]=hx+(a[0]+(a[2]-a[0])*HAIR_LEN)*s+(wx+sw)*h*HAIR_LEN;P[i*2+1]=hy+(a[1]+(a[3]-a[1])*HAIR_LEN)*s+wy*HAIR_LEN*(a[3]<0?h:0)-fl;}
-  const one=(i,dx,dy,w,open)=>{const a=i<nb?LK.b[i]:LK.f[i-nb];lockP(hx+a[0]*s+dx,hy+a[1]*s+dy,P[i*2]+dx*.3,P[i*2+1]+dy*.3,a[4]*s*w,a[5],open);};
+  const one=(i,dx,dy,w,open)=>{const a=i<nb?LK.b[i]:LK.f[i-nb];lockP(hx+a[0]*s+dx,hy+a[1]*s+dy,P[i*2]+dx*.3,P[i*2+1]+dy*.3,a[4]*s*w,a[5],open,LK.soft?.75*w:0);};
   const cap=()=>{ctx.moveTo(hx-9.6,hy+3);ctx.quadraticCurveTo(hx-11.6,hy-4,hx-6,hy-8);ctx.quadraticCurveTo(hx,hy-10.8,hx+6,hy-8.6);ctx.quadraticCurveTo(hx+9,hy-7.6,hx+8.6,hy-4.4);
     if(LK.peak){ctx.quadraticCurveTo(hx+6.4,hy-7,hx+5.2,hy-6.8);ctx.lineTo(hx+3.4,hy-3.8);ctx.quadraticCurveTo(hx+1,hy-7,hx-3,hy-5);}else ctx.quadraticCurveTo(hx+2,hy-7.4,hx-3,hy-5);
     ctx.quadraticCurveTo(hx-6.6,hy-3,hx-7,hy+3);ctx.closePath();};
