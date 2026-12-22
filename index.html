@@ -375,6 +375,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const keys = Object.create(null);
 let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime = 0;
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
+const CAM_LOW=H*.8,CAM_VY=3;  // Kamera: tiefste Fußlage im Bild, Tempo der Höhe
 let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, maxDistance = 0, screenShake = 0, hitStop = 0;
 // Kampfgefühl (18.12.x): Getroffener zittert im Hitstop (f.hitSh, HIT_SH_MAX px), Super-Freeze beim Spezial (SF_T s alles steht, Bild dunkel, Angreifer hell),
 // Combo-Bewertung ab COMBO_RATE[0] Treffern (TXT.comboRate, Schaden seit Combo-Start comboHp0)
@@ -5308,16 +5309,18 @@ function update(dt) {
   const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
   const horizontalZoom=secondActive?W/(Math.abs(cx0-cx1)+560):1;
   const floorScreen=H*.62,topMargin=86;
-  const flightZoom=(floorScreen-topMargin)/Math.max(1,floorY-highY+50);
+  const lowY=intro?floorY:secondActive?Math.max(fighters[0].y,fighters[1].y):fighters[0].y;  // unterste Figur (Krater): bleibt immer über CAM_LOW im Bild
+  const flightZoom=Math.min((floorScreen-topMargin)/Math.max(1,floorY-highY+50),(CAM_LOW-topMargin)/Math.max(1,lowY-highY+50));
   previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
   if(koFx.on)koCam(dt/gameSpeed);  // K.o.-Finale: eigene Kamera (echte Zeit)
   else {
     const targetZoom=clamp(Math.min(horizontalZoom,flightZoom),.035,1);
     const cr=cine.a>0?4:1;  // nach dem Finisher-Kino schneller zurück
+    let fs=(floorY-cameraY)*zoom;  // Boden-Lage im Bild (ab Bildmitte): beim Zoomen festhalten, sonst hing die Kamera nach der Landung zu hoch
     zoom+=(targetZoom-zoom)*Math.min(1,dt*1.8*cr);
     cameraX+=(focus-cameraX)*Math.min(1,dt*4*cr);
-    const targetCameraY=floorY-(floorScreen-H/2)/zoom;
-    cameraY+=(targetCameraY-cameraY)*Math.min(1,dt*1.1*cr);
+    fs+=(Math.min(floorScreen,CAM_LOW-(lowY-floorY)*zoom)-H/2-fs)*Math.min(1,dt*CAM_VY*cr);
+    cameraY=floorY-fs/zoom;
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
   if(maxDistance>worldRadius-700)worldRadius+=1800;
