@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22q</p>
+        <p class="version">v2026-12-22r</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5905,7 +5905,14 @@ function chgDrill(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?2+3.6*c/.7:7+2.4*u)+
   if(c>=.7)fxPop(x,y,u,.8);flashOrb(x,y,r,o.col,0);if(c>=1)fxFull(x,y,r*1.3);}
 // ausgestreckte Finger: n Finger von der Hand (x,y) in Richtung (dx,dy)
 function drawFingers(x,y,dx,dy,n,l,c){const d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;ctx.lineCap='round';for(let q=0;q<2;q++){ctx.strokeStyle=q?c:'#060a14';ctx.lineWidth=q?2:4;ctx.beginPath();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2.1;ctx.moveTo(x+ux*2-uy*o,y+uy*2+ux*o);ctx.lineTo(x+ux*l-uy*o*.7,y+uy*l+ux*o*.7);}ctx.stroke();}}
-const CHG_FX={flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// VEXA Todesstrahl: Lichtpunkt an der Fingerspitze, Ringe ziehen sich darin zusammen, scharfes Funkeln; hält lässig einen Finger hin
+function starFlare(x,y,l,h,w,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-l,y);ctx.lineTo(x-w,y-w);ctx.lineTo(x,y-h);ctx.lineTo(x+w,y-w);ctx.lineTo(x+l,y);ctx.lineTo(x+w,y+w);ctx.lineTo(x,y+h);ctx.lineTo(x-w,y+w);ctx.closePath();ctx.fill();}
+function chgDeath(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?1.6+3.2*c/.7:6+1.6*u)+Math.sin(clock*47)*.35,x=o.x+r*.4,y=o.y;kiRise(c*.6,o.col);
+  ctx.strokeStyle=o.col;const n=fxLevel>0?3:2;for(let i=0;i<n;i++){const v=fxFr(clock*(1.5+c)+i/n),R=r+(1-v)*(18+c*16);ctx.globalAlpha=.85*v;ctx.lineWidth=1+2*v;ctx.beginPath();ctx.ellipse(x,y,R*.62,R,0,0,6.2832);ctx.stroke();}  // Ringe ziehen sich zusammen
+  if(c>.3)fxSparks(x,y,r*1.5+2,c<.7?2:4,o.col,.6+c*.35,0,4.2);if(c>=.7)fxPop(x,y,u,.7);
+  ctx.fillStyle=o.col;ctx.globalAlpha=.2;ctx.beginPath();ctx.arc(x,y,r*2.8,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r*1.25,0,6.2832);ctx.fill();
+  const g=(1+.25*Math.sin(clock*29))*(.5+.5*Math.min(1,c/.7)+.5*u);ctx.globalAlpha=.55;starFlare(x,y,r*3.4*g,r*4.2*g,r*.62,o.col);ctx.globalAlpha=1;starFlare(x,y,r*2.5*g,r*3.1*g,r*.4,'#fff');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r*.75,0,6.2832);ctx.fill();if(c>=1)fxFull(x,y,r*1.6);}
+const CHG_FX={laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6176,7 +6183,8 @@ function drawFighter(f,alpha) {
           feX=(sx+fhX)/2+1;feY=(sy+fhY)/2+5;beX=(sx+bhX)/2+1;beY=(sy+bhY)/2+5;openH=3;orbX=sx+34;orbY=sy;break;}
         case 'drill':{if(f.beam>0){const q=1-clamp((clock-(f.beamT0||-9))/.08,0,1),a=-.95*q*q;fire=true;fhX=sx+Math.cos(a)*27.3;fhY=sy+Math.sin(a)*27.3+1;feX=(sx+fhX)/2;feY=(sy+fhY)/2+2;bhX=sx-13;bhY=sy+13;beX=sx-12;beY=sy+3;orbX=fhX+9;orbY=fhY;break;}
           const o=ease(clamp(charge/.14,0,1)),tr=Math.sin(clock*66)*.35*(1+charge);fhX=sx+18+tr;fhY=sy-1-15*o;feX=sx+16;feY=sy-2;bhX=sx-9;bhY=sy+15;beX=sx-12;beY=sy+6;orbX=sx+18;orbY=sy-13-16*o;break;}   // Höllenbohrer (v2026-12-22q): zwei Finger an der Stirn, andere Faust hinten; Schuss = Arm stößt nach vorn
-        case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
+        case 'laser':{const q=f.beam>0?1-clamp((clock-(f.beamT0||-9))/.14,0,1):0,o=f.beam>0?1:ease(clamp(charge/.22,0,1)),a=1.15*(1-o)-.16*q*q,R=20+6.6*o-7*q*q;fire=f.beam>0;   // Todesstrahl (v2026-12-22r): Arm hebt sich lässig, ein Finger zeigt, kurzer Rückstoß; andere Hand hinter dem Rücken
+          fhX=sx+Math.cos(a)*R;fhY=sy+Math.sin(a)*R;feX=(sx+fhX)/2;feY=(sy+fhY)/2+3;beX=sx-11;beY=sy+8;bhX=sx-8;bhY=sy+19;orbX=fhX+Math.cos(a)*11;orbY=fhY+Math.sin(a)*11;break;}
         case 'wobble':feX=sx+9;feY=sy+9;fhX=sx+12;fhY=sy+19;beX=sx-8;beY=sy+9;bhX=sx-12;bhY=sy+19;orbX=hx+9;orbY=hy+4;break;   // Mundstrahl: Fäuste unten seitlich, Kugel am Mund
         case 'ball':feX=11;feY=-58;fhX=6;fhY=-71;beX=-6;beY=-38;bhX=-8;bhY=-29;orbX=6;orbY=-80-charge*14;break;   // Gigant-Kugel: eine Hand hoch
       }
@@ -6365,10 +6373,11 @@ function drawFighter(f,alpha) {
   if(L.cheek){ctx.strokeStyle=L.cheek;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+1);ctx.lineTo(hx-.3,hy+5.6);ctx.stroke();}  // Streifen unter dem Auge (KRYX, VEXA; v2026-12-17s)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
-  const scream=!stunned&&(f.charging||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const smirk=!stunned&&bPose==='laser';  // VEXA grinst beim Todesstrahl, statt zu schreien
+  const scream=!stunned&&!smirk&&(f.charging||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&!smirk&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
-  const grit=!shout&&!stunned&&f.beamHeld;  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
+  const grit=!shout&&!stunned&&!smirk&&f.beamHeld;  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
   if(scream) {
     // Schrei: großer offener Mund mit Zahnreihen und Zunge
@@ -6393,6 +6402,7 @@ function drawFighter(f,alpha) {
     dbEyes(hx,hy,blink?0:wh?2.2:L.evil?1.3:shout?1.7:fr?1.9:2.6,fr,wh?'':L.evil?'#d0142a':ssj&&!f.stKeep?(L.supHair&&f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):'#14161f',INK,ssj&&f.stHair==='s3'?shd(shd(FACEC)):'');  // Super-Saiyajin: türkise Augen
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
+    else if(smirk){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.6,hy+4.6);ctx.quadraticCurveTo(hx+4.2,hy+6.6,hx+6.6,hy+2.6);ctx.stroke();ctx.lineCap='butt';}
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.9);ctx.lineTo(hx+3.6,hy+4.8);ctx.quadraticCurveTo(hx+5,hy+4.7,hx+5.7,hy+3.4);ctx.stroke();ctx.lineCap='butt';}
     }
     else if(low||grit)drawTeeth(hx,hy,INK);
@@ -6521,7 +6531,7 @@ function drawFighter(f,alpha) {
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
     if(bPose==='drill')drawFingers(fhX,fhY,orbX-fhX,orbY-fhY,2,8.5,!ssjB&&L.hands||lineColor);
-    if(bPose==='laser')drawFingers(fhX,fhY,1,0,1,9,!ssjB&&L.hands||lineColor);
+    if(bPose==='laser')drawFingers(fhX,fhY,orbX-fhX,orbY-fhY,1,9.5,!ssjB&&L.hands||lineColor);
     if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else if(CHG_FX[bPose]&&f.beam<=0){const o=CHG_O;o.x=orbX;o.y=orbY;o.ex=feX;o.ey=feY;o.fx=fhX;o.fy=fhY;o.bx=bhX;o.by=bhY;o.sx=sx;o.sy=sy;o.hx=hx;o.hy=hy;o.col=arena._br&&f.beamC?f.beamC[0]:oc;o.col2=f.beamC?f.beamC[0]:oc;o.f=f;ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';CHG_FX[bPose](charge,o);ctx.restore();}else
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
@@ -6592,7 +6602,7 @@ function drawKamehameha(f) {
   if(f.beam<=0)return;
   if(clash.on){f.beamEndX=clash.x;f.beamEndY=clash.y;}
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
-  const sx=beamSX(f)+(B.src||/^(laser|wobble)$/.test(st)?0:f.face*Math.min(st==='bolt'?27:8,Math.abs(f.beamEndX-beamSX(f)))),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;  // +8 (Final Flash +27, dicker): beginnt vor den ausgestreckten Händen (nur Optik)
+  const sx=beamSX(f)+(B.src||st==='wobble'?0:f.face*Math.min(st==='bolt'?27:st==='laser'?17:8,Math.abs(f.beamEndX-beamSX(f)))),sy=beamSY(f),ex=f.beamEndX,ey=f.beamEndY,dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,nx=-uy,ny=ux;  // +8 (Final Flash +27, dicker): beginnt vor den ausgestreckten Händen (nur Optik)
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
   const sc=(st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.6:1)*(B.vis||1);  // vis: Finisher-Strahl dicker
   if(B.ghost)drawSpiritGhost(f);  // Vater-Sohn-Kamehameha: Geist von BLAZE dahinter
@@ -6675,7 +6685,13 @@ function drawKamehameha(f) {
     ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(ex,ey,r,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(ex,ey,r*.55,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sx,sy,15*pulse,0,Math.PI*2);ctx.fill();
   } else if(st==='laser') {
-    ctx.globalAlpha=.9;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(sx,sy,9+Math.sin(clock*60)*2,0,Math.PI*2);ctx.fill();
+    // Todesstrahl (v2026-12-22r): Schallringe am Lauf, flirrende Begleitlinien, Funkelstern an Finger und Ziel
+    const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
+    for(let i=0;i<4;i++){const v=clamp((e-i*.025)/.24,0,1),d=12+i*30;if(e<i*.025||v>=1||d>len)continue;ctx.strokeStyle=i&1?bc[1]:'#ffffff';ctx.globalAlpha=1-v;ctx.lineWidth=4*(1-v)+1;ctx.beginPath();ctx.ellipse(sx+ux*d,sy+uy*d,(4+v*9),(9+v*(44-i*7)),rot,0,6.2832);ctx.stroke();}
+    ctx.lineWidth=1.8;ctx.strokeStyle=bc[2];ctx.globalAlpha=.8;ctx.beginPath();for(let i=0;i<6;i++){const s=i&1?1:-1,t=fxH(Math.floor(clock*24)+i*5.3)*len,l=Math.min(len,t+40+i*9),o=s*(11+(i>>1)*4);ctx.moveTo(sx+ux*t+nx*o,sy+uy*t+ny*o);ctx.lineTo(sx+ux*l+nx*o,sy+uy*l+ny*o);}ctx.stroke();
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(rot);const g=1+.2*Math.sin(clock*57)+.8*(1-clamp(e/.18,0,1));ctx.globalAlpha=.6;starFlare(0,0,20*g,44*g,5,bc[1]);ctx.globalAlpha=.95;starFlare(0,0,13*g,28*g,4,'#ffffff');ctx.restore();
+    ctx.save();ctx.translate(ex,ey);ctx.rotate(rot+.785+clock*3);const h=1+.3*Math.sin(clock*63);ctx.globalAlpha=.7;starFlare(0,0,46*h,46*h,6,bc[1]);ctx.rotate(.785);ctx.globalAlpha=.95;starFlare(0,0,30*h,30*h,5,'#ffffff');ctx.restore();
+    ctx.globalAlpha=.4;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,24*h,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(ex,ey,10*h,0,6.2832);ctx.fill();
   } else if(st==='star') {
     // funkelnde Sterne entlang des Strahls
     ctx.fillStyle='#ffffff';ctx.beginPath();
