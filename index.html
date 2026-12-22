@@ -6111,7 +6111,7 @@ function drawFighter(f,alpha) {
       const w=Math.sin(clock*26);
       switch(bPose){
         case 'flame':feX=13;feY=-58;fhX=7;fhY=-71;beX=-5;beY=-58;bhX=3;bhY=-72;orbX=5;orbY=-79;break;   // Masenko: Hände über dem Kopf
-        case 'bolt':{  // Final Flash (v2026-12-22n): Arme reißen auseinander, schwingen im Bogen nach vorn, Handflächen übereinander
+        case 'bolt':{  // Final Flash (v2026-12-22m): Arme reißen auseinander, schwingen im Bogen nach vorn, Handflächen übereinander
           if(f.beam>0){fire=true;fhX=sx+60;fhY=sy-8;feX=sx+30;feY=sy-4;bhX=sx+60;bhY=sy+10;beX=sx+30;beY=sy+5;openH=3;orbX=sx+31;orbY=sy;break;}
           const o=ease(clamp(charge/.14,0,1)),k=ease(clamp((charge-.6)/.22,0,1)),tr=Math.sin(clock*70)*.5*(1+charge),R=26.5;
           const fa=-.62*o*(1-k)-.13*k,ba=Math.PI*(1+.17*o)*(1-k)+.17*k;  // Winkel der Arme: hinten über unten nach vorn
@@ -6570,7 +6570,7 @@ function drawKamehameha(f) {
     for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
       for(let t=18;t<len;t+=18){const o=(crackRnd(seed+s*13,t)-.5)*44;ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
       ctx.lineTo(ex,ey);ctx.globalAlpha=.9;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
-    // gewundene Energiebänder um den Strahl (v2026-12-22n)
+    // gewundene Energiebänder um den Strahl (v2026-12-22m)
     ctx.lineWidth=3.2;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=8){const o=Math.sin(t*.045-clock*26+s*Math.PI)*36*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
     // Abschuss: Druckring + Strahlenkranz an den Händen
     {const e=clock-(f.beamT0||-9),u=e<0?1:clamp(e/.28,0,1);if(u<1){ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=7*(1-u)+1;ctx.beginPath();ctx.ellipse(sx,sy,14+u*34,30+u*90,Math.atan2(uy,ux),0,Math.PI*2);ctx.stroke();}
