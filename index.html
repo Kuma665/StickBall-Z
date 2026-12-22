@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zi</p>
+        <p class="version">v2026-12-22zj</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4386,18 +4386,59 @@ function updBrk(f,index,enemy,dt) {
 }
 // Schleifspur: dunkle Furche mit glühendem Rand von der Einschlagstelle (specX) bis zur Hand, verblasst beim Wurf (Phase 3)
 function drawBrk(f,alpha) {
-  if(!(f.specPh===2&&f.specN===2)&&f.specPh!==3)return;
-  const k=f.specPh===3?1-Math.min(1,f.specT/BRK_REC):1,ex=f.px+(f.x-f.px)*alpha+f.face*36,x0=Math.min(f.specX,ex),x1=Math.max(f.specX,ex);if(x1-x0<4)return;
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  for(let s=0;s<2;s++){ctx.globalAlpha=(s?.85:.55)*k;ctx.strokeStyle=s?'#ffae1a':'#2a1d14';ctx.lineWidth=s?2:9;ctx.beginPath();
-    for(let x=x0;x<=x1+11;x+=12){const xx=Math.min(x,x1),yy=terrainY(xx)+(s?-1:2);x===x0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}
+  const [x,y]=finPos(f,alpha),t=f.specT,D=f.face,sz=fSize(f),p=f.specPh,n=f.specN,G='#7cff3a',Y='#d4f55a',mix=beamMix();
+  if((p===2&&n===2)||p===3) {
+    const k=p===3?1-Math.min(1,t/BRK_REC):1,ex=x+D*36,x0=Math.min(f.specX,ex),x1=Math.max(f.specX,ex);
+    if(x1-x0>=4){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      for(let s=0;s<2;s++){ctx.globalAlpha=(s?.85:.55)*k;ctx.strokeStyle=s?'#ffae1a':'#2a1d14';ctx.lineWidth=s?2:9;ctx.beginPath();
+        for(let q=x0;q<=x1+11;q+=12){const xx=Math.min(q,x1),yy=terrainY(xx)+(s?-1:2);q===x0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}
+      ctx.restore();}
+  }
+  ctx.save();ctx.globalCompositeOperation=mix;ctx.lineCap='round';ctx.lineJoin='round';
+  if(p===0) {  // ducken, dann Brüllen: Boden reißt, der Stier bäumt sich hinter ihm auf
+    const k=clamp(t/BRK_ROAR,0,1),b=clamp((t-.2)/.14,0,1);
+    if(terrainY(x)-y<30)fxCracks(x,30+b*150,.3+k*.7,G);
+    ctx.translate(x,y);kiRise(k,G);ctx.scale(D*sz,sz);
+    if(b>0){ctx.save();ctx.scale(.6+b*.7,.6+b*.7);brkBull(b,G);ctx.restore();for(let i=0;i<2;i++)fxPop(14,-62,(t-.2-i*.07)/.24,.9);}
+  } else if(p===1) {  // Ansturm: Stier aus Ki um ihn herum, Staub-Keile am Boden
+    ctx.translate(x,y);ctx.scale(D*sz,sz);
+    for(let i=0;i<6;i++){const h=-6-i*13,l=80+fxH(i+Math.floor(clock*30))*110;ctx.globalAlpha=.4;ctx.fillStyle=i&1?'#ffffff':G;ctx.beginPath();ctx.moveTo(-30-l,h);ctx.lineTo(-10,h-2.4);ctx.lineTo(-10,h+2.4);ctx.closePath();ctx.fill();}
+    ctx.scale(1.35,1.35);brkBull(1,G);
+  } else if(p===2&&n===0) {  // hochreißen: zwei Bahnen schrauben sich um beide nach oben
+    const k=clamp(t/.1,0,1);ctx.translate(x+D*15,y);
+    for(let s=0;s<2;s++)for(let q=0;q<2;q++){ctx.strokeStyle=q?'#ffffff':G;ctx.globalAlpha=(q?.8:.4)*k;ctx.lineWidth=q?1.6:6;ctx.beginPath();
+      for(let i=0;i<=44;i++){const u=i/44,a=u*7+clock*16+s*3.1416,X=Math.cos(a)*(44-u*16),Y=36-u*110+Math.sin(a)*9;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.stroke();}
+  } else if(p===2&&n===1) {  // Sturz: Flammenkeil um beide, Spitze voraus
+    ctx.translate(x+D*30,y-26);ctx.scale(D,1);ctx.rotate(Math.atan2(1,.6));const k=clamp(t/.08,0,1);
+    for(let q=0;q<4;q++){const w=[74,58,42,24][q],l=(230-q*42)*k,fl=Math.sin(clock*47+q*2)*8;ctx.globalAlpha=[.28,.4,.45,.5][q];ctx.fillStyle=[G,G,Y,'#ffffff'][q];ctx.beginPath();ctx.moveTo(78-q*9,0);
+      ctx.bezierCurveTo(56,-w,0,-w,-l*.55,-w*.62+fl);ctx.lineTo(-l*.42,-w*.3);ctx.lineTo(-l,fl);ctx.lineTo(-l*.42,w*.3);ctx.lineTo(-l*.55,w*.62-fl);ctx.bezierCurveTo(0,w,56,w,78-q*9,0);ctx.fill();}
+  } else if(p===2) {  // Schleifen: Einschlagkuppel, dann Bugwelle vor dem Gegner
+    if(t<.4)fxBlast(f.specX,terrainY(f.specX)-6,150,t,.4,G,Y,.25);
+    const bx=x+D*(BRK_BODY+58),k=clamp(t/.12,0,1),pt=(u,h)=>[bx+D*u,terrainY(bx+D*u)+4-h];  // folgt dem Boden
+    for(let q=0;q<3;q++){ctx.globalAlpha=[.35,.5,.6][q]*k;ctx.fillStyle=[G,Y,'#ffffff'][q];ctx.beginPath();ctx.moveTo(...pt(26-q*7,0));
+      for(let i=0;i<5;i++){const h=(64-i*13)*(1-q*.34)*(.8+.3*Math.sin(clock*41+i*1.9+q)),X=16-q*6-i*20;ctx.quadraticCurveTo(...pt(X+10,h*.35),...pt(X-22,h));ctx.quadraticCurveTo(...pt(X-14,h*.3),...pt(X-18,4));}
+      for(let u=-80;u<26-q*7;u+=20)ctx.lineTo(...pt(u,0));ctx.closePath();ctx.fill();}
+  } else if(p===3) {  // Schleuderwurf: Bogen der Hand
+    ctx.translate(x,y);ctx.scale(D*sz,sz);const a=1-.9*Math.min(1,t/.1)*2.1;armTrail(9,-42,36,a+1.5,a,clamp(1-t/.3,0,1),G);
+  }
+  ctx.restore();ctx.globalAlpha=1;
+}
+// Hörner aus Ki (Blick nach rechts, Füße bei 0/0): Flammenmantel, vorn zwei große gebogene Hörner
+function brkBull(k,c) {
+  const fl=i=>Math.sin(clock*37+i*2.1)*5;
+  for(let q=0;q<3;q++){const g=1-q*.2;ctx.globalAlpha=[.22,.26,.3][q]*k;ctx.fillStyle=q===2?'#d4f55a':c;ctx.beginPath();ctx.moveTo(52*g,-36);
+    ctx.bezierCurveTo(48*g,-36-46*g,0,-36-46*g,-34*g,-36-36*g);ctx.quadraticCurveTo(-60*g,-36-34*g,-92*g,-36-42*g+fl(q));ctx.quadraticCurveTo(-66*g,-36-20*g,-58*g,-36-14*g);
+    ctx.quadraticCurveTo(-90*g,-36-8*g,-128*g,-34+fl(q+1));ctx.quadraticCurveTo(-84*g,-36+6*g,-56*g,-36+12*g);ctx.quadraticCurveTo(-70*g,-36+24*g,-98*g,-36+30*g+fl(q+2));
+    ctx.bezierCurveTo(-40*g,-36+36*g,44*g,-36+40*g,52*g,-36);ctx.fill();}
+  ctx.save();ctx.globalCompositeOperation='source-over';  // Hörner deckend, sonst werden sie weiß
+  for(let h=0;h<2;h++){ctx.save();ctx.translate(h?27:20,h?-41:-49);ctx.scale(h?.8:.68,h?.8:.68);  // hinteres, vorderes Horn
+    for(let q=0;q<4;q++){const w=[10,7.5,5.5,1.5][q],o=q===3?-2:0;ctx.globalAlpha=(q?1:.35)*k;ctx.fillStyle=[c,'#1c5a12',h?c:'#54b52c','#f4ffd8'][q];ctx.beginPath();ctx.moveTo(0,w+o);
+      ctx.bezierCurveTo(24,10+w+o,50,w+o,58,-24+o);ctx.bezierCurveTo(46,-6-w*.6+o,22,2-w+o,0,-w+o);ctx.quadraticCurveTo(-w,o,0,w+o);ctx.fill();}ctx.restore();}
   ctx.restore();
 }
-function poseBrk(f) {
-  if(f.specPh===0)finP='roar';else if(f.specPh===1){spK=6;spA=.5;}
-  else if(f.specPh===2){if(f.specN===0)finP='grab';else if(f.specN===1){spK=4;spA=.5;}else{spK=4;spA=.6;}}
-  else if(f.specPh===3){spK=5;spA=.55;}
-}
+function poseBrk(f){const p=f.specPh;spS=p===2?scnAt(BRK_A[2+f.specN],f.specN===2?f.specT%.26:f.specT,SCN_T):scnAt(BRK_A[p===0?0:p===1?1:p===3?5:6],f.specT,SCN_T);}
+// Gepackter Gegner: eigene Haltung, solange TORAK ihn hochreißt und stürzt (beim Schleifen liegt er über dragT)
+function vicBrk(f){return f.specPh===2&&f.specN<2?scnAt(BRK_V[f.specN],f.specT,SCN_V):null;}
 // NOVA Geist-Schwert: Ki-Klinge wächst nach oben, dann ein großer Hieb von oben nach vorn-unten (Reichweite SPS_LEN), zerschneidet Schüsse
 const SPS_WIND=.7,SPS_SWING=.35,SPS_LEN=700,SPS_W=50,SPS_REC=.4,SPS_A0=-1.35,SPS_A1=1;  // SPS_W: Trefferbreite
 function startSps(f){f.vx*=.2;f.vy*=.2;playSfx('shing');}
@@ -4441,7 +4482,7 @@ const FINISHERS=[
   {id:'dball',T:.8,R:155,speed:330,home:1.5,orbH:150,col:'#ff5a1e',fp:'finger',ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
-  {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
+  {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,vic:vicBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
   {id:'spirit',ai:{min:60,max:680},start:startSps,update:updSps,pose:poseSps,draw:drawSps}   // NOVA Geist-Schwert
 ];
 // Burning Attack (BEAMS[].boom): Explosion am Strahlende, wenn der Strahl normal ausklingt (nicht nach Duell/Abbruch); geblockt ×.2 + Schild-Belastung
@@ -6008,6 +6049,11 @@ const UP={
   glide:[-25,-2,-50,0,0,0,0,11,-6,4,-3,2,0,0,0],
   kbig:[-26,-13,-45,0,0,0,0,34,-46,-6,2,2,1,0,0],
   burst:[-20,0,-47,21,-13,-21,-13,16,0,-16,0,0,-3,0,0],
+  bull:[-20,17,-38,2,17,-17,3,17,-8,-20,-2,4,4,0,0],
+  drag1:[-17,17,-34,23,8,-17,-3,17,0,-20,-7,2,1,0,0],
+  drag2:[-17,17,-34,23,8,-17,-3,-3,0,-8,-3,2,1,0,0],
+  dive:[-24,8,-47,22,15,-16,-8,-6,-7,-14,-3,2,2,0,0],
+  toss:[-23,4,-49,15,-22,-15,5,18,0,-14,0,0,-2,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6064,6 +6110,12 @@ const SW_CUT=[.045,.12,.24,.36,.48,.6];
 const RUSH_A=[mkScn([[0,0,0,0,0,'cool',36],[1,0,0,0,0,'cool',36]]),mkScn([[0,0,0,-3,-.1,'glide',36],[1,0,0,-3,-.1,'glide',36]]),
   mkScn([[0,0,0,0,0,'k0',36],[.05,1,0,0,-.05,'k1',36],[.08,0,0,0,-.05,'k1',36],[.115,0,0,0,0,'k0',36],[.15,1,0,-2,-.08,'k2',36],[.18,0,0,-2,-.08,'k2',36],[.215,0,0,0,0,'k0',36],[.25,1,0,0,-.05,'k1',36],[.28,0,0,0,-.05,'k1',36],[.315,0,0,0,0,'k0',36],[.35,1,0,-2,-.08,'k2',36],[.4,0,0,-2,-.08,'k2',36],[.47,0,-6,0,-.12,'k0',36],[.52,0,-8,0,-.16,'k0',36],[.56,1,2,-5,-.02,'kbig',37],[.74,0,2,-5,-.04,'kbig',36],[.94,0,0,0,0,'cool',36]]),
   mkScn([[0,0,0,-3,-.1,'glide',4],[.42,0,0,0,0,'cool',4]])];
+// TORAK Berserker-Ansturm: Brüllen, Ansturm, hochreißen, Sturz, Schleifen (Laufschleife), Wurf, verfehlt
+const BRK_A=[mkScn([[0,0,0,0,0,'rdy',2],[.13,0,0,3,.06,'crou',0],[.2,0,0,4,.08,'crou',0],[.26,1,0,-3,-.06,'burst',1],[.45,0,0,-1,-.04,'burst',1]]),mkScn([[0,0,0,0,.05,'bull',1],[.08,0,0,-2,.16,'bull',1],[2,0,0,-2,.16,'bull',1]]),
+  mkScn([[0,0,0,0,.05,'grab',3],[.1,0,0,0,-.1,'grab',3],[.3,0,0,0,-.18,'hold',3],[.4,0,0,0,.1,'grab',1]]),mkScn([[0,0,0,0,.1,'grab',1],[.06,0,-24,-20,.42,'dive',1],[1,0,-24,-20,.42,'dive',1]]),
+  mkScn([[0,0,0,0,.05,'drag1',1],[.13,0,0,-2,.05,'drag2',1],[.26,0,0,0,.05,'drag1',1]]),mkScn([[0,0,0,0,.05,'drag1',1],[.08,1,0,-2,-.12,'toss',1],[.3,0,0,0,-.08,'toss',1],[.45,0,0,0,0,'rdy',2]]),
+  mkScn([[0,0,0,-2,.16,'bull',0],[.45,0,0,0,0,'rdy',2]])];
+const BRK_V=[mkScn([[0,0,0,0,0,'vgut',0],[.1,0,0,0,-.1,'vhang',0],[.4,0,0,0,-.25,'vhang',0]]),mkScn([[0,0,0,0,-.25,'vhang',0],[.08,0,0,0,-.9,'vback',0],[1,0,0,0,-.9,'vback',0]])];
 const SCN_A=new Float32Array(21),SCN_V=new Float32Array(21),SCN_T=new Float32Array(21),SCN_P={x:0,y:0};
 function scnAt(l,t,o){let i=0;while(i<l.length-1&&l[i+1][0]<=t)i++;const p=l[i],q=l[Math.min(i+1,l.length-1)];
   if(p===q||q[1]===2){for(let j=0;j<21;j++)o[j]=p[j];return o;}
@@ -6133,6 +6185,7 @@ function drawUltraScene(alpha){
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
+  if(f.heldT>0&&!f._scn){const o=f===fighters[0]?fighters[1]:f===fighters[1]?fighters[0]:null,s=o&&o.active&&o.spec?curSpec(o):null,v=s&&s.vic?s.vic(o):null;if(v){f._scn=v;try{drawFighter(f,alpha);}finally{f._scn=null;}return;}}  // festgehalten: Haltung bestimmt der Angreifer
   const x=f.px+(f.x-f.px)*alpha+(f.hitSh||0),y=f.py+(f.y-f.py)*alpha;
   if(f.candy>0){drawCandyBody(f,x,y);return;}  // Finisher BLOBB: Gegner ist eine Süßigkeit
   const speed=Math.hypot(f.vx,f.vy),walking=clamp(Math.abs(f.vx)/300,0,1);
