@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22f</p>
+        <p class="version">v2026-12-22g</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5676,7 +5676,7 @@ function hairCurve(n,cx,cy){const P=HAIR_P;ctx.moveTo(P[0],P[1]);for(let i=1;i<n
   if(P[n*2-2]<cx-4)ctx.quadraticCurveTo(cx-5,cy-6.5,P[0],P[1]);ctx.closePath();}  // Schläfe frei, sonst verdeckt das Haar das Auge
 // Frisuren aus einzelnen geschwungenen Strähnen (v2026-12-22d, vorher ein Zickzack-Umriss): b = hinten, f = Pony (vor dem Haaransatz), peak = Spitze am Haaransatz
 // Strähne: [Ansatz x,y, Spitze x,y, halbe Breite, Biegung] relativ zur Kopfmitte, Blick nach rechts. Zuordnung über die alte Punktliste (HAIR/FORM_HAIR), die weiter für Nachbilder gilt
-const LOCKS=new Map(),HAIR_LEN=.74;  // HAIR_LEN: Strähnenlänge (kleiner = kürzere Haare)
+const HPT={x:0,y:0},LOCKS=new Map(),HAIR_LEN=.74;  // HAIR_LEN: Strähnenlänge (kleiner = kürzere Haare)
 {const up=(l,kx,ky)=>({b:l.b.map(a=>[a[0],a[1],a[2]*kx,a[3]<0?a[3]*ky:a[3],a[4],a[5]]),f:l.f,peak:l.peak,soft:l.soft});
 const bl={b:[[-8,3,-16,11,2.8,.2],[-8,0,-23,2,3.8,.2],[-7,-4,-23,-12,4.8,.2],[7,-6,19,-11,3.4,-.22],[-4,-7,-14,-26,5.4,.16],[5,-7,12,-23,4.6,-.1],[1,-8,-1,-29,5.6,.12]],f:[[7,-8,13.5,-3,2,-.25],[4,-8.5,10,1.5,2.6,-.22]]};
 const vo={b:[[-8,1,-14,-7,3,.2],[-7,-3,-16,-22,4.4,.16],[7,-6,11,-20,3.4,.1],[-4,-6,-11,-32,5.2,.12],[4,-7,6,-31,4.8,.1],[0,-7,-3,-38,5.6,.1]],f:[],peak:true};
@@ -5693,7 +5693,7 @@ const to={b:[[-7,9,-13,35,3.6,.1],[-8,6,-22,27,4.6,.14],[-8,2,-28,15,5,.16],[-8,
 const s3={b:[[-13,2,-17,49,8.5,.1],[-12,20,-9,42,4.6,-.06],[-16,20,-27,44,5.6,.14],[-15,11,-30,32,6.2,.2],[-12,4,-29,19,6.4,.24],[-10,-1,-27,5,6,.25],[-7,-5,-23,-10,5.4,.2],[7,-6,15.5,-14,3.8,-.18],[-3,-6,-13,-27,5.8,.17],[5,-7,10,-26,4.9,-.05],[1,-7,-1,-34,6,.11]],f:[[6,-8.5,11,-2.5,1.9,-.24]]};
 const ku=up(za,.85,.75);ku.f=[];
 for(const [i,a,b] of [[0,bl,mid],[1,vo,v1],[2,ku,zz],[4,to,up(to,1.08,1.4)],[8,za,mid],[10,no,up(no,1.1,1.12)]]){LOCKS.set(HAIR[i][0],a);LOCKS.set(HAIR[i][1],b);}
-LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
+LOCKS.set(HAIR[9][0],{dome:2.4,b:[],f:[[-8.5,-7,-17,10,4,.26],[-7.6,-7,-13,15.5,4,.18],[-5.6,-7,-7.5,14,3.4,.14],[-1.5,-9.5,-4.5,7.5,2.8,.2],[4,-10,14,-1,2.6,-.3],[1.5,-10.5,11,4,3,-.32]]});LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
 for(const [k,l] of [['s1',s1],['s2',up(s2,.95,.84)],['s3',s3],['v2',up(v2,1,.82)],['z1',zz],['z2',up(s2,.95,.84)],['zb',up(mid,1.05,1.42)],['r2',up(s2,.95,.84)]])LOCKS.set(FORM_HAIR[k],l);}
 function lockP(bx,by,tx,ty,w,k,open,rt=0){  // rt = Rundung der Spitze
   const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
@@ -5702,20 +5702,26 @@ function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){
   const fix=L.fixHair,s=1,hk=gold?.5:1,wx=fix?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
   for(let i=0;i<n;i++){const a=i<nb?LK.b[i]:LK.f[i-nb],h=a[3]<0?-a[3]/20:a[3]>12?.4:0,sw=fix?0:Math.sin(f.t*2.3+i*1.3)*.7,fl=gold&&a[3]<-8?(.5+.5*Math.sin(clock*10.8+i*1.9))*1.4:0;P[i*2]=hx+(a[0]+(a[2]-a[0])*HAIR_LEN)*s+(wx+sw)*h*HAIR_LEN;P[i*2+1]=hy+(a[1]+(a[3]-a[1])*HAIR_LEN)*s+wy*HAIR_LEN*(a[3]<0?h:0)-fl;}
   const one=(i,dx,dy,w,open)=>{const a=i<nb?LK.b[i]:LK.f[i-nb];lockP(hx+a[0]*s+dx,hy+a[1]*s+dy,P[i*2]+dx*.3,P[i*2+1]+dy*.3,a[4]*s*w,a[5],open,LK.soft?.75*w:0);};
-  const cap=()=>{ctx.moveTo(hx-9.6,hy+3);ctx.quadraticCurveTo(hx-11.6,hy-4,hx-6,hy-8);ctx.quadraticCurveTo(hx,hy-10.8,hx+6,hy-8.6);ctx.quadraticCurveTo(hx+9,hy-7.6,hx+8.6,hy-4.4);
-    if(LK.peak){ctx.quadraticCurveTo(hx+6.4,hy-7,hx+5.2,hy-6.8);ctx.lineTo(hx+3.4,hy-3.8);ctx.quadraticCurveTo(hx+1,hy-7,hx-3,hy-5);}else ctx.quadraticCurveTo(hx+2,hy-7.4,hx-3,hy-5);
-    ctx.quadraticCurveTo(hx-6.6,hy-3,hx-7,hy+3);ctx.closePath();};
+  const top=LK.dome||0,line=()=>{  // Haaransatz von vorn nach hinten: Stirnzacken bzw. Spitze (peak), Kotelette vor dem Ohr
+    if(LK.peak){ctx.quadraticCurveTo(hx+6.6,hy-7.2,hx+5.4,hy-7);ctx.quadraticCurveTo(hx+4.4,hy-6,hx+3.5,hy-3.6);ctx.quadraticCurveTo(hx+2,hy-6.8,hx-1.6,hy-6.2);}
+    else if(LK.dome)ctx.quadraticCurveTo(hx+3,hy-9,hx-1.6,hy-7);
+    else{ctx.quadraticCurveTo(hx+7.4,hy-6.6,hx+5.8,hy-7);ctx.quadraticCurveTo(hx+4.6,hy-6.4,hx+3.4,hy-4.9);ctx.quadraticCurveTo(hx+2.8,hy-6.6,hx+1.2,hy-6.9);ctx.quadraticCurveTo(hx+.2,hy-6.2,hx-1,hy-4.9);ctx.quadraticCurveTo(hx-1.2,hy-6,hx-2,hy-6.1);}
+    ctx.quadraticCurveTo(hx-3,hy-3,hx-2.5,hy+2);ctx.quadraticCurveTo(hx-5.2,hy-.4,hx-5.8,hy-2.2);ctx.quadraticCurveTo(hx-6.8,hy-1.4,hx-7,hy+3);};
+  const cap=sil=>{ctx.moveTo(hx-9.6,hy+3);ctx.quadraticCurveTo(hx-11.6-top*.3,hy-4-top*.5,hx-6-top*.3,hy-8-top);ctx.quadraticCurveTo(hx,hy-10.8-top*1.2,hx+6,hy-8.6-top*.7);ctx.quadraticCurveTo(hx+9,hy-7.6,hx+8.6,hy-4.4);if(sil){ctx.quadraticCurveTo(hx+2,hy-9.4,hx-3.4,hy-6.4);ctx.quadraticCurveTo(hx-6.6,hy-4,hx-7.6,hy+3);}else line();ctx.closePath();};
+  const capFill=()=>{ctx.fillStyle=HL;ctx.beginPath();cap();ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle=HDK;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+8.6,hy-4.4);line();ctx.stroke();ctx.restore();ctx.strokeStyle=ink;ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(hx+8.6,hy-4.4);line();ctx.stroke();};  // Schatten am Ansatz
+  const at=(i,u,o)=>{const a=LK.b[i],bx=hx+a[0]*s,by=hy+a[1]*s,tx=P[i*2],ty=P[i*2+1],dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,q=2*u*(1-u)*l*a[5]+o*a[4]*(1-u*.9);HPT.x=bx+dx*u+nx*q;HPT.y=by+dy*u+ny*q;};
+  const shine=i=>{const a=LK.b[i];if(a[4]<2.7)return;const sd=((a[3]-a[1])*-LDX-(a[2]-a[0])*.7)>0?1:-1;ctx.globalAlpha=gold?.95:.6;ctx.fillStyle=GL;ctx.beginPath();  // Glanz: beidseitig spitze Linse auf der Lichtseite
+    at(i,.36,.42*sd);const x0=HPT.x,y0=HPT.y;at(i,.84,.3*sd);const x1=HPT.x,y1=HPT.y;at(i,.58,.72*sd);const cx=HPT.x,cy=HPT.y;at(i,.58,.3*sd);ctx.moveTo(x0,y0);ctx.quadraticCurveTo(cx,cy,x1,y1);ctx.quadraticCurveTo(HPT.x,HPT.y,x0,y0);ctx.fill();ctx.globalAlpha=1;};
+  const strand=i=>{ctx.strokeStyle=HDK;ctx.lineWidth=.6;ctx.beginPath();for(let k=0;k<2;k++){const o=k?-.3:.32,e=k?.5:.68;at(i,.12,o);ctx.moveTo(HPT.x,HPT.y);at(i,.4,o);const cx=HPT.x,cy=HPT.y;at(i,e,o*.7);ctx.quadraticCurveTo(cx,cy,HPT.x,HPT.y);}ctx.stroke();};  // feine Haarlinien
   ctx.lineJoin='miter';ctx.miterLimit=6;
-  ctx.beginPath();for(let i=0;i<n;i++)one(i,0,0,1);cap();  // Umriss um alles
+  ctx.beginPath();for(let i=0;i<n;i++)one(i,0,0,1);cap(true);  // Umriss um alles
   if(gold){ctx.save();ctx.lineJoin='round';ctx.globalAlpha=.22+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=8;ctx.stroke();ctx.restore();}
-  ctx.strokeStyle=ink;ctx.lineWidth=2.6;ctx.stroke();
+  ctx.strokeStyle=ink;ctx.lineWidth=2.3;ctx.stroke();
   for(let i=0;i<n;i++){
-    if(i===nb){ctx.fillStyle=HL;ctx.beginPath();cap();ctx.fill();}  // Haaransatz über die Wurzeln, davor das Pony
+    if(i===nb)capFill();  // Haaransatz über die Wurzeln, davor das Pony
     ctx.fillStyle=HDK;ctx.beginPath();one(i,0,0,1);ctx.fill();ctx.fillStyle=HL;ctx.beginPath();one(i,LDX*1.3,-.9,.72);ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=.8;ctx.beginPath();one(i,0,0,1,true);ctx.stroke();}
-  if(n===nb){ctx.fillStyle=HL;ctx.beginPath();cap();ctx.fill();}
-  ctx.globalAlpha=gold?.9:.55;ctx.fillStyle=GL;ctx.beginPath();for(let i=0;i<nb;i++){const a=LK.b[i],bx=hx+a[0]*s,by=hy+a[1]*s,tx=P[i*2],ty=P[i*2+1],dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1;if(l<9||a[5]<0)continue;
-    const side=(-dy*LDX-dx*.9)>0?1:-1,nx=-dy/l,ny=dx/l,o=a[4]*.4*side,x0=bx+dx*.38+nx*(l*a[5]*.94+o),y0=by+dy*.38+ny*(l*a[5]*.94+o),x1=bx+dx*.84+nx*l*a[5]*.54,y1=by+dy*.84+ny*l*a[5]*.54;lockP(x0,y0,x1,y1,.55,.05);}ctx.fill();ctx.globalAlpha=1;  // Glanz auf jeder Strähne
+    ctx.strokeStyle=ink;ctx.lineWidth=.8;ctx.beginPath();one(i,0,0,1,true);ctx.stroke();if(i<nb){strand(i);shine(i);}}
+  if(n===nb)capFill();
   ctx.lineJoin='round';}
 // Zwei Augen im Dreiviertel-Blick: o = Öffnung, fr = grimmig, iris = Farbe ('' = leer weiß), slit = schmal (Bösewicht)
 function dbEyes(hx,hy,o,fr,iris,ink,ridge){hx-=.5;const iy=hy+(fr?.7:0),oy=hy-(fr?1.7:1.6),b=Math.max(iy+.2,hy+.2+o);
