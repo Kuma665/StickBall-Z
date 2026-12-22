@@ -107,7 +107,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 .select-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.08em;text-align:center}
 .sel-size{justify-content:center;margin:0 auto 4px;width:max-content}
 .sel-top{display:flex;justify-content:center;gap:14px;margin:0 auto 4px}.sel-top .sel-size{margin:0}
-#selArena{min-width:172px;white-space:nowrap}
+#selArena{min-width:180px;padding-left:4px;padding-right:4px;white-space:nowrap}
 .sel-teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}.select.solo .sel-teams{grid-template-columns:1fr;width:52%;margin:0 auto}.select.solo .sel-team h3{display:none}
 .sel-team h3{margin:2px 0 2px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-align:center}
 .sel-slot{display:flex;align-items:center;gap:6px;margin:2px 0;padding:1px 5px;border-radius:5px}.sel-slot[hidden]{display:none}
@@ -155,7 +155,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-23c</p>
+        <p class="version">v2026-12-23d</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -236,7 +236,7 @@ const TXT={
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','TORAK ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
-  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','FEUERPLANET'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {n} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -885,7 +885,7 @@ const ARENAS=[
   {sky:['#1559b0','#3f97de','#97d0ee','#fdeec6'],ground:['#d08a50','#a8623a','#743f29','#40221a'],deep:'#4a2418',line:'#ffe0a4',rock:'#b8794a',turf:['#b56f3c','#e0a263','#ffcf8c'],turfD:9,tuft:2,prop:1,pc:['#c27646','#8a4c33','#e0a070'],lit:'#ffe6b8',dk:'#4a2414',soil:5,amb:1,dust:'#e6b47c'},  // ÖDLAND
   {sky:['#1d1450','#6b2f86','#e0607a','#ffc070'],ground:['#5b5668','#423e50','#2b2836','#17151e'],deep:'#1e1228',line:'#ffd9a0',rock:'#7a7484',turf:['#3a3546','#8d8596','#c9bcc0'],turfD:8,tuft:0,prop:2,pc:['#6a4a78','#46305a','#ffdf8a'],lit:'#ffb98a',dk:'#140c20',soil:2,amb:2,dust:'#a89aa4'},  // WESTSTADT
   {sky:['#0b1f4a','#1f5a98','#6db4dc','#dff5fc'],ground:['#b9e2f4','#7fbcdc','#4a87b2','#245478'],deep:'#174a70',line:'#ffffff',rock:'#bfe4f5',turf:['#9fcfe8','#e2f5fd','#ffffff'],turfD:17,tuft:0,prop:3,pc:['#bfe8ff','#7fb8dc','#ffffff'],lit:'#ffffff',figLit:'#bfe8ff',dk:'#2a5878',soil:3,amb:3,dust:'#f4fbff'},  // EISKONTINENT
-  {sky:['#1c0714','#5e1420','#b8361f','#ff9a48'],ground:['#5c2a28','#3e1a1c','#251014','#12070a'],deep:'#1a060a',line:'#ff9a5a',rock:'#6a3630',turf:['#33141a','#7c3530','#c85c3c'],turfD:8,tuft:2,prop:4,pc:['#6b2c2a','#34141a','#ff8a2a'],lit:'#ff9a5a',dk:'#140509',soil:4,amb:4,dust:'#8a5a50'}  // FEUERPLANET
+  {sky:['#0a1517','#1d3b38','#6a4a30','#ff9440'],ground:['#5e4a3a','#42342c','#28211f','#121112'],deep:'#0c1a1c',line:'#ffb070',rock:'#6e5a48',turf:['#173532','#31604f','#6f9a74'],turfD:13,tuft:2,prop:4,pc:['#6a5442','#33302c','#ff8a2a'],lit:'#ffb070',dk:'#0a1213',soil:4,amb:4,dust:'#8a7460'}  // ZERSTÖRTES NAMEK
 ];
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
@@ -1002,8 +1002,8 @@ function iceLight(x,w,tw,gy,top,dl) {
   ctx.beginPath();ctx.moveTo(x+w*.5,gy);ctx.lineTo(x+tw*.5,top+dl);ctx.lineTo(x-tw*.5,top-dl);ctx.strokeStyle=arena._pl;ctx.lineWidth=7;ctx.stroke();
   ctx.restore();
 }
-// Ganze Säulen aus der Nähe: Kugelbaum (look 1), geschichteter Fels (Ödland), Lavazacke mit glühendem Riss (Feuerplanet). Treffer-Fläche bleibt P.w × P.h
-const PROP_ROCK=['#ffcc92','#c27646','#8a4c33','#ffe0ae','#4a2414'],PROP_LAVA=['#d8603c','#6b2c2a','#34141a','#ff8a4a','#140509'];
+// Ganze Säulen aus der Nähe: Kugelbaum (look 1), geschichteter Fels (Ödland), Lavazacke mit glühendem Riss (zerstörtes Namek). Treffer-Fläche bleibt P.w × P.h
+const PROP_ROCK=['#ffcc92','#c27646','#8a4c33','#ffe0ae','#4a2414'],PROP_LAVA=['#f0a060','#6e5644','#383430','#a88a60','#0e1516'];
 function drawBigProp(P,gy,detail){const s=P.k*7.31,x=P.x,h=P.h;
   if(arena.look&&!detail){const r=h*.21;ctx.fillStyle=NK_T[3];ctx.fillRect(x-h*.03,gy-h,h*.06,h);bgDisc(ctx,x,gy-h*1.12+r,r*1.1,NK_T[2]);bgDisc(ctx,x+r*.15,gy-h*1.12+r*.85,r*.85,NK_T[1]);return;}  // weit weg: vereinfacht
   if(arena.look){bgTree(ctx,x,gy,h*1.12,s,NK_T,2.2);return;}
@@ -5617,6 +5617,15 @@ function bgHouse(g,x,y,r,sd){const D='#5b7f78',M='#cfe6d2',H1='#f7fff0';
   g.lineCap='round';for(const [a,l] of [[-.75,.75],[0,1],[.75,.75]]){const X=x+Math.sin(a)*r*.8,Y=y-Math.cos(a)*r*.85;bgPoly(g,[X-r*.13,Y+r*.1,X+Math.sin(a)*r*l*.75,Y-r*l*.62,X+r*.13,Y+r*.1],M);}
   g.beginPath();g.arc(x,y-r*.1,r,2.95,6.475);g.closePath();g.fillStyle=M;g.fill();g.save();g.clip();bgDisc(g,x-r*1.0,y-r*.0,r*.95,'#9cc4b6');bgDisc(g,x+r*.42,y-r*.62,r*.34,H1);g.restore();
   g.fillStyle=D;g.beginPath();g.arc(x+r*.05,y+r*.02,r*.28,3.1416,6.2832);g.lineTo(x+r*.33,y+r*.12);g.lineTo(x-r*.23,y+r*.12);g.fill();for(const q of [-.55,.6])bgDisc(g,x+q*r,y-r*.38,r*.13,D);}
+// Zerstörtes Namek: verbrannter Baum (kahl, glimmende Spitzen), Haus-Ruine (Kuppel aufgebrochen), Lavariss
+function bgDeadTree(g,x,y,h,sd,col,ow,out){const b=(ambH(sd,2)-.5)*h*.3,P=()=>{g.beginPath();g.moveTo(x,y+3);g.quadraticCurveTo(x-b*.4,y-h*.45,x+b,y-h);g.moveTo(x-b*.05,y-h*.4);g.lineTo(x-h*.2,y-h*.68);g.lineTo(x-h*.19,y-h*.84);g.moveTo(x+b*.4,y-h*.62);g.lineTo(x+b*.4+h*.17,y-h*.82);};
+  g.lineCap='round';g.lineJoin='round';P();if(ow){g.lineWidth=h*.05+ow*2;g.strokeStyle=out;g.stroke();}g.lineWidth=h*.05;g.strokeStyle=col;g.stroke();for(const [X,Y] of [[x+b,y-h],[x-h*.19,y-h*.84],[x+b*.4+h*.17,y-h*.82]]){bgDisc(g,X,Y,h*.05,'#c2401c');bgDisc(g,X,Y,h*.025,'#ffc060');}}
+function bgRuin(g,x,y,r,sd){const O=[-1,.12,-1.02,-.2,-.95,-.5,-.8,-.76,-.93,-1.28,-.58,-.94,-.3,-1.07,-.16,-1.09,-.14,-1.62,.05,-1.1,.18,-1.06,.08,-.82,.28,-.7,.2,-.44,.46,-.5,.56,-.24,.74,-.52,.96,-.3,1,.12],P=k=>O.map((v,i)=>i&1?y+v*r*k:x+v*r*k);
+  bgPoly(g,P(1),'#93ab9c');g.save();g.clip();bgDisc(g,x-r,y,r*.95,'#48645f');g.strokeStyle='#ff9a50';g.lineWidth=r*.07;const p=P(1);g.beginPath();for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[0],p[1]);g.stroke();
+  g.strokeStyle='#1c3032';g.lineWidth=Math.max(1,r*.05);g.beginPath();g.moveTo(x-r*.2,y-r*.72);g.lineTo(x-r*.3,y-r*.4);g.lineTo(x-r*.12,y-r*.25);g.lineTo(x-r*.2,y);g.moveTo(x+r*.7,y-r*.6);g.lineTo(x+r*.6,y-r*.25);g.lineTo(x+r*.74,y);g.stroke();g.restore();
+  bgDisc(g,x-r*.56,y-r*.32,r*.13,'#1c3032');g.fillStyle='#1c3032';g.beginPath();g.arc(x+r*.2,y+r*.12,r*.28,3.1416,6.2832);g.fill();
+  for(let i=0;i<4;i++){const X=x+(ambH(sd,i)-.4)*r*2.8,q=r*(.1+.12*ambH(sd,i+5));bgPoly(g,[X-q,y+r*.12,X-q*.5,y-q,X+q*.7,y-q*.7,X+q,y+r*.12],'#5f7a70');}}
+function bgLava(g,p,w){g.lineCap='round';g.lineJoin='round';for(const [k,c,a] of [[3,'#ff4a14',.3],[1.5,'#ff6a1e',1],[.55,'#ffe07a',1]]){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();for(let i=0;i<p.length;i+=2)i?g.lineTo(p[i],p[i+1]):g.moveTo(p[0],p[1]);g.stroke();}g.globalAlpha=1;}
 // Turm der Weststadt. ty 0 Rundkopf, 1 Pilz mit Kuppel, 2 abgestuft mit Nadel, 3 Kugel auf Schaft. c = [Licht, Mitte, Schatten, Fenster]
 function bgTower(g,x,y,w,h,ty,sd,c){
   const body=(X,Y,ww,hh,r)=>{g.beginPath();g.moveTo(X-ww/2,Y);g.lineTo(X-ww/2,Y-hh+r);g.quadraticCurveTo(X-ww/2,Y-hh,X-ww/2+r,Y-hh);g.lineTo(X+ww/2-r,Y-hh);g.quadraticCurveTo(X+ww/2,Y-hh,X+ww/2,Y-hh+r);g.lineTo(X+ww/2,Y);g.closePath();g.fillStyle=c[1];g.fill();
@@ -5645,12 +5654,9 @@ const BG_SKY=[
   (g,w)=>{bgGlow(g,w*.72,H*.24,330,'#fff6d0',.85);bgDisc(g,w*.72,H*.24,27,'#fffdf2');g.globalAlpha=.28;bgDisc(g,w*.3,H*.27,20,'#ffffff');g.globalAlpha=.5;bgDisc(g,w*.3-6,H*.27-3,18,'#6fb0e4');g.globalAlpha=1;},  // ÖDLAND: Sonne, blasser Tagmond
   (g,w)=>{bgStars(g,w,70,.55,.4);const x=w*.7,y=H*.45;bgGlow(g,x,y,400,'#ffb45a',.85);bgDisc(g,x,y,62,'#fff0b0');g.save();g.beginPath();g.arc(x,y,62,0,6.2832);g.clip();g.fillStyle='#ff9a5a';for(let i=0;i<5;i++)g.fillRect(x-70,y+6+i*12,140,2+i*1.7);g.restore();},  // WESTSTADT: große Abendsonne
   (g,w)=>{bgStars(g,w,120,.45,.9);const x=w*.72,y=H*.24;bgGlow(g,x,y,250,'#e8fbff',.6);bgDisc(g,x,y,30,'#f6fdff');g.globalAlpha=.35;for(const q of [[-9,-6,7],[8,5,5],[-3,11,4]])bgDisc(g,x+q[0],y+q[1],q[2],'#a8cfe6');g.globalAlpha=1;},  // EISKONTINENT: Mond
-  (g,w)=>{  // FEUERPLANET: Riesenplanet mit Ring, zweiter Mond
-    bgStars(g,w,150,.6,.8);const x=w*.68,y=H*.27,r=104;bgGlow(g,x,y,330,'#ff7a3a',.55);
-    const ring=(a,b)=>{g.save();g.translate(x,y);g.rotate(-.32);for(const [k,al,lw] of [[1.42,.55,9],[1.62,.35,13],[1.82,.2,6]]){g.globalAlpha=al;g.strokeStyle='#ffc08a';g.lineWidth=lw;g.beginPath();g.ellipse(0,0,r*k,r*k*.2,0,a,b);g.stroke();}g.restore();};
-    ring(3.1416,6.2832);const l=g.createRadialGradient(x+38,y-42,8,x,y,r*1.05);l.addColorStop(0,'#ffd9a0');l.addColorStop(.45,'#e8733c');l.addColorStop(1,'#5c1420');bgDisc(g,x,y,r,l);
-    g.save();g.beginPath();g.arc(x,y,r,0,6.2832);g.clip();g.translate(x,y);g.rotate(-.32);for(let i=0;i<8;i++){g.globalAlpha=.1+.1*ambH(i,2);g.fillStyle=i&1?'#fff0c0':'#6a1420';g.beginPath();g.ellipse(ambH(i,3)*40-20,-84+i*24,r*1.1,4+8*ambH(i,4),0,0,6.2832);g.fill();}g.restore();
-    ring(0,3.1416);const X=w*.25,Y=H*.3;bgDisc(g,X,Y,21,'#ffb27a');g.save();g.beginPath();g.arc(X,Y,21,0,6.2832);g.clip();bgDisc(g,X-9,Y+7,21,'#8a2c28');g.restore();}
+  (g,w)=>{  // ZERSTÖRTES NAMEK: drei trübe Sonnen im Rauch, Glut am Horizont
+    const l=g.createRadialGradient(w*.45,H*.62,20,w*.45,H*.62,w*.6);l.addColorStop(0,'rgba(255,150,50,.55)');l.addColorStop(1,'rgba(255,110,30,0)');g.fillStyle=l;g.fillRect(0,0,w,H);
+    for(const [a,b,q] of [[.72,.24,25],[.81,.35,13],[.63,.38,9]]){bgGlow(g,w*a,H*b,q*5,'#ffb060',.5);bgDisc(g,w*a,H*b,q,'#ffc98a');}}
 ];
 function bgStars(g,w,n,yk,a){for(let i=0;i<n;i++){const y=ambH(i,2)*H*yk,r=.5+1.1*ambH(i,3)*ambH(i,4);g.globalAlpha=a*(.3+.7*ambH(i,5))*(1-y/(H*yk)*.7);bgDisc(g,ambH(i,1)*w,y,r,'#ffffff');}g.globalAlpha=1;}
 function bgClouds(g,n,y0,y1,s0,s1,sd,c){for(let i=0;i<n;i++){const s=s0+(s1-s0)*ambH(i,sd),x=(i+.7*ambH(i,sd+1))*BG_P/n,y=y0+(y1-y0)*ambH(i,sd+2);bgWrap(x,s*2.2,X=>bgCloud(g,X,y,s,i+sd*7,c[0],c[1],c[2]));}}
@@ -5711,19 +5717,26 @@ const BG_ART=[
      for(let i=0;i<8;i++){const X=i*BG_P/8+80*ambH(i,121),s=.7+.8*ambH(i,122);bgWrap(X,110,x=>{for(let k=0;k<5;k++){const a=[-.55,.5,-.26,.24,.02][k],l=(34+34*ambH(i,k+123))*s*(k>3?1.35:1),w=9*s,y=f(X)+10,X0=x+(k-2)*5*s,ca=Math.cos(a),sa=Math.sin(a),P=(u,v)=>[X0+u*ca+v*sa,y-v*ca+u*sa];
        bgPoly(g,[].concat(P(-w,0),P(-w,l*.8),P(0,l),P(w,l*.72),P(w,0)),'#7cc4ea');bgPoly(g,[].concat(P(-w,0),P(-w,l*.8),P(0,l),P(-w*.15,l*.7),P(-w*.15,0)),'#4796cc');bgPoly(g,[].concat(P(w*.45,0),P(w*.45,l*.76),P(w,l*.72),P(w,0)),'#e2f7ff');}});}
      bgFillHill(g,f,bgGrad(g,335,430,'#eefaff','#a9d4ea','#5f9cc4'),'#ffffff',6);bgFillHill(g,x=>f(x)+17+6*Math.sin(x*6.28319/BG_P*11),'#b9deF0','#dff2fb',3);}],
-  [g=>{bgClouds(g,6,140,210,60,120,21,['#2c0c14','#67202a','#b8422e']);bgClouds(g,9,228,270,34,64,22,['#4a141c','#98322a','#ee7a3a']);},
-   g=>{const C=['#c2543a','#7c2a2a','#561c24','#48161e'];for(let i=0;i<9;i++){const w=150+170*ambH(i,131),h=56+92*ambH(i,132);bgWrap(i*BG_P/9+60*ambH(i,133),300,x=>bgPeak(g,x,w,335,h,i+45,C));}
-     bgFillHill(g,bgHill(21,312,9),'#4a161c','#d2603a',2);bgHaze(g,170,325,'#ff7a3a',.06,.42);},
-   g=>{  // Vulkane mit Lavaströmen (Gipfel VOLC), Hörner aus Fels, fremde Türme
-     for(const [X,w,h] of VOLC)bgWrap(X,w,x=>{const y=356,t=y-h,s=w*.075;bgPoly(g,[x-w*.5,y,x-w*.3,y-h*.24,x-w*.16,y-h*.6,x-s,t,x-s*.4,t+6,x+s*.3,t+4,x+s,t+1,x+w*.15,y-h*.58,x+w*.31,y-h*.22,x+w*.5,y],'#6b2424');g.save();g.clip();bgPoly(g,[x-w*.5,y,x-s,t,x-s*.2,t+5,x-w*.05,y-h*.5,x-w*.12,y-h*.25,x-w*.05,y],'#3a1218');g.beginPath();g.moveTo(x+s,t);g.lineTo(x+w*.15,y-h*.58);g.lineTo(x+w*.31,y-h*.22);g.lineTo(x+w*.5,y);g.strokeStyle='#d8623a';g.lineWidth=5;g.stroke();
-       for(const [lw,c] of [[13,'#a8281a'],[7,'#ff6a1e'],[2.6,'#ffe07a']]){g.strokeStyle=c;g.lineWidth=lw;g.lineJoin='round';g.beginPath();g.moveTo(x,t);g.lineTo(x+w*.02,y-h*.72);g.lineTo(x-w*.035,y-h*.5);g.lineTo(x+w*.05,y-h*.26);g.lineTo(x+w*.02,y);g.moveTo(x-w*.035,y-h*.5);g.lineTo(x-w*.11,y-h*.24);g.lineTo(x-w*.13,y);g.stroke();}g.restore();bgGlow(g,x,t,60,'#ff8a2a',.7);});
-     const C=['#e0704a','#74292c','#42161e','#ff9a5a','#26090f'];for(let i=0;i<8;i++){const w=34+30*ambH(i,141),h=80+96*ambH(i,142);bgWrap(i*BG_P/8+95+40*ambH(i,143),170,x=>bgRock(g,x,w*1.5,356,h,i+81,C,.1,{bend:(i&1?-1:1)*(18+26*ambH(i,144)),str:5,ow:1.6,pow:1.1}));}
-     for(const [X,s] of [[250,1],[312,.72],[1130,.9],[1186,1.15]])bgWrap(X,80,x=>{const y=352,h=92*s,w=30*s;bgPoly(g,[x-w*.5,y,x-w*.3,y-h*.7,x-w*.62,y-h*.78,x,y-h*1.25,x+w*.62,y-h*.78,x+w*.3,y-h*.7,x+w*.5,y],'#8f5a58');bgPoly(g,[x-w*.5,y,x-w*.3,y-h*.7,x-w*.62,y-h*.78,x,y-h*1.25,x-w*.1,y-h*.7,x-w*.12,y],'#4c2832');g.fillStyle='#ffd27a';for(let k=0;k<3;k++){g.beginPath();g.ellipse(x+w*.08,y-h*(.2+k*.2),w*.1,w*.15,0,0,6.2832);g.fill();}g.beginPath();g.arc(x+w*.08,y-h*.88,w*.12,0,6.2832);g.fill();});
-     bgHaze(g,200,355,'#ff6a30',0,.34);},
-   g=>{const f=bgHill(23,350,16),C=['#d8603c','#4e1f24','#2a0d14','#ff8a4a','#14050a'];
-     for(let i=0;i<11;i++){const X=i*BG_P/11+60*ambH(i,151),w=34+48*ambH(i,152),h=26+62*ambH(i,153);bgWrap(X,120,x=>bgRock(g,x,w,f(X)+12,h+12,i+91,C,.14,{bend:(ambH(i,154)-.5)*40,str:2,ow:1.8,pow:1.1}));}
-     bgFillHill(g,f,bgGrad(g,335,430,'#5a2224','#2f1016','#19070c'),'#e8693c',4);
-     for(let i=0;i<9;i++){const X=i*BG_P/9+90*ambH(i,155),y=f(X)+15+8*ambH(i,156),w=34+46*ambH(i,157);bgWrap(X,100,x=>{bgGlow(g,x,y,w*1.1,'#ff6a1e',.4);for(const [k,c] of [[1,'#8a1c12'],[.84,'#ff6a1e'],[.5,'#ffd25a']]){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w*.6*k,5.5*k,0,0,6.2832);g.fill();}});}}]
+  [g=>{bgClouds(g,7,105,190,75,130,21,['#0c1719','#1f3836','#456658']);bgClouds(g,9,215,262,36,68,22,['#231a1a','#6b3826','#d9783a']);},
+   g=>{  // vergiftetes Meer, zerbrochene Inseln in Schieflage
+     g.fillStyle=bgGrad(g,272,400,'#c9783c','#3d6a55','#1a4644','#0f2c30');g.fillRect(0,272,BG_P,300);g.fillStyle='#ffc070';g.fillRect(0,272,BG_P,1.5);
+     for(let i=0;i<80;i++){const y=278+80*ambH(i,1)*ambH(i,1),w=(12+50*ambH(i,3))*(y-262)/40;g.globalAlpha=.25+.35*ambH(i,4);g.fillStyle=i%3?'#ff9a4a':'#0d2a2c';bgWrap(ambH(i,2)*BG_P,w,x=>{g.beginPath();g.ellipse(x,y,w*.5,.7+(y-272)*.014,0,0,6.2832);g.fill();});}g.globalAlpha=1;
+     const C=['#e08a50','#5c5a4a','#36413c','#8a7a5c','#26302e'];
+     for(let i=0;i<11;i++){const w=48+70*ambH(i,161),h=44+100*ambH(i,162),y=286+9*ambH(i,163),a=(ambH(i,164)-.5)*.42;bgWrap(i*BG_P/11+60*ambH(i,165),170,x=>{g.save();g.beginPath();g.rect(x-200,-50,400,y+50);g.clip();g.translate(x,y+10);g.rotate(a);const t=bgRock(g,0,w,0,h,i+3,C,.66,{str:4,ow:1});bgCap(g,t[0],t[1],t[2]*1.1,i,'#4f7f6a','#2b5450',.6);g.restore();});}
+     bgHaze(g,150,300,'#c86a38',.05,.38);},
+   g=>{  // Vulkane mit Lavaströmen (Gipfel VOLC), aufgerissene Felsinseln mit Ruinen
+     for(const [X,w,h] of VOLC)bgWrap(X,w,x=>{const y=356,t=y-h,s=w*.075;bgPoly(g,[x-w*.5,y,x-w*.3,y-h*.24,x-w*.16,y-h*.6,x-s,t,x-s*.4,t+6,x+s*.3,t+4,x+s,t+1,x+w*.15,y-h*.58,x+w*.31,y-h*.22,x+w*.5,y],'#4a4038');g.save();g.clip();bgPoly(g,[x-w*.5,y,x-s,t,x-s*.2,t+5,x-w*.05,y-h*.5,x-w*.12,y-h*.25,x-w*.05,y],'#252c2b');g.beginPath();g.moveTo(x+s,t);g.lineTo(x+w*.15,y-h*.58);g.lineTo(x+w*.31,y-h*.22);g.lineTo(x+w*.5,y);g.strokeStyle='#d07a48';g.lineWidth=5;g.stroke();
+       bgLava(g,[x,t,x+w*.02,y-h*.72,x-w*.035,y-h*.5,x+w*.05,y-h*.26,x+w*.02,y],4.6);bgLava(g,[x-w*.035,y-h*.5,x-w*.11,y-h*.24,x-w*.13,y],4.6);g.restore();bgGlow(g,x,t,60,'#ff8a2a',.7);});
+     const C=['#f0a060','#6e5c48','#3e3c36','#a08a64','#1c2222'];
+     for(let i=0;i<7;i++){const w=110+90*ambH(i,171),h=54+(i%3===1?100:44)*ambH(i,172),a=(ambH(i,173)-.5)*.2;bgWrap(i*BG_P/7+130+50*ambH(i,174),240,x=>{g.save();g.translate(x,362);g.rotate(a);const t=bgRock(g,0,w,0,h,i+13,C,.68,{str:5,ow:1.6});bgLava(g,[w*.1,t[1]+8,w*.02,t[1]+h*.35,w*.14,t[1]+h*.6,w*.05,0],2.4);
+       if(i%2===0)bgRuin(g,t[0]-t[2]*.12,t[1]-1,23+6*ambH(i,176),i);bgDeadTree(g,t[0]+t[2]*.36,t[1]+2,44+22*ambH(i,177),i+5,'#241f1c',0);bgCap(g,t[0],t[1],t[2]*1.12,i+3,'#4c8470','#27504c',1);g.restore();});}
+     bgHaze(g,200,355,'#ff7a34',0,.26);},
+   g=>{  // verbranntes Ufer: kahle und halb verkohlte Kugelbäume, Ruine, Lavatümpel
+     const f=bgHill(4,346,17),T=['#7fae88','#37685a','#1c3b3a','#2b2420','#0c1a1c'];
+     for(let i=0;i<10;i++){const X=i*BG_P/10+70*ambH(i,181),h=66+56*ambH(i,182);bgWrap(X,120,x=>i%4===1?bgTree(g,x,f(X)+4,h,i+20,T,0):bgDeadTree(g,x,f(X)+4,h,i+20,'#1f1a19',0));}
+     for(const [X,r] of [[620,46],[1330,38]])bgWrap(X,100,x=>bgRuin(g,x,f(X)-5,r,X));
+     bgFillHill(g,f,bgGrad(g,320,430,'#35564c','#23302e','#101a1c'),'#e08a4c',4);bgTufts(g,f,'#6a9a78','#24423e',11,183,.5);
+     for(let i=0;i<8;i++){const X=i*BG_P/8+90*ambH(i,185),y=f(X)+16+7*ambH(i,186),w=36+46*ambH(i,187);bgWrap(X,100,x=>{bgGlow(g,x,y,w*1.1,'#ff6a1e',.4);for(const [k,c] of [[1,'#8a1c12'],[.84,'#ff6a1e'],[.5,'#ffd25a']]){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w*.6*k,5.5*k,0,0,6.2832);g.fill();}});}}]
 ];
 const VOLC=[[60,380,196],[840,460,232],[1420,300,140]];  // Vulkane in der mittleren Ebene: x, Breite, Höhe (Rauch in drawVolcanoSmoke)
 function bgTufts(g,f,c0,c1,st,sd,p=.8){for(const [c,k,o] of [[c1,1,0],[c0,.7,3]]){g.fillStyle=c;g.beginPath();for(let x=0;x<BG_P-st;x+=st){const i=Math.round(x/st);if(ambH(i,sd)>p)continue;const X=x+o,y=f(X)+3,h=(5+8*ambH(i,sd+1))*k;for(const d of [-3,0,3]){g.moveTo(X+d-1.7,y);g.lineTo(X+d*1.9,y-h+Math.abs(d));g.lineTo(X+d+1.7,y);}}g.fill();}}
@@ -5742,7 +5755,7 @@ function drawBackground() {
   for(let i=0;i<4;i++){const L=BG_L[i],s=L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1),p=BG_P*s,y=(L.y0-BG_AY)*s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);
     let x=W/2-ambW(renderCameraX*L.par+(i?0:clock*2.4)+BG_P/2,BG_P)*s;while(x>0)x-=p;L.x=x;L.y=y;
     if(i===3)drawAmbient(0);
-    if(i===2&&amb&&arena.amb===4)drawVolcanoSmoke();
+    if(amb&&arena.amb===4){if(i===1)drawStorm();if(i===2)drawVolcanoSmoke();if(i===3)drawDebris();}
     for(;x<W;x+=p)ctx.drawImage(L.cv,x,y,p+.7,L.h*s);
     if(i===3&&y+L.h*s<H){ctx.fillStyle=arena.deep;ctx.fillRect(0,y+L.h*s-1,W,H-y-L.h*s+1);}  // tiefe Krater: unter der Nähe geht es dunkel weiter
     if(amb&&i===1&&arena.amb===0)drawSeaGlint(L);
@@ -5751,6 +5764,14 @@ function drawBackground() {
 }
 // Namek: Glitzern auf dem Meer
 function drawSeaGlint(L){ctx.fillStyle='#f4ffe8';const n=fxLevel===1?14:30;for(let i=0;i<n;i++){const a=Math.sin(clock*(1+ambH(i,1))+i*2.1);if(a<.1)continue;const v=ambH(i,3),x=ambW(ambH(i,2)*(W+60)-renderCameraX*L.par*L.s,W+60)-30,y=L.y+(276+v*44-L.y0)*L.s,w=5+15*v;ctx.globalAlpha=a*.7;ctx.fillRect(x-w/2,y,w,1+v);}ctx.globalAlpha=1;}
+// Zerstörtes Namek: ferne, dünne Blitze (kein Aufhellen des Bildes, höchstens alle 2,4 s) und langsam aufsteigende Felsbrocken; Lage nur aus clock
+function drawStorm(){const n=Math.floor(clock/2.4),t=clock/2.4-n;if(t>.13||ambH(n,1)<.35)return;const a=1-t/.13;let x=W*(.08+.84*ambH(n,2)),y=95+30*ambH(n,3);const X=[x],Y=[y];while(y<285&&X.length<14){y+=14+10*ambH(n,X.length+10);x+=(X.length&1?1:-1)*(7+22*ambH(n,X.length+30));X.push(x);Y.push(y);}
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();for(let i=0;i<X.length;i++)i?ctx.lineTo(X[i],Y[i]):ctx.moveTo(X[0],Y[0]);const m=5;ctx.moveTo(X[m],Y[m]);ctx.lineTo(X[m]+24,Y[m]+20);ctx.lineTo(X[m]+20,Y[m]+38);ctx.lineTo(X[m]+42,Y[m]+60);
+  ctx.strokeStyle='#8fe0c8';ctx.lineWidth=6;ctx.globalAlpha=.2*a;ctx.stroke();ctx.strokeStyle='#f0fff4';ctx.lineWidth=1.7;ctx.globalAlpha=.85*a;ctx.stroke();ctx.globalAlpha=1;}
+const DEB_P=[-1,.1,-.6,-.6,.1,-.75,.85,-.4,1,.2,.3,.8,-.5,.65];
+function drawDebris(){const n=fxLevel===1?5:10,L=BG_L[2];for(let i=0;i<n;i++){const v=clock*(.018+.022*ambH(i,1))+ambH(i,2),q=v-Math.floor(v),r=(4+10*ambH(i,3))*L.s,x=ambW(ambH(i+Math.floor(v)*17,4)*(W+80)-renderCameraX*L.par*L.s,W+80)-40,y=325-q*265+bgOY;
+  ctx.save();ctx.translate(x,y);ctx.rotate(clock*(ambH(i,5)-.5)*.7+i);ctx.globalAlpha=Math.min(1,q*6,(1-q)*5);bgPoly(ctx,DEB_P.map(k=>k*r),'#5a4c3e');ctx.strokeStyle='#1c2222';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+  ctx.globalAlpha=Math.min(1,q*6,(1-q)*5)*.8;ctx.fillStyle='#e8965a';ctx.beginPath();ctx.ellipse(x+r*.25,y-r*.3,r*.4,r*.2,-.4,0,6.283);ctx.fill();ctx.globalAlpha=1;}}
 // Weststadt: fliegende Autos mit Lichtspur zwischen den Hochhäusern
 function drawSkyCars(){const n=fxLevel===1?3:6;for(let i=0;i<n;i++){const d=i&1?-1:1,k=.7+.5*ambH(i,2),x=ambW(ambH(i,1)*2000+d*clock*(46+50*ambH(i,3))-renderCameraX*.3,W+400)-200,y=165+110*ambH(i,4)+Math.sin(clock*.9+i*2)*4+bgOY;
   ctx.save();ctx.translate(x,y);ctx.scale(d*k,k);ctx.fillStyle='#ffd08a';ctx.globalAlpha=.16;ctx.fillRect(-70,-1.5,58,3);ctx.globalAlpha=.35;ctx.fillRect(-38,-1,26,2);ctx.globalAlpha=1;
@@ -5777,7 +5798,7 @@ function drawTufts(left,right){const A=arena,T=A.tuft;if(!T||renderZoom<.3||fxLe
   for(let q=0;q<2;q++){ctx.beginPath();for(let k=k0;k<=k1;k++){if(crackRnd(k,64)>p)continue;const x=(k+.8*crackRnd(k,65))*st+q*2.5;if(!turfOK(x))continue;const y=terrainBase(x)+2,h=(6+9*crackRnd(k,66))*(q?.65:1),w=Math.sin(clock*1.6+x*.02)*1.6;for(let d=-1;d<2;d++){ctx.moveTo(x+d*3-1.6,y);ctx.lineTo(x+d*6+w,y-h+Math.abs(d)*2.5);ctx.lineTo(x+d*3+1.6,y);}}
     ctx.fillStyle=A.turf[q+1];ctx.fill();}}
 // Arena-Wetter (v2026-12-15j): Bildschirm-Ebene vor den Bergen, hinter dem Boden; Lage rein aus clock (Pause = Standbild), nichts gespeichert
-// amb 0 Namek (Meer-Glitzern) · 1 Ödland Sandwehen · 2 Weststadt (fliegende Autos) · 3 Eis Schnee + Polarlicht · 4 Feuerplanet Glut + Vulkanrauch
+// amb 0 Namek (Meer-Glitzern) · 1 Ödland Sandwehen · 2 Weststadt (fliegende Autos) · 3 Eis Schnee + Polarlicht · 4 zerstörtes Namek Glut, Vulkanrauch, Blitze, Brocken
 const AMBIENT=true,AMB_N=[0,12,0,36,10],AMB_A=.7,AMB_FRONT=.75;  // Anzahl je Arena, Deckkraft, ab dieser Nähe d vor den Bergen (v2026-12-15k: weniger, ruhiger, meist dahinter)
 // Nacht: Polarlicht hinter den Bergen (senkrechte, blasse Streifen entlang einer langsam wogenden Kurve)
 function drawAurora(){
