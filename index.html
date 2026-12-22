@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zd</p>
+        <p class="version">v2026-12-22ze</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6396,7 +6396,7 @@ function drawFighter(f,alpha) {
           const o=ease(clamp(charge/.12,0,1)),k=clamp((charge-NK0)/(NK1-NK0),0,1),e=k*k*(3-2*k),fa=-.55*o+(2.2+.55)*e,ba=Math.PI*(1+.15*o)+(1.9-Math.PI*1.15)*e,R=26.3-2*e;twist=k>.55;
           fhX=sx+Math.cos(fa)*R*(.6+.4*o);fhY=sy+Math.sin(fa)*R;bhX=sx+Math.cos(ba)*R*(.6+.4*o);bhY=sy+Math.sin(ba)*R;feX=(sx+fhX)/2;feY=(sy+fhY)/2+1;beX=(sx+bhX)/2;beY=(sy+bhY)/2+1;openH=3;orbX=sx-21;orbY=sy+18;break;}
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
-        case 'kame':twist=true;fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;openH=3;break;   // Kamehameha: beide Arme parallel mit genau gleichem Knick (Hand je Arm gleich weit von ihrer Schulter), Hände an der Hüfte
+        case 'kame':twist=true;fhX=sx-13;fhY=sy+18;bhX=sx-10;bhY=sy+12.6;orbX=sx-20;orbY=sy+15;openH=3;if(bPose==='star'){fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;}break;   // NOVA behält das Ende des eigenen Schwungs. Haltung aus 22.12.l: ein Arm vor der Brust, Hände hinter der Kugel (parallele Arme aus 22.12.m wirkten schlaff)
         case 'blade':{const k=ease(clamp((charge-.72)/.1,0,1)),o=ease(clamp(charge/.1,0,1));signAt(clock*SIGN_V);   // Burning Attack (v2026-12-22p): schnelle Handzeichen, dann beide Hände als Raute nach vorn
           fhX=sx+12+(SGN.ax-12)*o;fhY=sy+4+(SGN.ay-4)*o;bhX=sx+14+(SGN.bx-14)*o;bhY=sy+7+(SGN.by-7)*o;fhX+=(sx+26-fhX)*k;fhY+=(sy-5-fhY)*k;bhX+=(sx+26-bhX)*k;bhY+=(sy+4-bhY)*k;
           feX=(sx+fhX)/2+1;feY=(sy+fhY)/2+5;beX=(sx+bhX)/2+1;beY=(sy+bhY)/2+5;openH=3;orbX=sx+34;orbY=sy;break;}
@@ -6422,8 +6422,8 @@ function drawFighter(f,alpha) {
   if(SC){openH=SC[20]&2?3:0;crossP=!!(SC[20]&4);if(crossP){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=fhX=sx+5.5;feY=fhY=sy+11.5;}
     else{fhX=sx+SC[8];fhY=sy+SC[9];bhX=sx+SC[10];bhY=sy+SC[11];bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}}
   if(lie)crossP=false;WB_OFF=crossP;
-  const aB=twist?4:fire?2.2:0,aF=twist?-4:fire?-1.6:0;  // Schulterversatz
-  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose,twist?1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose,twist?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+  const tB=bPose==='star'?4:5,aB=twist?tB:fire?2.2:0,aF=twist?-4:fire?-1.6:0;  // Schulterversatz
+  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose,twist?(tB===5?-1:1):0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose,twist?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
     if(fire&&!bPose){orbX=fhX+5;orbY=fhY+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
@@ -6491,7 +6491,7 @@ function drawFighter(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftx=(ffY-fkY)/dl,fty=-(ffX-fkX)/dl;
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
-  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:-1.6,sB=lie?0:twist?4:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
+  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:-1.6,sB=lie?0:twist?tB:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty);bootP(ffX,ffY,fkX,fkY,ftx,fty);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=3.6;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly);ctx.stroke();ctx.restore();
