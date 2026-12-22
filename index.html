@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zj</p>
+        <p class="version">v2026-12-22zk</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -4458,19 +4458,40 @@ function updSps(f,index,enemy,dt) {
   }
   if(f.specT>=SPS_REC)endSpecial(f);
 }
-function poseSps(f){finP='sword';}
+function poseSps(f){spS=scnAt(SPS_P[f.specPh],f.specT,SCN_T);}
+// Klinge aus Kristall-Licht: Stücke rasten nacheinander ein, Hieb als Sichel, danach glüht der Schnitt nach und die Klinge zersplittert
 function drawSps(f,alpha) {
-  const [x,y]=finPos(f,alpha),a=spsAng(f),len=spsLen(f),fade=f.specPh===2?clamp(1-f.specT/SPS_REC,0,1):1;
-  if(len<4||fade<=0)return;
-  const hx=x+f.face*Math.cos(a)*18,hy=y-46+Math.sin(a)*18,tx=hx+f.face*Math.cos(a)*len,ty=hy+Math.sin(a)*len;
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
-  if(f.specPh===1){ctx.globalAlpha=.25;ctx.fillStyle='#9fd8ff';ctx.beginPath();ctx.moveTo(hx,hy);const a0=SPS_A0;  // Wischspur des Hiebs
-    for(let s=0;s<=8;s++){const b=a0+(a-a0)*s/8;ctx.lineTo(hx+f.face*Math.cos(b)*len,hy+Math.sin(b)*len);}ctx.closePath();ctx.fill();}
-  const p=.85+.15*Math.sin(clock*50);
-  ctx.globalAlpha=.3*fade;ctx.strokeStyle='#7fc8ff';ctx.lineWidth=40*p;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
-  ctx.globalAlpha=.8*fade;ctx.strokeStyle='#bfeaff';ctx.lineWidth=18*p;ctx.stroke();
-  ctx.globalAlpha=fade;ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.stroke();
-  ctx.restore();
+  const [x,y]=finPos(f,alpha),p=f.specPh,t=f.specT,D=f.face,a=spsAng(f),len=spsLen(f),fade=p===2?clamp(1-t/SPS_REC,0,1):1,A='#5aa8ff',B='#bfeaff',lo=fxLevel===0;
+  const ca=Math.cos(a),sa=Math.sin(a),hx=x+D*ca*18,hy=y-46+sa*18,k=p===0?clamp(t/SPS_WIND,0,1):1;
+  ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';ctx.lineJoin='round';
+  if(p===0){if(terrainY(x)-y<30)fxCracks(x,24+k*110,k,B);ctx.save();ctx.translate(x,y);kiRise(k,B);ctx.restore();kiStream(hx,hy,6+k*8,k,B);}
+  if(p>0) {  // Sichel: außen hell, nach innen auslaufend, hinten spitz
+    const g=p===1?1:clamp(1-t/.22,0,1),a1=p===1?a:SPS_A1,a0=Math.max(SPS_A0,a1-(p===1?1.5:1.5*g)),N=lo?10:20;
+    if(a1-a0>.02)for(let q=0;q<3;q++){ctx.globalAlpha=[.3,.3,.8][q]*g;ctx.fillStyle=[A,B,'#ffffff'][q];ctx.beginPath();
+      for(let i=0;i<=N;i++){const b=a0+(a1-a0)*i/N;ctx.lineTo(hx+D*Math.cos(b)*len,hy+Math.sin(b)*len);}
+      for(let i=N;i>=0;i--){const u=i/N,b=a0+(a1-a0)*u,r=len*(1-[.86,.62,.12][q]*u*u);ctx.lineTo(hx+D*Math.cos(b)*r,hy+Math.sin(b)*r);}ctx.closePath();ctx.fill();}
+  }
+  if(p<2&&len>4) {  // Klinge in Richtung a (lokal: x entlang der Klinge)
+    ctx.save();ctx.translate(hx,hy);ctx.scale(D,1);ctx.rotate(a);const w=13+Math.sin(clock*50)*.8,tp=Math.min(120,len*.4);
+    const bl=(g,h0,h1)=>{ctx.beginPath();ctx.moveTo(-8,h0*w*g);ctx.lineTo(18,h0*w*1.12*g);ctx.lineTo(len-tp,h0*w*.72*g);ctx.lineTo(len,0);ctx.lineTo(len-tp,h1*w*.72*g);ctx.lineTo(18,h1*w*1.12*g);ctx.lineTo(-8,h1*w*g);ctx.closePath();ctx.fill();};  // Klinge: läuft lang und spitz zu
+    ctx.fillStyle=A;ctx.globalAlpha=.16;bl(3,-1,1);ctx.globalAlpha=.32;bl(1.8,-1,1);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.95;ctx.fillStyle='#a9dcff';bl(1,-1,0);ctx.fillStyle='#5f9ff2';bl(1,0,1);  // zwei Schliffseiten
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-6,-2.6);ctx.lineTo(len-tp*.5,-1.6);ctx.lineTo(len-6,0);ctx.lineTo(len-tp*.5,1.6);ctx.lineTo(-6,2.6);ctx.closePath();ctx.fill();
+    ctx.globalAlpha=.7;ctx.beginPath();for(let i=0;i<5;i++){const u=(i/5+clock*1.3)%1,X=u*(len-tp),W=w*(1.1-u*.4);ctx.moveTo(X,0);ctx.lineTo(X+9,-W);ctx.lineTo(X+22,-W);ctx.lineTo(X+13,0);ctx.closePath();}ctx.fill();  // Lichtreflexe laufen zur Spitze
+    ctx.globalCompositeOperation=beamMix();ctx.globalAlpha=.95;starFlare(2,0,13,27+Math.sin(clock*40)*4,4,B);starFlare(2,0,7,15,2.5,'#ffffff');  // Stichblatt aus Licht
+    if(p===0&&k<1){ctx.fillStyle=B;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<(lo?5:10);i++){const u=(clock*2.6+i*.37)%1,g=(1-u)*(1-u),X=len-20-g*70+fxH(i)*30,Y=(i&1?1:-1)*g*95,l=4+7*u;ctx.moveTo(X-l*1.8,Y);ctx.lineTo(X,Y-l*.6);ctx.lineTo(X+l*1.8,Y);ctx.lineTo(X,Y+l*.6);ctx.closePath();}ctx.fill();starFlare(len-6,0,44,20,3,'#ffffff');}  // Splitter schießen in die wachsende Spitze
+    ctx.restore();
+    if(p===0&&k>.9)fxPop(hx,hy,(k-.9)/.1*.9,.8);
+  }
+  if(p===2) {  // Nachglühen: Schnittlinie und Splitter
+    const g=clamp(t/.06,0,1),L=len;ctx.save();ctx.translate(hx,hy);ctx.scale(D,1);ctx.rotate(a);
+    for(let q=0;q<2;q++){const w=[15,5][q]*fade*fade;ctx.globalAlpha=(q?.95:.5)*fade;ctx.fillStyle=q?'#ffffff':A;ctx.beginPath();ctx.moveTo(10,0);ctx.quadraticCurveTo(L*.45,-w,L,0);ctx.quadraticCurveTo(L*.45,w,10,0);ctx.fill();}
+    ctx.fillStyle=B;ctx.globalAlpha=fade;ctx.beginPath();
+    for(let i=0;i<(lo?9:20);i++){const s=i&1?1:-1,X=30+fxH(i*2.7)*(L-60),Y=s*(6+g*10+t*(70+fxH(i*4.1)*170)),l=(7+fxH(i*1.3)*13)*fade,r=fxH(i*5.9)*3+t*6*s,c=Math.cos(r),d=Math.sin(r);ctx.moveTo(X-c*l,Y-d*l);ctx.lineTo(X-d*l*.35,Y+c*l*.35);ctx.lineTo(X+c*l,Y+d*l);ctx.lineTo(X+d*l*.35,Y-c*l*.35);ctx.closePath();}
+    ctx.fill();ctx.restore();
+    if(terrainY(x)-y<30&&t<.3){ctx.globalAlpha=1;const X=x+D*120;fxCracks(X,140,fade,B);}
+  }
+  ctx.restore();ctx.globalAlpha=1;
 }
 // FINISHERS[c] (Index wie CHARS): T Ladezeit, ai = Abstand für die CPU (min/max)
 const FINISHERS=[
@@ -6054,6 +6075,10 @@ const UP={
   drag2:[-17,17,-34,23,8,-17,-3,-3,0,-8,-3,2,1,0,0],
   dive:[-24,8,-47,22,15,-16,-8,-6,-7,-14,-3,2,2,0,0],
   toss:[-23,4,-49,15,-22,-15,5,18,0,-14,0,0,-2,0,0],
+  spsLow:[-22,1,-48,12,16,-10,12,11,0,-13,0,2,1,0,0],
+  spsUp:[-21,0,-48,5,-26,-13,11,12,0,-15,0,1,-1,0,0],
+  spsMid:[-19,8,-45,26,-3,-15,6,17,0,-16,0,1,0,0,0],
+  spsLo2:[-16,12,-40,15,21,-18,-4,20,0,-18,0,2,2,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6116,6 +6141,9 @@ const BRK_A=[mkScn([[0,0,0,0,0,'rdy',2],[.13,0,0,3,.06,'crou',0],[.2,0,0,4,.08,'
   mkScn([[0,0,0,0,.05,'drag1',1],[.13,0,0,-2,.05,'drag2',1],[.26,0,0,0,.05,'drag1',1]]),mkScn([[0,0,0,0,.05,'drag1',1],[.08,1,0,-2,-.12,'toss',1],[.3,0,0,0,-.08,'toss',1],[.45,0,0,0,0,'rdy',2]]),
   mkScn([[0,0,0,-2,.16,'bull',0],[.45,0,0,0,0,'rdy',2]])];
 const BRK_V=[mkScn([[0,0,0,0,0,'vgut',0],[.1,0,0,0,-.1,'vhang',0],[.4,0,0,0,-.25,'vhang',0]]),mkScn([[0,0,0,0,-.25,'vhang',0],[.08,0,0,0,-.9,'vback',0],[1,0,0,0,-.9,'vback',0]])];
+// NOVA Geist-Schwert: Hand hebt sich, Klinge wächst, Hieb von oben nach vorn-unten (Hand folgt spsAng), Ausklang
+const SPS_P=[mkScn([[0,0,0,0,0,'cool',4],[.1,0,0,0,0,'spsLow',0],[.24,0,0,0,-.03,'spsUp',0],[.6,0,0,-1,-.06,'spsUp',0],[.7,0,-3,0,-.1,'spsUp',1]]),
+  mkScn([[0,0,-3,0,-.1,'spsUp',1],[.17,0,3,0,.02,'spsMid',1],[.35,0,8,0,.1,'spsLo2',1]]),mkScn([[0,0,8,0,.1,'spsLo2',1],[.2,0,7,0,.08,'spsLo2',0],[.4,0,0,0,0,'cool',0]])];
 const SCN_A=new Float32Array(21),SCN_V=new Float32Array(21),SCN_T=new Float32Array(21),SCN_P={x:0,y:0};
 function scnAt(l,t,o){let i=0;while(i<l.length-1&&l[i+1][0]<=t)i++;const p=l[i],q=l[Math.min(i+1,l.length-1)];
   if(p===q||q[1]===2){for(let j=0;j<21;j++)o[j]=p[j];return o;}
