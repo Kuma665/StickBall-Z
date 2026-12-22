@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22w</p>
+        <p class="version">v2026-12-22x</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5868,14 +5868,14 @@ let FX_OV=0;  // Überladung 0..1 der gerade gezeichneten Figur: Kugel wächst w
 function fxFull(x,y,r){if(FX_OV>0){ctx.strokeStyle='#fff';ctx.lineWidth=1.6+FX_OV;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,r*1.75+3,-clock*11,-clock*11+3.4);ctx.stroke();}const p=.5+.5*Math.sin(clock*30);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.globalAlpha=.35+.45*p;ctx.beginPath();ctx.arc(x,y,r*1.45+4*p,0,6.2832);ctx.stroke();}  // voll geladen: pulsierender Ring
 function fxSparks(x,y,r,n,col,w,am=0,aw=6.2832){const q=Math.floor(clock*15);if(fxLevel===0)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=am+(fxH(q*1.3+i*2.9)-.5)*aw,l=r*(1.8+fxH(q+i)*1.1);drawBolt(x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,x+Math.cos(a)*l,y+Math.sin(a)*l,q*3.1+i,col,w,false);}}  // Blitze springen von der Kugel ab
 // Abschuss an den Händen: Druckringe, Strahlenkranz, Lichtscheibe (k = Größe, n = Zahl der Lichtstrahlen)
-function drawMuzzle(f,x,y,ux,uy,k,n,bc,rings){const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
+function drawMuzzle(f,x,y,ux,uy,k,n,bc,rings){if(fxLevel===0){n=0;rings=Math.min(rings,1);}const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
   for(let i=0;i<rings;i++){const u=e<0?1:clamp((e-i*.07)/.28,0,1);if(u>=1||e<i*.07)continue;ctx.strokeStyle=i&1?bc[1]:'#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=(7*(1-u)+1)*k;ctx.beginPath();ctx.ellipse(x+ux*u*i*22,y+uy*u*i*22,(12+u*30)*k,(26+u*84)*k,rot,0,6.2832);ctx.stroke();}
   const b=e<0?0:1-clamp(e/.28,0,1);ctx.fillStyle=bc[2];ctx.globalAlpha=.55;ctx.beginPath();
   for(let i=0;i<n;i++){const a=i*6.2832/n+clock*1.5,c=Math.cos(a),s=Math.sin(a),l=(46+20*Math.sin(clock*37+i*2.3))*k*(1+.7*b)*(c*ux+s*uy<0?.6:1),w=4.5*k;ctx.moveTo(x+c*l,y+s*l);ctx.lineTo(x-s*w,y+c*w);ctx.lineTo(x+s*w,y-c*w);ctx.closePath();}ctx.fill();
   const r=26*k*(.9+.1*Math.sin(clock*60));ctx.fillStyle=bc[0];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.6,0,6.2832);ctx.fill();ctx.fillStyle=bc[2];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x,y,r*.75,0,6.2832);ctx.fill();}
 // Kopf des Strahls am Ziel: runder Druckkopf mit nach hinten wegspritzender Energie
 function drawBeamHead(x,y,ux,uy,r,bc){ctx.fillStyle=bc[1];ctx.globalAlpha=.6;ctx.beginPath();
-  for(let i=0;i<8;i++){const s=i&1?1:-1,a=s*(1.25+(i>>1)*.42+.12*Math.sin(clock*31+i*2)),c=ux*Math.cos(a)-uy*Math.sin(a),d=uy*Math.cos(a)+ux*Math.sin(a),l=r*(1.75+.35*Math.sin(clock*43+i*1.9)),w=r*.2;ctx.moveTo(x+c*l,y+d*l);ctx.lineTo(x-d*w,y+c*w);ctx.lineTo(x+d*w,y-c*w);ctx.closePath();}ctx.fill();
+  for(let i=0;i<(fxLevel>0?8:0);i++){const s=i&1?1:-1,a=s*(1.25+(i>>1)*.42+.12*Math.sin(clock*31+i*2)),c=ux*Math.cos(a)-uy*Math.sin(a),d=uy*Math.cos(a)+ux*Math.sin(a),l=r*(1.75+.35*Math.sin(clock*43+i*1.9)),w=r*.2;ctx.moveTo(x+c*l,y+d*l);ctx.lineTo(x-d*w,y+c*w);ctx.lineTo(x+d*w,y-c*w);ctx.closePath();}ctx.fill();
   ctx.globalAlpha=.3;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(x,y,r*1.6,0,6.2832);ctx.fill();ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(x,y,r*.58,0,6.2832);ctx.fill();}
 // Leuchtspur der Hände beim Schwung: Bogen um die Schulter von Winkel a0 nach a1, Deckkraft k
 function armTrail(sx,sy,R,a0,a1,k,col){if(k<=0)return;const cc=a1<a0;ctx.strokeStyle=col;for(let i=0;i<2;i++){ctx.globalAlpha=(i?.6:.28)*k;ctx.lineWidth=i?6:15;ctx.beginPath();ctx.arc(sx,sy,R,a0,a1,cc);ctx.stroke();}}
@@ -6672,10 +6672,9 @@ function drawKamehameha(f) {
   // Extras je Form
   if(st==='flame') {
     // Masenko (v2026-12-22o): flackernder Flammensaum, zwei Energiewellen, Abschuss-Ringe, Druckkopf am Ziel
-    for(let s=-1;s<2;s+=2){ctx.beginPath();ctx.moveTo(sx,sy);const st0=Math.max(16,len/70);let i=0;
-      for(let t=0;t<len;t+=st0,i++){const h=(20+(i&1?0:13+9*Math.sin(clock*34+i*1.7+s)))*pulse*Math.min(1,.4+t/70);ctx.lineTo(sx+ux*(t-(i&1?0:14))+nx*s*h,sy+uy*(t-(i&1?0:14))+ny*s*h);}
-      ctx.lineTo(ex,ey);ctx.closePath();ctx.globalAlpha=.5;ctx.fillStyle=bc[1];ctx.fill();}
-    ctx.lineWidth=3;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=10){const o=Math.sin(t*.05-clock*28+s*Math.PI)*24*pulse*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    {const d=Math.max(34,len/36),v=clock*620/d,i0=Math.floor(v);ctx.fillStyle=bc[1];for(let p=fxLevel>0?0:1;p<2;p++){ctx.globalAlpha=p?.6:.3;ctx.beginPath();for(let s=-1;s<2;s+=2)for(let i=0;i*d<len+d;i++){const t=(i-1+v-i0+(s>0?.5:0))*d;if(t<4||t>len-d*.5)continue;  // Flammen laufen mit dem Strahl nach vorn, Spitzen wehen nach hinten
+        const g=fxH((i-i0)*3.7+s),h=(p?1:1.45)*(9+12*g+3*Math.sin(clock*33+i))*pulse*Math.min(1,.3+t/90),b=17*pulse,w=d*.62;ctx.moveTo(sx+ux*(t+w)+nx*s*b,sy+uy*(t+w)+ny*s*b);ctx.quadraticCurveTo(sx+ux*(t+w*.1)+nx*s*(b+h*.9),sy+uy*(t+w*.1)+ny*s*(b+h*.9),sx+ux*(t-w*1.1)+nx*s*(b+h),sy+uy*(t-w*1.1)+ny*s*(b+h));ctx.quadraticCurveTo(sx+ux*(t-w*.3)+nx*s*(b+h*.35),sy+uy*(t-w*.3)+ny*s*(b+h*.35),sx+ux*(t-w*.7)+nx*s*b,sy+uy*(t-w*.7)+ny*s*b);ctx.closePath();}ctx.fill();}}
+    ctx.lineWidth=3;for(let s=fxLevel>0?0:1;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=10){const o=Math.sin(t*.05-clock*28+s*Math.PI)*24*pulse*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
     drawMuzzle(f,sx,sy,ux,uy,.85*pulse,8,bc,2);drawBeamHead(ex,ey,ux,uy,(26+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='bolt') {
     // zwei zuckende Blitze um den Strahl
@@ -6694,9 +6693,9 @@ function drawKamehameha(f) {
   } else if(st==='spiral'||st==='drill') {
     // Höllenbohrer (v2026-12-22q): zweifarbige Spirale windet sich vor und hinter dem dünnen Strahl, rotierende Bohrspitze
     const am=(15+2*Math.sin(clock*31))*Math.max(.8,pulse),fq=.085,sp=46,stp=Math.max(5,len/160);
-    ctx.globalCompositeOperation='source-over';for(let s=0;s<2;s++)for(let p=0;p<2;p++){ctx.beginPath();let on=false;
+    ctx.globalCompositeOperation='source-over';for(let s=0;s<2;s++)for(let p=fxLevel>0?0:1;p<2;p++){ctx.beginPath();let on=false;
       for(let t=0;t<=len;t+=stp){const w=t*fq-clock*sp+s*Math.PI,front=Math.cos(w)>=-.15;if(front!==!!p){on=false;continue;}const o=Math.sin(w)*am*Math.min(1,.25+t/40),X=sx+ux*t+nx*o,Y=sy+uy*t+ny*o;on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}
-      ctx.strokeStyle=s?DRILL_C:'#ffffff';if(p){ctx.globalAlpha=.35;ctx.lineWidth=9;ctx.stroke();}ctx.globalAlpha=p?1:.4;ctx.lineWidth=p?4:2;ctx.stroke();}
+      ctx.strokeStyle=s?DRILL_C:'#ffffff';if(p&&fxLevel>0){ctx.globalAlpha=.35;ctx.lineWidth=9;ctx.stroke();}ctx.globalAlpha=p?1:.4;ctx.lineWidth=p?4:2;ctx.stroke();}
     ctx.globalCompositeOperation='lighter';drawMuzzle(f,sx,sy,ux,uy,.55*pulse,6,bc,3);
     {const w=17*pulse,L=44*pulse;ctx.fillStyle=bc[0];ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(ex,ey,w*1.8,0,6.2832);ctx.fill();ctx.fillStyle=bc[2];ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(ex+ux*L,ey+uy*L);ctx.lineTo(ex-ux*8+nx*w,ey-uy*8+ny*w);ctx.lineTo(ex-ux*8-nx*w,ey-uy*8-ny*w);ctx.closePath();ctx.fill();
       ctx.globalCompositeOperation='source-over';ctx.strokeStyle=DRILL_C;ctx.lineWidth=2.6;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<4;i++){const v=fxFr(i/4+clock*7),d=-8+v*(L+4),q=w*(1-v)*.95;ctx.moveTo(ex+ux*d+nx*q,ey+uy*d+ny*q);ctx.lineTo(ex+ux*(d+9)-nx*q*.8,ey+uy*(d+9)-ny*q*.8);}ctx.stroke();ctx.globalCompositeOperation='lighter';
@@ -6729,7 +6728,7 @@ function drawKamehameha(f) {
   } else if(st==='kame') {
     // Kamehameha: runder, pulsierender Kopf am Strahlende + Glanz an der Hand
     // v2026-12-22w: Druckringe und Strahlenkranz an den Händen, zwei Energiewellen, Stoßwellen laufen nach vorn, spritzender Kopf
-    ctx.lineWidth=3.2;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);const stp=Math.max(8,len/120);for(let t=stp;t<len;t+=stp){const o=Math.sin(t*.042-clock*27+s*Math.PI)*25*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    ctx.lineWidth=3.2;for(let s=fxLevel>0?0:1;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);const stp=Math.max(8,len/120);for(let t=stp;t<len;t+=stp){const o=Math.sin(t*.042-clock*27+s*Math.PI)*25*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
     {const n=Math.min(6,Math.ceil(len/150));ctx.fillStyle=bc[2];ctx.globalAlpha=.5;ctx.beginPath();for(let i=0;i<n;i++){const t=(i*len/n+clock*850)%len,h=19*pulse*Math.min(1,.3+t/80),X=sx+ux*t,Y=sy+uy*t;ctx.moveTo(X+nx*h,Y+ny*h);ctx.quadraticCurveTo(X+ux*30,Y+uy*30,X-nx*h,Y-ny*h);ctx.quadraticCurveTo(X+ux*12,Y+uy*12,X+nx*h,Y+ny*h);}ctx.fill();}
     drawMuzzle(f,sx,sy,ux,uy,.9*pulse,9,bc,2);drawBeamHead(ex,ey,ux,uy,(27+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='laser') {
@@ -6742,8 +6741,8 @@ function drawKamehameha(f) {
     ctx.globalAlpha=.4;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,24*h,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(ex,ey,10*h,0,6.2832);ctx.fill();
   } else if(st==='star') {
     // Final Kamehameha (v2026-12-22v): rotes und blaues Energieband umschlingen den Strahl, dazu Funkelsterne
-    ctx.globalCompositeOperation='source-over';for(let p=0;p<2;p++)for(let s=0;s<2;s++){ctx.beginPath();let on=false;const stp=Math.max(6,len/140);for(let t=0;t<len;t+=stp){const w=t*.045-clock*24+s*Math.PI;if((Math.cos(w)>-.1)!==!!p){on=false;continue;}const o=Math.sin(w)*27*pulse*Math.min(1,.25+t/60),X=sx+ux*t+nx*o,Y=sy+uy*t+ny*o;on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}
-      ctx.strokeStyle=bc[s];if(p){ctx.globalAlpha=.35;ctx.lineWidth=13*pulse;ctx.stroke();}ctx.globalAlpha=p?.95:.4;ctx.lineWidth=(p?5.5:3)*pulse;ctx.stroke();if(p){ctx.strokeStyle='#ffffff';ctx.globalAlpha=.8;ctx.lineWidth=1.6;ctx.stroke();}}
+    ctx.globalCompositeOperation='source-over';for(let p=fxLevel>0?0:1;p<2;p++)for(let s=0;s<2;s++){ctx.beginPath();let on=false;const stp=Math.max(6,len/140);for(let t=0;t<len;t+=stp){const w=t*.045-clock*24+s*Math.PI;if((Math.cos(w)>-.1)!==!!p){on=false;continue;}const o=Math.sin(w)*27*pulse*Math.min(1,.25+t/60),X=sx+ux*t+nx*o,Y=sy+uy*t+ny*o;on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}
+      ctx.strokeStyle=bc[s];if(p&&fxLevel>0){ctx.globalAlpha=.35;ctx.lineWidth=13*pulse;ctx.stroke();}ctx.globalAlpha=p?.95:.4;ctx.lineWidth=(p?5.5:3)*pulse;ctx.stroke();if(p){ctx.strokeStyle='#ffffff';ctx.globalAlpha=.8;ctx.lineWidth=1.6;ctx.stroke();}}
     ctx.globalCompositeOperation='lighter';drawMuzzle(f,sx,sy,ux,uy,.95*pulse,9,bc,3);
     {const r=(29+4*Math.sin(clock*38))*pulse;drawBeamHead(ex,ey,ux,uy,r,bc);ctx.lineWidth=4;for(let i=0;i<4;i++){const b=clock*11+i*1.5708;ctx.strokeStyle=bc[i&1];ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(ex,ey,r*1.35,b,b+1.1);ctx.stroke();}}
     ctx.fillStyle='#ffffff';ctx.beginPath();
