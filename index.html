@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zo</p>
+        <p class="version">v2026-12-22zp</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -2850,7 +2850,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.grab=false;f.specPh=0;f.fin=false;}
 let spQ=0;  // Gummi-Verformung in Szenen (>0 breit und flach, <0 lang), gesetzt von pose()
-function specPose(f){spS=null;spQ=0;spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
+function specPose(f){spS=null;spQ=0;spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(f.finBeam&&f.beam>0&&f.stun<=0)spS=scnAt(FSK_F,clock-f.beamT0,SCN_T);else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
 function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=0;p.plowing=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
@@ -4122,11 +4122,11 @@ function updFsk(f,index,enemy,dt) {
   f.beamCooldown=1.5;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamAngle=a;f.beamA0=a;traceBeam(f);
   burst(f.x+f.face*28,f.y-52,'#ffd27a',30,260);flash(.35,'#fff');screenShake=Math.max(screenShake,9);playSfx('beam');playSfx('crater');rumble(index,.8,.7,200);
 }
-function poseFsk(f){finP='onehand';}
+function poseFsk(f){spS=scnAt(FSK_A,f.specT,SCN_T);spS[2]+=Math.sin(clock*70)*.7*clamp(f.specT/FSK_T,0,1);}
 function drawFsk(f,alpha) {
-  const [x,y]=finPos(f,alpha),k=Math.min(1,f.specT/FSK_T);
-  ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';if(terrainY(x)-y<30)fxCracks(x,26+k*120,k,'#ffb84a');ctx.translate(x,y);kiRise(k,'#ffd27a');kiStream(-f.face*14,-30,6+16*k,k,'#ffd27a');ctx.restore();ctx.globalAlpha=1;
-  FIN_ORB.r=6+16*k;FIN_ORB.color='#ffd27a';FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x-f.face*14,y-30,0,-1);
+  const [x,y]=finPos(f,alpha),k=Math.min(1,f.specT/FSK_T),r=3+10*k;scnTip(scnAt(FSK_A,f.specT,SCN_A),2,fSize(f));const ox=f.face*(SCN_P.x-r*.75),oy=SCN_P.y;  // Kugel liegt in der hinteren Hand
+  ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';if(terrainY(x)-y<30)fxCracks(x,26+k*120,k,'#ffb84a');ctx.translate(x,y);kiRise(k,'#ffd27a');kiStream(ox,oy,r,k,'#ffd27a');ctx.restore();ctx.globalAlpha=1;
+  FIN_ORB.r=r;FIN_ORB.color='#ffd27a';FIN_ORB.t=.5+f.specT;drawKiOrb(FIN_ORB,x+ox,y+oy,0,-1);
 }
 // Geist von BLAZE hinter ZAP, während der Vater-Sohn-Strahl läuft (v2026-12-13zz): echte Figur (Frisur, Farben) in Strahl-Haltung,
 // erst auf eine kleine Zwischenfläche gezeichnet (drawFighter setzt globalAlpha selbst zurück), dann durchsichtig mit hellem Saum und Flackern
@@ -6204,6 +6204,10 @@ const UP={
   db2:[-25,0,-51,8,-25,-7,17,5,-3,-5,2,1,-1,-34,-12],
   dbw:[-25,-2,-51,-4,-25,-7,17,6,-5,-4,3,-1,-1,-28,-6],
   dbf:[-24,4,-49,26,7,-8,16,3,-2,-10,1,2,1,-40,-38],
+  fk0:[-22,3,-48,24,-9,-8,15,11,0,-13,0,1,0,0,0],
+  fk1:[-18,-1,-44,25,-5,-21,9,15,0,-17,0,2,1,0,0],
+  fk2:[-15,-3,-40,25,-3,-22,8,17,0,-19,0,3,2,0,0],
+  fkF:[-18,8,-45,-9,13,27,0,18,0,-20,0,2,1,0,0],
   // Opfer (Blick zum Angreifer)
   vs:[-23,-3,-49,13,-7,-11,3,8,0,-9,0,-3,0,-28,-22],
   vgut:[-28,9,-41,17,11,14,15,12,-3,5,-1,4,4,-28,-30],
@@ -6277,6 +6281,9 @@ const CND_A=[mkScn([[0,0,0,0,0,'rdy',0],[.12,0,0,2,0,'crou',0],[.2,0,0,2,0,'crou
 const JR_A=[mkScn([[0,0,0,0,0,'rdy',0],[.14,0,0,2,.1,'hunch',0],[.32,0,0,3,.14,'hunch',0],[.4,1,0,-1,-.08,'spawn',3],[.55,0,0,-3,-.1,'spawn',3]]),mkScn([[0,0,0,-3,-.1,'spawn',3],[.08,1,0,0,.04,'send',1],[.25,0,0,0,.03,'send',32]])];
 // BLAZE Genkidama: Wurf mit ganzem Körper (Laden bleibt Haltung 'up')
 const GENKI_A=mkScn([[0,0,0,0,-.12,'hurl0',3],[.05,0,0,0,-.2,'hurl0',3],[.13,1,4,3,.3,'hurl',3],[.3,0,4,3,.26,'hurl',3],[.4,0,0,0,.04,'rdy',2]]);
+// ZAP Vater-Sohn-Kamehameha: vordere Hand zielt, hintere lädt frei hinter der Hüfte; Schuss = hinterer Arm stößt mit Körperschwung vor, vordere Faust zurück
+const FSK_A=mkScn([[0,0,0,0,0,'rdy',2],[.14,0,0,0,0,'fk0',2],[.3,0,-2,0,-.04,'fk1',2],[.72,0,-4,0,-.09,'fk2',3],[.9,0,-6,0,-.13,'fk2',3]]),
+  FSK_F=mkScn([[0,0,-6,0,-.13,'fk2',3],[.075,1,3,0,.07,'fkF',3],[.2,0,0,0,.02,'fkF',3],[1,0,-3,0,-.03,'fkF',3]]);
 // VEXA Todesball: Finger hebt sich, Schwanz pendelt, kurzer Fingerzeig nach vorn
 const DB_A=[mkScn([[0,0,0,0,0,'db0',32],[.07,0,0,0,-.02,'dbm',96],[.14,0,0,-1,-.03,'db1',96],[.36,0,0,1,-.03,'db2',96],[.58,0,0,-1,-.03,'db1',96],[.8,0,0,0,-.05,'db2',96]]),mkScn([[0,0,0,0,-.05,'db2',96],[.05,0,0,0,-.12,'dbw',96],[.11,1,2,1,.12,'dbf',96],[.3,0,1,0,.08,'dbf',96],[.4,0,0,0,0,'db0',32]])];
 const SCN_A=new Float32Array(21),SCN_V=new Float32Array(21),SCN_T=new Float32Array(21),SCN_P={x:0,y:0};
@@ -6569,7 +6576,6 @@ function drawFighter(f,alpha) {
     else if(finP==='finger'){fhX=sx+13;fhY=sy-23;bhX=sx-6;bhY=sy+17;}   // ein Finger hoch (Todesball)
     else if(finP==='throw'){fhX=sx+24;fhY=sy+2;bhX=sx+21;bhY=sy+6;}   // Wurf nach vorn
     else if(finP==='glow'){fhX=sx+13+w;fhY=sy+17;bhX=sx-11-w;bhY=sy+17;}   // Fäuste unten, zittert (Final Explosion)
-    else if(finP==='onehand'){fhX=sx-12;fhY=sy+13;bhX=sx-1;bhY=sy+22;}   // eine Hand an der Hüfte, der andere Arm hängt (Vater-Sohn)
     else if(finP==='push'){fhX=sx+24;fhY=sy-8;bhX=sx+21;bhY=sy+9;}   // Arme vorn gespreizt (Höllen-Granaten)
     else if(finP==='clench'){fhX=sx+18;fhY=sy+2+w;bhX=sx+16;bhY=sy+4-w;}   // Hände zusammen (Granaten schließen sich)
     else if(finP==='roar'){fhX=sx+12+w;fhY=sy+18;bhX=sx-10-w;bhY=sy+18;}   // Brüllen: Fäuste unten
@@ -6645,7 +6651,7 @@ function drawFighter(f,alpha) {
   const tB=bPose==='star'?4:5,armsUp=finP==='up'&&!lie&&!stunned,aB=twist?tB:armsUp?6:kiP?5:fire?2.2:0,aF=twist?-4:armsUp?-6:kiP?-5:fire?-1.6:0;  // Schulterversatz
   if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===5?-1:1):kiP?1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,twist||kiP?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
     if(armsUp){const k=1.16,a=sx+aF,b=sx+aB;feX=a+(feX-a)*k;feY=sy+(feY-sy)*k;fhX=a+(fhX-a)*k;fhY=sy+(fhY-sy)*k;beX=b+(beX-b)*k;beY=sy+(beY-sy)*k;bhX=b+(bhX-b)*k;bhY=sy+(bhY-sy)*k;}  // nach oben gereckt
-    if(fire&&!bPose){orbX=fhX+5;orbY=fhY+2;}
+    if(fire&&!bPose){orbX=(SC?bhX:fhX)+5;orbY=(SC?bhY:fhY)+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
   if(kind&&atkT>.16&&atkT<.62) {
