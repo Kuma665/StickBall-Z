@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22p</p>
+        <p class="version">v2026-12-22q</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5897,7 +5897,15 @@ function chgBurn(c,o){const k=clamp((c-.72)/.1,0,1),q=Math.floor(clock*15);kiRis
     if(c>.35)drawBolt(o.fx,o.fy,o.bx,o.by,q*1.9,o.col2,.7+c*.4,false);}
   if(k>0){const u=clamp((c-.76)/.2,0,1),r=(8+7*u)*k+Math.sin(clock*38)*.6,x=Math.max(o.fx,o.bx)+4+r*.7,y=(o.fy+o.by)/2;kiStream(x,y,r,c,o.col2);
     fxPop(x,y,u,1);fxSparks(x,y,r,3,o.col2,1,0,3.6);burnBall(x,y,r,.35,1,o.col2,'#fff');if(c>=1)fxFull(x,y,r);}}
-const CHG_FX={flame:chgMasenko,blade:chgBurn},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// SAGE Höllenbohrer: Blitze an den Fingerspitzen, eine Spirale zieht sich enger, bei .7 Lichtblitz
+const DRILL_C='#b45cff';
+function chgDrill(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?2+3.6*c/.7:7+2.4*u)+Math.sin(clock*41)*.5,x=o.x,y=o.y,R=r*1.7+7*(1-Math.min(1,c/.8))+3;kiRise(c,o.col);
+  for(let s=0;s<2;s++){ctx.beginPath();for(let i=0;i<=26;i++){const a=i*.42-clock*(9+c*9)+s*3.1416,d=r*.8+(R-r*.8)*i/26;i?ctx.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d*.62):ctx.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d*.62);}ctx.strokeStyle=s?DRILL_C:o.col;ctx.globalAlpha=.3;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=.9;ctx.lineWidth=1.8;ctx.stroke();}
+  if(c>.12)fxSparks(x,y,r*1.5+2,c<.7?3:5,c<.7?o.col:DRILL_C,.7+c*.3,-.7,3.6);
+  if(c>=.7)fxPop(x,y,u,.8);flashOrb(x,y,r,o.col,0);if(c>=1)fxFull(x,y,r*1.3);}
+// ausgestreckte Finger: n Finger von der Hand (x,y) in Richtung (dx,dy)
+function drawFingers(x,y,dx,dy,n,l,c){const d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;ctx.lineCap='round';for(let q=0;q<2;q++){ctx.strokeStyle=q?c:'#060a14';ctx.lineWidth=q?2:4;ctx.beginPath();for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2.1;ctx.moveTo(x+ux*2-uy*o,y+uy*2+ux*o);ctx.lineTo(x+ux*l-uy*o*.7,y+uy*l+ux*o*.7);}ctx.stroke();}}
+const CHG_FX={flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6017,7 +6025,7 @@ function drawFighter(f,alpha) {
   const ready=charge>0||f.beam>0||spId==='fusion';
   const punchX=shot>0?16+shot*8:ready?21:15,punchY=shot>0?-43:ready?-40:-43;
   // R2-Haltung je Strahlform (BEAM_POSE, v2026-12-12w): beim Laden eigene Haltung, beim Feuern Hände vorn (Todesstrahl: ein Finger); orbX/orbY = Ladekugel
-  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(/^(laser|wobble|bolt)$/.test(beamOf(f).st)?beamOf(f).st:''):beamOf(f).st;
+  const bPose=!ready||spId==='fusion'||shot>0?'':f.beam>0?(/^(laser|wobble|bolt|drill)$/.test(beamOf(f).st)?beamOf(f).st:''):beamOf(f).st;
   let orbX=punchX+3,orbY=punchY;
   if(f.attackType===4&&f.punch>0&&attack>.22) {
     ctx.globalAlpha=.22*(1-attack);ctx.strokeStyle=f.color;ctx.lineWidth=7;
@@ -6166,7 +6174,8 @@ function drawFighter(f,alpha) {
         case 'blade':{const k=ease(clamp((charge-.72)/.1,0,1)),o=ease(clamp(charge/.1,0,1));signAt(clock*SIGN_V);   // Burning Attack (v2026-12-22p): schnelle Handzeichen, dann beide Hände als Raute nach vorn
           fhX=sx+12+(SGN.ax-12)*o;fhY=sy+4+(SGN.ay-4)*o;bhX=sx+14+(SGN.bx-14)*o;bhY=sy+7+(SGN.by-7)*o;fhX+=(sx+26-fhX)*k;fhY+=(sy-5-fhY)*k;bhX+=(sx+26-bhX)*k;bhY+=(sy+4-bhY)*k;
           feX=(sx+fhX)/2+1;feY=(sy+fhY)/2+5;beX=(sx+bhX)/2+1;beY=(sy+bhY)/2+5;openH=3;orbX=sx+34;orbY=sy;break;}
-        case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
+        case 'drill':{if(f.beam>0){const q=1-clamp((clock-(f.beamT0||-9))/.08,0,1),a=-.95*q*q;fire=true;fhX=sx+Math.cos(a)*27.3;fhY=sy+Math.sin(a)*27.3+1;feX=(sx+fhX)/2;feY=(sy+fhY)/2+2;bhX=sx-13;bhY=sy+13;beX=sx-12;beY=sy+3;orbX=fhX+9;orbY=fhY;break;}
+          const o=ease(clamp(charge/.14,0,1)),tr=Math.sin(clock*66)*.35*(1+charge);fhX=sx+18+tr;fhY=sy-1-15*o;feX=sx+16;feY=sy-2;bhX=sx-9;bhY=sy+15;beX=sx-12;beY=sy+6;orbX=sx+18;orbY=sy-13-16*o;break;}   // Höllenbohrer (v2026-12-22q): zwei Finger an der Stirn, andere Faust hinten; Schuss = Arm stößt nach vorn
         case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
         case 'wobble':feX=sx+9;feY=sy+9;fhX=sx+12;fhY=sy+19;beX=sx-8;beY=sy+9;bhX=sx-12;bhY=sy+19;orbX=hx+9;orbY=hy+4;break;   // Mundstrahl: Fäuste unten seitlich, Kugel am Mund
         case 'ball':feX=11;feY=-58;fhX=6;fhY=-71;beX=-6;beY=-38;bhX=-8;bhY=-29;orbX=6;orbY=-80-charge*14;break;   // Gigant-Kugel: eine Hand hoch
@@ -6511,9 +6520,8 @@ function drawFighter(f,alpha) {
   }
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
-    if(bPose==='drill'||bPose==='laser'){ctx.strokeStyle=lineColor;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.beginPath();  // ausgestreckte Finger
-      if(bPose==='laser'){ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+7,fhY);}else{ctx.moveTo(fhX,fhY);ctx.lineTo(fhX+2,fhY-6);ctx.moveTo(fhX+2,fhY+1);ctx.lineTo(fhX+6,fhY-4);}
-      ctx.stroke();ctx.lineCap='butt';}
+    if(bPose==='drill')drawFingers(fhX,fhY,orbX-fhX,orbY-fhY,2,8.5,!ssjB&&L.hands||lineColor);
+    if(bPose==='laser')drawFingers(fhX,fhY,1,0,1,9,!ssjB&&L.hands||lineColor);
     if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else if(CHG_FX[bPose]&&f.beam<=0){const o=CHG_O;o.x=orbX;o.y=orbY;o.ex=feX;o.ey=feY;o.fx=fhX;o.fy=fhY;o.bx=bhX;o.by=bhY;o.sx=sx;o.sy=sy;o.hx=hx;o.hy=hy;o.col=arena._br&&f.beamC?f.beamC[0]:oc;o.col2=f.beamC?f.beamC[0]:oc;o.f=f;ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';CHG_FX[bPose](charge,o);ctx.restore();}else
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
@@ -6625,12 +6633,15 @@ function drawKamehameha(f) {
     const fr=34*pulse*(.9+.1*Math.sin(clock*60));ctx.fillStyle=bc[0];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(sx,sy,fr*1.6,0,Math.PI*2);ctx.moveTo(ex+fr*1.7,ey);ctx.arc(ex,ey,fr*1.7,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=bc[2];ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(sx,sy,fr*.8,0,Math.PI*2);ctx.moveTo(ex+fr,ey);ctx.arc(ex,ey,fr,0,Math.PI*2);ctx.fill();
   } else if(st==='spiral'||st==='drill') {
-    // Spirale (ZAP weit, SAGE eng); am Bohrer-Ende eine Spitze
-    const fq=st==='drill'?.15:.06,am=st==='drill'?10:17,sp=st==='drill'?40:25;ctx.lineWidth=3;
-    for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
-      for(let t=6;t<len;t+=6){const o=Math.sin(t*fq-clock*sp+s*Math.PI)*am*Math.min(1,t/30);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
-      ctx.globalAlpha=.85;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
-    if(st==='drill'){ctx.globalAlpha=.9;ctx.fillStyle=bc[2];ctx.beginPath();ctx.moveTo(ex+ux*26,ey+uy*26);ctx.lineTo(ex+nx*13,ey+ny*13);ctx.lineTo(ex-nx*13,ey-ny*13);ctx.closePath();ctx.fill();}
+    // Höllenbohrer (v2026-12-22q): zweifarbige Spirale windet sich vor und hinter dem dünnen Strahl, rotierende Bohrspitze
+    const am=(15+2*Math.sin(clock*31))*Math.max(.8,pulse),fq=.085,sp=46,stp=Math.max(5,len/160);
+    ctx.globalCompositeOperation='source-over';for(let s=0;s<2;s++)for(let p=0;p<2;p++){ctx.beginPath();let on=false;
+      for(let t=0;t<=len;t+=stp){const w=t*fq-clock*sp+s*Math.PI,front=Math.cos(w)>=-.15;if(front!==!!p){on=false;continue;}const o=Math.sin(w)*am*Math.min(1,.25+t/40),X=sx+ux*t+nx*o,Y=sy+uy*t+ny*o;on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}
+      ctx.strokeStyle=s?DRILL_C:'#ffffff';if(p){ctx.globalAlpha=.35;ctx.lineWidth=9;ctx.stroke();}ctx.globalAlpha=p?1:.4;ctx.lineWidth=p?4:2;ctx.stroke();}
+    ctx.globalCompositeOperation='lighter';drawMuzzle(f,sx,sy,ux,uy,.55*pulse,6,bc,3);
+    {const w=17*pulse,L=44*pulse;ctx.fillStyle=bc[0];ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(ex,ey,w*1.8,0,6.2832);ctx.fill();ctx.fillStyle=bc[2];ctx.globalAlpha=.9;ctx.beginPath();ctx.moveTo(ex+ux*L,ey+uy*L);ctx.lineTo(ex-ux*8+nx*w,ey-uy*8+ny*w);ctx.lineTo(ex-ux*8-nx*w,ey-uy*8-ny*w);ctx.closePath();ctx.fill();
+      ctx.globalCompositeOperation='source-over';ctx.strokeStyle=DRILL_C;ctx.lineWidth=2.6;ctx.globalAlpha=.9;ctx.beginPath();for(let i=0;i<4;i++){const v=fxFr(i/4+clock*7),d=-8+v*(L+4),q=w*(1-v)*.95;ctx.moveTo(ex+ux*d+nx*q,ey+uy*d+ny*q);ctx.lineTo(ex+ux*(d+9)-nx*q*.8,ey+uy*(d+9)-ny*q*.8);}ctx.stroke();ctx.globalCompositeOperation='lighter';
+      const qd=Math.floor(clock*30);ctx.strokeStyle=bc[2];ctx.lineWidth=2.4;ctx.globalAlpha=.85;ctx.beginPath();for(let i=0;i<6;i++){const s=i&1?1:-1,l=12+fxH(qd+i*3.7)*18,g=.2+fxH(qd*1.3+i)*.5;ctx.moveTo(ex+nx*s*w,ey+ny*s*w);ctx.lineTo(ex+nx*s*(w+l*g)-ux*l,ey+ny*s*(w+l*g)-uy*l);}ctx.stroke();}  // Funken fliegen nach hinten weg
   } else if(st==='blade') {
     // Burning Attack (v2026-12-22p): Rauten-Druckwelle an den Händen, brennender Kugelkopf, Lichtstreifen jagen den Strahl entlang
     ctx.lineWidth=3.4;for(let s=-1;s<2;s+=2){ctx.strokeStyle=s<0?f.color:bc[0];ctx.globalAlpha=.95;ctx.beginPath();for(let i=0;i<4;i++){const t=(i*len/4+clock*1100+s*30)%len,o=s*(12+3*Math.sin(i*2+clock*20))*pulse,e=Math.min(len,t+54);ctx.moveTo(sx+ux*t+nx*o,sy+uy*t+ny*o);ctx.lineTo(sx+ux*e+nx*o,sy+uy*e+ny*o);}ctx.stroke();}
