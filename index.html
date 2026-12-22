@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22r</p>
+        <p class="version">v2026-12-22s</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -5912,7 +5912,18 @@ function chgDeath(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?1.6+3.2*c/.7:6+1.6*u
   if(c>.3)fxSparks(x,y,r*1.5+2,c<.7?2:4,o.col,.6+c*.35,0,4.2);if(c>=.7)fxPop(x,y,u,.7);
   ctx.fillStyle=o.col;ctx.globalAlpha=.2;ctx.beginPath();ctx.arc(x,y,r*2.8,0,6.2832);ctx.fill();ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r*1.25,0,6.2832);ctx.fill();
   const g=(1+.25*Math.sin(clock*29))*(.5+.5*Math.min(1,c/.7)+.5*u);ctx.globalAlpha=.55;starFlare(x,y,r*3.4*g,r*4.2*g,r*.62,o.col);ctx.globalAlpha=1;starFlare(x,y,r*2.5*g,r*3.1*g,r*.4,'#fff');ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r*.75,0,6.2832);ctx.fill();if(c>=1)fxFull(x,y,r*1.6);}
-const CHG_FX={laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// Kamehameha-Ladung an der Hüfte (Pose unverändert): Lichtkeile brechen zwischen den Händen hervor, Energie strömt ein, bei .7 Lichtblitz. Liefert den Kugelradius in HIP
+const HIP={x:0,y:0,r:0,u:0};
+function chgHip(c,o,col,col2){const u=clamp((c-.7)/.2,0,1),r=(c<.7?3+6*c/.7:11.5+3*u)+Math.sin(clock*38)*.6,x=o.x-r*.35,y=o.y+1;HIP.x=x;HIP.y=y;HIP.r=r;HIP.u=u;kiRise(c,col);
+  ctx.fillStyle=col2;const n=fxLevel>0?8:5;ctx.beginPath();for(let i=0;i<n;i++){const a=i*6.2832/n+clock*.9+Math.sin(i*4.1)*.3,l=(16+c*34)*(.7+.3*Math.sin(clock*23+i*2.7))*(Math.cos(a)>.3&&Math.sin(a)<0?.45:1),w=.1+.05*Math.sin(i*3);ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-w)*l,y+Math.sin(a-w)*l);ctx.lineTo(x+Math.cos(a+w)*l,y+Math.sin(a+w)*l);ctx.closePath();}ctx.globalAlpha=.32+.2*c;ctx.fill();  // Lichtkeile (zum Gesicht hin kurz)
+  kiStream(x,y,r,c,col);if(c>=.7)fxPop(x,y,u,1);}
+// KRYX Perfektes Kamehameha: dazu Blitze aus dem Boden und aufsteigende Energieringe um den Körper
+function chgPerfect(c,o){chgHip(c,o,o.col,o.col2);const q=Math.floor(clock*13),n=fxLevel>0?3:1;
+  ctx.strokeStyle=o.col;for(let i=0;i<2;i++){const v=fxFr(clock*(.9+c*.6)+i*.5),y=2-v*62,R=30+6*Math.sin(v*3.1);ctx.globalAlpha=.75*(1-v)*Math.min(1,c*2);ctx.lineWidth=2.6*(1-v)+.6;ctx.beginPath();ctx.ellipse(0,y,R,R*.2,0,0,6.2832);ctx.stroke();}
+  if(c>.15)for(let i=0;i<n;i++){const s=i&1?1:-1,x=s*(16+fxH(q*1.7+i*3.3)*20),h=14+fxH(q*2.3+i)*26*(.5+c);drawBolt(x,1,x+s*(fxH(q+i*2.1)*12),-h,q*2.9+i*7,o.col,.7+c*.5,c>.6);}
+  if(c>=.7)fxSparks(HIP.x,HIP.y,HIP.r,4,o.col,1,2.6,4.2);
+  flashOrb(HIP.x,HIP.y,HIP.r,o.col,0);if(c>=1)fxFull(HIP.x,HIP.y,HIP.r);}
+const CHG_FX={ring:chgPerfect,laser:chgDeath,flame:chgMasenko,blade:chgBurn,drill:chgDrill},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6666,12 +6677,11 @@ function drawKamehameha(f) {
     // Perfektes Kamehameha: gelbe Blitze um den Strahl + runder, pulsierender Kopf am Ende
     {const seed=Math.floor(clock*30);ctx.lineWidth=2.2;
       for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
-        for(let t=20;t<len;t+=20){const o=(crackRnd(seed+s*17,t)-.5)*70;ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
+        for(let t=20;t<len;t+=20){const o=(crackRnd(seed+s*17,t)-.5)*84*Math.min(1,.3+t/80);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
         ctx.lineTo(ex,ey);ctx.globalAlpha=.85;ctx.strokeStyle=s?'#ffffff':'#f4ff7a';ctx.stroke();}
-      const r=(34+5*Math.sin(clock*38))*pulse;
-      ctx.globalAlpha=.3;ctx.fillStyle=bc[0];ctx.beginPath();ctx.arc(ex,ey,r*1.6,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=.85;ctx.fillStyle=bc[1];ctx.beginPath();ctx.arc(ex,ey,r,0,Math.PI*2);ctx.fill();
-      ctx.globalAlpha=.95;ctx.fillStyle=bc[2];ctx.beginPath();ctx.arc(ex,ey,r*.55,0,Math.PI*2);ctx.fill();}
+      drawMuzzle(f,sx,sy,ux,uy,1.05*pulse,10,bc,3);
+      const r=(34+5*Math.sin(clock*38))*pulse;drawBeamHead(ex,ey,ux,uy,r,bc);
+      for(let i=0;i<(fxLevel>0?3:1);i++){const a=fxH(seed*.5+i*4.1)*6.2832,l=r*(1.5+fxH(seed*.7+i)*.9);drawBolt(ex+Math.cos(a)*r*.8,ey+Math.sin(a)*r*.8,ex+Math.cos(a)*l,ey+Math.sin(a)*l,seed*1.3+i,'#f4ff7a',1.5,false);}}
   } else if(st==='wobble') {
     // Bläschen steigen von der Welle auf und werden kleiner
     const n=Math.min(18,Math.floor(len/50));ctx.lineWidth=2.5;ctx.strokeStyle="#ffffff";ctx.globalAlpha=.75;ctx.beginPath();
