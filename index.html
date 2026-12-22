@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22</p>
+        <p class="version">v2026-12-22b</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6143,14 +6143,6 @@ function drawFighter(f,alpha) {
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   ctx.strokeStyle=RIM;ctx.lineWidth=1.8;ctx.beginPath();legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);ctx.stroke();
   fillLeg(legC,0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty);
-  ctx.strokeStyle=RIM;ctx.lineWidth=2.4;ctx.beginPath();armP(sx+sF,sy,feX,feY,fhX,fhY,MU);ctx.stroke();
-  fillArm(lineColor,sx+sF,sy,feX,feY,fhX,fhY,MU,bare&&!L.sleeve);
-  if(L.sleeve&&!ssjB){const dx=feX-sx-sF,dy=feY-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=sx+sF,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
-    ctx.moveTo(ax+uy*w,sy-ux*w);ctx.lineTo(ax+ux*6.6+uy*w,sy+uy*6.6-ux*w);ctx.lineTo(ax+ux*4.8+uy*w*.4,sy+uy*4.8-ux*w*.4);ctx.lineTo(ax+ux*7.2,sy+uy*7.2);ctx.lineTo(ax+ux*4.9-uy*w*.4,sy+uy*4.9+ux*w*.4);ctx.lineTo(ax+ux*6.4-uy*w,sy+uy*6.4+ux*w);ctx.lineTo(ax-uy*w,sy+ux*w);ctx.arc(ax,sy,w,Math.atan2(ux,-uy),Math.atan2(ux,-uy)+Math.PI);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineCap='butt';ctx.lineWidth=5.8*MU;ctx.beginPath();wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.lineCap='round';
-  if(L.pads&&!(ssj&&L.supBare)){ctx.fillStyle=shd(L.pads);ctx.strokeStyle=RIM;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx-12,sy+2.4);ctx.quadraticCurveTo(sx-10.5,sy-6,sx-2,sy-5.6);ctx.lineTo(sx+3,sy-5.6);ctx.quadraticCurveTo(sx+11,sy-6,sx+12.5,sy+2.4);ctx.quadraticCurveTo(sx+6,sy+.6,sx+1,sy+5);ctx.quadraticCurveTo(sx-5,sy+.6,sx-12,sy+2.4);ctx.closePath();ctx.stroke();ctx.fill();
-    ctx.save();ctx.clip();ctx.translate(LDX*2,-2);ctx.fillStyle=L.pads;ctx.fill();ctx.restore();}  // Schulterpolster (SAGE)
-  if(L.gems){ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(neckX+1,neckY+3.5,4.6,3.6,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform)
   // Gürtel mit wehenden Enden
   // Schärpe: breiter, Knoten hinten, zwei Enden
   if(!L.noBelt){  // noBelt: kein Gürtel (VOLT, VEXA, KRYX, RAZOR; v2026-12-17s)
@@ -6161,45 +6153,6 @@ function drawFighter(f,alpha) {
   ctx.beginPath();ctx.arc(-3.5,hipY+1,2.3,0,Math.PI*2);ctx.fill();}
   const gore=f.wounds?settings.gore:0,woundMax=gore===2?5:3;
   if(gore) drawWounds(f,false,hipY,neckX,neckY,0,0,woundMax,gore);
-  if(spId==='blade') {
-    // Klingenwelle: Schwert in der vorderen Hand (auch bei eigenen Kämpfern ohne Schwert auf dem Rücken) (verlängert den Unterarm), heller Bogen beim Hieb
-    const dx=fhX-feX,dy=fhY-feY,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=fhX+ux*30,ty=fhY+uy*30;
-    if(spA>.18&&spA<.62){ctx.globalAlpha=(1-(spA-.18)/.44)*.7;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx,sy,Math.hypot(tx-sx,ty-sy),-1.9,Math.atan2(ty-sy,tx-sx));ctx.stroke();ctx.globalAlpha=1;}
-    ctx.strokeStyle='#060a14';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(fhX-ux*5,fhY-uy*5);ctx.lineTo(tx,ty);ctx.stroke();
-    ctx.strokeStyle=ssjB?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(fhX+ux*4,fhY+uy*4);ctx.lineTo(tx,ty);ctx.stroke();
-    ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
-  }
-  if(!crossP)fillFist(f.guarding?'#9cefff':(!ssjB&&L.hands||lineColor),fhX,fhY,feX,feY,f.guarding?4.6:kind===5||kind>=8?4.2+k*2.2:4.2);
-  // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
-  if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
-    const p=.5+.5*Math.sin(clock*9);
-    ctx.save();ctx.globalCompositeOperation='lighter';
-    ctx.globalAlpha=.3+.25*p;ctx.fillStyle='#ff3418';ctx.beginPath();ctx.arc(fhX,fhY,8+3*p,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.85;ctx.fillStyle='#ffc070';ctx.beginPath();ctx.arc(fhX,fhY,4.2,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.9;ctx.strokeStyle='#fff0b0';ctx.lineWidth=1.3;ctx.beginPath();
-    for(let s=0;s<3;s++){const u=clock*3+s/3,t=u%1,a=s*2.1+Math.floor(u)*1.7,r0=6+t*11;ctx.moveTo(fhX+Math.cos(a)*r0,fhY+Math.sin(a)*r0);ctx.lineTo(fhX+Math.cos(a)*(r0+4),fhY+Math.sin(a)*(r0+4));}
-    ctx.stroke();ctx.restore();
-  }
-  // Ladekugel beim Aufladen: wächst, bei voller Ladung weißes Blitzen
-  if(smashing) {
-    const full=f.smashCharge>=1,pulse=.5+.5*Math.sin(clock*(full?40:16));
-    ctx.globalAlpha=.22+.18*pulse;ctx.fillStyle=lineColor;
-    ctx.beginPath();ctx.arc(pfX,pfY,6+smashC*11,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=full?.6+.4*pulse:.75;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=full?2.5:1.6;
-    ctx.beginPath();ctx.arc(pfX,pfY,8+smashC*12,-Math.PI/2,-Math.PI/2+Math.PI*2*smashC);ctx.stroke();
-    if(KI_ORB){ctx.globalAlpha=full?.9:.6;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=1.5;ctx.beginPath();  // Kraft strömt in die Faust
-      for(let i=0;i<5;i++){const v=clock*(1.4+smashC*1.6)+i/5,u=v%1,a=i*2.5+Math.floor(v)*1.7,d=10+smashC*12+(1-u)*24;ctx.moveTo(pfX+Math.cos(a)*d,pfY+Math.sin(a)*d);ctx.lineTo(pfX+Math.cos(a)*(d+3+(1-u)*6),pfY+Math.sin(a)*(d+3+(1-u)*6));}
-      ctx.stroke();}
-    ctx.globalAlpha=1;
-  }
-  // Treffer-Funke am Höhepunkt
-  if(kind&&atkT>.36&&atkT<.54) {
-    const sp=(atkT-.36)/.18,r1=3+sp*5,r2=8+sp*9;
-    ctx.globalAlpha=1-sp;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();
-    ctx.moveTo(pfX+r1,pfY);ctx.lineTo(pfX+r2,pfY);ctx.moveTo(pfX+r1*.7,pfY-r1*.7);ctx.lineTo(pfX+r2*.7,pfY-r2*.7);
-    ctx.moveTo(pfX+r1*.7,pfY+r1*.7);ctx.lineTo(pfX+r2*.7,pfY+r2*.7);ctx.moveTo(pfX,pfY-r1);ctx.lineTo(pfX,pfY-r2);
-    ctx.moveTo(pfX,pfY+r1);ctx.lineTo(pfX,pfY+r2);ctx.stroke();ctx.globalAlpha=1;
-  }
   // Kopf: Ring, Haare, Stirnband, Auge
   const FACEC=!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.8);  // Gesicht in heller Figurfarbe (v2026-12-14m, vorher dunkel), Augenrand/Braue/Mund/Betäubt-Zeichen dunkel (INK)
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.translate(-hx,-hy);  // ganzer Kopf (Haare, Gesicht) um HEAD_K vergrößert, endet vor dem Skelett
@@ -6231,10 +6184,17 @@ function drawFighter(f,alpha) {
   if(L.cheek){ctx.strokeStyle=L.cheek;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+1);ctx.lineTo(hx-.3,hy+5.6);ctx.stroke();}  // Streifen unter dem Auge (KRYX, VEXA; v2026-12-17s)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const fierce=f.punch>0||pwr||ready||smashing;
-  const shout=!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const scream=!stunned&&(f.charging||f.beam>0||shot>0||f.cannonHolding||f.ultra||f.transT>0||(f.beamHeld&&f.beamCharge>.25)||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&(f.charging||f.beam>0||(f.beamHeld&&f.beamCharge>.25)||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
   const low=!shout&&!laugh&&f.hp>0&&f.hp<MAX_HP*FACE_LOW;
-  if(shout) {
+  if(scream) {
+    // Schrei: großer offener Mund mit Zahnreihen und Zunge
+    const o=Math.sin(clock*34)*.35;
+    ctx.fillStyle='#5a0814';ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.1);ctx.lineTo(hx+7,hy+3.5);ctx.quadraticCurveTo(hx+7,hy+6.6,hx+5.4,hy+8.1+o);ctx.lineTo(hx+2.8,hy+8.1+o);ctx.quadraticCurveTo(hx+1.2,hy+6.8,hx+1.2,hy+4.1);ctx.closePath();ctx.fill();
+    ctx.save();ctx.clip();ctx.fillStyle='#e0566a';ctx.beginPath();ctx.ellipse(hx+4,hy+7.9+o,1.8,1.3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx,hy+3.5);ctx.lineTo(hx+8,hy+3);ctx.lineTo(hx+8,hy+4.5);ctx.lineTo(hx,hy+5.2);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle=INK;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(hx+1.2,hy+4.1);ctx.lineTo(hx+7,hy+3.5);ctx.quadraticCurveTo(hx+7,hy+6.6,hx+5.4,hy+8.1+o);ctx.lineTo(hx+2.8,hy+8.1+o);ctx.quadraticCurveTo(hx+1.2,hy+6.8,hx+1.2,hy+4.1);ctx.stroke();
+  } else if(shout) {
     // Schrei-Mund: offener dunkelroter Mund, Mundwinkel hinten tief (= grimmig, kein Lächeln), gerade weiße Zahnkante oben; Unterkante zittert leicht
     const o=Math.sin(clock*30)*.25;
     ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1.5,hy+4.5);ctx.lineTo(hx+6,hy+2.6);ctx.lineTo(hx+5.3,hy+5.6+o);ctx.lineTo(hx+1.8,hy+6.5+o);ctx.closePath();ctx.fill();
@@ -6283,6 +6243,55 @@ function drawFighter(f,alpha) {
     const dx=hx-8.6-st*1.5,dy=hy-6+st*7;ctx.beginPath();ctx.moveTo(dx,dy-3.6);ctx.quadraticCurveTo(dx+2.4,dy,dx,dy+1.9);ctx.quadraticCurveTo(dx-2.4,dy,dx,dy-3.6);ctx.fill();ctx.stroke();ctx.globalAlpha=1;
   }
   ctx.restore();
+  // Vorderer Arm, Faust und Ladekugel NACH dem Kopf (v2026-12-22b): Hände liegen vor dem Gesicht
+  ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle=RIM;ctx.lineWidth=2.4;ctx.beginPath();armP(sx+sF,sy,feX,feY,fhX,fhY,MU);ctx.stroke();
+  fillArm(lineColor,sx+sF,sy,feX,feY,fhX,fhY,MU,bare&&!L.sleeve);
+  if(L.sleeve&&!ssjB){const dx=feX-sx-sF,dy=feY-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=sx+sF,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
+    ctx.moveTo(ax+uy*w,sy-ux*w);ctx.lineTo(ax+ux*6.6+uy*w,sy+uy*6.6-ux*w);ctx.lineTo(ax+ux*4.8+uy*w*.4,sy+uy*4.8-ux*w*.4);ctx.lineTo(ax+ux*7.2,sy+uy*7.2);ctx.lineTo(ax+ux*4.9-uy*w*.4,sy+uy*4.9+ux*w*.4);ctx.lineTo(ax+ux*6.4-uy*w,sy+uy*6.4+ux*w);ctx.lineTo(ax-uy*w,sy+ux*w);ctx.arc(ax,sy,w,Math.atan2(ux,-uy),Math.atan2(ux,-uy)+Math.PI);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineCap='butt';ctx.lineWidth=5.8*MU;ctx.beginPath();wristBand(feX,feY,fhX,fhY);ctx.stroke();ctx.lineCap='round';
+  if(L.pads&&!(ssj&&L.supBare)){ctx.fillStyle=shd(L.pads);ctx.strokeStyle=RIM;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx-12,sy+2.4);ctx.quadraticCurveTo(sx-10.5,sy-6,sx-2,sy-5.6);ctx.lineTo(sx+3,sy-5.6);ctx.quadraticCurveTo(sx+11,sy-6,sx+12.5,sy+2.4);ctx.quadraticCurveTo(sx+6,sy+.6,sx+1,sy+5);ctx.quadraticCurveTo(sx-5,sy+.6,sx-12,sy+2.4);ctx.closePath();ctx.stroke();ctx.fill();
+    ctx.save();ctx.clip();ctx.translate(LDX*2,-2);ctx.fillStyle=L.pads;ctx.fill();ctx.restore();}  // Schulterpolster (SAGE)
+  if(L.gems){ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(neckX+1,neckY+3.5,4.6,3.6,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform)
+  if(spId==='blade') {
+    // Klingenwelle: Schwert in der vorderen Hand (auch bei eigenen Kämpfern ohne Schwert auf dem Rücken) (verlängert den Unterarm), heller Bogen beim Hieb
+    const dx=fhX-feX,dy=fhY-feY,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=fhX+ux*30,ty=fhY+uy*30;
+    if(spA>.18&&spA<.62){ctx.globalAlpha=(1-(spA-.18)/.44)*.7;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx,sy,Math.hypot(tx-sx,ty-sy),-1.9,Math.atan2(ty-sy,tx-sx));ctx.stroke();ctx.globalAlpha=1;}
+    ctx.strokeStyle='#060a14';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(fhX-ux*5,fhY-uy*5);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.strokeStyle=ssjB?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(fhX+ux*4,fhY+uy*4);ctx.lineTo(tx,ty);ctx.stroke();
+    ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
+  }
+  if(!crossP)fillFist(f.guarding?'#9cefff':(!ssjB&&L.hands||lineColor),fhX,fhY,feX,feY,f.guarding?4.6:kind===5||kind>=8?4.2+k*2.2:4.2);
+  // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
+  if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
+    const p=.5+.5*Math.sin(clock*9);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.3+.25*p;ctx.fillStyle='#ff3418';ctx.beginPath();ctx.arc(fhX,fhY,8+3*p,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.85;ctx.fillStyle='#ffc070';ctx.beginPath();ctx.arc(fhX,fhY,4.2,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.9;ctx.strokeStyle='#fff0b0';ctx.lineWidth=1.3;ctx.beginPath();
+    for(let s=0;s<3;s++){const u=clock*3+s/3,t=u%1,a=s*2.1+Math.floor(u)*1.7,r0=6+t*11;ctx.moveTo(fhX+Math.cos(a)*r0,fhY+Math.sin(a)*r0);ctx.lineTo(fhX+Math.cos(a)*(r0+4),fhY+Math.sin(a)*(r0+4));}
+    ctx.stroke();ctx.restore();
+  }
+  // Ladekugel beim Aufladen: wächst, bei voller Ladung weißes Blitzen
+  if(smashing) {
+    const full=f.smashCharge>=1,pulse=.5+.5*Math.sin(clock*(full?40:16));
+    ctx.globalAlpha=.22+.18*pulse;ctx.fillStyle=lineColor;
+    ctx.beginPath();ctx.arc(pfX,pfY,6+smashC*11,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=full?.6+.4*pulse:.75;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=full?2.5:1.6;
+    ctx.beginPath();ctx.arc(pfX,pfY,8+smashC*12,-Math.PI/2,-Math.PI/2+Math.PI*2*smashC);ctx.stroke();
+    if(KI_ORB){ctx.globalAlpha=full?.9:.6;ctx.strokeStyle=full?'#fff':lineColor;ctx.lineWidth=1.5;ctx.beginPath();  // Kraft strömt in die Faust
+      for(let i=0;i<5;i++){const v=clock*(1.4+smashC*1.6)+i/5,u=v%1,a=i*2.5+Math.floor(v)*1.7,d=10+smashC*12+(1-u)*24;ctx.moveTo(pfX+Math.cos(a)*d,pfY+Math.sin(a)*d);ctx.lineTo(pfX+Math.cos(a)*(d+3+(1-u)*6),pfY+Math.sin(a)*(d+3+(1-u)*6));}
+      ctx.stroke();}
+    ctx.globalAlpha=1;
+  }
+  // Treffer-Funke am Höhepunkt
+  if(kind&&atkT>.36&&atkT<.54) {
+    const sp=(atkT-.36)/.18,r1=3+sp*5,r2=8+sp*9;
+    ctx.globalAlpha=1-sp;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(pfX+r1,pfY);ctx.lineTo(pfX+r2,pfY);ctx.moveTo(pfX+r1*.7,pfY-r1*.7);ctx.lineTo(pfX+r2*.7,pfY-r2*.7);
+    ctx.moveTo(pfX+r1*.7,pfY+r1*.7);ctx.lineTo(pfX+r2*.7,pfY+r2*.7);ctx.moveTo(pfX,pfY-r1);ctx.lineTo(pfX,pfY-r2);
+    ctx.moveTo(pfX,pfY+r1);ctx.lineTo(pfX,pfY+r2);ctx.stroke();ctx.globalAlpha=1;
+  }
   if(xr) {
     // Skelett aus den Gelenkpunkten der Pose: Knochen (dunkler Rand + hell), Rippen, Becken, Schädel; BRUTAL: Risse je Treffer
     ctx.globalAlpha=1;const bone='#eef6ff',shade='#0a1630';
