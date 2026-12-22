@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22zf</p>
+        <p class="version">v2026-12-22zg</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -6318,7 +6318,7 @@ function drawFighter(f,alpha) {
   if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   if(SC){hipY=SC[5];neckX=SC[6];neckY=SC[7];ffX=SC[12];ffY=SC[13];bfX=SC[14];bfY=SC[15];bendSide(0,hipY+2,ffX,ffY,12.4,-1);fkX=jointX;fkY=jointY;bendSide(0,hipY+2,bfX,bfY,12.4,-1);bkX=jointX;bkY=jointY;}  // ULTRA-Szene: feste Haltung
   const sx=neckX,sy=neckY+4,hx=neckX+(SC?SC[16]:stunned?(MOVE_FX?-5:-3):pwr?-1.5:1),hy=neckY-10+(SC?SC[17]:0);
-  let flash=0,twist=false,fire=false;  // Kamehameha laden / Strahl feuern
+  let flash=0,twist=false,fire=false,kiP=false;  // Kamehameha laden / Strahl feuern
   let openH=0;  // offene Hände (1 vorn, 2 hinten)
   const sw=Math.sin(f.t*12)*walking*(ST.run===2?10:RUN_SWING),wk=ST.wink&&Math.sin(f.t*1.1)>.55?Math.max(0,Math.sin(f.t*9))*5:0,hb=breathe*.6;
   const si=1-walking,rn=ST.run===3;  // si: Haltung, sonst Laufarme
@@ -6345,7 +6345,7 @@ function drawFighter(f,alpha) {
   }
   else if(finP) {  // Finisher-Haltungen (finP aus specPose), Hände relativ zur Schulter
     const w=Math.sin(clock*30)*1.2;
-    if(finP==='up'){fhX=sx+18;fhY=sy-26;bhX=sx-18;bhY=sy-26;openH=3;}   // beide Arme hoch als V (Genkidama; Hände seitlich, sonst verdeckt der Kopf die Arme)
+    if(finP==='up'){fhX=sx-14;fhY=sy-29;bhX=sx+18;bhY=sy-27;openH=3;}   // beide Arme hoch als V (Genkidama; Hände seitlich, sonst verdeckt der Kopf die Arme)
     else if(finP==='finger'){fhX=sx+13;fhY=sy-23;bhX=sx-6;bhY=sy+17;}   // ein Finger hoch (Todesball)
     else if(finP==='throw'){fhX=sx+24;fhY=sy+2;bhX=sx+21;bhY=sy+6;}   // Wurf nach vorn
     else if(finP==='glow'){fhX=sx+13+w;fhY=sy+17;bhX=sx-11-w;bhY=sy+17;}   // Fäuste unten, zittert (Final Explosion)
@@ -6360,7 +6360,7 @@ function drawFighter(f,alpha) {
     else {fhX=sx+14;fhY=sy+12;bhX=sx-8;bhY=sy+14;}
     bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;
     bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
-    if(finP==='up'){beX=sx-14;beY=sy-13;feX=sx+14;feY=sy-13;}  // Genkidama: Ellbogen seitlich raus
+    if(finP==='up'){feX=sx-10;feY=sy-14;beX=sx+12;beY=sy-14;}  // Genkidama: Ellbogen seitlich raus
   }
   else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=sx+15;feY=sy-3;fhX=sx+22;fhY=sy-15+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
   else if(f.winPose===2){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=sx+5.5;feY=sy+11.5+breathe*.3;fhX=feX;fhY=feY;crossP=true;}  // Sieg: Arme verschränkt
@@ -6377,7 +6377,7 @@ function drawFighter(f,alpha) {
     if(P===5){feX=sx+12;feY=sy+7;}
     }
   else if(f.guarding){beX=4;beY=-36;bhX=13;bhY=-55;feX=11;feY=-36;fhX=5;fhY=-56;}
-  else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);beX=sx-7+sh;beY=sy+8;bhX=sx-2;bhY=sy+16-sh;feX=sx+4-sh;feY=sy+9;fhX=sx+10;fhY=sy+15+sh;}
+  else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);kiP=true;fhX=sx+7;fhY=sy+14+sh;bhX=sx+17;bhY=sy+14+sh;feX=sx-14;feY=sy+9;beX=sx-4;beY=sy+9;}  // Ki laden: beide Arme genau gleich angewinkelt (gleicher Weg Schulter-Hand, Ellbogen hinten)
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
     if(ready){beX=8;beY=-38;bhX=punchX;bhY=punchY+4;if(f.beam>0&&!bPose){fire=true;fhX=sx+60;fhY=sy-1;feX=sx+30;feY=sy;bhX=sx+60;bhY=sy+9;beX=sx+30;beY=sy+5;openH=3;
@@ -6422,8 +6422,9 @@ function drawFighter(f,alpha) {
   if(SC){openH=SC[20]&2?3:0;crossP=!!(SC[20]&4);if(crossP){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=fhX=sx+5.5;feY=fhY=sy+11.5;}
     else{fhX=sx+SC[8];fhY=sy+SC[9];bhX=sx+SC[10];bhY=sy+SC[11];bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}}
   if(lie)crossP=false;WB_OFF=crossP;
-  const tB=bPose==='star'?4:5,armsUp=finP==='up'&&!lie&&!stunned,aB=twist?tB:armsUp?-6:fire?2.2:0,aF=twist?-4:armsUp?7:fire?-1.6:0;  // Schulterversatz
-  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose,twist?(tB===5?-1:1):0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose,twist?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+  const tB=bPose==='star'?4:5,armsUp=finP==='up'&&!lie&&!stunned,aB=twist?tB:armsUp?6:kiP?5:fire?2.2:0,aF=twist?-4:armsUp?-6:kiP?-5:fire?-1.6:0;  // Schulterversatz
+  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===5?-1:1):kiP?1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,twist||kiP?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+    if(armsUp){const k=1.16,a=sx+aF,b=sx+aB;feX=a+(feX-a)*k;feY=sy+(feY-sy)*k;fhX=a+(fhX-a)*k;fhY=sy+(fhY-sy)*k;beX=b+(beX-b)*k;beY=sy+(beY-sy)*k;bhX=b+(bhX-b)*k;bhY=sy+(bhY-sy)*k;}  // nach oben gereckt
     if(fire&&!bPose){orbX=fhX+5;orbY=fhY+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
@@ -6491,7 +6492,7 @@ function drawFighter(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftx=(ffY-fkY)/dl,fty=-(ffX-fkX)/dl;
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
-  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:armsUp?7:-1.6,sB=lie?0:twist?tB:armsUp?-6:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
+  LDX=f.face*.7;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,sF=lie?0:twist?-4:armsUp?-6:kiP?-5:-1.6,sB=lie?0:twist?tB:armsUp?6:kiP?5:2.2;  // MU = Muskeln, sF/sB = Schulter vorn/hinten
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty);bootP(ffX,ffY,fkX,fkY,ftx,fty);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=3.6;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly);ctx.stroke();ctx.restore();
@@ -6526,11 +6527,11 @@ function drawFighter(f,alpha) {
   }
   // Hintere Glieder dunkler (mit Stiefel und Faust), dann Oberkörper, dann vordere Glieder hell
   const trimB=ssjB?f.supC:mixHex(L.belt,'#ffffff',.45),legC=L.pants||lineColor,legD=L.pants?L.pantsD:backColor,bare=!ssjB&&!!L.limb;
-  if(!twist&&!armsUp)fillArm(backColor,sx+sB,sy,beX,beY,bhX,bhY,MU,false);fillLeg(legD,0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);
-  ctx.strokeStyle=SILC?SIL_B:ssjB?f.supBoot:L.bootDark;ctx.lineCap='butt';ctx.lineWidth=5.6*MU;ctx.beginPath();if(!twist&&!armsUp)wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.lineCap='round';
+  if(!twist)fillArm(backColor,sx+sB,sy,beX,beY,bhX,bhY,MU,false);fillLeg(legD,0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);
+  ctx.strokeStyle=SILC?SIL_B:ssjB?f.supBoot:L.bootDark;ctx.lineCap='butt';ctx.lineWidth=5.6*MU;ctx.beginPath();if(!twist)wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.lineCap='round';
   fillBoot(ssjB?f.supBoot:L.bootDark,shd(trimB),bfX,bfY,bkX,bkY,btx,bty);
   if(lie)openH=0;
-  if(!crossP&&!twist&&!armsUp)(openH&2?fillHand:fillFist)(!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4);
+  if(!crossP&&!twist)(openH&2?fillHand:fillFist)(!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4);
   // Oberkörper: Schattenform, helle Form versetzt (Anime-Schatten), dann Kostüm-Details (auf den Rumpf beschnitten)
   {const tc=ssjB?f.supMid:(ssj&&L.supSlim?L.mid:L.torso||L.mid),my=(hipY+neckY)*.5,mx=1+neckX*.5,ln=shd(shd(tc));
   ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fillStyle=shd(tc);ctx.fill();ctx.clip();
@@ -6671,7 +6672,7 @@ function drawFighter(f,alpha) {
   if(L.sleeve&&!ssjB){const dx=ex-ax0,dy=ey-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=ax0,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
     ctx.moveTo(ax+uy*w,sy-ux*w);ctx.lineTo(ax+ux*6.6+uy*w,sy+uy*6.6-ux*w);ctx.lineTo(ax+ux*4.8+uy*w*.4,sy+uy*4.8-ux*w*.4);ctx.lineTo(ax+ux*7.2,sy+uy*7.2);ctx.lineTo(ax+ux*4.9-uy*w*.4,sy+uy*4.9+ux*w*.4);ctx.lineTo(ax+ux*6.4-uy*w,sy+uy*6.4+ux*w);ctx.lineTo(ax-uy*w,sy+ux*w);ctx.arc(ax,sy,w,Math.atan2(ux,-uy),Math.atan2(ux,-uy)+Math.PI);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineCap='butt';ctx.lineWidth=5.8*MU;ctx.beginPath();wristBand(ex,ey,hX,hY);ctx.stroke();ctx.lineCap='round';};
-  if(twist||armsUp){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2);}  // Kamehameha laden: zweiter Arm vor der Brust
+  if(twist){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2);}  // Kamehameha laden: zweiter Arm vor der Brust
   armFront(sx+sF,feX,feY,fhX,fhY);
   if(L.pads&&!(ssj&&L.supBare)){ctx.fillStyle=shd(L.pads);ctx.strokeStyle=RIM;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sx-12,sy+2.4);ctx.quadraticCurveTo(sx-10.5,sy-6,sx-2,sy-5.6);ctx.lineTo(sx+3,sy-5.6);ctx.quadraticCurveTo(sx+11,sy-6,sx+12.5,sy+2.4);ctx.quadraticCurveTo(sx+6,sy+.6,sx+1,sy+5);ctx.quadraticCurveTo(sx-5,sy+.6,sx-12,sy+2.4);ctx.closePath();ctx.stroke();ctx.fill();
     ctx.save();ctx.clip();ctx.translate(LDX*2,-2);ctx.fillStyle=L.pads;ctx.fill();ctx.restore();}  // Schulterpolster (SAGE)
