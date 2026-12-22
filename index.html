@@ -154,7 +154,7 @@ html.touch-ui .touch:not([hidden]){display:block}
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
       <div class="intro">
-        <p class="version">v2026-12-22o</p>
+        <p class="version">v2026-12-22p</p>
         <h1>STICKBALL<span>Z</span></h1>
         <div class="modes">
           <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
@@ -301,7 +301,7 @@ const CHARS=[
   {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
   {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,hair:8,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
-  {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#9fc4ff','#e8f0ff','#ffffff']},
+  {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#4f7cff','#8fb4ff','#ffffff']},
   {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',under:'#1f9e5c',pads:'#f2f0e6',mus:1.1,hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.2,supWide:1.08,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {color:'#f6f4fc',noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
@@ -5884,7 +5884,20 @@ function chgMasenko(c,o){const u=clamp((c-.7)/.2,0,1),r=(c<.7?3+7.5*clamp(c/.7,0
   if(c>.1){drawBolt(o.ex,o.ey,o.fx+2,o.fy,q*1.7,o.col,.6+c*.4,false);drawBolt(o.ex,o.ey+5,x,y,q*2.3,o.col,.6+c*.4,false);}
   if(c>=.7){fxPop(x,y,u,1);fxSparks(x,y,r,4,o.col,1,-.6,3.8);}
   flashOrb(x,y,r,o.col,0);if(c>=1)fxFull(x,y,r);}
-const CHG_FX={flame:chgMasenko},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
+// RAZOR Burning Attack: schnelle Handzeichen (je Zeichen vordere und hintere Hand relativ zur Schulter), ab .72 schnappen beide Hände nach vorn
+const SIGNS=[21,-15,15,9, 14,11,23,-11, 25,-3,9,15, 19,-17,22,-2, 17,13,18,-13],SIGN_V=13,SGN={ax:0,ay:0,bx:0,by:0};
+function signAt(t){const i=Math.floor(t),k=ease(clamp((t-i)/.55,0,1)),n=SIGNS.length/4,a=((i%n)+n)%n*4,b=(a+4)%SIGNS.length;SGN.ax=SIGNS[a]+(SIGNS[b]-SIGNS[a])*k;SGN.ay=SIGNS[a+1]+(SIGNS[b+1]-SIGNS[a+1])*k;SGN.bx=SIGNS[a+2]+(SIGNS[b+2]-SIGNS[a+2])*k;SGN.by=SIGNS[a+3]+(SIGNS[b+3]-SIGNS[a+3])*k;}
+function burnBall(x,y,r,ux,uy,col,core){ctx.fillStyle=col;ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y,r*2.2,0,6.2832);ctx.fill();  // brennende Kugel: Flammen züngeln entgegen (ux,uy)
+  for(let p=0;p<2;p++){ctx.globalAlpha=p?.75:.4;ctx.beginPath();for(let i=0;i<7;i++){const q=(i-3)/3,a=q*1.25,c=-ux*Math.cos(a)+uy*Math.sin(a),s=-uy*Math.cos(a)-ux*Math.sin(a),l=r*(p?1.5:2.05)*(1.12-.3*Math.abs(q))*(1+.2*Math.sin(clock*39+i*2.3)),w=r*.42;ctx.moveTo(x+c*r*.4-s*w,y+s*r*.4+c*w);ctx.quadraticCurveTo(x+c*l*.6-s*w*.8,y+s*l*.6+c*w*.8,x+c*l,y+s*l);ctx.quadraticCurveTo(x+c*l*.6+s*w*.5,y+s*l*.6-c*w*.5,x+c*r*.4+s*w,y+s*r*.4-c*w);ctx.closePath();}ctx.fill();}
+  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.fillStyle=core;ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x+ux*r*.12,y+uy*r*.12,r*.68,0,6.2832);ctx.fill();}
+function chgBurn(c,o){const k=clamp((c-.72)/.1,0,1),q=Math.floor(clock*15);kiRise(c,o.col2);
+  if(k<1){const t=clock*SIGN_V,n=fxLevel>0?6:3;ctx.fillStyle=o.col2;  // Leuchtspur beider Hände
+    for(let h=0;h<2;h++){ctx.strokeStyle=h?o.col2:o.col;ctx.beginPath();for(let i=0;i<=n*2;i++){signAt(t-i*.16);const x=o.sx+(h?SGN.bx:SGN.ax),y=o.sy+(h?SGN.by:SGN.ay);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.lineJoin='round';ctx.globalAlpha=.2*(1-k);ctx.lineWidth=7;ctx.stroke();ctx.globalAlpha=.6*(1-k);ctx.lineWidth=1.5;ctx.stroke();}
+    flashOrb(o.fx+(o.fx-o.ex)*.45,o.fy+(o.fy-o.ey)*.45,1.6+2.4*Math.min(1,c/.7),o.col2,0);flashOrb(o.bx+5,o.by,1.6+2.4*Math.min(1,c/.7),o.col2,2);
+    if(c>.35)drawBolt(o.fx,o.fy,o.bx,o.by,q*1.9,o.col2,.7+c*.4,false);}
+  if(k>0){const u=clamp((c-.76)/.2,0,1),r=(8+7*u)*k+Math.sin(clock*38)*.6,x=Math.max(o.fx,o.bx)+4+r*.7,y=(o.fy+o.by)/2;kiStream(x,y,r,c,o.col2);
+    fxPop(x,y,u,1);fxSparks(x,y,r,3,o.col2,1,0,3.6);burnBall(x,y,r,.35,1,o.col2,'#fff');if(c>=1)fxFull(x,y,r);}}
+const CHG_FX={flame:chgMasenko,blade:chgBurn},CHG_O={x:0,y:0,ex:0,ey:0,fx:0,fy:0,bx:0,by:0,sx:0,sy:0,hx:0,hy:0,col:'',col2:'',f:null};
 function drawFighter(f,alpha) {
   if(!f.active)return;
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -6150,7 +6163,9 @@ function drawFighter(f,alpha) {
         case 'star':   // NOVA Final Kamehameha: lädt wie Gokus Kamehameha (Hände an der Hüfte)
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
         case 'kame':twist=true;fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;openH=3;break;   // Kamehameha: beide Arme parallel mit genau gleichem Knick (Hand je Arm gleich weit von ihrer Schulter), Hände an der Hüfte
-        case 'blade':feX=10;feY=-39;fhX=14+w*4;fhY=-52+w*3;beX=6;beY=-37;bhX=12-w*4;bhY=-49-w*3;orbX=18;orbY=-51;break;   // Burning Attack: schnelle Handzeichen
+        case 'blade':{const k=ease(clamp((charge-.72)/.1,0,1)),o=ease(clamp(charge/.1,0,1));signAt(clock*SIGN_V);   // Burning Attack (v2026-12-22p): schnelle Handzeichen, dann beide Hände als Raute nach vorn
+          fhX=sx+12+(SGN.ax-12)*o;fhY=sy+4+(SGN.ay-4)*o;bhX=sx+14+(SGN.bx-14)*o;bhY=sy+7+(SGN.by-7)*o;fhX+=(sx+26-fhX)*k;fhY+=(sy-5-fhY)*k;bhX+=(sx+26-bhX)*k;bhY+=(sy+4-bhY)*k;
+          feX=(sx+fhX)/2+1;feY=(sy+fhY)/2+5;beX=(sx+bhX)/2+1;beY=(sy+bhY)/2+5;openH=3;orbX=sx+34;orbY=sy;break;}
         case 'drill':feX=15;feY=-52;fhX=10;fhY=-64;beX=6;beY=-36;bhX=14;bhY=-51;orbX=13;orbY=-70;break;   // Höllenbohrer: zwei Finger an der Stirn
         case 'laser':feX=11;feY=-45;fhX=22;fhY=-42;beX=-3;beY=-37;bhX=-3;bhY=-27;orbX=27;orbY=-42;break;   // Todesstrahl: ein Finger nach vorn
         case 'wobble':feX=sx+9;feY=sy+9;fhX=sx+12;fhY=sy+19;beX=sx-8;beY=sy+9;bhX=sx-12;bhY=sy+19;orbX=hx+9;orbY=hy+4;break;   // Mundstrahl: Fäuste unten seitlich, Kugel am Mund
@@ -6617,10 +6632,10 @@ function drawKamehameha(f) {
       ctx.globalAlpha=.85;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
     if(st==='drill'){ctx.globalAlpha=.9;ctx.fillStyle=bc[2];ctx.beginPath();ctx.moveTo(ex+ux*26,ey+uy*26);ctx.lineTo(ex+nx*13,ey+ny*13);ctx.lineTo(ex-nx*13,ey-ny*13);ctx.closePath();ctx.fill();}
   } else if(st==='blade') {
-    // helle Schneide-Blitzer laufen den Strahl entlang
-    ctx.lineWidth=4;ctx.strokeStyle=f.color;ctx.globalAlpha=.95;ctx.beginPath();
-    for(let i=0;i<4;i++){const t=(i*len/4+clock*900)%len;ctx.moveTo(sx+ux*t+nx*6,sy+uy*t+ny*6);ctx.lineTo(sx+ux*Math.min(len,t+40)+nx*6,sy+uy*Math.min(len,t+40)+ny*6);}
-    ctx.stroke();
+    // Burning Attack (v2026-12-22p): Rauten-Druckwelle an den Händen, brennender Kugelkopf, Lichtstreifen jagen den Strahl entlang
+    ctx.lineWidth=3.4;for(let s=-1;s<2;s+=2){ctx.strokeStyle=s<0?f.color:bc[0];ctx.globalAlpha=.95;ctx.beginPath();for(let i=0;i<4;i++){const t=(i*len/4+clock*1100+s*30)%len,o=s*(12+3*Math.sin(i*2+clock*20))*pulse,e=Math.min(len,t+54);ctx.moveTo(sx+ux*t+nx*o,sy+uy*t+ny*o);ctx.lineTo(sx+ux*e+nx*o,sy+uy*e+ny*o);}ctx.stroke();}
+    {const e=clock-(f.beamT0||-9);for(let i=0;i<3;i++){const u=clamp((e-i*.06)/.26,0,1);if(e<i*.06||u>=1)continue;const a=(12+u*26),b=24+u*80,X=sx+ux*u*i*24,Y=sy+uy*u*i*24;ctx.strokeStyle=i===1?f.color:'#ffffff';ctx.lineWidth=7*(1-u)+1;ctx.globalAlpha=1-u;ctx.beginPath();ctx.moveTo(X+nx*b,Y+ny*b);ctx.lineTo(X+ux*a,Y+uy*a);ctx.lineTo(X-nx*b,Y-ny*b);ctx.lineTo(X-ux*a,Y-uy*a);ctx.closePath();ctx.stroke();}}
+    drawMuzzle(f,sx,sy,ux,uy,.6*pulse,6,bc,0);burnBall(ex,ey,(24+3*Math.sin(clock*41))*pulse,ux,uy,bc[0],bc[2]);
   } else if(st==='ring') {
     // Energie-Ringe laufen den Strahl entlang nach vorn (an der Hand kleiner)
     const step=Math.max(64,len/16),n=Math.floor(len/step)+1,rot=Math.atan2(uy,ux);ctx.lineWidth=3;ctx.strokeStyle=bc[2];ctx.globalAlpha=.75;ctx.beginPath();
