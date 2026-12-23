@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27s</p>
+      <p class="version">v2026-12-27t</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -4975,15 +4975,15 @@ function drawBrk(f,alpha) {
       ctx.restore();}
   }
   ctx.save();ctx.globalCompositeOperation=mix;ctx.lineCap='round';ctx.lineJoin='round';
-  if(p===0) {  // ducken, dann Brüllen: Boden reißt, der Stier bäumt sich hinter ihm auf
+  if(p===0) {  // ducken, dann Brüllen: Boden reißt, der Energie-Schild platzt um ihn herum auf
     const k=clamp(t/BRK_ROAR,0,1),b=clamp((t-.2)/.14,0,1);
     if(terrainY(x)-y<30)fxCracks(x,30+b*150,.3+k*.7,G);
     ctx.translate(x,y);kiRise(k,G);ctx.scale(D*sz,sz);
-    if(b>0){ctx.save();ctx.scale(.6+b*.7,.6+b*.7);brkBull(b,G);ctx.restore();for(let i=0;i<2;i++)fxPop(14,-62,(t-.2-i*.07)/.24,.9);}
-  } else if(p===1) {  // Ansturm: Stier aus Ki um ihn herum, Staub-Keile am Boden
+    if(b>0){ctx.save();ctx.scale(.6+b*.7,.6+b*.7);brkShield(b,G,false);ctx.restore();for(let i=0;i<2;i++)fxPop(14,-62,(t-.2-i*.07)/.24,.9);}
+  } else if(p===1) {  // Ansturm: im Energie-Schild durch den Gegner, Staub-Keile am Boden
     ctx.translate(x,y);ctx.scale(D*sz,sz);
     for(let i=0;i<6;i++){const h=-6-i*13,l=80+fxH(i+Math.floor(clock*30))*110;ctx.globalAlpha=.4;ctx.fillStyle=i&1?'#ffffff':G;ctx.beginPath();ctx.moveTo(-30-l,h);ctx.lineTo(-10,h-2.4);ctx.lineTo(-10,h+2.4);ctx.closePath();ctx.fill();}
-    ctx.scale(1.35,1.35);brkBull(1,G);
+    ctx.scale(1.35,1.35);brkShield(1,G,true);
   } else if(p===2&&n===0) {  // hochreißen: zwei Bahnen schrauben sich um beide nach oben
     const k=clamp(t/.1,0,1);ctx.translate(x+D*15,y);
     for(let s=0;s<2;s++)for(let q=0;q<2;q++){ctx.strokeStyle=q?'#ffffff':G;ctx.globalAlpha=(q?.8:.4)*k;ctx.lineWidth=q?1.6:6;ctx.beginPath();
@@ -5003,17 +5003,19 @@ function drawBrk(f,alpha) {
   }
   ctx.restore();ctx.globalAlpha=1;
 }
-// Hörner aus Ki (Blick nach rechts, Füße bei 0/0): Flammenmantel, vorn zwei große gebogene Hörner
-function brkBull(k,c) {
-  const fl=i=>Math.sin(clock*37+i*2.1)*5;
-  for(let q=0;q<3;q++){const g=1-q*.2;ctx.globalAlpha=[.22,.26,.3][q]*k;ctx.fillStyle=q===2?'#d4f55a':c;ctx.beginPath();ctx.moveTo(52*g,-36);
-    ctx.bezierCurveTo(48*g,-36-46*g,0,-36-46*g,-34*g,-36-36*g);ctx.quadraticCurveTo(-60*g,-36-34*g,-92*g,-36-42*g+fl(q));ctx.quadraticCurveTo(-66*g,-36-20*g,-58*g,-36-14*g);
-    ctx.quadraticCurveTo(-90*g,-36-8*g,-128*g,-34+fl(q+1));ctx.quadraticCurveTo(-84*g,-36+6*g,-56*g,-36+12*g);ctx.quadraticCurveTo(-70*g,-36+24*g,-98*g,-36+30*g+fl(q+2));
-    ctx.bezierCurveTo(-40*g,-36+36*g,44*g,-36+40*g,52*g,-36);ctx.fill();}
-  ctx.save();ctx.globalCompositeOperation='source-over';  // Hörner deckend, sonst werden sie weiß
-  for(let h=0;h<2;h++){ctx.save();ctx.translate(h?27:20,h?-41:-49);ctx.scale(h?.8:.68,h?.8:.68);  // hinteres, vorderes Horn
-    for(let q=0;q<4;q++){const w=[10,7.5,5.5,1.5][q],o=q===3?-2:0;ctx.globalAlpha=(q?1:.35)*k;ctx.fillStyle=[c,'#1c5a12',h?c:'#54b52c','#f4ffd8'][q];ctx.beginPath();ctx.moveTo(0,w+o);
-      ctx.bezierCurveTo(24,10+w+o,50,w+o,58,-24+o);ctx.bezierCurveTo(46,-6-w*.6+o,22,2-w+o,0,-w+o);ctx.quadraticCurveTo(-w,o,0,w+o);ctx.fill();}ctx.restore();}
+// Energie-Schild (Vorbild Powered Shell aus FighterZ; Füße bei 0/0): Kugel mit dunklem Rand, Blitze, unten Licht; run = im Ansturm mit Schweif nach hinten
+const SHD_R=52,SHD_Y=-37;
+function brkShield(k,c,run) {
+  const R=SHD_R+Math.sin(clock*34)*1.2,q=Math.floor(clock*16);
+  ctx.save();ctx.globalCompositeOperation='source-over';if(run){ctx.translate(9,6);ctx.scale(.86,.86);}
+  if(run)for(let i=0;i<3;i++){const w=R*(.96-i*.24),h=Math.asin(w/R),e=-Math.cos(h)*R,l=[150,118,84][i],fl=Math.sin(clock*43+i*2.1)*7;ctx.globalAlpha=[.26,.32,.4][i]*k;ctx.fillStyle=i===2?'#eaffd0':c;ctx.beginPath();  // Schweif
+    ctx.moveTo(e,SHD_Y-w);ctx.quadraticCurveTo(-R,SHD_Y-w,-l*.8,SHD_Y-w*.72+fl);ctx.quadraticCurveTo(-l*.6,SHD_Y-w*.4,-R*1.1,SHD_Y-w*.25);ctx.quadraticCurveTo(-l*.8,SHD_Y,-l,SHD_Y+fl);ctx.quadraticCurveTo(-l*.6,SHD_Y+w*.3,-R*1.1,SHD_Y+w*.3);ctx.quadraticCurveTo(-l*.6,SHD_Y+w*.5,-l*.8,SHD_Y+w*.75-fl);ctx.quadraticCurveTo(-R,SHD_Y+w,e,SHD_Y+w);ctx.arc(0,SHD_Y,R,3.1416-h,3.1416+h);ctx.fill();}
+  ctx.globalAlpha=.26*k;ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,SHD_Y,R,0,6.2832);ctx.fill();
+  ctx.globalAlpha=.6*k;ctx.strokeStyle='#1c7a2c';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,SHD_Y,R+4,0,6.2832);ctx.stroke();
+  ctx.globalAlpha=k;ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,SHD_Y,R,0,6.2832);ctx.stroke();
+  ctx.globalAlpha=.75*k;ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();run?ctx.arc(0,SHD_Y,R-4,-.75,.75):ctx.arc(0,SHD_Y,R-5,-2.6,-1.75);ctx.stroke();  // Glanz: im Ansturm vorn
+  if(!run){ctx.fillStyle='#f0ffe0';ctx.globalAlpha=.5*k;ctx.beginPath();ctx.moveTo(-40,-4);for(let n=0;n<9;n++){const x=-40+n*10;ctx.lineTo(x+3,-10-fxH(n+q)*22);ctx.lineTo(x+8,-3);}ctx.quadraticCurveTo(0,20,-40,-4);ctx.fill();}  // Licht schießt vom Boden hoch
+  for(let n=0;n<(fxLevel>0?4:2);n++){const a=fxH(n*3.7+q)*6.283,b=a+.5+fxH(n+q*1.3)*.5,u=R*.98,v=R*(.62+.2*fxH(n*5+q));ctx.globalAlpha=k;drawBolt(Math.cos(a)*u,SHD_Y+Math.sin(a)*u,Math.cos(b)*v,SHD_Y+Math.sin(b)*v,q*1.7+n*3,c,.6,false);}
   ctx.restore();
 }
 function poseBrk(f){const p=f.specPh;spS=p===2?scnAt(BRK_A[2+f.specN],f.specN===2?f.specT%.26:f.specT,SCN_T):scnAt(BRK_A[p===0?0:p===1?1:p===3?5:6],f.specT,SCN_T);}
