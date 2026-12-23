@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26q</p>
+      <p class="version">v2026-12-26r</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2799,8 +2799,9 @@ const ASSIST_FX={
     if(b.aP===0) {
       if(b.aQ<.12)return false;
       const d=e.x>=f.x?1:-1;addGhost(b);b.x=clamp(e.x+d*58,-worldRadius,worldRadius);b.y=Math.min(e.y,terrainY(b.x));b.px=b.x;b.py=b.y;b.face=-d;
-      spawnRing(b.x,b.y-40,70,'#ffffff',4,.22);burst(b.x,b.y-40,b.color,12,200);playSfx('blink');assistPhase(b,1);return false;
+      spawnRing(b.x,b.y-40,70,'#ffffff',4,.22);burst(b.x,b.y-40,b.color,12,200);playSfx('blink');assistPhase(b,1);b.asS=AS_KICK_A;return false;
     }
+    b.asT=b.aQ+(b.aP===2?AS_KICK_T:0);
     if(b.aP===1) {
       if(b.aQ<AS_KICK_T)return false;
       if(Math.abs(e.x-b.x)<95&&Math.abs(e.y-b.y)<100) {
@@ -2860,7 +2861,7 @@ function tryAssist(t,n) {
   b.punch=0;b.attackDuration=0;b.attackType=0;b.attackStep=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;
   b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.tpVan=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
   b.x=clamp(f.x-f.face*ASSIST_DX,-worldRadius,worldRadius);b.y=Math.min(f.y-20,terrainY(b.x));b.px=b.x;b.py=b.y;b.vx=0;b.vy=0;b.face=e.x>=b.x?1:-1;
-  b.aP=0;b.aQ=0;b.aHit=false;b.specPh=0;b.specT=0;b.specX=0;b.specY=0;b.fvx=0;b.finBeam=null;b.ultra=false;b.heldT=0;b.candy=0;b.kneeT=0;b.spec=[2,4,6].includes(assistKind(m.c));if(ASSIST_FX[assistKind(m.c)])b.ki=0;  // Haltung wie beim Spezial; ki 0 = kein Voll-Leuchten
+  b.aP=0;b.aQ=0;b.aHit=false;b.asS=null;b.asT=0;b.specPh=0;b.specT=0;b.specX=0;b.specY=0;b.fvx=0;b.finBeam=null;b.ultra=false;b.heldT=0;b.candy=0;b.kneeT=0;b.spec=[2,4,6].includes(assistKind(m.c));if(ASSIST_FX[assistKind(m.c)])b.ki=0;  // Haltung wie beim Spezial; ki 0 = kein Voll-Leuchten
   f.ki-=assistKi(m.c);tm.alock=ASSIST_LOCK;
   m.acd=ASSIST_CD;
   spawnRing(b.x,b.y-40,80,b.color,4,.3);burst(b.x,b.y-40,b.color,16,200);playSfx('dash');rumble(t,.2,.4,60);
@@ -3187,7 +3188,7 @@ function startSpecial(f,index,enemy) {
 function updateSpecial(f,index,enemy,dt){f.specT+=dt;curSpec(f).update(f,index,enemy,dt);}
 function endSpecial(f){f.spec=false;f.grab=false;f.specPh=0;f.fin=false;}
 let spQ=0;  // Gummi-Verformung in Szenen (>0 breit und flach, <0 lang), gesetzt von pose()
-function specPose(f){spS=null;spQ=0;if(kneelOn(f)){spK=0;spA=-1;spId='';finP='';spS=scnAt(FEXP_A[2],clock-f.kneeT0,SCN_T);return;}spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
+function specPose(f){spS=null;spQ=0;if(f.asS){spK=0;spA=-1;spId='';finP='';spS=scnAt(f.asS,f.asT,SCN_T);return;}if(kneelOn(f)){spK=0;spA=-1;spId='';finP='';spS=scnAt(FEXP_A[2],clock-f.kneeT0,SCN_T);return;}spK=0;spA=-1;spId="";finP="";const s=f.spec&&f.stun<=0?curSpec(f):null;if(s){spId=s.id;s.pose(f);}else if(spitOn(f)&&f.stun<=0&&f.punch<=0&&!f.guarding&&!f.charging&&!f.beamHeld&&f.beam<=0&&f.shotAnim<=0&&!f.smashHolding&&!f.cannonHolding&&Math.hypot(f.vx,f.vy)<60)spitPose(f);}
 function takeProjectile(){const p=projectiles[projectileCursor];p.t=0;p.fin=false;p.look='';p.st='';p.boom=0;p.g=0;p.bn=0;p.push=1;p.col2='';p.home=0;p.steer=0;p.chg=null;p.plow=0;p.plowing=false;projectileCursor=(projectileCursor+1)%MAX_PROJECTILES;return p;}
 // Treffer eines Spezialangriffs (dir = Stoßrichtung ±1 für den Block): Block, Combo, Rückstoß, Blut
 function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
@@ -7197,6 +7198,8 @@ function scnTrail(l,t,hit,w,sz,col,wk=1){  // Leuchtband hinter Faust/Fuß/Kling
     for(let s=0;s<2;s++)for(let j=0;j<=N;j++){const i=s?N-j:j,n=Math.min(N,i+1),m=Math.max(0,i-1);let dx=P[n*2]-P[m*2],dy=P[n*2+1]-P[m*2+1];const d=Math.hypot(dx,dy)||1,wd=w0*(1-i/N)*(s?-1:1);dx/=d;dy/=d;const x=P[i*2]-dy*wd,y=P[i*2+1]+dx*wd;if(!s&&!j)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
     ctx.closePath();ctx.fill();}
   ctx.globalAlpha=1;}
+// ZAP-Partner: duckt sich, Tritt steil nach oben (Fuß oben genau beim Treffer AS_KICK_T), kurz stehen, zurück
+const AS_KICK_A=mkScn([[0,0,0,0,0,'duck',2],[.19,0,-2,0,.06,'duck',2],[.25,1,3,-2,-.1,'kwind',2],[AS_KICK_T,1,10,-6,-.16,'khigh',2],[AS_KICK_T+.16,0,10,-8,-.2,'khigh',2],[AS_KICK_T+.3,0,2,0,0,'rdy',2]]);
 const scnIdx=f=>{if(f.style<BUILTIN_N)return f.style;for(let i=0;i<BUILTIN_N;i++)if(SPECIALS[i]===SPECIALS[f.style])return i;return 0;};
 // Drache aus Ki um den Aufwärtshaken (BLAZE): Körperband windet sich hoch, Kopf mit Hörnern und offenem Maul
 function ultraDragon(u,col,front){
@@ -8504,6 +8507,7 @@ function render(alpha) {
   const cineOn=cine.a>0;  // Finisher-Kino: Angreifer samt Angriff und Schüssen wird erst nach dem Abdunkeln gezeichnet
   for(let i=0;i<2;i++){if(cineOn&&i===cine.att)continue;const f=fighters[i],s=f.active&&f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.draw)s.draw(f,alpha);}
   for(const b of assistBodies)if(b.on&&b.spec&&assistKind(b.style)!==2)curSpec(b).draw(b,alpha);
+  for(const b of assistBodies)if(b.on&&b.asS&&b.asT>.22&&b.asT<AS_KICK_T+.12){ctx.save();ctx.translate(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha);ctx.scale(b.face,1);ctx.globalCompositeOperation='lighter';scnTrail(AS_KICK_A,b.asT,AS_KICK_T,3,fSize(b),b.color);ctx.restore();ctx.globalAlpha=1;}  // Leuchtspur am Fuß
   for(const f of fighters)if(f.active&&f.asShield>0)drawAssistShield(f,alpha);
   drawJuniors(alpha);
   for(const f of fighters)drawSpit(f,alpha);
