@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26s</p>
+      <p class="version">v2026-12-26t</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2767,14 +2767,14 @@ const ASSIST_KI=15,ASSIST_LOCK=5,ASSIST_CD=12,ASSIST_DX=85,ASSIST_IN=.22,ASSIST_
 const assistBodies=[{on:false},{on:false}];
 // Eigene Aktionen (26.12.o, Runde 1): Funktion(b,t,dt,e,f) je Vorbild-Figur (scnIdx, eigene Kämpfer nach ihrem Spezial); b.aP = Phase, b.aQ = Zeit darin; true = fertig.
 // Alle blockbar (Seite des Spielers zählt, auch wenn der Partner hinten steht) und ausweichbar. asCtl: Hochschleudern/Heranziehen nur einmal je Combo.
-const AS_BEAM_T=.38,AS_BEAM_ON=.34,AS_BEAM_LEN=620,AS_BEAM_DMG=34,AS_KICK_T=.3,AS_KICK_DMG=26,AS_KICK_VY=600,AS_KICK_STUN=.95;
+const AS_BEAM_T=.38,AS_BEAM_ON=.34,AS_BEAM_LEN=620,AS_BEAM_DMG=34,AS_KICK_T=.24,AS_KICK_LOCK=.06,AS_KICK_DMG=26,AS_KICK_VY=600,AS_KICK_STUN=.95;
 const AS_ARM_T=.2,AS_ARM_LEN=560,AS_ARM_DMG=8,AS_ARM_DMG2=14,AS_ARM_STUN=.6,AS_ARM_STOP=70,AS_ROLL_DMG=11;
 const assistKind=c=>scnIdx({style:c}),assistKi=c=>ASSIST_FX[assistKind(c)]?ASSIST_KI2:ASSIST_KI;
 // Treffer eines Partners: zählt zur Combo des Spielers, ohne Verwandlungs-/Finisher-Bonus. Rückgabe: true Treffer, false geblockt/verfehlt
-function assistHit(t,v,dmg,kx,ky,stun,col) {
+function assistHit(t,v,dmg,kx,ky,stun,col,side) {  // side: Stoßrichtung, wenn der Partner von hinten trifft (Block nach vorn hilft dann nicht)
   const f=fighters[t];
   if(!v.active||v.dashInvuln>0||v.heldT>0||v.brkImm>0||koFx.on||clash.on||parry(v,t,true))return false;
-  const dir=v.x>=f.x?1:-1,fin=f.fin;f.fin=false;
+  const dir=side||(v.x>=f.x?1:-1),fin=f.fin;f.fin=false;
   const hit=specHit(f,t,v,dmg/supPw(f,1.35),dir,kx*dir,ky,stun,col);f.fin=fin;return hit;
 }
 function assistPhase(b,p){b.aP=p;b.aQ=0;b.specPh=p;b.specT=0;}
@@ -2798,10 +2798,11 @@ const ASSIST_FX={
     }
     b.asT=b.aQ+(b.aP===2?AS_KICK_T:0);
     if(b.aP===1) {
+      if(b.aQ<AS_KICK_T-AS_KICK_LOCK&&!(e.dashInvuln>0)){b.x=clamp(e.x-b.face*54,-worldRadius,worldRadius);b.y=Math.min(e.y,terrainY(b.x));}  // bleibt beim Ausholen dran, Ausweichen schüttelt ihn ab
       if(b.aQ<AS_KICK_T)return false;
       if(Math.abs(e.x-b.x)<95&&Math.abs(e.y-b.y)<100) {
         const c=e.asCtl;
-        if(assistHit(t,e,AS_KICK_DMG,c?260:40,c?-160:-AS_KICK_VY,c?.3:AS_KICK_STUN,b.color)){e.asCtl=true;spawnRing(e.x,e.y-40,70,b.color,4,.25);}
+        if(assistHit(t,e,AS_KICK_DMG,c?260:40,c?-160:-AS_KICK_VY,c?.3:AS_KICK_STUN,b.color,b.face)){e.asCtl=true;spawnRing(e.x,e.y-40,70,b.color,4,.25);}
       }
       assistPhase(b,2);return false;
     }
@@ -3906,6 +3907,7 @@ function startRoll(f){f.vx*=.2;f.vy*=.2;f.specX=0;f.specY=0;spawnRing(f.x,f.y-40
 function rollAim(f,e,m){return e.active?clamp(Math.atan2(e.y-f.y,Math.abs(e.x-f.x)||1),-m,m):0;}
 function updRoll(f,index,enemy,dt) {
   const p=f.specPh;
+  if(p===2||p===3||p===4||(p===1&&f.specN>0))f.dashInvuln=Math.max(f.dashInvuln,.1);  // ab dem ersten Treffer bis zum Ende unverwundbar (Schüsse, Partner)
   if(p===0){f.vx*=.8;f.vy*=.8;if(f.specT<ROLL_WIND)return;if(enemy.active&&Math.abs(enemy.x-f.x)>4)f.face=enemy.x>f.x?1:-1;f.specY=rollAim(f,enemy,.7);f.specPh=1;f.specT=0;f.specN=0;playSfx('whir');return;}
   if(p===1) {
     smashShots(index,f.x,f.y-40,36);
@@ -7198,7 +7200,7 @@ function scnTrail(l,t,hit,w,sz,col,wk=1){  // Leuchtband hinter Faust/Fuß/Kling
     ctx.closePath();ctx.fill();}
   ctx.globalAlpha=1;}
 // ZAP-Partner: duckt sich, Tritt steil nach oben (Fuß oben genau beim Treffer AS_KICK_T), kurz stehen, zurück
-const AS_KICK_A=mkScn([[0,0,0,0,0,'duck',2],[.19,0,-2,0,.06,'duck',2],[.25,1,3,-2,-.1,'kwind',2],[AS_KICK_T,1,10,-6,-.16,'khigh',2],[AS_KICK_T+.16,0,10,-8,-.2,'khigh',2],[AS_KICK_T+.3,0,2,0,0,'rdy',2]]);
+const AS_KICK_A=mkScn([[0,0,0,0,0,'duck',2],[AS_KICK_T-.11,0,-2,0,.06,'duck',2],[AS_KICK_T-.05,1,3,-2,-.1,'kwind',2],[AS_KICK_T,1,10,-6,-.16,'khigh',2],[AS_KICK_T+.16,0,10,-8,-.2,'khigh',2],[AS_KICK_T+.3,0,2,0,0,'rdy',2]]);
 // KRYX Perfekter Ansturm: ducken, waagerecht fliegen, Tritt nach unten (Fuß trifft bei ROLL_KICK_T), offen
 const ROLL_A=[mkScn([[0,0,0,0,0,'rdy',2],[.08,0,-3,0,.05,'crou',2],[ROLL_WIND,0,-4,0,.08,'crou',2]]),mkScn([[0,0,0,-6,.1,'ram',2],[.5,0,0,-6,.1,'ram',2]]),
   mkScn([[0,0,0,0,-.25,'khigh',2],[.09,0,-2,-3,-.4,'khigh',2],[ROLL_KICK_T,1,6,4,.85,'kmid',2],[ROLL_KICK_T+.14,0,7,5,.9,'kmid',2],[ROLL_KICK_T+.3,0,0,0,0,'rdy',2]]),mkScn([[0,0,0,0,.15,'crou',2],[.25,0,0,0,.08,'crou',2],[ROLL_MISS,0,0,0,0,'rdy',2]])];
@@ -8509,7 +8511,7 @@ function render(alpha) {
   const cineOn=cine.a>0;  // Finisher-Kino: Angreifer samt Angriff und Schüssen wird erst nach dem Abdunkeln gezeichnet
   for(let i=0;i<2;i++){if(cineOn&&i===cine.att)continue;const f=fighters[i],s=f.active&&f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.draw)s.draw(f,alpha);}
   for(const b of assistBodies)if(b.on&&b.spec&&assistKind(b.style)!==2)curSpec(b).draw(b,alpha);
-  for(const b of assistBodies)if(b.on&&b.asS===AS_KICK_A&&b.asT>.22&&b.asT<AS_KICK_T+.12){ctx.save();ctx.translate(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha);ctx.scale(b.face,1);ctx.globalCompositeOperation='lighter';scnTrail(AS_KICK_A,b.asT,AS_KICK_T,3,fSize(b),b.color);ctx.restore();ctx.globalAlpha=1;}  // Leuchtspur am Fuß
+  for(const b of assistBodies)if(b.on&&b.asS===AS_KICK_A&&b.asT>AS_KICK_T-.07&&b.asT<AS_KICK_T+.12){ctx.save();ctx.translate(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha);ctx.scale(b.face,1);ctx.globalCompositeOperation='lighter';scnTrail(AS_KICK_A,b.asT,AS_KICK_T,3,fSize(b),b.color);ctx.restore();ctx.globalAlpha=1;}  // Leuchtspur am Fuß
   for(const b of assistBodies)if(b.on&&b.asS===ROLL_A[1]&&b.aP===1)drawWhirl(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha,b.face,b.specY,1,fSize(b));
   drawJuniors(alpha);
   for(const f of fighters)drawSpit(f,alpha);
