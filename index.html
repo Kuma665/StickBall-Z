@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25c</p>
+      <p class="version">v2026-12-25d</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -352,7 +352,7 @@ const TXT={
 // Kostüme (v2026-12-17p, Wunsch: wie die Vorbilder): limb = Arme/Beine (Haut oder Ärmel), face = Gesicht, torso = Oberteil, pants = Hose, sash = Gürtel/Schärpe, hands = Handschuhe, collar = Kragen, belt = Stiefel/Armbänder. color bleibt Figurfarbe für Aura/HUD/Umriss
 const SKIN_C='#e8b07c',FACE_C='#f6cfa2';
 const CHARS=[
-  {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#ff2a1a','#ff5a2a','#fff0d0']},
+  {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#1a8cff','#4fc8ff','#f0fcff']},
   {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,size:1.07,mus:1.22,broad:1.4,headK:1,eyeO:2,hair:11,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#4f7cff','#8fb4ff','#ffffff']},
@@ -361,7 +361,7 @@ const CHARS=[
   {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',face:'#ff7fc8',torso:'#2a2236',bellyC:'#ff9fd6',acc:'cape',accColor:'#5a2a7a',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {supHair:true,color:'#3fbf5a',dark:'#1f7034',belt:'#ffd34d',limb:'#c98552',face:'#e3a878',torso:'#c98552',pants:'#efebe0',pantsD:'#b9b2a0',sash:'#c8202e',circlet:true,necklace:true,bareT:true,mus:1.28,hair:4,hairColor:'#120d16',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
-  {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#f4f2ea',limb:'#1f2f6e',face:FACE_C,torso:'#2c48b4',under:'#ff8a20',hands:'#f4f2ea',pants:'#1f2f6e',sash:'#1f2f6e',collar:'#1f2f6e',hair:10,hairColor:'#0d0d1a',beam:['#ff3f55','#36a9ff','#ffffff']}
+  {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#f4f2ea',limb:'#1f2f6e',face:FACE_C,torso:'#2c48b4',under:'#ff8a20',hands:'#f4f2ea',pants:'#1f2f6e',sash:'#1f2f6e',collar:'#1f2f6e',hair:10,hairColor:'#0d0d1a',beam:['#2a78ff','#5fd0ff','#ffffff']}
 ];
 // Farben mischen (#rrggbb), einmalig beim Start: mid = Oberkörper (zwischen vorn/hinten), bootDark = hinterer Stiefel
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);let o='#';for(let s=16;s>=0;s-=8){const v=Math.round(((pa>>s)&255)*(1-t)+((pb>>s)&255)*t);o+=(v<16?'0':'')+v.toString(16);}return o;}
@@ -2741,19 +2741,19 @@ const DAZE_T=3,DAZE_MIN=1.5,DAZE_MASH=.09,DAZE_KI=20,DAZE_BOT=[1.5,4,8],DAZE_KEY
 const SHIELD_CRACK=[-.15,.7,-.75,.3,1,-.45];  // Winkel der Schild-Risse (fest, damit sie stillstehen)
 // Schussrichtung (Einzelschuss, Salve): nur nach vorn wie Kamehameha/TORAK-Kugel (±1,2 rad relativ zur Blickrichtung, nach hinten zielen = steil), ohne Zielrichtung geradeaus
 function shotAim(f,input){const aimX=input.aimX,aimY=input.aimY;if(aimX*aimX+aimY*aimY<.09)return [f.face,0];const a=clamp(Math.atan2(aimY,Math.max(.25,aimX*f.face)),-1.2,1.2);return [Math.cos(a)*f.face,Math.sin(a)];}
-// R1 je Figur (13.12.): nur Abweichungen vom Standard (SHOT_*/VOLLEY_*); ohne Eintrag (BLAZE, ZAP, RAZOR, SAGE, KRYX, eigene Kämpfer) = normaler Schuss in Figurenfarbe.
+// R1 je Figur (13.12.): nur Abweichungen vom Standard (SHOT_*/VOLLEY_*); nur col (BLAZE, ZAP, RAZOR, SAGE, KRYX) = normaler Schuss in eigener Schussfarbe; ohne Eintrag (eigene Kämpfer) Figurfarbe.
 // Schaden je Ki etwa gleich (Einzelschuss ~2,2, Salve ~1,8). Einzelschuss: r, spd, ki, dmg, cd, col; Salve: vr, vspd, vki, vdmg, vgap, vsp (Streuung).
 // boom = VOLT Big Bang (Näherungszünder + Explosion, bangFx), g/lift/bn = BLOBB Gummikugel (Schwerkraft, Abwurf nach oben, Abpraller),
-// push = TORAK Rückstoß-Faktor, twin = NOVA zwei Kugeln rot/blau (col/col2, Salve abwechselnd), needle = VEXA Nadel (drawNeedle).
+// push = TORAK Rückstoß-Faktor, twin = NOVA zwei Kugeln hellblau/blau (col/col2, Salve abwechselnd), needle = VEXA Nadel (drawNeedle).
 const SHOTS=[
-  null,                                                       // BLAZE: Standard (Bezugswert)
+  {col:'#5fd4ff'},                                            // BLAZE: Standardwerte (Bezugswert), hellblau wie sein Kamehameha
   {st:'bang',r:15,spd:430,ki:9,dmg:19.5,boom:22},             // VOLT Big Bang: langsam, groß, platzt
-  null,null,null,                                             // ZAP, RAZOR, SAGE
+  {col:'#ffc21e'},{col:'#a8ccff'},{col:'#ffe640'},            // ZAP goldgelb (Masenko), RAZOR hellblau-weiß, SAGE gelb: nur Farbe (v2026-12-25d)
   {st:'needle',r:5,spd:1000,ki:4,dmg:8.5,cd:.32,col:'#d86bff',vr:4,vspd:900,vki:2,vdmg:3.6,vgap:.08,vsp:.08},  // VEXA Todesfinger
-  null,                                                       // KRYX
+  {col:'#ffcf3a'},                                            // KRYX goldgelb
   {st:'gum',spd:470,g:950,lift:-260,bn:2,vspd:540},           // BLOBB Gummikugel, Salve etwas langsamer
   {st:'eraser',r:17,spd:340,ki:9,dmg:19.5,push:2,col:'#7cff3a',vr:9,vspd:520,vki:4,vdmg:7.2,vgap:.16},  // TORAK grüne Wucht-Kugeln
-  {st:'twin',col:'#ff3f55',col2:'#36a9ff',vspd:720}           // NOVA Fusion rot/blau
+  {st:'twin',col:'#9fe8ff',col2:'#3aa8ff',vspd:720}           // NOVA zwei Kugeln hellblau/blau
 ];
 const SHOT0={},shotOf=f=>SHOTS[f.style]||SHOT0;
 function spawnShot(f,index,input) {
@@ -7537,10 +7537,10 @@ function drawFighter(f,alpha) {
   if(gore) drawWounds(f,true,hipY,neckX,neckY,hx,hy,woundMax,gore);
   if(dz&&!f.stun){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4.3,hy+3.8,1.6,1.5+Math.abs(Math.sin(clock*(dz?10:9)))*1.3,0,0,Math.PI*2);ctx.fill();}
   if(shot>0) {
-    const glow=.55+.35*Math.sin(clock*38),ox=punchX+8,oy=punchY-2;
-    ctx.globalAlpha=.24*glow;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,17,0,Math.PI*2);ctx.fill();
+    const glow=.55+.35*Math.sin(clock*38),ox=punchX+8,oy=punchY-2,sc=shotOf(f).col||f.color;
+    ctx.globalAlpha=.24*glow;ctx.fillStyle=sc;ctx.beginPath();ctx.arc(ox,oy,17,0,Math.PI*2);ctx.fill();
     ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox,oy,5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle=sc;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(thr>0){const k=ease(clamp(thrE/.11,0,1));ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';const oc=arena._br?f.beamC[0]:f.beamC[1];armTrail(sx,sy,30,-1.25,-.9+1.08*k,1-clamp((thrE-.1)/.16,0,1),oc);fxPop(sx+58,sy+3,clamp(thrE/.3,.01,1),1);ctx.restore();ctx.globalAlpha=1;}
   if(SC&&SC[20]&64){const up=fhY<feY-6;drawFingers(fhX+(up?2.6:0),fhY,up?.62:fhX-feX,up?-1:fhY-feY,1,9.5,!ssjB&&L.hands||lineColor);}  // Todesball: ausgestreckter Zeigefinger (oben nach vorn geneigt)
