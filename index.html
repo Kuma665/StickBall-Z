@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26c</p>
+      <p class="version">v2026-12-26d</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6309,7 +6309,11 @@ function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrah
 // Super-Aura: spitze, flackernde Flammenzungen rund um den Körper (additiv, damit sie leuchtet statt abdunkelt)
 // Armband am Unterarm kurz vor der Faust (Strich von e = Ellbogen zu h = Hand)
 let WB_OFF=false;  // verschränkte Arme: keine Manschetten
-function wristBand(ex,ey,hx,hy){if(WB_OFF)return;const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;ctx.moveTo(hx-ux*3.2,hy-uy*3.2);ctx.lineTo(hx-ux*8.5,hy-uy*8.5);}
+// Armband (26.12.d): folgt der Unterarm-Form (foreW = halbe Armbreite an der Stelle t, passend zu armP), Enden gewölbt wie um einen Zylinder; NACH der Hand zeichnen, deckt den Übergang
+function foreW(t,k){const q=(-.84+Math.sqrt(.7056+.64*clamp(t,0,1)))/.32,p=1-q;return k*(p*p*2.4+2*p*q*5.3+q*q*1.7);}
+function wristBand(c,ex,ey,hx,hy,k,rim){if(WB_OFF)return;const dx=hx-ex,dy=hy-ey,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,a=3.1,b=7.6,wa=foreW(1-a/l,k)+.45,wb=foreW(1-b/l,k)+.45,X=(s,o)=>hx-ux*s-uy*o,Y=(s,o)=>hy-uy*s+ux*o;
+  const p=()=>{ctx.beginPath();ctx.moveTo(X(a,-wa),Y(a,-wa));ctx.quadraticCurveTo(X(a-1.5,0),Y(a-1.5,0),X(a,wa),Y(a,wa));ctx.lineTo(X(b,wb),Y(b,wb));ctx.quadraticCurveTo(X(b-1.5,0),Y(b-1.5,0),X(b,-wb),Y(b,-wb));ctx.closePath();};
+  ctx.lineJoin='round';p();ctx.fillStyle=c;ctx.fill();const s=ux+uy*LDX>0?1:-1;ctx.fillStyle=shd(c);ctx.beginPath();ctx.moveTo(X(a,s*wa),Y(a,s*wa));ctx.lineTo(X(b,s*wb),Y(b,s*wb));ctx.lineTo(X(b-1.1,s*wb*.35),Y(b-1.1,s*wb*.35));ctx.lineTo(X(a-1.1,s*wa*.35),Y(a-1.1,s*wa*.35));ctx.fill();ctx.strokeStyle=rim;ctx.lineWidth=.9;p();ctx.stroke();}
 // v2026-12-17k: drei Flammenschichten (außen groß/schwach, innen hell), Zungen schlagen nach oben und wiegen, aufsteigende Flammen-Striche, Bodenschein, Puls
 function drawSuperAura(c,core,seed,K=1) {  // K = Größe (TORAK Legendär 1,4)
   const t=clock,lo=fxLevel===0,pulse=1+.04*Math.sin(t*9+seed);
@@ -6390,18 +6394,19 @@ function fillBoot(c,trim,fx,fy,kx,ky,tx,ty,w,rim){const l=Math.hypot(kx-fx,ky-fy
   ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(...P(2.9,w*.62));ctx.quadraticCurveTo(...P(1.7,0),...P(2.5,-w*.5));ctx.stroke();  // Knöchelfalte
   ctx.lineCap='butt';ctx.strokeStyle='#0a0c14';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(fx-tx*3-ux*1.8,fy-ty*3-uy*1.8);ctx.lineTo(fx+tx*7.4-ux*1.8,fy+ty*7.4-uy*1.8);ctx.stroke();ctx.lineCap='round';
   const b=w+.55;ctx.fillStyle=trim;ctx.strokeStyle=rim;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(...P(7.5,-b));ctx.quadraticCurveTo(...P(6.5,0),...P(7.5,b));ctx.lineTo(...P(5.3,b*.95));ctx.quadraticCurveTo(...P(4.3,0),...P(5.3,-b*.95));ctx.closePath();ctx.fill();ctx.stroke();}  // Stulpe: gebogenes Band, umschließt das Bein
-function fillFist(c,x,y,ex,ey,r){const a=Math.atan2(y-ey,x-ex),ca=Math.cos(a),sa=Math.sin(a),M=(u,o)=>ctx.moveTo(x+(ca*u-sa*o)*r,y+(sa*u+ca*o)*r),l=(u,o)=>ctx.lineTo(x+(ca*u-sa*o)*r,y+(sa*u+ca*o)*r),Q=(u,o,v,p)=>ctx.quadraticCurveTo(x+(ca*u-sa*o)*r,y+(sa*u+ca*o)*r,x+(ca*v-sa*p)*r,y+(sa*v+ca*p)*r);
-  // Faust (26.12.c): kantiger Handrücken, vier Knöchel, Daumen liegt quer davor. u = Schlagrichtung, o = quer (minus = Daumenseite)
-  const b=()=>{ctx.beginPath();M(-.75,-.5);Q(-.3,-.95,.4,-.98);Q(1.02,-1,1.02,-.5);Q(1.22,-.24,1.06,0);Q(1.2,.24,1,.46);Q(1.02,.9,.6,.94);Q(-.2,1,-.75,.52);ctx.closePath();},t=()=>{ctx.beginPath();M(-.4,-.3);Q(.05,-.4,.2,-.08);Q(.5,.24,.74,-.1);Q(.84,-.5,.55,-.8);};
-  ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#060a14';ctx.lineWidth=1.5;b();ctx.stroke();ctx.fillStyle=shd(c);ctx.fill();ctx.save();ctx.clip();ctx.translate(LDX*r*.28,-r*.24);ctx.fillStyle=c;b();ctx.fill();ctx.restore();
-  ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.7;ctx.beginPath();M(.5,-.48);l(1,-.5);M(.46,0);l(1.04,0);M(.42,.46);l(.98,.46);ctx.stroke();
-  ctx.fillStyle=c;t();ctx.fill();ctx.stroke();}
-const FING=[[-.52,1.62,-.2],[-.17,1.86,-.06],[.18,1.76,.09],[.5,1.42,.26]];  // offene Hand: Ansatz quer, Länge, Spreizung je Finger (Zeigefinger zuerst)
-function fillHand(c,x,y,ex,ey,r){const a=Math.atan2(y-ey,x-ex),ca=Math.cos(a),sa=Math.sin(a),X=(u,o)=>x+(ca*u-sa*o)*r,Y=(u,o)=>y+(sa*u+ca*o)*r;ctx.lineCap='round';ctx.lineJoin='round';
-  // offene Hand (26.12.c): schmale Handfläche, vier schlanke Finger dicht nebeneinander mit leichtem Knick, abgespreizter Daumen
-  const f=()=>{ctx.beginPath();for(const [o,l,s] of FING){const m=l*.62;ctx.moveTo(X(.2,o*.9),Y(.2,o*.9));ctx.lineTo(X(m,o+s*.55),Y(m,o+s*.55));ctx.lineTo(X(l,o+s*1.1-.1),Y(l,o+s*1.1-.1));}ctx.moveTo(X(-.25,-.35),Y(-.25,-.35));ctx.lineTo(X(.28,-.98),Y(.28,-.98));ctx.lineTo(X(.78,-1.2),Y(.78,-1.2));},p=()=>{ctx.beginPath();ctx.moveTo(X(-.72,-.42),Y(-.72,-.42));ctx.lineTo(X(.5,-.66),Y(.5,-.66));ctx.lineTo(X(.62,.66),Y(.62,.66));ctx.lineTo(X(-.68,.46),Y(-.68,.46));ctx.closePath();};
-  ctx.strokeStyle='#060a14';ctx.lineWidth=r*.38+1.5;f();ctx.stroke();ctx.lineWidth=1.9;p();ctx.stroke();ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=r*.38;f();ctx.stroke();p();ctx.fill();ctx.lineWidth=.4;ctx.stroke();
-  ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.6;ctx.beginPath();for(let i=0;i<3;i++){const A=FING[i],B=FING[i+1],o=(A[0]+B[0])/2,s=(A[2]+B[2])/2;ctx.moveTo(X(.55,o),Y(.55,o));ctx.lineTo(X(1.15,o+s*.55),Y(1.15,o+s*.55));}ctx.moveTo(X(-.3,.05),Y(-.3,.05));ctx.quadraticCurveTo(X(.2,.1),Y(.2,.1),X(.38,-.45),Y(.38,-.45));ctx.stroke();}  // Fingertrennung, Daumenballen
+// Hände (26.12.d, Wunsch: wachsen aus dem Arm, nicht aufgeklebt): Umriss beginnt am Handgelenk mit der Armbreite (k = Muskeln) und bleibt dort offen, Schatten und Rand wie beim Arm.
+// Punkte [u längs, o quer] in Einheiten r, minus = Daumenseite (oben). palm = Innenseite zum Betrachter (hinterer Arm), sonst Handrücken (vorderer Arm)
+const HAND_O=[[.02,-.74,.3,-.92],[.62,-1.18,.86,-1.12],[1.04,-1.02,.9,-.86],[.7,-.74,.62,-.62],[1.1,-.68,1.44,-.62],[1.74,-.52,1.5,-.3],[1.88,-.2,1.78,-.06],[1.72,.06,1.48,.06],[1.8,.16,1.7,.3],[1.6,.42,1.34,.38],[1.54,.52,1.42,.64],[1.24,.78,.8,.74],[.3,.84,-.1,.72]];
+const HAND_F=[[.0,-.72,.2,-.84],[.6,-1.12,.88,-.92],[1.12,-.86,1.08,-.5],[1.24,-.3,1.1,-.08],[1.24,.14,1.06,.32],[1.14,.62,.84,.76],[.3,.9,-.1,.72]];
+function handBody(P,lines,c,x,y,ex,ey,r,k,rim){const a=Math.atan2(y-ey,x-ex),ca=Math.cos(a)*r,sa=Math.sin(a)*r,X=(u,o)=>x+ca*u-sa*o,Y=(u,o)=>y+sa*u+ca*o,w1=2.95*k/r,w2=Math.min(2.45*k/r,.7);
+  const p=()=>{ctx.beginPath();ctx.moveTo(X(-3.9/r,-w1),Y(-3.9/r,-w1));ctx.quadraticCurveTo(X(-.5,-w2),Y(-.5,-w2),X(-.25,-w2),Y(-.25,-w2));for(const [q,b,u,o] of P)ctx.quadraticCurveTo(X(q,b),Y(q,b),X(u,o),Y(u,o));ctx.quadraticCurveTo(X(-.5,w2),Y(-.5,w2),X(-3.9/r,w1),Y(-3.9/r,w1));};
+  ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=rim;ctx.lineWidth=1.9;p();ctx.stroke();ctx.fillStyle=c;ctx.fill();const s=ca+sa*LDX>0?1:-1;ctx.fillStyle=shd(c);ctx.beginPath();ctx.moveTo(X(-3.9/r,s*w1),Y(-3.9/r,s*w1));ctx.quadraticCurveTo(X(-.5,s*w2),Y(-.5,s*w2),X(-.2,s*w2),Y(-.2,s*w2));ctx.lineTo(X(.25,s*.76),Y(.25,s*.76));ctx.lineTo(X(.8,s*.68),Y(.8,s*.68));ctx.quadraticCurveTo(X(.2,s*.56),Y(.2,s*.56),X(-.2,s*w2*.5),Y(-.2,s*w2*.5));ctx.lineTo(X(-3.9/r,s*w1*.5),Y(-3.9/r,s*w1*.5));ctx.fill();  // Schatten auf der lichtfernen Seite, ohne clip (schneller)
+
+  ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.6;ctx.beginPath();for(const [u,o,q,b,v,w] of lines){ctx.moveTo(X(u,o),Y(u,o));ctx.quadraticCurveTo(X(q,b),Y(q,b),X(v,w),Y(v,w));}ctx.stroke();}
+const HL_O=[[1.5,-.3,1.1,-.32,.74,-.28],[1.48,.06,1.1,.04,.74,.06],[1.34,.38,1.05,.36,.74,.38]],HL_OB=[...HL_O,[.62,-.62,.4,-.6,.2,-.48]],HL_OP=[...HL_O,[.62,-.62,.62,-.1,.05,.12]];  // Handrücken: Daumenansatz, Innenseite: Daumenballen
+const HL_FB=[[1.08,-.5,.85,-.5,.62,-.42],[1.1,-.08,.85,-.08,.6,-.04],[1.06,.32,.85,.32,.6,.32],[.88,-.92,.6,-.72,.2,-.62]],HL_FP=[[1.1,-.08,.9,-.08,.72,-.04],[1.06,.32,.8,.34,.5,.34],[1.02,-.5,.7,.05,.25,-.2]];  // Faust: Knöchel bzw. eingerollte Finger mit Daumen davor
+function fillFist(c,x,y,ex,ey,r,k=1,rim='#060a14',palm=false){handBody(HAND_F,palm?HL_FP:HL_FB,c,x,y,ex,ey,r,k,rim);}
+function fillHand(c,x,y,ex,ey,r,k=1,rim='#060a14',palm=false){handBody(HAND_O,palm?HL_OP:HL_OB,c,x,y,ex,ey,r*.93,k,rim);}
 // Haarumriss aus HAIR_P: Kanten zur Spitze nach außen, zurück nach innen gebogen = geschwungene Strähnen
 function hairCurve(n,cx,cy){const P=HAIR_P;ctx.moveTo(P[0],P[1]);for(let i=1;i<n;i++){const ax=P[i*2-2],ay=P[i*2-1],bx=P[i*2],by=P[i*2+1],dx=bx-ax,dy=by-ay,k=(bx-cx)*(bx-cx)+(by-cy)*(by-cy)>(ax-cx)*(ax-cx)+(ay-cy)*(ay-cy)?.16:-.1;ctx.quadraticCurveTo((ax+bx)*.5-dy*k,(ay+by)*.5+dx*k,bx,by);}
   if(P[n*2-2]<cx-4)ctx.quadraticCurveTo(cx-5,cy-6.5,P[0],P[1]);ctx.closePath();}  // Schläfe frei, sonst verdeckt das Haar das Auge
@@ -7503,12 +7508,13 @@ function drawFighter(f,alpha) {
   // Hintere Glieder dunkler (mit Stiefel und Faust), dann Oberkörper, dann vordere Glieder hell
   const trimB=ssjB?f.supC:mixHex(L.belt,'#ffffff',.45),legC=L.pants||lineColor,legD=L.pants?L.pantsD:backColor,bare=!ssjB&&!!L.limb;
   const WR=wearLv(f),WK=WR?wearKind(L,ssjB):0,WS=WR?wearSkin(f,L):'',WC=WR>0&&!ssjB&&(!!L.pants||WK===2),WA=WR>0&&!ssjB&&!!L.limb&&!L.sleeve&&WK!==4&&WK!==3,GL=WR>1&&!ssjB&&!!L.hands&&L.hands!==WS;  // Kleiderschäden: Stufe, Art, Haut, Hose/Ärmel aus Stoff, vorderer Handschuh weg
+  const HK=.6+.4*MU;  // Handgröße wächst mit den Muskeln
   const litB=kind===1&&k>.25,armB=litB?lineColor:backColor;  // schlagender hinterer Arm kommt nach vorn ins Licht
   if(!twist)fillArm(armB,sx+sB,sy,beX,beY,bhX,bhY,MU,litB&&bare&&!L.sleeve,!litB);if(WA&&WR>2&&!twist)wearLimb(beX,beY,bhX,bhY,3.6*MU,backColor,shd(WS),shd(shd(backColor)));fillLeg(legD,hbX,hbY,bkX,bkY,bfX,bfY,MU,wide,true);if(WC&&WR>1)wearPatch(bkX,bkY,bfX,bfY,WR>2?.1:.35,3,2.6,4,shd(WS),shd(shd(legD)));
-  ctx.strokeStyle=SILC?SIL_B:litB?(ssjB?'#fff2b0':f.belt):ssjB?f.supBoot:L.bootDark;ctx.lineCap='butt';ctx.lineWidth=5.6*MU;ctx.beginPath();if(!twist)wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.lineCap='round';
   fillBoot(ssjB?f.supBoot:L.bootDark,shd(trimB),bfX,bfY,bkX,bkY,btx,bty,BW,RIM);
   if(lie)openH=0;
-  if(!crossP&&!twist)(openH&2?fillHand:fillFist)(litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4*(kind===1?1+.42*k:1));
+  if(!crossP&&!twist)(openH&2?fillHand:fillFist)(litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4*HK*(kind===1?1+.42*k:1),MU,RIM,true);
+  if(!twist)wristBand(SILC?SIL_B:litB?(ssjB?'#fff2b0':f.belt):ssjB?f.supBoot:L.bootDark,beX,beY,bhX,bhY,MU,RIM);
   // Oberkörper: Schattenform, helle Form versetzt (Anime-Schatten), dann Kostüm-Details (auf den Rumpf beschnitten)
   {const tc=ssjB?f.supMid:(ssj&&L.supSlim?L.mid:L.torso||L.mid);
   ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.fillStyle=shd(tc);ctx.fill();ctx.clip();
@@ -7569,7 +7575,7 @@ function drawFighter(f,alpha) {
   if(WR)wearHead(WR,hx,hy,FACEC);
   if(L.cheek&&FT.ey){ctx.fillStyle=L.cheek;ctx.beginPath();if(FT.ey===1){ctx.moveTo(hx+.6,hy+2);ctx.quadraticCurveTo(hx+.9,hy+4.4,hx-1,hy+6.7);ctx.quadraticCurveTo(hx+1.4,hy+5,hx+1.7,hy+2.3);}else{ctx.moveTo(hx-1.9,hy+1.2);ctx.lineTo(hx+.6,hy+2.6);ctx.quadraticCurveTo(hx+1.3,hy+5.4,hx+.1,hy+9.3);ctx.lineTo(hx-2.6,hy+7.4);ctx.quadraticCurveTo(hx-2.9,hy+4,hx-1.9,hy+1.2);}ctx.fill();}
   else if(L.cheek){ctx.fillStyle=L.cheek;ctx.beginPath();ctx.moveTo(hx-.4,hy+2.2);ctx.lineTo(hx+1.3,hy+2.7);ctx.quadraticCurveTo(hx+1.2,hy+5,hx-.6,hy+7.6);ctx.quadraticCurveTo(hx-.6,hy+4.6,hx-.4,hy+2.2);ctx.fill();}  // Streifen unter dem Auge (KRYX, VEXA)
-  if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();ctx.ellipse(hx-4.6,hy-1.4,.8,1.1,0,0,6.2832);ctx.ellipse(hx-5.4,hy+1.8,.75,1,0,0,6.2832);ctx.ellipse(hx-2.4,hy-5.2,.8,.95,.5,0,6.2832);ctx.fill();}  // Dampflöcher (BLOBB)
+  if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();dotP(hx-4.6,hy-1.4,.95);dotP(hx-5.4,hy+1.8,.85);dotP(hx-2.4,hy-5.2,.85);ctx.fill();}  // Dampflöcher (BLOBB)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
   const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
@@ -7647,8 +7653,9 @@ function drawFighter(f,alpha) {
   if(WR){const ak=WK===3?wearInk(lineColor):shd(shd(lineColor));if(WA){if(WR>1)wearLimb(ex,ey,hX,hY,3.6*MU,lineColor,WS,ak);else wearPatch(ax0,sy,ex,ey,.7,2.2,1.1,3,WS,ak);if(WR>2)wearPatch(ax0,sy,ex,ey,.45,2.6,1.9,6,WS,ak);}else{if(WR>1)wearMark(ex,ey,hX,hY,.45,ak);if(WR>2)wearMark(ax0,sy,ex,ey,.8,ak);}}
   if(L.sleeve&&!ssjB&&WR<2){const dx=ex-ax0,dy=ey-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=ax0,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
     ctx.moveTo(ax+uy*w,sy-ux*w);ctx.lineTo(ax+ux*6.6+uy*w,sy+uy*6.6-ux*w);ctx.lineTo(ax+ux*4.8+uy*w*.4,sy+uy*4.8-ux*w*.4);ctx.lineTo(ax+ux*7.2,sy+uy*7.2);ctx.lineTo(ax+ux*4.9-uy*w*.4,sy+uy*4.9+ux*w*.4);ctx.lineTo(ax+ux*6.4-uy*w,sy+uy*6.4+ux*w);ctx.lineTo(ax-uy*w,sy+ux*w);ctx.arc(ax,sy,w,Math.atan2(ux,-uy),Math.atan2(ux,-uy)+Math.PI);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.strokeStyle=ssjB?'#fff2b0':f.belt;ctx.lineCap='butt';ctx.lineWidth=5.8*MU;ctx.beginPath();if(!GL)wristBand(ex,ey,hX,hY);ctx.stroke();ctx.lineCap='round';};
-  if(twist){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2);}  // Kamehameha laden: zweiter Arm vor der Brust
+  };
+  const bandF=(ex,ey,hX,hY)=>{if(!GL)wristBand(ssjB?'#fff2b0':f.belt,ex,ey,hX,hY,MU,RIM);ctx.lineCap='round';};
+  if(twist){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2*HK,MU,RIM,true);bandF(beX,beY,bhX,bhY);}  // Kamehameha laden: zweiter Arm vor der Brust
   armFront(sx+sF,feX,feY,fhX,fhY);
   if(L.pads&&!(ssj&&L.supBare))drawPads(L.pads,sx,sy,WR,RIM,LDX);
   if(L.gems){const gx=sx+sF,ga=Math.atan2(feY-sy,feX-gx);ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(gx+Math.cos(ga)*1.6,sy+Math.sin(ga)*1.6-.6,4.8,3.7,ga,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform): sitzt am Schultergelenk und dreht mit dem Oberarm
@@ -7660,7 +7667,8 @@ function drawFighter(f,alpha) {
     ctx.strokeStyle=ssjB?'#fff2b0':'#d9e4f2';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(fhX+ux*4,fhY+uy*4);ctx.lineTo(tx,ty);ctx.stroke();
     ctx.strokeStyle='#c9a640';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(fhX+ux*3-uy*4,fhY+uy*3+ux*4);ctx.lineTo(fhX+ux*3+uy*4,fhY+uy*3-ux*4);ctx.stroke();
   }
-  if(!crossP)(openH&1?fillHand:fillFist)(GL?WS:(!ssjB&&L.hands||lineColor),fhX,fhY,feX,feY,4.2*(kind&&kind!==1&&kind!==2?1+.42*k:1));
+  if(!crossP)(openH&1?fillHand:fillFist)(GL?WS:(!ssjB&&L.hands||lineColor),fhX,fhY,feX,feY,4.2*HK*(kind&&kind!==1&&kind!==2?1+.42*k:1),MU,RIM);
+  bandF(feX,feY,fhX,fhY);
   // ULTRA-SCHLAG bereit (volle Ki): vordere Faust glüht rot, Funken springen ab (nur Zeichnung, Takt über clock -> steht in der Pause)
   if(f.ki>=100&&!f.winPose&&!f.guarding&&!ultra.on) {
     const p=.5+.5*Math.sin(clock*9);
