@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26f</p>
+      <p class="version">v2026-12-26g</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -373,9 +373,9 @@ CHARS.forEach(deriveLook);
 // Körperbau je Figur (26.12.c, nur Zeichnung): [Muskeln mus, Schultern broad]
 [[1.1,.9],[1.06,.6],[1.22,1.4],[1.02,.3],[1.12,1.5],[.86,-.8],[1.06,1],[1.16,.2],[1.03,.6],[1.1,.8]].forEach((t,i)=>{CHARS[i].mus=t[0];CHARS[i].broad=t[1];});
 const FC_STD={bw:1,h:1,iris:'',jw:.3,cr:0,lash:'',ring:'',hd:0,ey:0};  // hd Kopfform (headP), ey eigene Augen/Nase/Mund (vilEyes/vilMouth): 1 VEXA, 2 KRYX, 3 BLOBB, 4 TORAK
-[{bw:1.05,h:1.08,jw:.35},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:.8,h:.7,cr:1,ring:'#ffd34d',hd:7,calm:true},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
+[{bw:1.05,h:1.08,jw:.35},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:1.1,h:.8,cr:2,ring:'#ffd34d',hd:7,ey:4},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
   .forEach((t,i)=>CHARS[i].fc=Object.assign({},FC_STD,t));
-// TORAK (26.12.f, Vorbild Z-Film): Grundform und Gebändigt groß, aber schlank mit schmalem ruhigem Gesicht; erst Legendär (supLv 2) Muskelberg mit breitem Kiefer. big = [mus, broad, Kopfgröße], fcB = Gesicht dazu
+// TORAK (26.12.f, Vorbild Z-Film): Grundform und Gebändigt groß, aber schlank mit schmalem Gesicht, böses Grinsen in allen Stufen (26.12.g); erst Legendär (supLv 2) Muskelberg mit breitem Kiefer. big = [mus, broad, Kopfgröße], fcB = Gesicht dazu
 CHARS[8].big=[1.52,3.4,.95];CHARS[8].fcB=Object.assign({},FC_STD,{bw:1.2,jw:1,cr:2,hd:4,ey:4});
 // KRYX-Flecken auf dem Oberkörper: [x, y relativ zur Rumpfmitte, Radius]
 const TAIL_PTS=new Float32Array(92);  // Freezer-Schwanz: Randpunkte (wiederverwendet, nichts pro Frame anlegen)
@@ -6439,7 +6439,7 @@ const to={b:[[-7,9,-13,35,3.6,.1],[-8,6,-22,27,4.6,.14],[-8,2,-28,15,5,.16],[-8,
 const s3={b:[[-13,2,-17,49,8.5,.1],[-12,20,-9,42,4.6,-.06],[-16,20,-27,44,5.6,.14],[-15,11,-30,32,6.2,.2],[-12,4,-29,19,6.4,.24],[-10,-1,-27,5,6,.25],[-7,-5,-23,-10,5.4,.2],[7,-6,15.5,-14,3.8,-.18],[-3,-6,-13,-27,5.8,.17],[5,-7,10,-26,4.9,-.05],[1,-7,-1,-34,6,.11]],f:[[6,-8.5,11,-2.5,1.9,-.24]]};
 const ku=up(za,.85,.75);ku.f=[];
 for(const [i,a,b] of [[0,bl,mid],[1,vo,v1],[2,ku,zz],[4,to,up(to,1.08,1.4)],[12,ts,up(ts,1.05,1.3)],[8,za,mid],[11,ad,mid],[10,no,up(no,1.1,1.12)]]){LOCKS.set(HAIR[i][0],a);LOCKS.set(HAIR[i][1],b);}
-LOCKS.set(HAIR[9][0],{dome:1.6,b:[],f:[[-8.5,-7,-12.5,10,3,.14],[-7.6,-7,-10.5,15,3,.1],[-5.6,-7,-6.5,14,2.8,.08],[-1.5,-9.5,-4.5,7.5,2.8,.2],[4,-10,14,-1,2.6,-.3],[1.5,-10.5,11,4,3,-.32]]});LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
+LOCKS.set(HAIR[9][0],{bowl:true,dome:1.6,b:[],f:[[-8.5,-7,-12.5,10,3,.14],[-7.6,-7,-10.5,15,3,.1],[-5.6,-7,-6.5,14,2.8,.08],[-1.5,-9.5,-4.5,7.5,2.8,.2],[4,-10,14,-1,2.6,-.3],[1.5,-10.5,11,4,3,-.32]]});LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
 for(const [k,l] of [['s1',s1],['s2',up(s2,.95,.84)],['s3',s3],['v2',up(v2,1,.82)],['z1',zz],['z2',up(s2,.95,.84)],['zb',up(mid,1.05,1.42)],['r2',up(s2,.95,.84)],['t2',up(to,1.08,1.4)]])LOCKS.set(FORM_HAIR[k],l);}
 function lockP(bx,by,tx,ty,w,k,open,rt=0){  // rt = Rundung der Spitze
   const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
@@ -6502,6 +6502,14 @@ function drawCrest(L,hx,hy,ink){const c=mixHex(L.color,L.dark,.42),d=shd(c),M=(x
   ctx.fillStyle=hiC(c);ctx.beginPath();M(-9.4,-17);C(-9.6,-13,-8.6,-9,-6.6,-6.6);C(-8,-9.6,-8.6,-13,-9.4,-17);ctx.fill();
   ctx.fillStyle=L.dark;ctx.beginPath();for(const [x,y,s] of [[-5.4,-8.6,.9],[-3,-6.6,.7],[-7,-3.6,.8],[-1,-8.2,.6]])dotP(hx+x,hy+y,s);ctx.fill();
   ctx.fillStyle='#1c1f16';ctx.strokeStyle=ink;ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(hx-5.4,hy+1.2,1.6,2.5,-.15,0,6.2832);ctx.fill();ctx.stroke();}
+// Glatte Frisur mit Mittelscheitel (26.12.g, RAZOR und Editor-Frisur 9): Hinterkopf, vordere Haarhälfte bis vors Ohr, ferne Strähne; Spitzen schwingen im Fahrtwind
+function drawBowl(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){const w=-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*3,v=clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*2,X=(x,y)=>hx+x+w*clamp((y+6)/12,0,1),Y=y=>hy+y+v*clamp((y+6)/12,0,1),M=(x,y)=>ctx.moveTo(X(x,y),Y(y)),C=(a,b,c,d,x,y)=>ctx.bezierCurveTo(X(a,b),Y(b),X(c,d),Y(d),X(x,y),Y(y)),Q=(a,b,x,y)=>ctx.quadraticCurveTo(X(a,b),Y(b),X(x,y),Y(y));
+  const back=()=>{M(-3,-10.5);C(-10,-10.5,-12.6,-5,-12,.5);C(-11.8,3.4,-11.6,5.6,-12.4,8.8);Q(-10,7.8,-9,5.8);Q(-8.6,7.6,-9.2,9.8);Q(-6.6,7.8,-6,4.2);Q(-5.6,0,-3,-6);ctx.closePath();};
+  const near=()=>{M(4.6,-9.6);C(3,-12.6,-3,-12.9,-6.6,-10.6);C(-10.6,-8,-11.4,-3.4,-10.4,1.6);Q(-8.6,.4,-7.6,-1.8);C(-7.4,1,-6.8,3.6,-5.2,6.4);C(-4.6,3.4,-4,.6,-3.2,-2);C(-2.8,-.6,-2.4,.8,-1.5,2);C(-1.2,-1.8,.8,-5.8,4.6,-9.6);ctx.closePath();};
+  const far=()=>{M(4.2,-9.8);C(6.4,-11.8,10,-9.8,10.6,-5.4);C(11,-2.2,10.6,.8,9.4,4);C(9.4,.8,8.8,-1.8,7.6,-3.8);C(6.6,-5.6,5.4,-7.4,4.2,-9.8);ctx.closePath();};
+  ctx.lineJoin='round';for(const [p,s] of [[back,1],[far,0],[near,0]]){ctx.beginPath();p();ctx.strokeStyle=ink;ctx.lineWidth=1.8;ctx.stroke();ctx.fillStyle=HDK;ctx.fill();if(s)continue;ctx.save();ctx.clip();ctx.translate(LDX*1.3,-1.5);ctx.fillStyle=HL;ctx.beginPath();p();ctx.fill();ctx.restore();}
+  ctx.lineCap='round';ctx.strokeStyle=HDK;ctx.lineWidth=.75;ctx.beginPath();M(3.2,-9.8);C(-1.4,-10.4,-5.6,-7.4,-5.8,1.4);M(3.4,-9);C(0,-8.4,-2.6,-6,-3.1,-2.6);M(1.4,-11);C(-4.4,-11.2,-8.4,-8,-8.6,-2.6);M(5.4,-9.6);C(7.8,-8.6,9.2,-5.6,9.4,-1.6);ctx.stroke();  // Strähnen fallen vom Scheitel
+  ctx.fillStyle=GL;ctx.beginPath();M(-1,-10.6);C(-4.6,-10,-7,-8,-7.8,-5);C(-6,-7.6,-3.8,-9.4,-1,-10.6);M(6.6,-9.6);C(8.4,-8.4,9.2,-6.8,9.5,-4.8);C(8.8,-6.6,7.8,-8.2,6.6,-9.6);ctx.fill();ctx.lineCap='butt';}
 // Eigene Gesichter der Bösewichte (26.12.b): T.ey wählt die Art, act = kämpft/schreit gerade
 function vilEyes(hx,hy,shut,iris,ink,T,skin,brow,act){const k=T.ey,dk=shd(shd(skin)),P=(...a)=>{ctx.moveTo(hx+a[0],hy+a[1]);for(let i=2;i<a.length;i+=4)ctx.quadraticCurveTo(hx+a[i],hy+a[i+1],hx+a[i+2],hy+a[i+3]);},L=(...a)=>{ctx.moveTo(hx+a[0],hy+a[1]);for(let i=2;i<a.length;i+=2)ctx.lineTo(hx+a[i],hy+a[i+1]);};
   const F=(c,g)=>{ctx.fillStyle=c;ctx.beginPath();g();ctx.fill();},S=(c,w,g)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();g();ctx.stroke();},iri=(x,y,r,x2,y2)=>{if(!iris)return;F(ink,()=>{dotP(hx+x,hy+y,r+.3);dotP(hx+x2,hy+y2,r*.72+.25);});F(iris,()=>{dotP(hx+x,hy+y,r);dotP(hx+x2,hy+y2,r*.72);});F('#07080d',()=>{dotP(hx+x,hy+y,r*.45);dotP(hx+x2,hy+y2,r*.34);});F('#fff',()=>{dotP(hx+x-.4,hy+y-.45,.3);dotP(hx+x2-.25,hy+y2-.35,.2);});};
@@ -6519,13 +6527,7 @@ function vilEyes(hx,hy,shut,iris,ink,T,skin,brow,act){const k=T.ey,dk=shd(shd(sk
     if(!act||shut){S(ink,1.15,()=>{P(-1.2,.8,1.6,-1.5,4.2,.9);P(5.9,.8,7.2,-1,8.5,.6);});S(dk,.6,()=>{P(-.2,2.2,1.6,1.4,3.2,2.1);P(-.6,-3,1.2,-4,3,-3.1);P(6.8,-3.2,7.6,-3.8,8.2,-3);});}
     else{eye('#160812',()=>{P(-1.2,-1.6,2,-1.2,4.4,1.2,3.4,3,1.6,2.7,-.8,2,-1.2,-1.6);P(8.9,-1.4,7.4,-1,6,1.2,6.6,2.8,7.6,2.4,9,1.4,8.9,-1.4);},()=>{F(iris||'#fff',()=>{dotP(hx+2,hy+.9,.85);dotP(hx+7.4,hy+.8,.65);});F('#fff',()=>{dotP(hx+1.7,hy+.6,.28);dotP(hx+7.2,hy+.55,.2);});});
       F(dk,()=>{L(4.9,.8,4.6,-.8,-.8,-3.4,-2.4,-2.2,1.6,-1.4);L(5.7,.8,6,-.8,8.4,-3.2,9.2,-2,7.4,-1.2);});}}
-  else if(T.calm){  // TORAK Grundform: müder, leerer Blick – schweres halb geschlossenes Lid, dünne flache Brauen, lange Nase
-    if(!shut)eye('#fff',()=>{L(-1.5,.1,4.2,.9);ctx.lineTo(hx+3.7,hy+2.3);ctx.quadraticCurveTo(hx+1.4,hy+3.1,hx-.7,hy+1.9);ctx.closePath();L(8.2,.2,5.9,.9);ctx.lineTo(hx+6.2,hy+2.3);ctx.quadraticCurveTo(hx+7.3,hy+2.8,hx+8.1,hy+1.7);},()=>iri(2,1.2,1.15,6.9,1.2));
-    F(shd(skin),()=>{L(-1.8,-.1,-.4,-1.3,2.4,-1.2,4.6,.5,4.2,.9);L(5.7,.5,7,-1,8.4,-.5,8.4,.2,5.9,.9);});
-    F(ink,()=>{L(-2.3,-.5,1.6,-.2,4.6,.6,4.4,1.3,1.5,.6,-1.7,.6);L(5.6,.6,7.2,-.1,8.7,-.2,8.5,.5,7.2,.6,5.8,1.3);});
-    F(brow||dk,()=>{L(4.8,-1.7,4.7,-2.8,.8,-3.7,-2.6,-2.3,.9,-2.8);L(5.8,-1.7,5.9,-2.7,7.6,-3.4,8.8,-2.3,7.6,-2.5);});
-    S(dk,.6,()=>{P(-.4,3.2,1.4,4,3.2,3.4);P(-.1,4.6,.6,6,.4,7.4);});F(shd(skin),()=>L(6.2,2,7.7,4.5,5.6,5));S(ink,.7,()=>L(6.4,2,7.7,4.5,6.2,5));}
-  else{  // TORAK legendär: kleine irre Augen tief unter einer schweren Braue, breite Nase, Furchen
+  else{  // TORAK: kleine irre Augen tief unter einer schweren Braue, breite Nase, Furchen
     F(shd(skin),()=>L(-2.6,-1.6,4.9,.8,4.4,3.2,1,3.7,-1.6,2.2));
     if(!shut)eye('#fff',()=>{L(-1.3,-.8,4.4,1.3,4,2.4,1.2,2.6,-.6,1.4);L(8.5,-.6,6,1.3,6.3,2.4,7.6,2.3,8.4,1.2);},()=>{if(iris)F('#07080d',()=>{dotP(hx+2.7,hy+1.2,.72);dotP(hx+6.9,hy+1.2,.55);});});
     F(ink,()=>{L(4.8,1.6,4.9,.4,-1.8,-1.9,-1.7,-.6);L(5.7,1.6,5.6,.4,8.9,-1.6,8.7,-.4);});
@@ -6537,7 +6539,7 @@ function vilMouth(hx,hy,k,ink,skin){const s=(c,w,g)=>{ctx.strokeStyle=c;ctx.line
   if(k===1){ctx.fillStyle='#2c1440';ctx.beginPath();m(1.7,6.1);q(4,6.4,4.6,6.2);q(5.8,6,6.8,4.9);q(6.4,7.3,4.4,7.5);q(2.8,7.3,1.7,6.1);ctx.fill();s('#8a5aa8',.4,()=>{m(2.6,6.6);q(4.6,7.1,6.2,5.9);});}  // dunkle Lippen, spöttisch
   else if(k===2){s(ink,.9,()=>{m(1.6,7.4);l(4.8,7.9);q(6.4,7.8,6.8,6.5);});s(d,.6,()=>{m(1.1,6.7);l(1.6,7.9);m(3.6,9.4);l(5.4,9.4);});}  // schmaler überheblicher Mund, Kinnfurche
   else if(k===3){s(ink,1,()=>{m(1.4,5.6);q(4.8,8,8.3,5.2);});s(d,.7,()=>{m(.9,5);q(.6,5.7,1.2,6.2);m(3.6,8.7);q(5,9.1,6.2,8.5);});}  // zufriedenes Lächeln mit Doppelkinn
-  else{s(ink,1.1,()=>{m(2.1,8.2);l(3.6,7.7);l(7,7.5);l(7.6,7.7);});s(d,.7,()=>{m(3.6,9.2);l(6.4,9);m(5.1,10.3);l(5.2,11.2);});}}  // Mundwinkel tief, Kinnkerbe
+  else{const g=()=>{m(1,6);q(4.4,7.5,7.9,5.7);q(7.2,8.7,4.6,8.9);q(2.2,8.7,1,6);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(1.9,7.5);q(4.6,8.4,7.3,7.2);for(const x of [2.9,4.5,6.1]){m(x,6.7);l(x,8.6);}});s(ink,.9,g);s(d,.7,()=>{m(.3,5);q(-.1,6,.7,6.9);m(3.8,10.2);l(5.6,10.1);});}}  // böses Grinsen mit Zähnen, Wangenfalte
 let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rücken rund), je Figur in drawFighter gesetzt
 const spB=u=>SPB*2*u*(1-u);
 let TORSO_B=0;  // breitere Schultern/Brust (look.broad), je Figur in drawFighter gesetzt
@@ -7485,7 +7487,7 @@ function drawFighter(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=id>0?1-id:1,ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
-  LDX=f.face*.7;TORSO_B=BRO+(.5-fd(.35))*.9*id;const MU=((L.mus||1)+(bigK?(L.big[0]-L.mus)*bigK:0))*(ssj?1.05:1),wide=!!L.pants,BW=(wide?4:4.3)*MU;HIPW=5+(MU-1)*3.2;HIPV=L.noBelt?(L.abs||L.pants?1.6:3.6):1;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
+  LDX=f.face*.7;TORSO_B=BRO+(.5-fd(.35))*.9*id;const MU=((L.mus||1)+(bigK?(L.big[0]-L.mus)*bigK:0))*(ssj?1.05:1),wide=!!L.pants,BW=(wide?4:4.3)*MU;HIPW=5+(MU-1)*3.2;HIPV=L.noBelt?(L.abs||L.pants?1.6:2.6):1;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
   const hfY=hipY+2+hipT,hbY=hipY+2-hipT;  // Hüftpunkte
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(hbX,hbY,bkX,bkY,bfX,bfY,MU,wide);legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty,BW);bootP(ffX,ffY,fkX,fkY,ftx,fty,BW);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=2.1;ctx.beginPath();sil();ctx.stroke();
@@ -7535,7 +7537,8 @@ function drawFighter(f,alpha) {
   if(WR){const lk=WK===3?wearInk(legC):shd(shd(legC));if(WC){if(WR>2)wearLimb(fkX,fkY,ffX,ffY,(wide?4.6:4)*MU,legC,WS,lk);if(WR>1)wearPatch(hfX,hfY,fkX,fkY,WR>2?.55:.9,3.2,2.4,2,WS,lk);else wearPatch(hfX,hfY,fkX,fkY,.6,2.4,1,5,WS,lk);}else{wearMark(hfX,hfY,fkX,fkY,.62,lk);if(WR>1)wearMark(fkX,fkY,ffX,ffY,.45,lk);}}
   fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty,BW,RIM);
   };
-  if(!legUp)legFront();
+  const hipL=()=>{ctx.moveTo(-HIPW-3,hipY-.6);ctx.quadraticCurveTo(1.5,hipY+1.6,HIPW+2.5,hipY-6);};  // Hüftlinie ohne Gürtel: Bein liegt VOR dem Rumpf und läuft hier in ihn ein (26.12.g)
+  if(!legUp&&!L.noBelt)legFront();
   if(L.abs&&!ssjB){ctx.fillStyle=legC;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(HIPW,hipY);ctx.quadraticCurveTo(.6,hipY+12,-HIPW,hipY+.4);ctx.fill();ctx.stroke();}  // VOLT: Becken im Anzug unter der Rüstung
   // Oberkörper: Schattenform, helle Form versetzt (Anime-Schatten), dann Kostüm-Details (auf den Rumpf beschnitten)
   {const tc=ssjB?f.supMid:(ssj&&L.supSlim?L.mid:L.torso||L.mid);
@@ -7558,6 +7561,8 @@ function drawFighter(f,alpha) {
   if(crossP){const ux=feX-4.5,uy=feY-.8;ctx.lineCap='round';ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=6.2*LIMB_K;ctx.beginPath();ctx.moveTo(feX,feY);ctx.lineTo(ux,uy);ctx.stroke();ctx.strokeStyle=mixHex(lineColor,'#05080f',.3);ctx.lineWidth=3.8*LIMB_K;ctx.stroke();}  // verschränkt: kurzes Stück Unterarm hinter dem Oberarm (Skizze 18.12.)
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
   if(legUp)legFront();
+  else if(L.noBelt){ctx.save();ctx.beginPath();hipL();ctx.lineTo(HIPW+5,hipY-90);ctx.lineTo(90,hipY-90);ctx.lineTo(90,hipY+90);ctx.lineTo(-90,hipY+90);ctx.lineTo(-90,hipY-.6);ctx.closePath();ctx.clip();legFront();ctx.restore();
+    ctx.save();ctx.beginPath();legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);ctx.clip();ctx.strokeStyle=shd(shd(legC));ctx.lineWidth=1.1;ctx.beginPath();hipL();ctx.stroke();ctx.restore();}
   // Gürtel mit wehenden Enden
   // Schärpe: breiter, Knoten hinten, zwei Enden
   if(!L.noBelt){  // noBelt: kein Gürtel (VOLT, VEXA, KRYX, RAZOR; v2026-12-17s)
@@ -7619,9 +7624,9 @@ function drawFighter(f,alpha) {
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx-.2,hy-2.4);ctx.lineTo(hx+3.4,hy+1.4);ctx.moveTo(hx+3.4,hy-2.4);ctx.lineTo(hx-.2,hy+1.4);ctx.moveTo(hx+5.7,hy-2.2);ctx.lineTo(hx+8,hy+1.2);ctx.moveTo(hx+8,hy-2.2);ctx.lineTo(hx+5.7,hy+1.2);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle=INK;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}
   else {
-    const fr=fierce||shout||low||L.evil&&!FT.calm,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
-    (FT.ey||FT.calm&&!(fierce||shout||low||wh)?(a,b,o,x,ir,ik,T,sk,bw,sh)=>vilEyes(a,b,o<=.1||sh,ir,ik,T,sk,bw,HEAD_T===5||fierce||shout||low):dbEyes)(hx,hy,blink?0:wh?2.3:shout?2.1:fr?2.3:L.eyeO&&L.eyeO<2.6?2.4:2.7,fr,wh?'':ssj&&!f.stKeep&&L.supHair?(f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):FT.iris||(L.evil&&!L.fc?'#d0142a':'#14161f'),INK,FT,FACEC,ssj&&f.stHair==='s3'?'':ssj&&L.supHair&&!f.stKeep&&!L.fixHair?shd(f.supC):L.hairColor&&lumOf(L.hairColor)<.2?INK:L.supHair?mixHex(L.hairColor,'#1a1030',.45):INK,WR>2);  // Super-Saiyajin: türkise Augen, Brauen in Haarfarbe
-    if(L.evil&&!FT.calm){
+    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
+    (FT.ey?(a,b,o,x,ir,ik,T,sk,bw,sh)=>vilEyes(a,b,o<=.1||sh,ir,ik,T,sk,bw,HEAD_T===5||fierce||shout||low):dbEyes)(hx,hy,blink?0:wh?2.3:shout?2.1:fr?2.3:L.eyeO&&L.eyeO<2.6?2.4:2.7,fr,wh?'':ssj&&!f.stKeep&&L.supHair?(f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):FT.iris||(L.evil&&!L.fc?'#d0142a':'#14161f'),INK,FT,FACEC,ssj&&f.stHair==='s3'?'':ssj&&L.supHair&&!f.stKeep&&!L.fixHair?shd(f.supC):L.hairColor&&lumOf(L.hairColor)<.2?INK:L.supHair?mixHex(L.hairColor,'#1a1030',.45):INK,WR>2);  // Super-Saiyajin: türkise Augen, Brauen in Haarfarbe
+    if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
     else if(FT.ey&&!shout&&!laugh)vilMouth(hx,hy,FT.ey,INK,FACEC);
     else if(smirk){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=1;ctx.moveTo(hx+1.4,hy+7);ctx.quadraticCurveTo(hx+4.6,hy+8.2,hx+6.5,hy+5.8);ctx.stroke();ctx.lineCap='butt';}
@@ -7638,7 +7643,7 @@ function drawFighter(f,alpha) {
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
     const gold=ssj&&!L.fixHair&&!f.stKeep,hair=hairOf(f,gold),LK=LOCKS.get(hair);
     const HC=gold?f.supC:L.hairColor,dkH=!gold&&parseInt(HC.slice(1,3),16)<90&&parseInt(HC.slice(3,5),16)<60,HL=gold?HC:dkH?mixHex(HC,'#3c4060',.3):mixHex(HC,'#ffffff',.08),HDK=gold?shd(HC):mixHex(HC,'#040408',dkH?.75:.45);  // dkH: schwarzes Haar bleibt schwarz (kühler Glanz)
-    if(LK)drawLocks(f,L,LK,hx,hy,gold,HL,HDK,gold?f.supCore:dkH?mixHex('#9aa6d0',ACC,.25):mixHex(HC,'#ffffff',.6),gold?'#060a14':mixHex(RIM,'#05060c',.55));
+    if(LK)(LK.bowl?drawBowl:drawLocks)(f,L,LK,hx,hy,gold,HL,HDK,gold?f.supCore:dkH?mixHex('#9aa6d0',ACC,.25):mixHex(HC,'#ffffff',.6),gold?'#060a14':mixHex(RIM,'#05060c',.55));
     else{
     const fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
