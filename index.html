@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27v</p>
+      <p class="version">v2026-12-28</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2629,6 +2629,7 @@ overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
 // v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
 const WIN_POSE=[4,6,1,10,5,5,3,8,9,7];  // SAGE 5 statt 2 (verschränkte Arme raus, 18.12.)
+const RAGE_V=.62;  // Wutbrüllen: Atemzüge je Sekunde
 const WIN_VS_P=.65;  // Anteil der Sprüche, die zum Gegner passen (wenn es welche gibt)
 let winQuote='';
 function winPose(f) {
@@ -7616,7 +7617,10 @@ function drawFighter(f,alpha) {
     fkX=8-st*5+rs*2;fkY=-17+st*6-dn*2+up*3;ffX=1-st*9+rs*9;ffY=-7-st-sway-dn*4+up*5;  // Schweben: vorderes Knie angezogen; steigen = Beine lang, fallen = angezogen
     if(flyK>0){const k=flyK,fl=Math.sin(f.t*14)*1.2;bkX+=(-3-bkX)*k;bkY+=(-12-bkY)*k;bfX+=(-6-bfX)*k;bfY+=(-1+fl-bfY)*k;fkX+=(0-fkX)*k;fkY+=(-12.5-fkY)*k;ffX+=(-2-ffX)*k;ffY+=(1-fl-ffY)*k;}  // Beine gestreckt nach hinten
   };
-  if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;}  // fester Stand: Füße auseinander, Knie gebeugt
+  // Wutbrüllen nach dem Sieg (v2026-12-28, TORAK): rg(l) 0 = zusammengezogen, 1 = Brust raus und Kopf hoch; l = Verzögerung (erst Hüfte, dann Brust, Kopf, Hände)
+  const rage=f.winPose===9&&state==='over'&&!SC,rg=l=>{const p=(((clock*RAGE_V-l)%1)+1)%1;return p<.22?smooth(p/.22):p<.6?1:1-smooth((p-.6)/.4);};
+  if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;
+    if(rage){const a=rg(0),b=rg(.04),c=rg(.09),z=Math.sin(clock*46)*.35*a;hipY=-19-a*2.6;neckX=6.5-b*8.5+z;neckY=-43.5-b*5.5;spine=2.2-b*5;hdR=.2-c*.42;hdX=1.2-c*2;bkY=fkY=hipY*.5-1;}}  // fester Stand: Füße auseinander, Knie gebeugt
   else if(airborne)airLegs();
   else {
     const ph=f.t*FE.cd,w=walking;
@@ -7742,9 +7746,11 @@ function drawFighter(f,alpha) {
     else if(P===6){fhX=sx+25;fhY=sy-5;bhX=sx-6;bhY=sy+15;}
     else if(P===7){fhX=sx+17;fhY=sy+1+Math.sin(clock*9)*3;bhX=sx+8;bhY=sy-3;}
     else if(P===8){fhX=sx+12;fhY=sy+16+w*.5;bhX=sx+8;bhY=sy+18-w*.5;}
+    else if(rage){const c=rg(.07),d=rg(.12),z=Math.sin(clock*46)*.5*c;fhX=sx+10-c*8+z;fhY=sy+9+c*7;bhX=sx+15+d*6-z;bhY=sy+7-d*13;}  // vordere Faust zieht an die Rippen, hintere ballt sich hoch
     else if(P===9){const q=Math.sin(clock*40);fhX=sx+13+q;fhY=sy+19;bhX=sx-11-q;bhY=sy+19;}
     else {fhX=sx+19;fhY=sy-11;bhX=sx-6;bhY=sy+15;}
     bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
+    if(rage){bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}
     if(P===5||P===6||P===10){beX=sx-13;beY=sy+7;}  // Ellbogen nach außen (Hand in der Hüfte)
     if(P===5){feX=sx+12;feY=sy+7;}
     }
@@ -7863,8 +7869,8 @@ function drawFighter(f,alpha) {
   if(xr)ctx.globalAlpha=.3;
   const fierce=!!SC||f.punch>0||pwr||ready||smashing;
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
-  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||f.charging||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&!smirk&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(f.charging&&!(rage&&rg(.05)<.3))||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&!smirk&&!rage&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=bigK>.4?L.fcB:L.fc||FC_STD;JAW_W=FT.jw;HEAD_T=FT.hd===3&&ssj&&L.supSlim?5:FT.hd;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=1-Math.max(id,std),ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
@@ -7984,7 +7990,7 @@ function drawFighter(f,alpha) {
   if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();dotP(hx-4.6,hy-1.4,.95);dotP(hx-5.4,hy+1.8,.85);dotP(hx-2.4,hy-5.2,.85);ctx.fill();}  // Dampflöcher (BLOBB)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
-  const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
+  const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0||rage);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&(knee||f.hp<MAX_HP*FACE_LOW);
   if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
   const mY=hy+(HERO?HERO_MY:0);
