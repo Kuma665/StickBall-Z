@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28e</p>
+      <p class="version">v2026-12-28f</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2629,15 +2629,21 @@ overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
 // v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
 const WIN_POSE=[4,6,1,10,5,5,3,8,9,7];  // SAGE 5 statt 2 (verschränkte Arme raus, 18.12.)
 // Bewegte Siegposen (v2026-12-28b), Index f.style, winPose 11, nur Optik. Jede Funktion füllt VP je Bild; vpP(v,l) = Puls 0→1→0 (v je Sekunde, l Verzögerung: erst Hüfte, dann Brust, Kopf, Hände), vpS = Sinus 0–1
-// VP: hip/nx/ny Hüfte und Hals, sp Rücken, hx/hy/hr Kopf, fx/fy + bx/by vordere/hintere Hand ab Schulter, ef/eb Ellbogenseite (1 unten/hinten, -1 andere), o offene Hände (1 vorn, 2 hinten), m Mund (1 Schrei, 2 Lachen, 3 Zähne), pt zwei Finger gestreckt (2 hinten; nie nur einer: wirkte wie Mittelfinger), or/oc Energiekugel an der hinteren Hand, cw Umhang weht, lift Abheben, air schwebt, sw Schwert, bl Augen zu
+// VP: hip/nx/ny Hüfte und Hals, sp Rücken, hx/hy/hr Kopf, fx/fy + bx/by vordere/hintere Hand ab Schulter, ef/eb Ellbogenseite (1 unten/hinten, -1 andere), o offene Hände (1 vorn, 2 hinten), m Mund (1 Schrei, 2 Lachen, 3 Zähne), pt zwei Finger gestreckt (2 hinten; nie nur einer: wirkte wie Mittelfinger), cw Umhang weht, lift Abheben, air schwebt, sw Schwert, bl Augen zu
 const VP={},VIC_AURA=[0,0,0,0,0,0,1,0,1,0];
 const vpP=(v,l=0,a=.22,b=.6)=>{const p=(((clock*v-l)%1)+1)%1;return p<a?smooth(p/a):p<b?1:1-smooth((p-b)/(1-b));},vpS=(v,l=0)=>.5-.5*Math.cos((clock*v-l)*6.2832);
+// Schlüsselbilder [Zeit 0–1, hip, nx, ny, sp, hr, lift, fx, fy, bx, by]; letztes Bild = erstes, sonst ruckt die Schleife (Test loopmess.js)
+const VK=['hip','nx','ny','sp','hr','lift','fx','fy','bx','by'];
+function vpK(V,p,K){let i=1;while(i<K.length-1&&p>K[i][0])i++;const a=K[i-1],b=K[i],u=smooth((p-a[0])/(b[0]-a[0]));for(let k=0;k<VK.length;k++)V[VK[k]]=a[k+1]+(b[k+1]-a[k+1])*u;}
+const VK_GOHAN=[[0,-21.5,2,-47.5,-.5,.05,0,12,7,20,2],[.06,-21.5,1,-47.5,-.5,.05,0,12,7,14,4],[.11,-21,4.5,-47,.5,.08,0,7,7,31,0],[.17,-21.5,2,-47.5,-.5,.05,0,2,8,18,3],[.23,-20.5,7,-46.5,1.5,.1,0,21,0,11,6],[.27,-20.5,6.5,-46.5,1.5,.1,0,20,1,11,7],[.35,-18,5,-42.5,2,.2,0,-2,15,14,14],[.42,-24,0,-51,-2.5,-.16,11,-5,15,23,-20],[.5,-20,.5,-47,-2,-.12,0,-5,15,22.5,-19],[.56,-22,0,-49,-2.5,-.16,0,-5,15,23,-20],[.84,-22,0,-49,-2.5,-.16,0,-5,15,23,-20],[1,-21.5,2,-47.5,-.5,.05,0,12,7,20,2]],
+VK_VEGETA=[[0,-22,1,-48.5,-1,.03,0,-4,17,17,9],[.2,-22,1,-48.5,-1,.03,0,-4,17,17,9],[.32,-21.3,3.5,-47.3,.2,.12,0,-4,17,12,3],[.39,-22.4,-1,-49,-2.2,-.18,0,-4,17,30,-1],[.48,-22.4,-.6,-48.9,-2,-.16,0,-4,17,30,3],[.72,-22.4,-.6,-48.9,-2,-.18,0,-4,17,29,5],[.9,-22,1,-48.5,-1,.03,0,-4,17,17,9],[1,-22,1,-48.5,-1,.03,0,-4,17,17,9]],
+VK_PICCOLO=[[0,-21.5,.5,-48.3,-1,.05,0,-5,17,15,-15],[.42,-19.5,1.5,-45.5,-.2,.13,0,-5,17,14,-14],[.5,-19.2,0,-45.3,-.5,.13,0,-5,17,13,-13],[.56,-20,7.5,-46,1.5,.02,0,-10,14,30,-1],[.84,-20.3,7,-46.3,1.3,.02,0,-10,14,30,-1],[1,-21.5,.5,-48.3,-1,.05,0,-5,17,15,-15]];
 const VIC_A=[
   V=>{const a=vpS(1.5),b=vpS(1.5,.08),c=vpS(1.5,.16),k=Math.sin(clock*17)*1.6*vpP(.45,0,.1,.55);V.hip=-21.5-a*1.2;V.nx=.5-b*1.5;V.ny=-48-b*1.6;V.sp=-1.5-b;V.hr=-.13-c*.07;V.hy=-c*.7;V.fx=-9+k*.5;V.fy=-17.5+k;V.ef=-1;V.o=1;V.bx=7;V.by=17;V.eb=-1;V.m=2;V.bl=vpP(.45,0,.1,.55)>.5;},   // BLAZE lacht verlegen und kratzt sich am Hinterkopf
-  V=>{const a=vpP(.36,0,.1,.75),b=vpP(.36,.02,.1,.75),c=vpP(.36,.04,.1,.75),s=vpS(.55),g=vpP(.36,.12,.4,.7);V.hip=-22-s*.6+a*.8;V.nx=1.5+a;V.ny=-48.3-s*.8-a*.4;V.sp=-1-a;V.hr=.05-b*.16;V.fx=-4;V.fy=17;V.bx=14+c*16;V.by=5-c*5;V.o=2;V.or=g*(7.5+Math.sin(clock*24)*.5);V.oc='#3f9bff';},   // VOLT Hand in der Hüfte, Arm gestreckt, Energiekugel wächst vor der Handfläche
-  V=>{const p=clock*.42%1,s=vpS(.6),e=l=>{const q=p-l;return q<.2?0:q<.3?smooth((q-.2)/.1):q<.74?1:1-smooth((q-.74)/.2);},a=e(0),b=e(.02),c=e(.03),d=smooth(p/.16)*(1-a),j=p>.2&&p<.42?Math.sin((p-.2)/.22*Math.PI):0,w=c*Math.sin(clock*13)*.7;V.hip=-22-s*.5+d*2.6-a*1.2;V.nx=1.5+d*2.5-b*2;V.ny=-48.3-s*.7+d*3.4-b*1.6;V.sp=-.5+d*1.5-b*2;V.hr=.06+d*.1-e(.05)*.2;V.hx=b*.8;V.lift=j*5;V.fx=-3-c*2;V.fy=16;V.bx=15+c*8+w*.4;V.by=5+d*4-c*25+w;V.m=a>.5?2:0;},   // ZAP geht in die Knie, reißt die Faust hoch und jubelt
+  V=>{const p=clock*.36%1,s=vpS(1.08);vpK(V,p,VK_VEGETA);V.ny-=s*.7;V.hip-=s*.5;V.o=2;},   // VOLT Hand in der Hüfte, wischt den Gegner abfällig weg, Kinn hoch (ohne Ki-Effekt, Wunsch)
+  V=>{const p=clock*.36%1,j=p>.52&&p<.86?Math.sin((p-.52)/.34*Math.PI):0;vpK(V,p,VK_GOHAN);V.by+=Math.sin(clock*15)*1.3*j;V.ny+=Math.sin(clock*15-.6)*.5*j;V.m=p>.4&&p<.86?2:p>.07&&p<.4?3:0;},   // ZAP Kampfkunst: Gerade links, Gerade rechts, Aufwärtshaken mit Sprung, jubelt
   V=>{const a=vpP(.4,0,.12,.7),b=vpP(.4,.03,.12,.7),c=vpP(.4,.05,.12,.7),s=vpS(.6),w=.3-c*1.5;V.hip=-20.5-a*1.4-s*.5;V.nx=3.5-a*2.5;V.ny=-46.8-a*1.8-s*.6;V.sp=-a*1.6;V.hr=.1-b*.14;V.fx=9+c*5;V.fy=16-c*6;V.bx=V.fx-Math.cos(w)*6;V.by=V.fy-Math.sin(w)*6;V.sw=1;V.sa=w;const g=(((clock*.4-.2)%1)+1)%1;V.gl=g<.16?Math.sin(g/.16*Math.PI):0;},   // RAZOR reißt das Schwert beidhändig hoch, Spitze blitzt (sa = Winkel der Klinge)
-  V=>{const p=clock*.34%1,s=vpS(.6),g=p<.56?0:p<.62?smooth((p-.56)/.06):p<.86?1:1-smooth((p-.86)/.14),q=p<.56?smooth(p/.45):0,z=Math.sin(clock*50)*.3*q;V.hip=-21.5-s*.6+g*1.4;V.nx=.5+g*4;V.ny=-48.3-s*.8+g*1.6;V.sp=-1+g*.6;V.hr=.05-g*.08;V.fx=-5-g*4;V.fy=17-g*2;V.bx=15+g*15+z;V.by=-15+g*14;V.pt=2;V.or=q*3.6;V.oc='#ffd23a';V.m=q>.6||g>.1?3:0;V.mk=p>.59&&p<.88?(p-.59)/.29:0;V.cw=.3+.08*Math.sin(clock*5)+g*.25;},   // SAGE zwei Finger an der Stirn, Blitze sammeln sich, stößt den Arm vor (Spiralstrahl mk), Umhang weht
+  V=>{const p=clock*.36%1,q=p<.5?smooth(p/.42):0;vpK(V,p,VK_PICCOLO);V.bx+=Math.sin(clock*50)*.35*q;V.pt=2;V.m=p>.36&&p<.86?3:0;V.bl=p>.12&&p<.42;V.cw=.34+.1*Math.sin(clock*5)+V.nx*.04;},   // SAGE sammelt sich mit geschlossenen Augen, zwei Finger an der Stirn, stößt blitzschnell vor, Umhang weht (ohne Ki-Effekt, Wunsch)
   V=>{const s=vpS(.35),h=Math.sin(clock*21)*.55*vpP(.5,0,.12,.65),c=vpP(.5,.05,.12,.65);V.air=1;V.lift=7+s*4;V.nx=1-c*2;V.ny=-50+h;V.sp=-1-c*1.5;V.hr=-.05-c*.16;V.hy=h*.5;V.fx=-12;V.fy=14;V.bx=16;V.by=-2+h-c*2;V.o=2;V.m=2;},   // VEXA schwebt, lacht vornehm mit der Hand am Mund
   V=>{const p=clock*.27%1,s=vpS(.6),g=p<.42?0:p<.52?smooth((p-.42)/.1):p<.86?1:1-smooth((p-.86)/.14),h=p<.5?0:p<.6?smooth((p-.5)/.1):p<.84?1:1-smooth((p-.84)/.14),z=Math.sin(clock*46)*.35*g,l=h*Math.sin(clock*19)*.5;V.hip=-22-s*.5-h*.6;V.nx=2-h*3;V.ny=-48-s*.8-h*1.2+l;V.sp=-1-h*2;V.hr=.2-h*.36;V.hx=3.6+h*1.2;V.hy=l*.5;V.fx=-4;V.fy=17;V.bx=17+g*2+z;V.by=-1-g*5;V.o=g>.5?0:2;V.m=h>.5?2:0;},   // KRYX betrachtet seine Hand, ballt sie zur Faust und lacht
   V=>{const q=Math.sin(clock*7.6),j=Math.abs(q),l=Math.sin(clock*7.6-.5);V.hip=-20.5-j*2.2;V.nx=1+q*1.6;V.ny=-46.5-j*3;V.sp=-q*1.5;V.hr=q*.11;V.hy=(1-j)*1.2;V.lift=j*6;V.fx=9+l*4;V.fy=9-l*7;V.bx=17-l*4;V.by=-1+l*8;V.m=2;V.bl=1;},   // BLOBB hüpft und trommelt vor Freude
@@ -7470,13 +7476,6 @@ function drawPads(col,x,y,wr,rim,lx) {
   ctx.save();ctx.clip();ctx.translate(lx*.6,-1.4);ctx.fillStyle=col;ctx.beginPath();padRoll(x,y);ctx.fill();ctx.restore();
   ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-3.8,y-2.6);ctx.quadraticCurveTo(x-2,y-.2,x+1.4,y+.2);ctx.stroke();
 }
-// Energie an der Hand in der Siegpose: Kugel (V.or) mit Blitzen, Spiralstrahl (V.mk 0–1)
-function vicFx(V,x,y,dx,dy){const d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,r=V.or;
-  if(r>.8){const o=(V.pt?10:6)+r*.8,cx=x+ux*o,cy=y+uy*o;ctx.globalAlpha=.22;fxDisc(cx,cy,r*2.1,r*2.1,V.oc);ctx.globalAlpha=.45;fxDisc(cx,cy,r*1.45,r*1.45,V.oc);ctx.globalAlpha=1;fxDisc(cx,cy,r,r,V.oc);fxDisc(cx,cy,r*.62,r*.62,'#ffffff');fxSparks(cx,cy,r*1.3,4,V.oc,.8);}
-  if(V.mk>0){const k=ease(clamp(V.mk*3.5,0,1)),a=1-smooth((V.mk-.35)/.65),n=70*k,X=x+ux*10,Y=y+1;ctx.lineCap='round';
-    for(let q=0;q<2;q++){ctx.globalAlpha=a;ctx.strokeStyle=q?'#fffbe0':'#ffc928';ctx.lineWidth=(q?2.2:5)*a+.3;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X+n,Y);ctx.stroke();}
-    ctx.strokeStyle='#b65cff';ctx.lineWidth=1.9;ctx.beginPath();for(let i=0;i<=n;i+=3){const h=Math.sin(i*.32-clock*26)*(3+i*.05);if(i)ctx.lineTo(X+i,Y+h);else ctx.moveTo(X,Y+h);}ctx.stroke();}
-  ctx.globalAlpha=1;}
 function drawFighter(f,alpha) {
   if(!f.active||f.tpVan>0)return;  // Teleport: kurz ganz weg
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -7638,7 +7637,7 @@ function drawFighter(f,alpha) {
     fkX=8-st*5+rs*2;fkY=-17+st*6-dn*2+up*3;ffX=1-st*9+rs*9;ffY=-7-st-sway-dn*4+up*5;  // Schweben: vorderes Knie angezogen; steigen = Beine lang, fallen = angezogen
     if(flyK>0){const k=flyK,fl=Math.sin(f.t*14)*1.2;bkX+=(-3-bkX)*k;bkY+=(-12-bkY)*k;bfX+=(-6-bfX)*k;bfY+=(-1+fl-bfY)*k;fkX+=(0-fkX)*k;fkY+=(-12.5-fkY)*k;ffX+=(-2-ffX)*k;ffY+=(1-fl-ffY)*k;}  // Beine gestreckt nach hinten
   };
-  const vp=f.winPose===11&&!SC&&!stunned?VP:null;if(vp){vp.hx=vp.hy=vp.hr=vp.sp=vp.lift=vp.o=vp.m=vp.pt=vp.air=vp.sw=vp.bl=vp.or=vp.mk=vp.cw=vp.gl=0;vp.ef=vp.eb=1;vp.hip=-24;VIC_A[f.style](vp);}  // bewegte Siegpose
+  const vp=f.winPose===11&&!SC&&!stunned?VP:null;if(vp){vp.hx=vp.hy=vp.hr=vp.sp=vp.lift=vp.o=vp.m=vp.pt=vp.air=vp.sw=vp.bl=vp.cw=vp.gl=0;vp.ef=vp.eb=1;vp.hip=-24;VIC_A[f.style](vp);}  // bewegte Siegpose
   if(pwr||vp){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;
     if(vp){hipY=vp.hip;neckX=vp.nx;neckY=vp.ny;spine=vp.sp;hdR=vp.hr;hdX=vp.hx;hdY=vp.hy;hop=vp.lift;bkY=fkY=hipY*.5-1;if(vp.air)airLegs();}}  // fester Stand: Füße auseinander, Knie gebeugt
   else if(airborne)airLegs();
@@ -8174,7 +8173,6 @@ function drawFighter(f,alpha) {
   }
   if(thr>0){ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';armTrail(sx+2,sy,35,BALL_A,BALL_A+(BALL_HIT-BALL_A)*ease(clamp(thrE/.13,0,1)),1-clamp((thrE-.12)/.16,0,1),arena._br?f.beamC[0]:f.beamC[1]);fxPop(sx+58,sy+3,clamp(thrE/.3,.01,1),1);ctx.restore();ctx.globalAlpha=1;}
   if(vp&&vp.pt)drawFingers(bhX,bhY,bhX-beX,bhY-beY,2,9.5,litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor);  // hintere Hand: zwei Finger
-  if(vp&&(vp.or>.3||vp.mk>0))vicFx(vp,bhX,bhY,bhX-beX,bhY-beY);
   if(SC&&SC[20]&64){const up=fhY<feY-6;drawFingers(fhX+(up?2.6:0),fhY,up?.62:fhX-feX,up?-1:fhY-feY,1,9.5,!ssjB&&L.hands||lineColor);}  // Todesball: ausgestreckter Zeigefinger (oben nach vorn geneigt)
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
