@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26m</p>
+      <p class="version">v2026-12-26n</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -335,7 +335,7 @@ const TXT={
   ruleKey:'<kbd>S</kbd> + <kbd>G</kbd> zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. <kbd>Esc</kbd> pausiert.',
   guidePad:[['Fliegen / lenken','<kbd>Stick</kbd>'],['Blocken · genau beim Blitz (starker Schlag): Perfekt-Block (danach Schlag = Konter) · beim Strahl: abwehren (25 Ki)','l1'],['Leichte Combo · bis zu 3 Treffer · Ende mit ↑ Hochwurf, ↓ Abprall, → Schleuder · Ki-Schüsse wegschlagen','x'],['Stark · halten lädt · nochmal: Verfolgen · 75 Ki + {l2} halten: ULTRA','y'],
     ['Ausweichen · halten: Turbo · knapp vor Treffer: Nachbild','b'],['Spezialangriff (je Figur, 40–50 Ki)','a'],['Packen & Werfen · geht durch den Block · Stick beim Halten = Wurfrichtung · {a} +','x'],['Ki-Schuss · halten: Ki-Salve','r1'],['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','r2'],['Finisher (je Figur, 100 Ki): {l2} halten +','r2'],
-    ['Ki laden','l2'],['Verwandeln · 100 Ki · halten: zurück','l3'],['Partner-Hilfe (Team, 15 Ki) · ← ↑ → = Partner 1–3','<kbd>✚</kbd>'],['Kämpfer wechseln','r3']],
+    ['Ki laden','l2'],['Verwandeln · 100 Ki · halten: zurück','l3'],['Teleport · rechten Stick kippen, halten = weiter (10–20 Ki): {l1} halten +','<kbd>R-Stick</kbd>'],['Partner-Hilfe (Team, 15 Ki) · ← ↑ → = Partner 1–3','<kbd>✚</kbd>'],['Kämpfer wechseln','r3']],
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo · knapp vor Treffer: Nachbild','<kbd>DASH</kbd>'],
     ['Leichte Combo · Ende mit ↑ ↓ → · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Blitz: Perfekt · beim Strahl: abwehren','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
@@ -1434,6 +1434,60 @@ function startDash(f,dx,dy) {
   playSfx('dash');
 }
 // Auftauchen (Ring + Funken, z. B. Genkidama-Sprung)
+// Teleport (26.12.n zurück, Wunsch): nur Controller, L1 halten + rechter Stick = Ziel wandert (TP_FULL), Stick oder L1 loslassen = springen.
+// Stick schon gekippt, dann L1 = nur Block; Stick allein zielt. Kosten TP_KI0..TP_KI1 je Weite, Abklingzeit TP_CD, danach TP_REC s kein Angriff; ohne Konter
+const TP_MIN=110,TP_MAX=360,TP_FULL=.6,TP_KI0=10,TP_KI1=20,TP_CD=2.5,TP_INV=.15,TP_VAN=.06,TP_ZIP=.16,TP_REC=.25,TP_BEHIND=75,TP_BEHIND_Y=90,RS_TP_ON=.7,RS_TP_OFF=.3;
+function sickleSteer(idx){for(const p of projectiles)if(p.active&&p.kind===4&&p.owner===idx&&p.ph===0)return true;return false;}  // eigene Scheibe fliegt: Stick lenkt sie
+function tpDist(k){return TP_MIN+(TP_MAX-TP_MIN)*k;}
+function tpCost(k){return TP_KI0+(TP_KI1-TP_KI0)*k;}
+function canTele(f,g){return f.active&&f.tpCd<=0&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.punch>0)&&!f.comboQueued&&(g||!f.guarding)&&!f.smashHolding&&!f.beamHeld&&!f.cannonHolding&&!(f.heldT>0)&&!(f.candy>0)&&!noDash(f)&&!koFx.on&&fightT<=0;}  // g: Block zählt nicht (Ziel-Anzeige)
+function tpTarget(f,x,y,dx,dy,k){  // Zielpunkt (Füße), in Welt/Decke/Boden begrenzt
+  const len=Math.hypot(dx,dy)||1,d=tpDist(k),e=fighters[fighters[0]===f?1:0];
+  let tx=clamp(x+dx/len*d,-worldRadius,worldRadius);
+  if(e&&e.active&&mode!=='free')tx=clamp(tx,e.x-MAX_SEP_X+1,e.x+MAX_SEP_X-1);  // nicht weiter weg als die Leine erlaubt
+  let ty=clamp(y+dy/len*d,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx));
+  if(e&&e.active&&Math.abs(tx-e.x)<TP_BEHIND&&Math.abs(ty-e.y)<TP_BEHIND_Y){  // Ziel im Gegner: hinter ihm auftauchen (16.12.)
+    const s=Math.sign(e.x-x)||f.face;tx=Math.abs(e.x+s*TP_BEHIND)<=worldRadius?e.x+s*TP_BEHIND:e.x-s*TP_BEHIND;
+    ty=clamp(ty,mode==='free'?-2600:GROUND-FIGHT_CEILING,terrainY(tx));
+  }
+  return [tx,ty];
+}
+function tryTeleport(f,dx,dy,k) {
+  if(!canTele(f))return false;
+  const cost=tpCost(k);
+  if(f.ki<cost){burst(f.x,f.y-40,'rgb(150,155,165)',6,60);return false;}  // zu wenig Ki: graues Puff
+  const idx=fighters[0]===f?0:1;
+  dashCancel(f);f.ki-=cost;
+  const c=f.superTime>0?f.supC:f.color;
+  addGhost(f);burst(f.x,f.y-40,c,10,150);spawnRing(f.x,f.y-40,45,'#fff',3,.18);
+  const t=tpTarget(f,f.x,f.y,dx,dy,k);
+  f.tpZx=f.x;f.tpZy=f.y;f.tpZx1=t[0];f.tpZy1=t[1];f.tpZt=TP_ZIP;f.tpVan=TP_VAN;  // kurz ganz weg + Zisch-Spur, Auftauchen in update
+  f.x=t[0];f.y=t[1];f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;
+  f.dashInvuln=Math.max(f.dashInvuln,TP_INV);f.tpCd=TP_CD;f.punchCooldown=Math.max(f.punchCooldown,TP_REC);f.specCd=Math.max(f.specCd,TP_REC);f.comboWindow=0;f.comboQueued=false;
+  playSfx('tele');rumble(idx,.2,.45,60);
+  return true;
+}
+// Zisch-Spur vom Start zum Ziel
+function drawTeleZip(f) {
+  const a=clamp(f.tpZt/TP_ZIP,0,1),c=f.superTime>0?f.supC:f.color;
+  ctx.save();ctx.lineCap='round';
+  for(let i=0;i<3;i++) {
+    const o=-62+i*22;
+    ctx.globalAlpha=a*.35;ctx.strokeStyle=c;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(f.tpZx,f.tpZy+o);ctx.lineTo(f.tpZx1,f.tpZy1+o);ctx.stroke();
+    ctx.globalAlpha=a*.9;ctx.strokeStyle='#fff';ctx.lineWidth=i===1?3:1.5;ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawTeleMark(f,alpha) {
+  const k=clamp(f.tpHold/TP_FULL,0,1),x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;
+  const dx=f.tpX||f.tpY?f.tpX:f.face,dy=f.tpX||f.tpY?f.tpY:0,t=tpTarget(f,x,y,dx,dy,k),cy=t[1]-40;
+  const ok=canTele(f,true)&&f.ki>=tpCost(k),c=ok?(f.superTime>0?f.supC:f.color):'#8a8f98';
+  ctx.save();ctx.globalAlpha=.45+.25*Math.sin(clock*18);ctx.strokeStyle=c;ctx.lineWidth=2;
+  ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(x,y-40);ctx.lineTo(t[0],cy);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(t[0],cy,22,0,Math.PI*2);ctx.stroke();
+  ctx.globalAlpha=.85;ctx.lineWidth=4;ctx.beginPath();ctx.arc(t[0],cy,22,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
 function teleArrive(f) {
   const c=f.superTime>0?f.supC:f.color;
   spawnRing(f.x,f.y-40,60,c,3,.25);burst(f.x,f.y-40,'rgb(230,245,255)',12,170);playSfx('telepop');
@@ -1717,7 +1771,7 @@ function drawCraterFx(left,right,step,phase) {
 }
 function resetFighter(f,index) {
   f.finAt=-99;f.kneeT0=-9;f.kneeHp=0;f.kneeAir=0;f.wearHp=0;f.wearA=0;f.wearS=0;f.wearWas=0;f.wearMin=0;f.wearC=null;
-  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -1772,7 +1826,7 @@ function readInput(f,index) {
   const c=f.ctrl,map=c===0||c===1?keyMaps[c]:NO_KEYS,out=inputs[index];
   out.left=!!keys[map.left];out.right=!!keys[map.right];out.up=!!keys[map.up];out.down=!!keys[map.down];
   out.shot=!!keys[map.shot];out.beam=!!keys[map.beam];out.charge=!!keys[map.charge];out.punch=!!keys[map.punch];out.heavy=!!keys[map.heavy];out.super=!!keys[map.super];out.spec=!!keys[map.spec];
-  out.guard=false;out.dash=false;out.fin=false;out.grab=!!keys[map.grab];out.assist=c===0?(keys.Digit1?1:keys.Digit2?2:keys.Digit3?3:0):c===1?(keys.Digit8?1:keys.Digit9?2:keys.Digit0?3:0):0;out.stick=false;out.rAim=false;out.padAim=false;
+  out.guard=false;out.dash=false;out.fin=false;out.grab=!!keys[map.grab];out.assist=c===0?(keys.Digit1?1:keys.Digit2?2:keys.Digit3?3:0):c===1?(keys.Digit8?1:keys.Digit9?2:keys.Digit0?3:0):0;out.stick=false;out.rAim=false;out.padAim=false;out.tele=false;out.tdx=0;out.tdy=0;
   out.ultra=!!keys[map.heavy]&&!!keys[map.charge];  // ULTRA: Laden halten + Stark (Tastatur H+V); Touch: H bei voller Ki (TouchHeavy)
   if(c===0) {  // Touch: Joystick + DASH-Knopf (tippen: Ausweichen, halten + Richtung: Turbo)
     out.dash=!!keys.TouchDash;
@@ -1800,6 +1854,14 @@ function readInput(f,index) {
   out.aimX=(keys[map.right]?1:0)-(keys[map.left]?1:0);out.aimY=(keys[map.down]?1:0)-(keys[map.up]?1:0);out.rAim=false;
   if(st.connected) {
     if(st.rx*st.rx+st.ry*st.ry>.16){out.aimX=st.rx;out.aimY=st.ry;out.rAim=true;}  // rechter Stick zielt
+    // L1 + rechter Stick = Teleport; st.rTp: 0 frei, 1 Teleport lädt, 2 gekippt ohne Teleport (zielt, bis Mitte)
+    const rm=st.rx*st.rx+st.ry*st.ry,rOff=rm<RS_TP_OFF*RS_TP_OFF,atk=out.shot||out.beam||out.spec||out.punch||out.heavy||out.charge;
+    if(st.rTp===1){
+      if(atk){st.rTp=2;f.tpHold=0;f.tpX=0;f.tpY=0;}  // Angriff bricht ab (kostet nichts)
+      else if(rOff||!out.guard){st.rTp=rOff?0:2;out.guard=false;}  // loslassen = springen (update: tele fällt weg); Block endet, sonst sperrt er
+    } else if(rOff)st.rTp=0;
+    else if(!st.rTp&&rm>RS_TP_ON*RS_TP_ON)st.rTp=out.guard&&!atk&&!sickleSteer(index)?1:2;
+    if(st.rTp===1){out.tele=true;if(rm>RS_TP_ON*RS_TP_ON){const l=Math.sqrt(rm);out.tdx=st.rx/l;out.tdy=st.ry/l;}}  // beim Zurückfedern bleibt die letzte Richtung
   }
   if(out.stick&&tStick.m>.3){out.aimX=tStick.nx;out.aimY=tStick.ny;}  // Joystick zielt genau
   return out;
@@ -1844,7 +1906,7 @@ function padGuideHTML(kind){return guideHTML(TXT.guidePadTitle,TXT.guidePad,fmt(
 const TOUCH_GUIDE=guideHTML(TXT.guideTouchTitle,TXT.guideTouch,TXT.ruleTouch),KEY_GUIDE=guideHTML(TXT.guideKeyTitle,TXT.guideKey,TXT.ruleKey);
 const PAD_BUTTONS=18;  // 0–16 Standard, 17 = Touchpad (DualSense, Training: Neustart)
 const PAD_MAX=4,padSlots=[-1,-1,-1,-1];
-const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
+const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rTp:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
 let padCount=-1,menuFocus=0,winner=-1;
 const modeButtons=Array.from(document.querySelectorAll('.menu .modes button'));
 function activateMenuButton(b){if(b.dataset.mode)openSelect(b.dataset.mode);else if(b.id==='menuEditor')openEditor();else if(b.id==='menuHelp')openHelp();else openSettings();}
@@ -2717,7 +2779,7 @@ function tryAssist(t,n) {
   applyLook(b,CHARS[m.c]);b.style=m.c;b.name=TXT.charNames[m.c];
   b.on=true;b.aT=0;b.aN=0;b.active=true;b.bot=true;b.hp=m.hp;b.ki=100;b.superTime=0;b.supLv=0;b.stun=0;b.dazed=0;b.spec=false;b.grab=false;b.fin=false;
   b.punch=0;b.attackDuration=0;b.attackType=0;b.attackStep=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;
-  b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
+  b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.tpVan=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
   b.x=clamp(f.x-f.face*ASSIST_DX,-worldRadius,worldRadius);b.y=Math.min(f.y-20,terrainY(b.x));b.px=b.x;b.py=b.y;b.vx=0;b.vy=0;b.face=e.x>=b.x?1:-1;
   f.ki-=ASSIST_KI;tm.alock=ASSIST_LOCK;
   m.acd=ASSIST_CD;
@@ -2749,7 +2811,7 @@ function knockOut(t) {
 function makeKoBody(t) {
   if(!KO_BODY)return;
   const f=fighters[t],b=Object.assign(koBodies[t],f);
-  b.on=true;b.koT=0;b.koRot=0;b.koBounce=0;b.active=true;b.hp=0;b.ki=0;b.stun=9;b.dazed=0;b.spec=null;b.punch=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;
+  b.on=true;b.koT=0;b.koRot=0;b.koBounce=0;b.tpVan=0;b.active=true;b.hp=0;b.ki=0;b.stun=9;b.dazed=0;b.spec=null;b.punch=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;
   b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;
   b.vx=f.vx*.55;b.vy=Math.min(f.vy,-260);b.px=f.x;b.py=f.y;
 }
@@ -4187,7 +4249,7 @@ function orbGroundBoom(p,enemy) {
   if(enemy.active&&enemy.dashInvuln<=0&&Math.abs(enemy.x-p.x)<p.r+ORB_SPLASH_X&&Math.abs(enemy.y-42-p.y)<p.r+ORB_SPLASH_Y&&!parry(enemy,p.owner,p)){p.power*=ORB_SPLASH_K;p.vx=Math.sign(enemy.x-p.x||1)*Math.abs(p.vx||200);damage(enemy,fighters[p.owner],p);}
   p.active=false;
 }
-const ORB_SINK=170;  // Genkidama: lenkt nur homeT s leicht nach, danach fliegt sie geradeaus und sinkt (px/s²) bis zum Boden
+const ORB_SINK=170;  // Genkidama/Todesball: lenkt nur homeT s leicht nach, danach fliegt sie geradeaus und sinkt (px/s²) bis zum Boden
 // Flugzeit zu Ende: Kugel platzt in der Luft statt zu verschwinden (nur Optik, kein Schaden)
 function orbAirBoom(p){orbBoomAt(p,p.x);burst(p.x,p.y,p.color,40,420);burst(p.x,p.y,'#fff',18,320);spawnRing(p.x,p.y,p.r*2.4,'#fff',7,.45);screenShake=Math.max(screenShake,8);playSfx('crater');}
 const ORB_DMG_K=1.35;  // Genkidama/Todesball: Schaden FIN_DMG × 1,35 (~115), da Kugel ausweichbar (13.12.)
@@ -4878,7 +4940,7 @@ const FINISHERS=[
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Shining Sword
   {id:'hellzone',ai:{min:120,max:700},start:startHz,update:updHz,pose:poseHz,draw:drawHz},   // SAGE Höllen-Granaten
-  {id:'dball',T:.8,R:155,speed:330,home:1.5,orbH:150,col:'#ff5a1e',fp:'finger',fx:dballFx,chg:()=>DB_A[0],thr:()=>DB_A[1],ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
+  {id:'dball',T:.8,R:155,speed:330,home:.6,homeT:.7,orbH:150,col:'#ff5a1e',fp:'finger',fx:dballFx,chg:()=>DB_A[0],thr:()=>DB_A[1],ai:{min:120,max:560},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // VEXA Todesball
   {id:'juniors',ai:{min:0,max:600},start:startJr,update:updJr,pose:poseJr,draw:drawJr},   // KRYX Cell-Junioren
   {id:'candy',ai:{min:80,max:560},start:startCandy,update:updCandy,pose:poseCandy,draw:drawCandy},   // BLOBB Süßigkeiten-Strahl
   {id:'berserk',ai:{min:60,max:620},start:startBrk,update:updBrk,pose:poseBrk,vic:vicBrk,draw:drawBrk},   // TORAK Berserker-Ansturm
@@ -5336,6 +5398,12 @@ function updateFighter(f,index,dt) {
   }
   f.dashBtnHeld=input.dash;
   if(f.confT>0)f.confT-=dt;
+  // Teleport: halten lädt die Weite, loslassen springt
+  f.tpCd=Math.max(0,f.tpCd-dt);if(f.tpZt>0)f.tpZt-=dt;if(f.tpVan>0&&(f.tpVan-=dt)<=0)teleArrive(f);
+  if(input.tele) {
+    if(input.tdx||input.tdy){f.tpX=input.tdx;f.tpY=input.tdy;}
+    const w=f.tpHold;f.tpHold+=dt;if(w<TP_FULL&&f.tpHold>=TP_FULL){playSfx('tpfull');rumble(index,0,.25,40);}
+  } else if(f.tpHold>0){const k=clamp(f.tpHold/TP_FULL,0,1);f.tpHold=0;tryTeleport(f,f.tpX||(f.tpY?0:f.face),f.tpY,k);f.tpX=0;f.tpY=0;}
   if(!stunned&&!f.spec&&!f.charging&&f.dashCooldown<=0&&!noDash(f)&&!input.stick&&!input.padAim) {  // Doppeltipp nur Tastatur (Joystick/Controller-Stick: versehentliches Ausweichen, Controller hat ○)
     if(input.left&&!f.dashLeftHeld) {
       if(f.dashTapLeft>0){startDash(f,-1,0);f.dashTapLeft=0;f.boostKey=-1;}
@@ -7108,7 +7176,7 @@ function drawPads(col,x,y,wr,rim,lx) {
   ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-3.8,y-2.6);ctx.quadraticCurveTo(x-2,y-.2,x+1.4,y+.2);ctx.stroke();
 }
 function drawFighter(f,alpha) {
-  if(!f.active)return;
+  if(!f.active||f.tpVan>0)return;  // Teleport: kurz ganz weg
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
   if(f.heldT>0&&!f._scn){const o=f===fighters[0]?fighters[1]:f===fighters[1]?fighters[0]:null,s=o&&o.active&&o.spec?curSpec(o):null,v=s&&s.vic?s.vic(o):null;if(v){const dx=f.face*v[2],dy=v[3],X=f.x,Y=f.y,PX=f.px,PY=f.py;f.x+=dx;f.px+=dx;f.y+=dy;f.py+=dy;f._scn=v;try{drawFighter(f,alpha);}finally{f._scn=null;f.x=X;f.y=Y;f.px=PX;f.py=PY;}return;}}  // festgehalten: Haltung bestimmt der Angreifer
   const x=f.px+(f.x-f.px)*alpha+(f.hitSh||0),y=f.py+(f.y-f.py)*alpha;
@@ -8387,7 +8455,7 @@ function render(alpha) {
     drawFighter(f,alpha);
   } else if(ultra.on)drawUltraScene(alpha);
   else {drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);}
-  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.bdT>0)drawDeflect(f);if(f.active&&f.glint>0)drawGlint(f,alpha);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
+  for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpHold>0)drawTeleMark(f,alpha);if(f.active&&f.tpZt>0)drawTeleZip(f);if(f.active&&f.bdT>0)drawDeflect(f);if(f.active&&f.glint>0)drawGlint(f,alpha);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
