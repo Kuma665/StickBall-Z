@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27u</p>
+      <p class="version">v2026-12-27v</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -278,18 +278,74 @@ const TXT={
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['GOKU','VEGETA','GOHAN','TRUNKS','PICCOLO','FREEZER','CELL','BUU','BROLY','VEGITO'],  // Code/Kommentare: BLAZE, VOLT, ZAP, RAZOR, SAGE, VEXA, KRYX, BLOBB, TORAK, NOVA
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
+  // v2026-12-27v: an typische Sätze und Szenen der Serie angelehnt (Dialogseiten im Dragon-Ball-Wiki), frei und kurz auf Deutsch
   winQuotes:[
-    ['Ich werde jeden Tag stärker!','Guter Kampf! Nochmal?','Mein Feuer brennt heißer denn je!'],
-    ['Hmpf. Du warst nie auf meinem Level.','Ich bin der Prinz der Saiyajins!','Merk dir meinen Namen: {x}!'],
-    ['Zu langsam! Viel zu langsam!','Hast du mich überhaupt gesehen?','Zack – und weg!'],
-    ['Meine Klinge irrt sich nie.','Ein Schnitt genügt.','Trainiere weiter, dann sehen wir uns wieder.'],
-    ['Geduld schlägt Kraft.','Du hast noch viel zu lernen, junger Kämpfer.','Wahre Stärke kommt von innen.'],
-    ['Wie niedlich. Du hast es wirklich versucht.','Knie nieder vor deinem Herrscher!','Das war nicht mal ein Prozent meiner Kraft.'],
-    ['Ich bin perfekt!','Das ist wahre Perfektion!','Mehr Gegner! Ich will noch stärker werden!'],
-    ['Blubb! Das hat Spaß gemacht!','Dich mach ich zu Pudding!','Hunger! Gibt’s jetzt Kekse?'],
-    ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','{x} ZERSTÖRT ALLES!'],
-    ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
+    ['Mann, war das ein Kampf! Jetzt hab ich Hunger!','Du bist echt stark! Lass uns bald wieder kämpfen!','Ich bin Son Goku, ein Saiyajin von der Erde!','Trainier weiter! Ich warte auf dich.','Das hat richtig Spaß gemacht, oder?'],
+    ['Ich bin Vegeta, der Prinz der Saiyajins!','Regel Nummer eins: Dreh mir nie den Rücken zu!','Erbärmlich. Und so was nennt sich Kämpfer?','Einen Saiyajin-Prinzen besiegt man nicht!','Mein Stolz ist stärker als deine ganze Kraft!'],
+    ['Ich habe dich gewarnt. Du wolltest nicht hören.','Das werde ich dir niemals verzeihen!','Ich kämpfe nicht gern. Aber ich beschütze meine Freunde!','Ich bin nicht mehr der kleine Junge von früher!','Du hättest mich nicht wütend machen sollen!'],
+    ['So fühlt es sich an, gegen einen echten Super-Saiyajin zu kämpfen!','Ich gebe alles, um meine Zukunft zu retten!','In meiner Zukunft kommst du nicht vor.','Mein Schwert hat schon ganz andere besiegt.','Solange ich lebe, gibt es Hoffnung!'],
+    ['Du hättest auf deine Deckung achten sollen.','Unterschätze niemals einen Namekianer!','Deine Kraft ist groß. Dein Verstand leider nicht.','Aufstehen! Das Training hat gerade erst angefangen.','Hmpf. Ich habe meine Gewichte nicht mal abgelegt.'],
+    ['Ho ho ho! Das waren nicht mal fünfzig Prozent!','Sei nicht traurig. Gegen mich verliert schließlich jeder.','Soll ich zum Abschied deinen Planeten sprengen?','Ich bin der Herrscher des Universums!','Oh, schon kaputt? Dabei fing es gerade an, lustig zu werden.'],
+    ['Ich bin perfekt!','Verstehst du jetzt, was Perfektion bedeutet?','Es gibt nichts Schöneres als deine Angst.','Du durftest meinen perfekten Körper berühren. Sei dankbar.','Nun denn. Wer ist der Nächste bei meinen Spielen?'],
+    ['Du werden Schokolade! Buu dich essen!','Buu hat Spaß! Nochmal spielen!','Buu hat Hunger! Buu will Süßes!','Was willst du sein? Keks, Bonbon oder Pudding?','Buu gewinnt! Buu ist der Größte!'],
+    ['KAKAROTT!!!','Ich höre erst auf, wenn alles zerstört ist!','Ein kleiner Käfer. Einfach zerquetscht.','Ein Monster? Nein. Ich bin der Teufel!','War das schon deine ganze Kraft?!'],
+    ['Siehst du jetzt den Unterschied zwischen dir und mir?','Fast hätte ich einen blauen Fleck bekommen. Fast.','Und das ist die Kraft von {x}!','Na los, steh auf! Ich hab noch gar nicht richtig angefangen.','Tja, deine Zeit ist leider abgelaufen.']
   ],
+  // Sprüche gegen einen bestimmten Gegner: 'Sieger-Verlierer' (Index wie CHARS), {y} = Name des Verlierers
+  winVs:{
+    '0-1':['Du bist noch stärker geworden, {y}! Gleich nochmal?','Mit dir kämpfe ich am liebsten, {y}!'],
+    '0-2':['In dir steckt so viel Kraft, {y}! Ich bin stolz auf dich.'],
+    '0-3':['Das Training in der Zukunft hat sich gelohnt, {y}!'],
+    '0-4':['Danke, {y}! Mit dir trainiert es sich am besten.'],
+    '0-5':['Das ist für Krillin, {y}!','Es ist vorbei, {y}. Ich gebe dir eine letzte Chance.'],
+    '0-6':['Stark, {y}! Aber perfekt bist du noch lange nicht.'],
+    '0-7':['Komm als guter Kerl wieder, {y}. Dann kämpfen wir nochmal!'],
+    '0-8':['Du bist unglaublich stark, {y}! Komm, trainier mit mir!'],
+    '1-0':['Heute bin ICH die Nummer eins, Kakarott!','Merk dir das, Kakarott: Der Prinz steht über dir!'],
+    '1-2':['Du hast dein Training vernachlässigt, {y}. Eine Schande!'],
+    '1-3':['Nicht übel, {y}. Du bist eben mein Sohn.'],
+    '1-4':['Aus dem Weg, Namekianer!'],
+    '1-5':['Das war für alle Saiyajins, {y}!'],
+    '1-6':['Das soll Perfektion sein? Dass ich nicht lache, {y}!'],
+    '1-7':['Friss das, du rosa Kaugummi!'],
+    '1-8':['Legendärer Super-Saiyajin? Vor dir steht der Prinz!'],
+    '1-9':['Ich brauche Kakarott nicht, um zu gewinnen!'],
+    '2-0':['Ich habe dich überholt, Papa!'],
+    '2-4':['Danke für alles, {y}. Das habe ich von dir gelernt.'],
+    '2-5':['Diesmal laufe ich nicht mehr weg, {y}!'],
+    '2-6':['Das war für C16, {y}!'],
+    '2-7':['Kämpfen? Nein. Ich bin hier, um dich zu besiegen, {y}!'],
+    '3-0':['Danke, {y}! Du hast mir gezeigt, wie man nie aufgibt.'],
+    '3-1':['Bist du jetzt stolz auf mich, Vater?'],
+    '3-2':['Du warst mein bester Lehrer, {y}.'],
+    '3-5':['Ein Schwertstreich hat gereicht, {y}. Wieder mal.'],
+    '3-6':['Du zerstörst nie wieder eine Zukunft, {y}!'],
+    '4-0':['Du bist zu gutmütig, {y}. Das rächt sich.'],
+    '4-2':['Ausweichen, {y}! Wie oft soll ich es noch sagen?!'],
+    '4-5':['Das war für das Volk von Namek, {y}!'],
+    '4-6':['Du trägst meine Zellen, {y}. Aber nicht meinen Willen.'],
+    '5-0':['Ich hasse Saiyajins. Und dich am meisten, {y}!'],
+    '5-1':['Ein Prinz? Für mich bleibst du ein dressierter Affe, {y}.'],
+    '5-3':['Das war für meinen Vater, {y}. Und für mich!'],
+    '5-4':['Ein Namekianer weniger. Wo sind nun die Dragon Balls?'],
+    '5-8':['Der legendäre Saiyajin? Auch nur ein großer Affe.'],
+    '6-0':['Enttäuschend, {y}. Ich hatte auf mehr gehofft.'],
+    '6-1':['Danke, {y}. Ohne dich wäre ich nie perfekt geworden!'],
+    '6-2':['Zeig mir deine Wut, {y}! Ist das etwa alles?'],
+    '6-4':['Willkommen zurück, {y}. Deine Kraft kenne ich schon.'],
+    '6-5':['Ich habe deine Zellen, {y}. Aber nicht deine Schwächen.'],
+    '7-0':['Buu mag {y}! {y} ist lustig!'],
+    '7-1':['{y} immer böse. Buu macht Keks aus {y}!'],
+    '7-4':['Grüner Mann schmeckt nicht. Bäh!'],
+    '7-9':['{y} jetzt Bonbon! Lecker!'],
+    '8-0':['KAKAROTT!!! KAKAROTT!!!','Du bist erst der Anfang, Kakarott!'],
+    '8-1':['Prinz? Vor mir kniet auch ein Prinz!'],
+    '8-4':['Ein kleiner grüner Käfer. Zerquetscht!'],
+    '9-0':['Nicht traurig sein, {y}. Die Hälfte von mir bist du!'],
+    '9-1':['Nicht böse sein, {y}. Die Hälfte von mir bist du!'],
+    '9-7':['Selbst als Bonbon war ich stärker als du, {y}!']
+  },
+  winTag:'SIEGER',winTagTeam:'SIEGERTEAM',loseTag:'BESIEGT',
   selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {x} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
@@ -479,7 +535,7 @@ function camKick(x,y){shakeKX=clamp(shakeKX+x,-18,18);shakeKY=clamp(shakeKY+y,-1
 // Manga-Standbild: bei schweren Treffern (≥ MANGA_DMG in einem Takt) und K.o. kurz Negativ in Graustufen + Speedlines (updateManga, Zeichnen am Ende von render)
 const MANGA_DMG=30,MANGA_T=.075,MANGA_CD=1.1,mangaFx={t:0,cd:0,x:0,y:0,seed:0,hp:[0,0]};
 let mangaCv=null,mangaCx=null;  // Zweit-Leinwand für Silhouetten/farbigen Sieger (einmal angelegt)
-// FIGHT!-Einblendung zum Kampfstart (nur KAMPF) und Siegerbild (Ergebnis friert nach PANEL_T als Graustufen-Panel ein, Sieger farbig, Spruch in Sprechblase)
+// FIGHT!-Einblendung zum Kampfstart (nur KAMPF) und Ergebnis (nach PANEL_T kommt der Sieger-Bildschirm drawVictory)
 const FIGHT_T=1.1,PANEL_T=1;let fightT=0,overT=0,fightSeed=0;
 // Kampf-Intro (v2026-12-16d, nur KAMPF): beide fliegen schräg von außen oben herein (Superhelden-Flug), landen mit Staub, laden kurz Kraft auf; dazu VS-Tafel (Porträt + Name) – fightT läuft von FIGHT_T+INTRO_T herunter, Kamera bleibt am Landeplatz (f._ix)
 const INTRO=true,INTRO_T=1.75,INTRO_FALL=.5,INTRO_H=360,INTRO_DX=300,INTRO_D=[.05,.2],INTRO_UP=[.78,1.45],INTRO_VS=[.12,.32],INTRO_OUT=.22;
@@ -2573,16 +2629,17 @@ overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
 // v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
 const WIN_POSE=[4,6,1,10,5,5,3,8,9,7];  // SAGE 5 statt 2 (verschränkte Arme raus, 18.12.)
+const WIN_VS_P=.65;  // Anteil der Sprüche, die zum Gegner passen (wenn es welche gibt)
 let winQuote='';
 function winPose(f) {
   if(f.spec)endSpecial(f);
   f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
   f.guarding=false;f.shotAnim=0;f.stun=0;f.hitFlash=0;f.boosting=false;
   f.winPose=WIN_POSE[f.style]||1;f.charging=f.winPose===3||f.winPose===9;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
-  const q=TXT.winQuotes[f.style]||[''];winQuote=fmt(q[Math.floor(Math.random()*q.length)],{x:f.name});
+  const q=TXT.winQuotes[f.style]||[''];const l=fighters[f===fighters[0]?1:0],vs=TXT.winVs[f.style+'-'+l.style],Q=vs&&Math.random()<WIN_VS_P?vs:q;winQuote=fmt(Q[Math.floor(Math.random()*Q.length)],{x:f.name,y:l.name});
 }
 function endMatch(w) {
-  state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.on=false;overBan=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
+  state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.on=false;overBan=0;vicShot=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
   winPose(fighters[w]);
   ultra.on=false;gameSpeed=1;slowT=0;slowMo=0;clash.on=false;
 }
@@ -5878,7 +5935,7 @@ function update(dt) {
     for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;}
     for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
-    if(overT>=PANEL_T)return;  // Siegerbild: alles steht (auch clock/Effekte)
+    if(overT>=PANEL_T){overT+=dt;clock+=dt;fighters[winner].t+=dt;return;}  // Sieger-Bildschirm: Welt steht, nur der Sieger bewegt sich
     overT+=dt;if(overT>=PANEL_T)playSfx('stomp');
     // Verlierer (nach dem K.o.-Finale oft noch in der Luft) fällt zu Boden: starke Schwerkraft + Luftbremse, Kamera steht
     const l=fighters[1-winner];
@@ -8577,6 +8634,7 @@ function drawHud() {
   }
 }
 function render(alpha) {
+  if(state==='over'&&winner>=0&&overT>=PANEL_T&&vicShot!==1){if(!vicShot)vicBackdrop(alpha);drawVictory();return;}
   ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
   renderCameraX=previousCameraX+(cameraX-previousCameraX)*alpha;
   renderCameraY=previousCameraY+(cameraY-previousCameraY)*alpha;
@@ -8587,7 +8645,7 @@ function render(alpha) {
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
   const rz=renderZoom*(settings.shake?1+zoomKick:1);  // Zoom-Ruck bei schweren Treffern (um die Bildmitte)
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
-  const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),panelOn=state==='over'&&winner>=0&&overT>=PANEL_T,mangaM=mangaOn||panelOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
+  const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),mangaM=mangaOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();if(MARKS)drawMarks();drawRubble();if(SMOKE)drawSmoke();drawRocks();drawFalls();
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
@@ -8778,12 +8836,6 @@ function render(alpha) {
     ctx.fill();
     fxLayerDraw(mangaM,fighters[0].active?fighters[0]:null,fighters[1].active?fighters[1]:null,alpha,true);  // Kämpfer als schwarze Silhouetten
   }
-  if(panelOn) {
-    // Siegerbild: alles grau, Sieger farbig obendrauf, schwarzer Panel-Rahmen
-    ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
-    fxLayerDraw(mangaM,fighters[winner],null,alpha,false);
-    ctx.strokeStyle='#000';ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(11,11,W-22,H-22);
-  }
   if(INTRO&&fightT>FIGHT_T&&state==='playing')drawIntroVs();
   if(fightT>0&&fightT<=FIGHT_T&&state==='playing') {
     // FIGHT!: schräges schwarzes Band mit Speedlines, Wort springt groß rein und blendet aus
@@ -8802,33 +8854,105 @@ function render(alpha) {
     ctx.restore();ctx.globalAlpha=1;
   }
   if(cine.a>0)drawCine();
-  if((state==='playing'||state==='over')&&cine.a<.35)drawHud();  // im Finisher-Kino ohne HUD
-  if(state==='over'&&winner>=0) {
+  if((state==='playing'||state==='over')&&cine.a<.35&&vicShot!==1)drawHud();  // im Finisher-Kino ohne HUD
+  if(state==='over'&&winner>=0&&vicShot!==1) {
     const wf=fighters[winner];
     const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
     if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
-    const by=panelOn?H-92:overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus; im Siegerbild ganz unten (Sprechblase über dem Kopf)
+    const by=overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus
     ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,48);
-    if(winQuote&&panelOn) {
-      // Siegerspruch als Sprechblase mittig über dem Kopf, kurzer Schwanz nach unten; Sprüche mit „!“ als gezackte Schrei-Blase
-      const wx=(wf.px+(wf.x-wf.px)*alpha-renderCameraX)*renderZoom+W/2,hy=(wf.py+(wf.y-wf.py)*alpha-84-renderCameraY)*renderZoom+H/2,shout=winQuote.slice(-1)==='!';
-      ctx.font='italic 800 16px system-ui';const bw=ctx.measureText(winQuote).width+28,bh=34;
-      const px=shout?(bw/2+10)*1.22-bw/2:0,py=shout?(bh/2+10)*1.22-bh/2:0;  // Zacken ragen über den Textkasten hinaus
-      const cx=clamp(wx,16+px+bw/2,W-16-px-bw/2),cy=clamp(hy-12-py-bh/2,22+py+bh/2,H-122-py-bh/2),tb=cy+bh/2+(shout?10:0),tx=clamp(wx,cx-bw/2+14,cx+bw/2-14);
-      const tail=hy-tb>4;
-      ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
-      for(let pass=0;pass<2;pass++) {  // erst Umrisse, dann Füllungen (decken die inneren Linien von Schwanz und Blase ab)
-        if(tail){ctx.beginPath();ctx.moveTo(tx-9,tb-6);ctx.lineTo(clamp(wx,tx-14,tx+14),hy);ctx.lineTo(tx+9,tb-6);ctx.closePath();if(pass)ctx.fill();else ctx.stroke();}
-        ctx.beginPath();
-        if(shout){const n=26,rx=bw/2+10,ry=bh/2+10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=i&1?1:1.22,x=cx+Math.cos(a)*rx*k,y=cy+Math.sin(a)*ry*k;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}}
-        else{const r=12,x0=cx-bw/2,y0=cy-bh/2;ctx.moveTo(x0+r,y0);ctx.arcTo(x0+bw,y0,x0+bw,y0+bh,r);ctx.arcTo(x0+bw,y0+bh,x0,y0+bh,r);ctx.arcTo(x0,y0+bh,x0,y0,r);ctx.arcTo(x0,y0,x0+bw,y0,r);}
-        ctx.closePath();if(pass)ctx.fill();else ctx.stroke();
-      }
-      ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(winQuote,cx,cy+6);
-    }
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
     ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{x:wf.name}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
   }
+}
+// ---- Sieger-Bildschirm (nach PANEL_T): letzte Kampfszene grau und dunkel als Standbild, Sieger groß auf Farbfläche, daneben Name, Spruch, Besiegte. Nur Optik ----
+// VIC_SC Figurgröße, VIC_K Breite der Farbfläche (Anteil), VIC_SL Schräge, VIC_CPS Buchstaben je Sekunde
+const VIC_SC=5,VIC_K=.45,VIC_SL=44,VIC_CPS=48;
+const VIC_POSE=[5,0,0,0,0,5,3,8,9,5];  // Haltung groß (Gesicht frei; WIN_POSE 1/4/6/10 halten den Arm davor), eigene Kämpfer behalten ihre Siegpose
+let vicShot=0,vicBg=null,vicSlab=null,vicKey='',vicTxt=null,vicPics=null;  // vicShot: 0 neu, 1 Standbild wird gerade gezeichnet, 2 fertig
+function vicBackdrop(alpha) {
+  const f=fighters[winner],on=f.active;vicShot=1;f.active=false;try{render(alpha);}finally{f.active=on;vicShot=2;}
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#070b18';ctx.globalAlpha=.62;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  if(!vicBg)vicBg=document.createElement('canvas');vicBg.width=canvas.width;vicBg.height=canvas.height;vicBg.getContext('2d').drawImage(canvas,0,0);
+  f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.swX=f.swY=f.swVX=f.swVY=0;f.landT=0;f.hitSh=0;f.koRot=0;f.face=winner?-1:1;vicKey='';
+  f.dashTime=0;f.landK=0;f.transT=0;f.flyF=-1;f.ki=Math.min(f.ki,99);f.spec=null;f.specShow=0;f.formShow=0;if(f.style<BUILTIN_N){f.winPose=VIC_POSE[f.style];f.charging=f.winPose===3||f.winPose===9;}
+}
+// Einmal je Kampf/Fenstergröße: Farbfläche malen, Spruch umbrechen, Köpfe vorbereiten
+function vicPrep() {
+  const key=canvas.width+'x'+canvas.height+':'+W;if(key===vicKey)return;vicKey=key;
+  const f=fighters[winner],k=canvas.height/H,sw=W*VIC_K+VIC_SL,c=f.color;
+  if(!vicSlab)vicSlab=document.createElement('canvas');vicSlab.width=Math.ceil(sw*k);vicSlab.height=canvas.height;
+  const s=vicSlab.getContext('2d');s.setTransform(k,0,0,k,0,0);
+  s.beginPath();s.moveTo(0,0);s.lineTo(sw,0);s.lineTo(sw-VIC_SL*2,H);s.lineTo(0,H);s.closePath();s.clip();
+  let g=s.createLinearGradient(0,0,0,H);g.addColorStop(0,mixHex(c,'#0a0f22',.3));g.addColorStop(1,mixHex(c,'#0a0f22',.78));s.fillStyle=g;s.fillRect(0,0,sw,H);
+  const gx=W*VIC_K*.5,gy=H*.46;g=s.createRadialGradient(gx,gy,20,gx,gy,H*.5);g.addColorStop(0,mixHex(c,'#ffffff',.62));g.addColorStop(1,c+'00');s.globalAlpha=.8;s.fillStyle=g;s.fillRect(0,0,sw,H);
+  s.globalAlpha=.2;s.fillStyle='#000';s.beginPath();for(let y=0;y<17;y++)for(let x=0;x<sw/15+1;x++){const r=5.4*(1-y/17),px=x*15+(y&1?7.5:0),py=H-y*13;s.moveTo(px+r,py);s.arc(px,py,r,0,Math.PI*2);}s.fill();s.globalAlpha=1;  // Rasterpunkte wie im Manga
+  const X0=winner?30:W*VIC_K+VIC_SL+22,X1=winner?W-W*VIC_K-VIC_SL-22:W-30,w=X1-X0,wrap=(px)=>{ctx.font='italic 800 '+px+'px system-ui';const o=[];let l='';for(const p of winQuote.split(' ')){const n=l?l+' '+p:p;if(l&&ctx.measureText(n).width>w-52){o.push(l);l=p;}else l=n;}o.push(l);return o;};
+  let q=27,L=wrap(q);while(q>17&&(L.length>3||L.some(l=>ctx.measureText(l).width>w-52)))L=wrap(--q);
+  const bw=Math.max(...L.map(l=>ctx.measureText(l).width))+48;
+  const fit=(str,px,max)=>{ctx.font='italic 900 '+px+'px system-ui';return Math.min(px,px*max/ctx.measureText(str).width);};
+  const l=fighters[1-winner];
+  vicTxt={X0,X1,w,q,L,bw,ns:fit(f.name,74,w-8),ls:fit(l.name,26,w-90)};
+  if(!vicPics)vicPics=[0,1].map(()=>[0,1,2,3].map(()=>hudCanvas(128)));
+  for(let i=0;i<2;i++){const tm=teams[i];for(let j=0;j<tm.size;j++)hudHead(vicPics[i][j],tm.m[j].c);}
+}
+// Kopf im Kreis; out = K.o. (abgedunkelt, rotes Kreuz)
+function vicHead(i,j,x,y,r) {
+  const m=teams[i].m[j],out=i!==winner||m.out;
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r+4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=out?'#59627a':'#1a2034';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.drawImage(vicPics[i][j],x-r,y-r,r*2,r*2);
+  if(out){ctx.fillStyle='#1a203060';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  ctx.lineWidth=2.5;ctx.strokeStyle=out?'#8a92a6':'#ffd23a';ctx.beginPath();ctx.arc(x,y,r+1,0,Math.PI*2);ctx.stroke();
+  if(out){const d=r*.3;x+=r*.72;y+=r*.72;ctx.lineCap='round';for(let p=0;p<2;p++){ctx.strokeStyle=p?'#ff3b3b':'#000';ctx.lineWidth=p?r*.2:r*.44;ctx.beginPath();ctx.moveTo(x-d,y-d);ctx.lineTo(x+d,y+d);ctx.moveTo(x+d,y-d);ctx.lineTo(x-d,y+d);ctx.stroke();}}
+}
+function drawVictory() {
+  vicPrep();
+  const f=fighters[winner],e=overT-PANEL_T,V=vicTxt,s=winner?-1:1,sw=W*VIC_K+VIC_SL,inK=ease(clamp(e/.22,0,1)),col=uiCol(f.color),team=teams[winner].size>1;
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';ctx.textBaseline='alphabetic';
+  ctx.drawImage(vicBg,0,0,W,H);
+  // Farbfläche (rechts gespiegelt) mit ziehenden Linien
+  ctx.save();if(winner){ctx.translate(W,0);ctx.scale(-1,1);}ctx.translate(-(1-inK)*sw,0);
+  ctx.drawImage(vicSlab,0,0,sw,H);
+  ctx.fillStyle='#fff';for(let i=0;i<14;i++){const r=crackRnd(fightSeed,i),y=14+crackRnd(fightSeed,i+30)*(H-28),len=50+r*130,edge=sw-VIC_SL*2*y/H-6,x=(crackRnd(fightSeed,i+60)*sw+e*(260+r*420))%(sw+len)-len,x0=Math.max(0,x),x1=Math.min(edge,x+len);if(x1>x0){ctx.globalAlpha=.1+r*.16;ctx.fillRect(x0,y,x1-x0,1.5+r*1.5);}}
+  ctx.globalAlpha=1;for(let p=0;p<2;p++){ctx.strokeStyle=p?'#fff':'#000';ctx.lineWidth=p?5:15;ctx.beginPath();ctx.moveTo(sw,-10);ctx.lineTo(sw-VIC_SL*2,H+10);ctx.stroke();}
+  ctx.restore();
+  // Sieger groß, Füße knapp unter dem Bildrand
+  const fs=fSize(f),sc=VIC_SC/Math.pow(fs,.75),fx=W*VIC_K*.48-(1-ease(clamp((e-.06)/.26,0,1)))*W*.5;
+  ctx.save();ctx.translate(winner?W-fx:fx,H+4);ctx.scale(sc,sc);ctx.translate(0,-f.y);ctx.lineCap='round';drawFighter(f,1);ctx.restore();
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineJoin='round';ctx.textAlign='left';
+  // Name knallt groß herein
+  const nk=clamp((e-.16)/.14,0,1);
+  if(nk>0){ctx.save();ctx.globalAlpha=nk;ctx.translate(V.X0,122);const z=1+(1-nk)*.7;ctx.scale(z,z);
+    ctx.font='italic 900 20px system-ui';const tag=(team?TXT.winTagTeam:TXT.winTag)+(f.bot?TXT.botTag:''),tw=ctx.measureText(tag).width+26;
+    ctx.fillStyle='#ffd23a';ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(8,-92);ctx.lineTo(tw+8,-92);ctx.lineTo(tw,-64);ctx.lineTo(0,-64);ctx.closePath();ctx.stroke();ctx.fill();ctx.fillStyle='#1a1003';ctx.fillText(tag,15,-71);
+    ctx.font='italic 900 '+V.ns+'px system-ui';ctx.lineWidth=14;ctx.strokeStyle='#000';ctx.strokeText(f.name,2,0);ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText(f.name,2,0);ctx.fillStyle=col;ctx.fillText(f.name,2,0);
+    ctx.restore();}
+  if(team&&nk>=1)for(let j=0;j<teams[winner].size;j++)vicHead(winner,j,V.X0+26+j*54,166,20);
+  // Sprechblase, Schwanz zum Sieger; Sprüche mit „!“ gezackt. Text erscheint Buchstabe für Buchstabe, Blase hat von Anfang an die volle Größe
+  const bk=clamp((e-.34)/.16,0,1);
+  if(bk>0&&winQuote){const lh=V.q*1.28,bh=V.L.length*lh+34,top=team?206:158,cy=(top+372)/2,shout=winQuote.slice(-1)==='!',cx=winner?V.X1-V.bw/2:V.X0+V.bw/2,tx=winner?cx+V.bw/2:cx-V.bw/2;
+    ctx.save();const z=.6+.4*bk+Math.sin(bk*Math.PI)*.1;ctx.globalAlpha=bk;ctx.translate(tx,cy);ctx.scale(z,z);ctx.translate(-tx,-cy);
+    ctx.strokeStyle='#000';ctx.lineWidth=8;ctx.fillStyle='#fff';
+    for(let p=0;p<2;p++){  // erst Umrisse, dann Füllungen (decken die inneren Linien ab)
+      ctx.beginPath();ctx.moveTo(tx+s*10,cy-13);ctx.lineTo(tx-s*34,cy+4);ctx.lineTo(tx+s*10,cy+15);ctx.closePath();if(p)ctx.fill();else ctx.stroke();
+      ctx.beginPath();
+      if(shout){const n=44;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=Math.cos(a),d=Math.sin(a),o=i&1?1:11,x=cx+Math.sign(c)*Math.pow(Math.abs(c),.42)*(V.bw/2+o),y=cy+Math.sign(d)*Math.pow(Math.abs(d),.42)*(bh/2+o);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}}
+      else{const r=20,x0=cx-V.bw/2,y0=cy-bh/2;ctx.moveTo(x0+r,y0);ctx.arcTo(x0+V.bw,y0,x0+V.bw,y0+bh,r);ctx.arcTo(x0+V.bw,y0+bh,x0,y0+bh,r);ctx.arcTo(x0,y0+bh,x0,y0,r);ctx.arcTo(x0,y0,x0+V.bw,y0,r);}
+      ctx.closePath();if(p)ctx.fill();else ctx.stroke();}
+    ctx.font='italic 800 '+V.q+'px system-ui';ctx.fillStyle='#111';let n=Math.floor((e-.46)*VIC_CPS);
+    for(let i=0;i<V.L.length&&n>0;i++){ctx.fillText(V.L[i].slice(0,n),cx-V.bw/2+24,cy-bh/2+17+lh*(i+.76));n-=V.L[i].length+1;}
+    ctx.restore();}
+  // Besiegte
+  const lk=ease(clamp((e-.5)/.2,0,1));
+  if(lk>0){const t=1-winner,tm=teams[t],n=tm.size,y=424;ctx.save();ctx.globalAlpha=lk;ctx.translate((1-lk)*40*s,0);
+    for(let j=0;j<n;j++)vicHead(t,j,V.X0+28+j*56,y,22);
+    const x=V.X0+28+(n-1)*56+38;ctx.font='italic 900 '+(n>1?20:14)+'px system-ui';hudText(TXT.loseTag,x,n>1?y+7:y-9,'#ff5a5a',5);
+    if(n===1){ctx.font='italic 900 '+V.ls+'px system-ui';hudText(fighters[t].name,x,y+17,'#c9d0e0',6);}
+    ctx.restore();}
+  if(e<.14){ctx.globalAlpha=(1-e/.14)*.8;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
 }
 let sceneAt=0;  // Menü-Kulisse auf 120/144-Hz-Bildschirmen nur jedes 2. Bild: gleichmäßig statt mal 7, mal 14 ms, Knöpfe reagieren mit voller Bildrate (60 Hz unverändert)
 function frame(now) {
