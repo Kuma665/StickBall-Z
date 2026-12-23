@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25g</p>
+      <p class="version">v2026-12-25h</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -7489,7 +7489,7 @@ function drawFighter(f,alpha) {
   if(twist){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2);}  // Kamehameha laden: zweiter Arm vor der Brust
   armFront(sx+sF,feX,feY,fhX,fhY);
   if(L.pads&&!(ssj&&L.supBare))drawPads(L.pads,sx,sy,WR,RIM,LDX);
-  if(L.gems){ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(neckX+1,neckY+3.5,4.6,3.6,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform)
+  if(L.gems){const gx=sx+sF,ga=Math.atan2(feY-sy,feX-gx);ctx.fillStyle=L.belt;ctx.strokeStyle='#060a14';ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(gx+Math.cos(ga)*1.6,sy+Math.sin(ga)*1.6-.6,4.8,3.7,ga,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform): sitzt am Schultergelenk und dreht mit dem Oberarm
   if(swH) {
     // Schwert in der vorderen Hand (auch bei eigenen Kämpfern ohne Schwert auf dem Rücken), verlängert den Unterarm
     const dx=fhX-feX,dy=fhY-feY,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,tx=fhX+ux*30,ty=fhY+uy*30;
