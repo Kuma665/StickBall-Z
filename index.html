@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25b</p>
+      <p class="version">v2026-12-25c</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6223,6 +6223,7 @@ function drawFlame(rx,h,c,core,seed,k,sp){const lo=fxLevel===0,A=(a,m)=>{ctx.glo
   flameP(rx*.78,h*.86,4,sp*1.25,seed+2.1);A(.3);ctx.fill();ctx.globalCompositeOperation='lighter';ctx.fillStyle=ctx.strokeStyle=core;if(!lo){A(.5);ctx.lineWidth=1.1;ctx.stroke();}
   flameP(rx*.55,h*.7,4,sp*1.5,seed+4.4);A(.2);ctx.fill();}
 function sparkUp(x,y,w,l){ctx.moveTo(x-w,y);ctx.lineTo(x*.94,y-l);ctx.lineTo(x+w,y);ctx.lineTo(x,y+w*1.8);ctx.closePath();}  // aufsteigender Funke: oben spitz
+const AURA_W='#e4f1ff';  // Aura der Normalform (v2026-12-25c, Wunsch: weiß wie in DBZ, vorher Figurfarbe); Verwandlungen behalten ihre Farbe
 function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer)
   ctx.save();drawFlame(17+level*10,82+level*24,color,core,seed,(.55+level*.45)*Math.min(1,k),1.5);ctx.restore();ctx.globalAlpha=1;
 }
@@ -6973,7 +6974,7 @@ function drawFighter(f,alpha) {
   }
   // Lade-Aura: voll beim Ki-Laden (L2), kleiner beim Aufladen von Schlag/Kamehameha
   {
-    const auraColor=ssj?(f.auraC||f.supC):f.color,auraCore=ssj?f.supCore:'#ffffff',seed=f.style*3.7;
+    const auraColor=ssj?(f.auraC||f.supC):AURA_W,auraCore=ssj?f.supCore:'#ffffff',seed=f.style*3.7;
     const smashLvl=f.smashHolding?Math.min(1,f.smashCharge):0,beamLvl=f.beamHeld?clamp(f.beamCharge/.8,0,1):0;
     const lvl=f.charging?1:Math.max(smashLvl,beamLvl);
     if(lvl>0) {
