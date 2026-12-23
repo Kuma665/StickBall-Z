@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24d</p>
+      <p class="version">v2026-12-24e</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -356,8 +356,8 @@ const CHARS=[
   {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,size:1.07,mus:1.22,broad:1.4,headK:1.08,eyeO:2,hair:11,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#4f7cff','#8fb4ff','#ffffff']},
-  {color:'#1f9e5c',dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',under:'#1f9e5c',pads:'#f2f0e6',mus:1.1,hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.2,supWide:1.08,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',beam:['#10d0b0','#2ee6d0','#e0fffa']},
-  {color:'#f6f4fc',noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
+  {color:'#1f9e5c',skinFace:true,dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',under:'#1f9e5c',pads:'#f2f0e6',mus:1.1,hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.2,supWide:1.08,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',beam:['#10d0b0','#2ee6d0','#e0fffa']},
+  {color:'#f6f4fc',skinFace:true,noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
   {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',face:'#ff7fc8',torso:'#2a2236',bellyC:'#ff9fd6',acc:'cape',accColor:'#5a2a7a',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {supHair:true,color:'#3fbf5a',dark:'#1f7034',belt:'#ffd34d',limb:'#c98552',face:'#e3a878',torso:'#c98552',pants:'#efebe0',pantsD:'#b9b2a0',sash:'#c8202e',circlet:true,necklace:true,bareT:true,mus:1.28,hair:4,hairColor:'#120d16',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
@@ -5695,6 +5695,9 @@ function update(dt) {
 // par = Anteil der Kamerabewegung (klein = weit weg), y0/h = Ausschnitt, zk = wie stark die Ebene beim Herauszoomen mitschrumpft.
 const BG_P=1600,BG_RES=[1,1.25,2],BG_AY=335,BG_Z=.42,BG_ZMIN=.58;let farZ=1,bgKey='',bgOY=0;
 const BG_L=[{par:.03,y0:0,h:300,zk:.35},{par:.09,y0:90,h:370,zk:.7},{par:.22,y0:40,h:420,zk:.9},{par:.45,y0:200,h:260,zk:1}];
+// Leere/deckende Zeilen je Arena und Ebene [erste bemalte, ab hier durchgehend deckend]: gezeichnet wird nur, was man sieht. Nach Änderungen an BG_ART neu messen: JS=bgcut.js mess.sh
+const BG_CUT=[[[81,300],[30,182],[77,420],[13,168]],[[75,300],[103,178],[122,306],[107,166]],[[54,300],[99,370],[87,420],[75,146]],[[72,300],[52,208],[126,286],[45,164]],[[15,300],[73,182],[24,420],[12,165]]];
+let bgRes=2;
 for(const L of BG_L){L.cv=document.createElement('canvas');L.g=L.cv.getContext('2d');L.x=L.y=0;L.s=1;L.res=1;}
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
 const ambW=(v,m)=>((v%m)+m)%m;
@@ -5914,22 +5917,25 @@ const BG_ART=[
 const VOLC=[[60,380,196],[840,460,232],[1420,300,140]];  // Vulkane in der mittleren Ebene: x, Breite, Höhe (Rauch in drawVolcanoSmoke)
 function bgTufts(g,f,c0,c1,st,sd,p=.8){for(const [c,k,o] of [[c1,1,0],[c0,.7,3]]){g.fillStyle=c;g.beginPath();for(let x=0;x<BG_P-st;x+=st){const i=Math.round(x/st);if(ambH(i,sd)>p)continue;const X=x+o,y=f(X)+3,h=(5+8*ambH(i,sd+1))*k;for(const d of [-3,0,3]){g.moveTo(X+d-1.7,y);g.lineTo(X+d*1.9,y-h+Math.abs(d));g.lineTo(X+d+1.7,y);}}g.fill();}}
 // Neu malen, wenn Arena oder Bildbreite wechselt (Grafikstufe gilt ab dem nächsten Malen)
+function bgNeed(){return Math.min(BG_RES[fxLevel]||2,Math.max(1,Math.ceil(canvas.height/H*1.1*8)/8));}  // nie feiner als der Bildschirm zeigt
 function bgBuild(){
-  bgKey=arenaIdx+'|'+W;const R=BG_RES[fxLevel]||2,A=arena;
+  bgKey=arenaIdx+'|'+W;const R=bgRes=bgNeed(),A=arena;
   skyCanvas.width=Math.round(W*R);skyCanvas.height=Math.round(H*R);skyCtx.setTransform(skyCanvas.width/W,0,0,R,0,0);
   skyCtx.fillStyle=bgGrad(skyCtx,0,H*.62,...A.sky);skyCtx.fillRect(0,0,W,H);BG_SKY[arenaIdx](skyCtx,W);skyCtx.globalAlpha=1;
   BG_L.forEach((L,i)=>{const g=L.g;L.cv.width=BG_P*R;L.cv.height=Math.round(L.h*R);g.setTransform(R,0,0,R,0,-L.y0*R);BG_ART[arenaIdx][i](g);g.globalAlpha=1;});
 }
 function drawBackground() {
-  if(bgKey!==arenaIdx+'|'+W)bgBuild();
-  ctx.globalAlpha=1;ctx.drawImage(skyCanvas,0,0,W,H);
+  if(bgKey!==arenaIdx+'|'+W||bgNeed()>bgRes+.2)bgBuild();
   const amb=AMBIENT&&fxLevel>0,z=renderZoom-1;bgOY=clamp((GROUND-65-renderCameraY)*.1,-14,46);
+  const CUT=BG_CUT[arenaIdx];let lim=H;  // lim: ab dieser Bildhöhe verdeckt eine nähere Ebene alles dahinter
+  for(let i=3;i>=0;i--){const L=BG_L[i],s=L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1);L.y=(L.y0-BG_AY)*s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);L.end=Math.min(L.h,(lim-L.y)/s+1);if(CUT[i][1]<L.h)lim=Math.min(lim,L.y+(CUT[i][1]+1)*s);}
+  {const h=Math.min(H,Math.ceil(lim)+2),k=skyCanvas.height/H;ctx.globalAlpha=1;ctx.drawImage(skyCanvas,0,0,skyCanvas.width,h*k,0,0,W,h);}
   if(amb&&arena.amb===3)drawAurora();
-  for(let i=0;i<4;i++){const L=BG_L[i],s=L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1),p=BG_P*s,y=(L.y0-BG_AY)*s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);
-    let x=W/2-ambW(renderCameraX*L.par+(i?0:clock*2.4)+BG_P/2,BG_P)*s;while(x>0)x-=p;L.x=x;L.y=y;
+  for(let i=0;i<4;i++){const L=BG_L[i],s=L.s,p=BG_P*s,y=L.y;
+    let x=W/2-ambW(renderCameraX*L.par+(i?0:clock*2.4)+BG_P/2,BG_P)*s;while(x>0)x-=p;L.x=x;
     if(i===3)drawAmbient(0);
     if(amb&&arena.amb===4){if(i===1)drawStorm();if(i===2)drawVolcanoSmoke();if(i===3)drawDebris();}
-    for(;x<W;x+=p)ctx.drawImage(L.cv,x,y,p+.7,L.h*s);
+    {const q=L.cv.height/L.h,a=Math.floor(CUT[i][0]*q),b=Math.min(L.cv.height,Math.ceil(L.end*q));if(b>a)for(;x<W;x+=p)ctx.drawImage(L.cv,0,a,L.cv.width,b-a,x,y+a/q*s,p+.7,(b-a)/q*s);}
     if(i===3&&y+L.h*s<H){ctx.fillStyle=arena.deep;ctx.fillRect(0,y+L.h*s-1,W,H-y-L.h*s+1);}  // tiefe Krater: unter der Nähe geht es dunkel weiter
     if(amb&&i===3&&arena.amb===4)drawGeysers();
     if(amb&&i===1&&arena.amb===0)drawSeaGlint(L);
@@ -7343,7 +7349,7 @@ function drawFighter(f,alpha) {
   const gore=f.wounds?settings.gore:0,woundMax=gore===2?5:3;
   if(gore) drawWounds(f,false,hipY,neckX,neckY,0,0,woundMax,gore);
   // Kopf: Ring, Haare, Stirnband, Auge
-  const FACEC=!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.8);  // Gesicht in heller Figurfarbe (v2026-12-14m, vorher dunkel), Augenrand/Braue/Mund/Betäubt-Zeichen dunkel (INK)
+  const FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.8);  // Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe (v2026-12-14m, vorher dunkel), Augenrand/Braue/Mund/Betäubt-Zeichen dunkel (INK)
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.translate(-hx,-hy);  // ganzer Kopf (Haare, Gesicht) um HEAD_K vergrößert, endet vor dem Skelett
   ctx.save();ctx.beginPath();headP(hx,hy,L.belly);ctx.fillStyle=shd(FACEC);ctx.fill();ctx.clip();ctx.translate(LDX*2.6,-1.6);ctx.fillStyle=FACEC;ctx.beginPath();headP(hx,hy,L.belly);ctx.fill();ctx.restore();  // Gesicht mit Schatten hinten unten
   ctx.strokeStyle=INK;ctx.lineWidth=1.1;ctx.beginPath();headP(hx,hy,L.belly);ctx.stroke();
