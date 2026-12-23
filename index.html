@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26j</p>
+      <p class="version">v2026-12-26k</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -4187,6 +4187,9 @@ function orbGroundBoom(p,enemy) {
   if(enemy.active&&enemy.dashInvuln<=0&&Math.abs(enemy.x-p.x)<p.r+ORB_SPLASH_X&&Math.abs(enemy.y-42-p.y)<p.r+ORB_SPLASH_Y&&!parry(enemy,p.owner,p)){p.power*=ORB_SPLASH_K;p.vx=Math.sign(enemy.x-p.x||1)*Math.abs(p.vx||200);damage(enemy,fighters[p.owner],p);}
   p.active=false;
 }
+const ORB_SINK=170;  // Genkidama: lenkt nur homeT s leicht nach, danach fliegt sie geradeaus und sinkt (px/s²) bis zum Boden
+// Flugzeit zu Ende: Kugel platzt in der Luft statt zu verschwinden (nur Optik, kein Schaden)
+function orbAirBoom(p){orbBoomAt(p,p.x);burst(p.x,p.y,p.color,40,420);burst(p.x,p.y,'#fff',18,320);spawnRing(p.x,p.y,p.r*2.4,'#fff',7,.45);screenShake=Math.max(screenShake,8);playSfx('crater');}
 const ORB_DMG_K=1.35;  // Genkidama/Todesball: Schaden FIN_DMG × 1,35 (~115), da Kugel ausweichbar (13.12.)
 const ORB_TP_UP=190,ORB_TP_OVER=150,ORB_TP_MAX=600;  // OVER: mindestens so hoch über dem Gegner (Wurf immer nach unten, v2026-12-15e), MAX: höchstens so hoch über dem Boden;  // Genkidama/Todesball: Kämpfer teleportiert vor dem Aufladen so hoch über den Boden (v2026-12-15c), schwebt bis nach dem Wurf
 function orbTopY(){let y=1e9;  // Oberkante der Finisher-Kugel als "Fußhöhe" für die Kamera (+60 gleicht den Kopfrand topMargin aus)
@@ -4207,7 +4210,7 @@ function updOrb(f,index,enemy,dt) {
       let dx=f.face,dy=.5;
       if(enemy.active){dx=enemy.x-bx;dy=Math.min(enemy.y-44,terrainY(enemy.x)-s.R-6)-by;if(Math.abs(dx)<30)dx=f.face*30;}
       const l=Math.hypot(dx,dy)||1;
-      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG*ORB_DMG_K,s.col);{const q=projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES];q.look=s.id;q.home=s.home||0;}
+      finBall(f,index,bx,by,dx/l,dy/l,s.R,s.speed,FIN_DMG*ORB_DMG_K,s.col);{const q=projectiles[(projectileCursor+MAX_PROJECTILES-1)%MAX_PROJECTILES];q.look=s.id;q.home=s.home||0;q.homeT=s.homeT||9;}
       playSfx('beam');playSfx('crater');flash(.25,'#fff');
     }
     return;
@@ -4870,7 +4873,7 @@ function drawSps(f,alpha) {
 }
 // FINISHERS[c] (Index wie CHARS): T Ladezeit, ai = Abstand für die CPU (min/max)
 const FINISHERS=[
-  {id:'genki',T:.85,R:155,speed:400,home:1.7,orbH:150,col:'#7fd0ff',fp:'up',fx:genkiFx,thr:()=>GENKI_A,ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
+  {id:'genki',T:.85,R:155,speed:400,home:.6,homeT:.7,orbH:150,col:'#7fd0ff',fp:'up',fx:genkiFx,thr:()=>GENKI_A,ai:{min:150,max:650},start:startOrb,update:updOrb,pose:poseOrb,draw:drawOrb},   // BLAZE Genkidama
   {id:'fexp',ai:{min:0,max:190},start:startFexp,update:updFexp,pose:poseFexp,draw:drawFexp},   // VOLT Final Explosion
   {id:'fsk',ai:{min:120,max:900},start:startFsk,update:updFsk,pose:poseFsk,draw:drawFsk},   // ZAP Vater-Sohn-Kamehameha
   {id:'sword',ai:{min:60,max:520},start:startSw,update:updSw,pose:poseSw,draw:drawSw},   // RAZOR Shining Sword
@@ -5605,7 +5608,7 @@ function updateProjectiles(dt) {
     const p=projectiles[i];if(!p.active)continue;
     p.px=p.x;p.py=p.y;
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
-    if(p.life<=0){if(p.plowing)ballPlowBoom(p);p.active=false;continue;}
+    if(p.life<=0){if(p.plowing)ballPlowBoom(p);else if(p.fin)orbAirBoom(p);p.active=false;continue;}
     const enemy=fighters[1-p.owner];
     if(p.kind===4){updSickleShot(p,enemy,dt);continue;}
     if(p.kind===2) {
@@ -5628,7 +5631,8 @@ function updateProjectiles(dt) {
       continue;
     }
     p.t+=dt;  // Alter (Flackern der Ki-Kugel)
-    if(p.home&&enemy.active){const a=Math.atan2(p.vy,p.vx);let d=Math.atan2(enemy.y-44-p.y,enemy.x-p.x)-a;d=(d+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1.6){const n=a+clamp(d,-p.home*dt,p.home*dt),v=Math.hypot(p.vx,p.vy);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}  // Genkidama/Todesball lenken nach (home rad/s), nur solange der Gegner vorn liegt
+    if(p.home&&p.t>p.homeT)p.vy+=ORB_SINK*dt;
+    else if(p.home&&enemy.active){const a=Math.atan2(p.vy,p.vx);let d=Math.atan2(enemy.y-44-p.y,enemy.x-p.x)-a;d=(d+Math.PI*3)%(Math.PI*2)-Math.PI;if(Math.abs(d)<1.6){const n=a+clamp(d,-p.home*dt,p.home*dt),v=Math.hypot(p.vx,p.vy);p.vx=Math.cos(n)*v;p.vy=Math.sin(n)*v;}}  // Genkidama/Todesball lenken nach (home rad/s), nur solange der Gegner vorn liegt
     if(p.g)p.vy+=p.g*dt;  // BLOBB-Gummikugel fällt im Bogen
     if(p.big)smashShots(p.owner,p.x,p.y,p.r);  // große Kugel schluckt kleine Ki-Schüsse
     if(p.big&&p.kind===0&&!clash.on&&fighters[0].active&&fighters[1].active){const j=ballVsBall(p);if(j>=0){const i=projectiles.indexOf(p);startClash(2,p.owner===0?i:j,p.owner===0?j:i);return;}}  // Kugel gegen Kugel: Duell wie beim Kamehameha
