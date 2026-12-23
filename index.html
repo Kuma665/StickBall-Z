@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25j</p>
+      <p class="version">v2026-12-25k</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -654,6 +654,7 @@ function autoGfx(dt) {
 // Zwei Kanäle: Musik und Soundeffekte (je 0–100 %, 0 = aus); audioEnabled = Audio verfügbar
 let audioContext=null,audioMaster=null,musicBus=null,sfxBus=null,sfxComp=null,audioEnabled=true,musicEl=null,musicNode=null;
 const MUSIC_SRC='music.mp3?v=2',MUSIC_GAIN=.165;
+const SFX_BASS=-6;  // Bass aller Effekte in dB (unter ~180 Hz; 0 = voll)
 const SFX_GAIN=1.8;  // MUSIC_GAIN: Datei ist lauter als die Code-Töne · SFX_GAIN: Effekte lauter, Kompressor sfxComp fängt Spitzen ab
 function ensureAudio() {
   if(audioContext)return;
@@ -666,7 +667,8 @@ function ensureAudio() {
   musicBus=audioContext.createGain();musicBus.gain.value=settings.music*MUSIC_GAIN;musicBus.connect(audioMaster);
   // Effekte lauter (SFX_GAIN), Kompressor nur als Begrenzer kurz vor Übersteuerung (keine Pegel-Absenkung im Normalbereich)
   sfxComp=audioContext.createDynamicsCompressor();sfxComp.threshold.value=-6;sfxComp.knee.value=4;sfxComp.ratio.value=8;sfxComp.attack.value=.002;sfxComp.release.value=.15;sfxComp.connect(audioMaster);
-  sfxBus=audioContext.createGain();sfxBus.gain.value=settings.sfx*SFX_GAIN;sfxBus.connect(sfxComp);
+  sfxBus=audioContext.createGain();sfxBus.gain.value=settings.sfx*SFX_GAIN;
+  const bass=audioContext.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=180;bass.gain.value=SFX_BASS;sfxBus.connect(bass);bass.connect(sfxComp);
 }
 // Soundeffekte (25.12.j): jeder Klang wird beim Laden EINMAL aus vielen Schichten berechnet (OfflineAudioContext) und im Kampf nur noch abgespielt.
 // Baukasten k: k.n = Rauschen durch Filter, k.o = Ton. Aufruf (Start s, Dauer s, Lautstärke, Art, Frequenz-Verlauf [..], Optionen)
@@ -828,7 +830,7 @@ function updateChargeSounds() {
     if(s&&on) {
       const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
       const rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
-      setLoop(s,atk?.8+k*1.1:.85+k*.5,900+k*5000,atk?.13+k*.12:.11+k*.07);  // bewusst leiser als die Treffer
+      setLoop(s,atk?.8+k*1.1:.85+k*.5,900+k*5000,atk?.24+k*.2:.2+k*.13);  // bewusst leiser als die Treffer
       if(rdy&&!s.full){s.full=true;playSfx('ready');}else if(!rdy)s.full=false;
     } else if(s){stopLoop(s,.05);chargeSnd[i]=null;}
     let b=beamSnd[i];
