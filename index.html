@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24e</p>
+      <p class="version">v2026-12-24f</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -644,6 +644,17 @@ function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(set
 // Grafik: 0 niedrig · 1 mittel · 2 hoch; Auto startet hoch und stuft bei Ruckeln herunter
 let gfxAuto=2,fxLevel=2,fxSkip=0,frameEma=1/60,autoTimer=0,rockGradient=null;
 function applyGfx(){fxLevel=settings.gfx===0?gfxAuto:settings.gfx-1;resize();}
+// Menü auf langsamen Geräten (unter ~52 Bildern/s): Hintergrund einmal malen und nur noch kopieren, damit die Auswahl flott reagiert; bleibt bis zum Verlassen des Menüs
+let menuEma=1/60,menuSlow=0,menuLite=false,menuBg=null,menuBgKey='';
+function menuSpeed(dt) {
+  if(state!=='menu'){menuEma=1/60;menuSlow=0;menuLite=false;menuBgKey='';return;}
+  if(!menuLite&&dt<.25&&!selectOpen&&!editorOpen){menuEma+=(dt-menuEma)*.08;menuSlow=menuEma>1/52?menuSlow+dt:0;if(menuSlow>.5)menuLite=true;}
+}
+function drawMenuBg() {
+  const k=arenaIdx+'|'+W+'|'+canvas.width+'x'+canvas.height+'|'+zoom;
+  if(k!==menuBgKey){drawBackground();if(!menuBg)menuBg=document.createElement('canvas');menuBg.width=canvas.width;menuBg.height=canvas.height;menuBg.getContext('2d',{alpha:false}).drawImage(canvas,0,0);menuBgKey=k;return;}
+  ctx.globalAlpha=1;ctx.drawImage(menuBg,0,0,W,H);
+}
 function autoGfx(dt) {
   if(settings.gfx!==0||state!=='playing'||gfxAuto===0||dt>.25)return;
   frameEma+=(dt-frameEma)*.05;
@@ -2163,7 +2174,7 @@ function edUpdateF(){const t=edF.t||0;edPose(edF,edDraft);edF.t=t;}
 // Wert setzen: Siegerpose und Strahl kurz an der großen Figur vorführen
 function edSet(k,v) {
   if(edDraft[k]!==v||!edSaved){edPush();edDraft[k]=v;edCommit();}
-  edWinT=k==='w'?1.6:0;edBeamT=k==='bm'?1.3:0;if(k==='s'||k==='hf')edSuper=true;else if(k!=='bm'&&k!=='w')edSuper=false;
+  edWinT=k==='w'?1.6:0;edBeamT=k==='bm'?1.3:0;if(k==='s'||k==='hf'||k==='e'&&v===2)edSuper=true;else if(k!=='bm'&&k!=='w')edSuper=false;
   playSfx('ui');renderEditor();
 }
 // Vorschau jeden Frame (eine Figur, nur bei offenem Editor): atmet, blinzelt; Ansicht SUPER zeigt die Super-Farben
@@ -2177,7 +2188,8 @@ function drawEditorPic(dt) {
 // Kachel: Entwurf mit einem geänderten Feld, ganzer Körper oder nur Kopf
 function edTile(cv,k,v,head) {
   fitSelPic(cv);const f=edT,pc=cv.getContext('2d'),w=cv.width,h=cv.height;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,w,h);
-  edPose(f,v==null?edDraft:Object.assign({},edDraft,{[k]:v}));f.t=.4;f.superTime=0;f.winPose=k==='w'?v+1:0;
+  edPose(f,v==null?edDraft:Object.assign({},edDraft,{[k]:v}));f.t=.4;f.superTime=0;f.winPose=k==='w'?v+1:0;f.eyeShow=k==='e'&&v===2;  // WILD: weiße Augen gibt es im Kampf erst als Super, die Kachel zeigt sie gleich
+
   const crop=k==='x'||k==='a',sc=head?Math.min(h/50,w/44):crop?Math.min(h/66,w/58)/fSize(f):Math.min(h/100,w/66),keep=ctx;ctx=pc;  // Extras: ohne Unterschenkel, dafür größer
   try{if(head){const fs=fSize(f);ctx.setTransform(sc,0,0,sc,w/2-3*sc,h*.62-(f.y-55*fs)*sc);}else ctx.setTransform(sc,0,0,sc,w/2,h+(crop?22*fSize(f):-6)*sc-f.y*sc);drawFighter(f,1);}finally{ctx=keep;}
 }
@@ -6884,21 +6896,20 @@ function drawUltraScene(alpha){
   put(a,A,a.x+(v.x+D*A[2]*sz-a.x)*k,a.y+(v.y+A[3]*sz-a.y)*k,A[20]&8?-D:D);
   fx(0);
 }
-// Schulterpolster (SAGE, Editor „SCHULTERN“/„JACKE“): zwei breite, nach außen hochgezogene Polster, darüber der gerollte Kragen; Falten laufen zum Hals
-function padSide(x,y,d,k){ctx.moveTo(x,y-5);ctx.quadraticCurveTo(x+d*8*k,y-6,x+d*13*k,y-8.6);ctx.quadraticCurveTo(x+d*17.6*k,y-10.6,x+d*18*k,y-6.4);ctx.quadraticCurveTo(x+d*18*k,y-.6,x+d*13.4*k,y+4.4);ctx.quadraticCurveTo(x+d*7*k,y+2.6,x,y+4);ctx.closePath();}
-function padRoll(x,y){ctx.moveTo(x-8.4,y-6.6);ctx.quadraticCurveTo(x-6.4,y+3.4,x+1.6,y+5);ctx.quadraticCurveTo(x+8.6,y+2.6,x+9.2,y-6.2);ctx.quadraticCurveTo(x+5.4,y-5.2,x+1.4,y-5.4);ctx.quadraticCurveTo(x-4,y-5.4,x-8.4,y-6.6);ctx.closePath();}
+// Schulterpolster (SAGE, Editor „SCHULTERN“/„JACKE“): zwei anliegende, abgerundete Polster (breiter wirkte zu groß), darüber der gerollte Kragen; Falten laufen zum Hals
+function padSide(x,y,d,k){ctx.moveTo(x,y-4.8);ctx.quadraticCurveTo(x+d*6*k,y-5.6,x+d*10*k,y-5.2);ctx.quadraticCurveTo(x+d*14.2*k,y-4.8,x+d*13.8*k,y-1.4);ctx.quadraticCurveTo(x+d*13.4*k,y+1.8,x+d*10.6*k,y+3.6);ctx.quadraticCurveTo(x+d*5.6*k,y+1.6,x,y+3);ctx.closePath();}
+function padRoll(x,y){ctx.moveTo(x-6.2,y-5.8);ctx.quadraticCurveTo(x-5,y+1.4,x+1.4,y+3);ctx.quadraticCurveTo(x+6.6,y+1,x+7.2,y-5.6);ctx.quadraticCurveTo(x+4,y-4.8,x+1.2,y-4.9);ctx.quadraticCurveTo(x-3,y-4.8,x-6.2,y-5.8);ctx.closePath();}
 function drawPads(col,x,y,wr,rim,lx) {
-  const dk=mixHex(col,'#2c3266',.34),ln=mixHex(col,'#1c2048',.6),hi=mixHex(col,'#ffffff',.6);ctx.lineCap=ctx.lineJoin='round';
+  const dk=mixHex(col,'#2c3266',.34),ln=mixHex(col,'#1c2048',.5);ctx.lineCap=ctx.lineJoin='round';
   for(const d of [-1,1]){const k=d<0?1:.94,p=()=>{ctx.beginPath();padSide(x+d*.5,y,d,k);};
-    p();ctx.strokeStyle=rim;ctx.lineWidth=2.6;ctx.stroke();ctx.fillStyle=dk;ctx.fill();
-    ctx.save();ctx.clip();ctx.translate(lx*1.4,-3);ctx.fillStyle=col;p();ctx.fill();ctx.translate(-lx*1.4,3);  // Schattenkante unten
-    ctx.strokeStyle=hi;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x+d*8*k,y-5.6);ctx.quadraticCurveTo(x+d*12*k,y-7,x+d*16*k,y-7.6);ctx.stroke();
-    ctx.strokeStyle=ln;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x+d*8*k,y-2.6);ctx.quadraticCurveTo(x+d*11.5*k,y-3.2,x+d*14.6*k,y-5);ctx.moveTo(x+d*7.4*k,y+.2);ctx.quadraticCurveTo(x+d*10.4*k,y+.6,x+d*13*k,y-.6);ctx.stroke();
-    if(wr>1){ctx.strokeStyle=wearInk(col);ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x+d*13*k,y-8);ctx.lineTo(x+d*11.4*k,y-5);ctx.lineTo(x+d*13.4*k,y-2.6);if(wr>2)ctx.lineTo(x+d*11.6*k,y+.8);ctx.stroke();}
+    p();ctx.strokeStyle=rim;ctx.lineWidth=2.2;ctx.stroke();ctx.fillStyle=dk;ctx.fill();
+    ctx.save();ctx.clip();ctx.translate(lx,-2.2);ctx.fillStyle=col;p();ctx.fill();ctx.translate(-lx,2.2);  // Schattenkante unten
+    ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x+d*7.2*k,y-1.6);ctx.quadraticCurveTo(x+d*9*k,y-1.7,x+d*11.2*k,y-2.6);ctx.stroke();
+    if(wr>1){ctx.strokeStyle=wearInk(col);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+d*10*k,y-5);ctx.lineTo(x+d*8.8*k,y-2.8);ctx.lineTo(x+d*10.4*k,y-1);if(wr>2)ctx.lineTo(x+d*9*k,y+1.6);ctx.stroke();}
     ctx.restore();}
-  ctx.beginPath();padRoll(x,y);ctx.strokeStyle=rim;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=dk;ctx.fill();
-  ctx.save();ctx.clip();ctx.translate(lx*.8,-1.8);ctx.fillStyle=col;ctx.beginPath();padRoll(x,y);ctx.fill();ctx.restore();
-  ctx.strokeStyle=ln;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-5.4,y-2.4);ctx.quadraticCurveTo(x-2.6,y+1,x+1.4,y+1.5);ctx.moveTo(x+7.2,y-2.6);ctx.quadraticCurveTo(x+6,y-.2,x+4,y+.8);ctx.stroke();
+  ctx.beginPath();padRoll(x,y);ctx.strokeStyle=rim;ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle=dk;ctx.fill();
+  ctx.save();ctx.clip();ctx.translate(lx*.6,-1.4);ctx.fillStyle=col;ctx.beginPath();padRoll(x,y);ctx.fill();ctx.restore();
+  ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-3.8,y-2.6);ctx.quadraticCurveTo(x-2,y-.2,x+1.4,y+.2);ctx.stroke();
 }
 function drawFighter(f,alpha) {
   if(!f.active)return;
@@ -7407,7 +7418,7 @@ function drawFighter(f,alpha) {
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx-.2,hy-2.4);ctx.lineTo(hx+3.4,hy+1.4);ctx.moveTo(hx+3.4,hy-2.4);ctx.lineTo(hx-.2,hy+1.4);ctx.moveTo(hx+5.7,hy-2.2);ctx.lineTo(hx+8,hy+1.2);ctx.moveTo(hx+8,hy-2.2);ctx.lineTo(hx+5.7,hy+1.2);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle=INK;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}
   else {
-    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=ssj&&L.evil&&f.stWhite;
+    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
     dbEyes(hx,hy,blink?0:wh?2.2:L.evil?1.3:shout?1.7:fr?1.9:L.eyeO||2.6,fr,wh?'':L.evil?'#d0142a':ssj&&!f.stKeep?(L.supHair&&f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):'#14161f',INK,ssj&&f.stHair==='s3'?shd(shd(FACEC)):'',WR>2);  // Super-Saiyajin: türkise Augen
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
@@ -8030,7 +8041,7 @@ function render(alpha) {
   renderCameraX=previousCameraX+(cameraX-previousCameraX)*alpha;
   renderCameraY=previousCameraY+(cameraY-previousCameraY)*alpha;
   renderZoom=previousZoom+(zoom-previousZoom)*alpha;
-  drawBackground();
+  if(menuLite)drawMenuBg();else drawBackground();
   ctx.save();
   if(settings.shake&&(state==='playing'||state==='over')){const s=Math.min(SHAKE_MAX,screenShake);  // nur im Spiel/Ergebnis (Menü: Wackeln baut sich nicht ab)
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
@@ -8288,7 +8299,7 @@ function frame(now) {
   updateOverBar();const selFull=editorOpen||selectOpen&&!selStep;if(selFull&&!editorOpen)drawSelectPics(rawDt);
   while(accumulator>=DT){update(DT);accumulator-=DT;}
   updateChargeSounds();
-  if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
+  menuSpeed(rawDt);if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
 }
 window.addEventListener('keydown',e=>{
   if(nameEdOpen) {
