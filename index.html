@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28</p>
+      <p class="version">v2026-12-28b</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2629,14 +2629,29 @@ overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
 // v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
 const WIN_POSE=[4,6,1,10,5,5,3,8,9,7];  // SAGE 5 statt 2 (verschränkte Arme raus, 18.12.)
-const RAGE_V=.62;  // Wutbrüllen: Atemzüge je Sekunde
+// Bewegte Siegposen (v2026-12-28b), Index f.style, winPose 11, nur Optik. Jede Funktion füllt VP je Bild; vpP(v,l) = Puls 0→1→0 (v je Sekunde, l Verzögerung: erst Hüfte, dann Brust, Kopf, Hände), vpS = Sinus 0–1
+// VP: hip/nx/ny Hüfte und Hals, sp Rücken, hx/hy/hr Kopf, fx/fy + bx/by vordere/hintere Hand ab Schulter, ef/eb Ellbogenseite (1 unten/hinten, -1 andere), o offene Hände (1 vorn, 2 hinten), m Mund (1 Schrei, 2 Lachen, 3 Zähne), pt Zeigefinger (2 hinten), lift Abheben, air schwebt, sw Schwert, bl Augen zu
+const VP={},VIC_AURA=[0,0,1,0,0,0,1,0,1,0];
+const vpP=(v,l=0,a=.22,b=.6)=>{const p=(((clock*v-l)%1)+1)%1;return p<a?smooth(p/a):p<b?1:1-smooth((p-b)/(1-b));},vpS=(v,l=0)=>.5-.5*Math.cos((clock*v-l)*6.2832);
+const VIC_A=[
+  V=>{const a=vpS(1.5),b=vpS(1.5,.08),c=vpS(1.5,.16),k=Math.sin(clock*17)*1.6*vpP(.45,0,.1,.55);V.hip=-21.5-a*1.2;V.nx=.5-b*1.5;V.ny=-48-b*1.6;V.sp=-1.5-b;V.hr=-.13-c*.07;V.hy=-c*.7;V.fx=-9+k*.5;V.fy=-17.5+k;V.ef=-1;V.o=1;V.bx=7;V.by=17;V.eb=-1;V.m=2;V.bl=vpP(.45,0,.1,.55)>.5;},   // BLAZE lacht verlegen und kratzt sich am Hinterkopf
+  V=>{const a=vpP(.42,0,.1,.7),b=vpP(.42,.02,.1,.7),c=vpP(.42,.05,.09,.7),s=vpS(.55);V.hip=-22-s*.6;V.nx=1.5-a*1.5;V.ny=-48.3-s*.8-a*.8;V.sp=-1.5-a;V.hr=.05-b*.2;V.fx=-4;V.fy=17;V.bx=13+c*17;V.by=5+c*5;V.pt=c>.35?2:0;},   // VOLT Hand in der Hüfte, zeigt herablassend auf den Besiegten
+  V=>{const a=vpP(.36,0,.3,.65),b=vpP(.36,.05,.3,.65),c=vpP(.36,.1,.3,.65),z=Math.sin(clock*44)*.4*c;V.hip=-21-a*1.2;V.nx=3-b*3;V.ny=-46.5-b*2.4;V.sp=-b*2.2;V.hr=.17-c*.2;V.fx=-9-c*3;V.fy=18-c*2;V.bx=19+c*2+z;V.by=4-c*8;V.m=c>.8?3:0;},   // ZAP blickt auf und ballt entschlossen die Faust
+  V=>{const a=vpP(.4,0,.14,.66),b=vpP(.4,.03,.14,.66),c=vpP(.4,.05,.14,.66),s=vpS(.6);V.hip=-21-a-s*.5;V.nx=3.5-a*3;V.ny=-47-a*1.6-s*.6;V.sp=-a*1.6;V.hr=.1-b*.15;V.fx=8+c*8;V.fy=18-c*16;V.bx=2;V.by=18;V.eb=1;V.sw=1;},   // RAZOR hebt das Schwert
+  V=>{const s=vpS(.5),q=(clock*.4%1+1)%1,w=q<.5?.5-.5*Math.cos(q*4*6.2832):0,g=smooth(q<.55?q/.08:1-(q-.55)/.2);V.hip=-22.5-s*.7;V.nx=1;V.ny=-49-s;V.sp=-1;V.hr=.04+g*.05;V.fx=-4;V.fy=17;V.bx=13+g*9-w*2;V.by=9-g*8-w*7;V.o=2;},   // SAGE winkt den Nächsten heran
+  V=>{const s=vpS(.35),h=Math.sin(clock*21)*.55*vpP(.5,0,.12,.65),c=vpP(.5,.05,.12,.65);V.air=1;V.lift=7+s*4;V.nx=1-c*2;V.ny=-50+h;V.sp=-1-c*1.5;V.hr=-.05-c*.16;V.hy=h*.5;V.fx=-12;V.fy=14;V.bx=16;V.by=-2+h-c*2;V.o=2;V.m=2;},   // VEXA schwebt, lacht vornehm mit der Hand am Mund
+  V=>{const a=vpP(.3,0,.3,.68),b=vpP(.3,.04,.3,.68),c=vpP(.3,.08,.3,.68),s=vpS(.6);V.hip=-21.5-a*1.6;V.nx=3-b*5;V.ny=-46.5-b*3-s*.5;V.sp=1-b*4;V.hr=.12-c*.3;V.fx=3-c*21;V.fy=15-c*8+Math.sin(c*3.14)*6;V.bx=13+c*13;V.by=10-c*8;V.o=3;V.m=c>.75?2:0;},   // KRYX breitet die Arme aus: perfekt
+  V=>{const q=Math.sin(clock*7.6),j=Math.abs(q),l=Math.sin(clock*7.6-.5);V.hip=-20.5-j*2.2;V.nx=1+q*1.6;V.ny=-46.5-j*3;V.sp=-q*1.5;V.hr=q*.11;V.hy=(1-j)*1.2;V.lift=j*6;V.fx=9+l*4;V.fy=9-l*7;V.bx=17-l*4;V.by=-1+l*8;V.m=2;V.bl=1;},   // BLOBB hüpft und trommelt vor Freude
+  V=>{const a=vpP(.62),b=vpP(.62,.04),c=vpP(.62,.09),d=vpP(.62,.12),z=Math.sin(clock*46)*.35;V.hip=-19-a*2.6;V.nx=6.5-b*8.5+z*a;V.ny=-43.5-b*5.5;V.sp=2.2-b*5;V.hr=.2-c*.42;V.hx=1.2-c*2;V.fx=10-c*8+z*c;V.fy=9+c*7;V.bx=15+d*6-z*c;V.by=7-d*13;V.m=b<.3?3:1;},   // TORAK Wutbrüllen: zieht sich zusammen, reißt Brust und Kopf hoch
+  V=>{const a=vpP(.45,0,.1,.5),b=vpP(.45,.03,.1,.5),s=vpS(.6);V.hip=-22.5-s*.7;V.nx=1.5-a*2.5;V.ny=-48.8-s*.8;V.sp=-1-a*1.4;V.hr=.03-b*.17;V.fx=-4;V.fy=17;V.bx=14+b*9;V.by=-9-b*3;V.pt=2;V.m=b>.5?2:0;}   // NOVA grüßt lässig mit zwei Fingern
+];
 const WIN_VS_P=.65;  // Anteil der Sprüche, die zum Gegner passen (wenn es welche gibt)
 let winQuote='';
 function winPose(f) {
   if(f.spec)endSpecial(f);
   f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
   f.guarding=false;f.shotAnim=0;f.stun=0;f.hitFlash=0;f.boosting=false;
-  f.winPose=WIN_POSE[f.style]||1;f.charging=f.winPose===3||f.winPose===9;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
+  f.winPose=f.style<BUILTIN_N?11:WIN_POSE[f.style]||1;f.charging=f.winPose===11?!!VIC_AURA[f.style]:f.winPose===3||f.winPose===9;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
   const q=TXT.winQuotes[f.style]||[''];const l=fighters[f===fighters[0]?1:0],vs=TXT.winVs[f.style+'-'+l.style],Q=vs&&Math.random()<WIN_VS_P?vs:q;winQuote=fmt(Q[Math.floor(Math.random()*Q.length)],{x:f.name,y:l.name});
 }
 function endMatch(w) {
@@ -7617,10 +7632,9 @@ function drawFighter(f,alpha) {
     fkX=8-st*5+rs*2;fkY=-17+st*6-dn*2+up*3;ffX=1-st*9+rs*9;ffY=-7-st-sway-dn*4+up*5;  // Schweben: vorderes Knie angezogen; steigen = Beine lang, fallen = angezogen
     if(flyK>0){const k=flyK,fl=Math.sin(f.t*14)*1.2;bkX+=(-3-bkX)*k;bkY+=(-12-bkY)*k;bfX+=(-6-bfX)*k;bfY+=(-1+fl-bfY)*k;fkX+=(0-fkX)*k;fkY+=(-12.5-fkY)*k;ffX+=(-2-ffX)*k;ffY+=(1-fl-ffY)*k;}  // Beine gestreckt nach hinten
   };
-  // Wutbrüllen nach dem Sieg (v2026-12-28, TORAK): rg(l) 0 = zusammengezogen, 1 = Brust raus und Kopf hoch; l = Verzögerung (erst Hüfte, dann Brust, Kopf, Hände)
-  const rage=f.winPose===9&&state==='over'&&!SC,rg=l=>{const p=(((clock*RAGE_V-l)%1)+1)%1;return p<.22?smooth(p/.22):p<.6?1:1-smooth((p-.6)/.4);};
-  if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;
-    if(rage){const a=rg(0),b=rg(.04),c=rg(.09),z=Math.sin(clock*46)*.35*a;hipY=-19-a*2.6;neckX=6.5-b*8.5+z;neckY=-43.5-b*5.5;spine=2.2-b*5;hdR=.2-c*.42;hdX=1.2-c*2;bkY=fkY=hipY*.5-1;}}  // fester Stand: Füße auseinander, Knie gebeugt
+  const vp=f.winPose===11&&!SC&&!stunned?VP:null;if(vp){vp.hx=vp.hy=vp.hr=vp.sp=vp.lift=vp.o=vp.m=vp.pt=vp.air=vp.sw=vp.bl=0;vp.ef=vp.eb=1;vp.hip=-24;VIC_A[f.style](vp);}  // bewegte Siegpose
+  if(pwr||vp){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;
+    if(vp){hipY=vp.hip;neckX=vp.nx;neckY=vp.ny;spine=vp.sp;hdR=vp.hr;hdX=vp.hx;hdY=vp.hy;hop=vp.lift;bkY=fkY=hipY*.5-1;if(vp.air)airLegs();}}  // fester Stand: Füße auseinander, Knie gebeugt
   else if(airborne)airLegs();
   else {
     const ph=f.t*FE.cd,w=walking;
@@ -7746,11 +7760,11 @@ function drawFighter(f,alpha) {
     else if(P===6){fhX=sx+25;fhY=sy-5;bhX=sx-6;bhY=sy+15;}
     else if(P===7){fhX=sx+17;fhY=sy+1+Math.sin(clock*9)*3;bhX=sx+8;bhY=sy-3;}
     else if(P===8){fhX=sx+12;fhY=sy+16+w*.5;bhX=sx+8;bhY=sy+18-w*.5;}
-    else if(rage){const c=rg(.07),d=rg(.12),z=Math.sin(clock*46)*.5*c;fhX=sx+10-c*8+z;fhY=sy+9+c*7;bhX=sx+15+d*6-z;bhY=sy+7-d*13;}  // vordere Faust zieht an die Rippen, hintere ballt sich hoch
+    else if(vp){fhX=sx+vp.fx;fhY=sy+vp.fy;bhX=sx+vp.bx;bhY=sy+vp.by;openH=vp.o;hvF=vp.ef;hvB=vp.eb;}
     else if(P===9){const q=Math.sin(clock*40);fhX=sx+13+q;fhY=sy+19;bhX=sx-11-q;bhY=sy+19;}
     else {fhX=sx+19;fhY=sy-11;bhX=sx-6;bhY=sy+15;}
     bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
-    if(rage){bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}
+    if(vp){bendSide(sx,sy,bhX,bhY,13.5,vp.eb);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,vp.ef);feX=jointX;feY=jointY;}
     if(P===5||P===6||P===10){beX=sx-13;beY=sy+7;}  // Ellbogen nach außen (Hand in der Hüfte)
     if(P===5){feX=sx+12;feY=sy+7;}
     }
@@ -7833,7 +7847,7 @@ function drawFighter(f,alpha) {
       ctx.fillStyle=i?L.dark:(L.wingD||L.dark);ctx.strokeStyle='#060a14';ctx.lineWidth=1.8;ctx.fill();ctx.stroke();
       ctx.strokeStyle=L.color;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(bx-dx*.1,by-dy*.1);ctx.lineTo(bx+dx*.85,by+dy*.85);ctx.stroke();}
   }
-  const swH=(spId==='sword'&&f.fin)||(SC&&SC[20]&16);
+  const swH=(spId==='sword'&&f.fin)||(SC&&SC[20]&16)||vp&&vp.sw;
   if(L.sword) {  // Scheide liegt gerade am Rücken an (Gurt auf dem Rumpf), Griff nur, wenn das Schwert nicht in der Hand ist
     const ox=neckX-9.5,oy=neckY,tx=-12.5+neckX*.25,ty=hipY+8,l=Math.hypot(ox-tx,oy-ty)||1,ux=(ox-tx)/l,uy=(oy-ty)/l,ln=(a,b,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ox+ux*a,oy+uy*a);ctx.lineTo(ox+ux*b,oy+uy*b);ctx.stroke();};
     ctx.lineCap='round';ln(-l,0,RIM,5.6);ln(-l,0,'#4a3526',3.6);ln(-l,-l+3,'#d9b04a',3.6);ln(-l*.9,-1,'#6d5038',1);
@@ -7869,8 +7883,8 @@ function drawFighter(f,alpha) {
   if(xr)ctx.globalAlpha=.3;
   const fierce=!!SC||f.punch>0||pwr||ready||smashing;
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
-  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(f.charging&&!(rage&&rg(.05)<.3))||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&!smirk&&!rage&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=bigK>.4?L.fcB:L.fc||FC_STD;JAW_W=FT.jw;HEAD_T=FT.hd===3&&ssj&&L.supSlim?5:FT.hd;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=1-Math.max(id,std),ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
@@ -7989,8 +8003,8 @@ function drawFighter(f,alpha) {
   else if(L.cheek){ctx.fillStyle=L.cheek;ctx.beginPath();ctx.moveTo(hx-.4,hy+2.2);ctx.lineTo(hx+1.3,hy+2.7);ctx.quadraticCurveTo(hx+1.2,hy+5,hx-.6,hy+7.6);ctx.quadraticCurveTo(hx-.6,hy+4.6,hx-.4,hy+2.2);ctx.fill();}  // Streifen unter dem Auge (KRYX, VEXA)
   if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();dotP(hx-4.6,hy-1.4,.95);dotP(hx-5.4,hy+1.8,.85);dotP(hx-2.4,hy-5.2,.85);ctx.fill();}  // Dampflöcher (BLOBB)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
-  const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
-  const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0||rage);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
+  const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8||!!vp&&vp.m===2);  // Sieg-Lachen: offener Mund
+  const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0||!!vp&&vp.m===3);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&(knee||f.hp<MAX_HP*FACE_LOW);
   if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
   const mY=hy+(HERO?HERO_MY:0);
@@ -8013,7 +8027,7 @@ function drawFighter(f,alpha) {
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx-.2,hy-2.4);ctx.lineTo(hx+3.4,hy+1.4);ctx.moveTo(hx+3.4,hy-2.4);ctx.lineTo(hx-.2,hy+1.4);ctx.moveTo(hx+5.7,hy-2.2);ctx.lineTo(hx+8,hy+1.2);ctx.moveTo(hx+8,hy-2.2);ctx.lineTo(hx+5.7,hy+1.2);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle=INK;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}
   else {
-    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
+    const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128)||!!vp&&!!vp.bl,wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
     (FT.ey?(a,b,o,x,ir,ik,T,sk,bw,sh)=>vilEyes(a,b,o<=.1||sh,ir,ik,T,sk,bw,HEAD_T===5||fierce||shout||low||ssj&&!!FT.cold):HERO?eyesH:dbEyes)(hx,hy,blink?0:wh?2.3:shout?2.1:fr?2.3:L.eyeO&&L.eyeO<2.6?2.4:2.7,fr,wh?'':ssj&&!f.stKeep&&L.supHair?(f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):FT.iris||(L.evil&&!L.fc?'#d0142a':'#14161f'),INK,FT,FACEC,ssj&&f.stHair==='s3'?'':ssj&&L.supHair&&!f.stKeep&&!L.fixHair?shd(f.hairC?f.hairC[0]:f.supC):L.hairColor&&lumOf(L.hairColor)<.2?INK:L.supHair?mixHex(L.hairColor,'#1a1030',.45):INK,WR>2);  // Super-Saiyajin: türkise Augen, Brauen in Haarfarbe
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
@@ -8152,6 +8166,7 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=sc;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
   if(thr>0){ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';armTrail(sx+2,sy,35,BALL_A,BALL_A+(BALL_HIT-BALL_A)*ease(clamp(thrE/.13,0,1)),1-clamp((thrE-.12)/.16,0,1),arena._br?f.beamC[0]:f.beamC[1]);fxPop(sx+58,sy+3,clamp(thrE/.3,.01,1),1);ctx.restore();ctx.globalAlpha=1;}
+  if(vp&&vp.pt)drawFingers(bhX,bhY,bhX-beX,bhY-beY,f.style===9?2:1,f.style===9?9.5:7.5,litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor);  // hintere Hand zeigt
   if(SC&&SC[20]&64){const up=fhY<feY-6;drawFingers(fhX+(up?2.6:0),fhY,up?.62:fhX-feX,up?-1:fhY-feY,1,9.5,!ssjB&&L.hands||lineColor);}  // Todesball: ausgestreckter Zeigefinger (oben nach vorn geneigt)
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
@@ -8874,7 +8889,6 @@ function render(alpha) {
 // ---- Sieger-Bildschirm (nach PANEL_T): letzte Kampfszene grau und dunkel als Standbild, Sieger groß auf Farbfläche, daneben Name, Spruch, Besiegte. Nur Optik ----
 // VIC_SC Figurgröße, VIC_K Breite der Farbfläche (Anteil), VIC_SL Schräge, VIC_CPS Buchstaben je Sekunde
 const VIC_SC=5,VIC_K=.45,VIC_SL=44,VIC_CPS=48;
-const VIC_POSE=[5,0,0,0,0,5,3,8,9,5];  // Haltung groß (Gesicht frei; WIN_POSE 1/4/6/10 halten den Arm davor), eigene Kämpfer behalten ihre Siegpose
 let vicShot=0,vicBg=null,vicSlab=null,vicKey='',vicTxt=null,vicPics=null;  // vicShot: 0 neu, 1 Standbild wird gerade gezeichnet, 2 fertig
 function vicBackdrop(alpha) {
   const f=fighters[winner],on=f.active;vicShot=1;f.active=false;try{render(alpha);}finally{f.active=on;vicShot=2;}
@@ -8883,7 +8897,7 @@ function vicBackdrop(alpha) {
   ctx.fillStyle='#070b18';ctx.globalAlpha=.62;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
   if(!vicBg)vicBg=document.createElement('canvas');vicBg.width=canvas.width;vicBg.height=canvas.height;vicBg.getContext('2d').drawImage(canvas,0,0);
   f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.swX=f.swY=f.swVX=f.swVY=0;f.landT=0;f.hitSh=0;f.koRot=0;f.face=winner?-1:1;vicKey='';
-  f.dashTime=0;f.landK=0;f.transT=0;f.flyF=-1;f.ki=Math.min(f.ki,99);f.spec=null;f.specShow=0;f.formShow=0;if(f.style<BUILTIN_N){f.winPose=VIC_POSE[f.style];f.charging=f.winPose===3||f.winPose===9;}
+  f.dashTime=0;f.landK=0;f.transT=0;f.flyF=-1;f.ki=Math.min(f.ki,99);f.spec=null;f.specShow=0;f.formShow=0;
 }
 // Einmal je Kampf/Fenstergröße: Farbfläche malen, Spruch umbrechen, Köpfe vorbereiten
 function vicPrep() {
