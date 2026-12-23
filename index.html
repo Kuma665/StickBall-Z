@@ -166,7 +166,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .ed-opts{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;height:100%;min-height:0}.ed-grp.tile .ed-opts,.ed-grp.head .ed-opts{grid-auto-rows:minmax(0,1fr)}
 .ed-opt{position:relative;min-width:0;min-height:0;padding:0;border:2px solid #000;border-radius:7px;background:linear-gradient(#1c2743,#0f1629);box-shadow:0 0 0 1px #3c4964;color:#dfe8fb;font-size:8.5px;font-weight:800;line-height:1.1;cursor:pointer;overflow:hidden}
 .ed-grp.sw .ed-opt{height:21px}.ed-grp.sw .ed-opt.on{box-shadow:0 0 0 2px #fff;transform:scale(1.06);z-index:1}.ed-opt.as{font-size:7px}
-.ed-grp.txt .ed-opt{min-height:27px;overflow-wrap:anywhere}.ed-opt.orb{box-shadow:inset 0 -4px 0 var(--c),0 0 0 1px #3c4964}.ed-grp.txt .ed-opt.on{color:#231003;background:linear-gradient(#ffd84a,#ff9a2a)}
+.ed-grp.txt .ed-opt{min-height:23px;overflow-wrap:anywhere}.ed-opt.orb{padding-bottom:2px;line-height:1;box-shadow:inset 0 -2.5px 0 var(--c),0 0 0 1px #3c4964}.ed-grp.txt .ed-opt.on{color:#231003;background:linear-gradient(#ffd84a,#ff9a2a)}
 .ed-grp.tile .ed-opt,.ed-grp.head .ed-opt{display:flex;flex-direction:column}.ed-opt canvas{background:radial-gradient(ellipse at 50% 60%,#5f78b0,#2a3860 75%);flex:1;min-height:0;width:100%;height:0}.ed-opt span{height:12px;flex-shrink:0;font-size:7.5px;line-height:12px;white-space:nowrap;background:#000a;letter-spacing:-.02em}
 .ed-grp.tile .ed-opt.on,.ed-grp.head .ed-opt.on{box-shadow:0 0 0 2px #ffd84a;background:linear-gradient(#4a3d14,#1a1a22)}.ed-opt.on canvas{background:radial-gradient(ellipse at 50% 60%,#a08a4a,#4a3d1c 75%)}.ed-opt.on span{background:#ffd84a;color:#231003}
 .ed-foot{display:flex;gap:7px}.ed-foot button{flex:1 1 0;min-width:0;padding:0 4px;font-size:12px;white-space:nowrap}.ed-foot .off{opacity:.4}.ed-foot .btn1{flex-grow:1.4}
@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24c</p>
+      <p class="version">v2026-12-24d</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -319,7 +319,7 @@ const TXT={
   edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE','SCHEITEL','MIX'],
   edHairC:'Haarfarbe',edHairSup:'Haare bei Super',edHairSups:['LEUCHTEN','BLEIBEN'],edAcc:'Stoff',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Stofffarbe',
   edExtra:'Extra',edExtras:['NICHTS','SCHWERT','SCHWANZ','STACHEL','HÖRNER','ANTENNE','HORN+SCHW.','FLÜGEL','SPITZOHREN','STIRNREIF','KETTE'],edSup:'Super-Farbe',edSups:['GOLD','GRÜN','BLAU','ROT','PINK','SILBER'],
-  edSpec:'Spezial',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
+  edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
   botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
@@ -384,8 +384,8 @@ const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'},{wings:true},{ears:true},{circlet:true},{necklace:true}];
 // Felder: Anzahl Werte und Standard (b Körper, g Gürtel, f Form, e Augen, k Haltung, h Frisur 0 = keine, hc Haarfarbe, hf Super-Haare bleiben,
 // a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), w Siegerpose 0–2, sk Haut, o Outfit 0 = einfarbiger Ganzkörper-Anzug, ho Hose/Ärmel; neue Felder brauchen Standard = altes Aussehen)
-const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,bm:BUILTIN_N,w:3,sk:SKINS.length,o:6,ho:PAL.length};
-const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,bm:0,w:0,sk:0,o:0,ho:19};
+const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,fi:BUILTIN_N,bm:BUILTIN_N,w:3,sk:SKINS.length,o:6,ho:PAL.length};
+const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,fi:0,bm:0,w:0,sk:0,o:0,ho:19};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,NAME_MAX);
@@ -394,6 +394,7 @@ function cleanCustom(d,i) {
   if(!d||typeof d!=='object')return null;
   const o={n:typeof d.n==='string'?cleanName(d.n).trim():''};
   for(const k in ED_N)o[k]=Number.isInteger(d[k])&&d[k]>=0&&d[k]<ED_N[k]?d[k]:ED_DEF[k];
+  if(!Number.isInteger(d.fi))o.fi=o.sp;  // ältere Kämpfer: Finisher gehörte fest zum Spezialangriff
   if(!o.n)o.n=TXT.edDefName+' '+(i+1);
   return o;
 }
@@ -2123,7 +2124,7 @@ const ED_TABS=[
   [['h','edHair','head','edHairs',6],['hc','edHairC','sw',null,13],['hf','edHairSup','txt','edHairSups',2]],
   [['o','edOutfit','tile','edOutfits',6],['b','edBody','sw',null,11],['ho','edPants','sw',null,11,d=>d.o>0],['g','edBelt','sw',null,11]],
   [['x','edExtra','tile','edExtras',6],['a','edAcc','tile','edAccs',6],['ac','edAccC','sw',null,11,d=>d.a>0]],
-  [['sp','edSpec','txt','specNames',5],['bm','edBeam','txt','beamNames',5],['s','edSup','txt','edSups',6],['w','edWin','tile','edWins',6]]
+  [['sp','edSpec','txt','specNames',5],['fi','edFin','txt','finNames',5],['bm','edBeam','txt','beamNames',5],['s','edSup','txt','edSups',6],['w','edWin','tile','edWins',6]]
 ];
 let editorOpen=false,edSlot=0,edDraft=null,edSaved=false,edSuper=false,edTab=0,edFocusEl=null,edDelT=0,edFromSel=false,edWinT=0,edBeamT=0,edHist=[];
 const edF=Object.assign({},fighters[0]),edT=Object.assign({},fighters[0]);  // große Vorschau / Kacheln (eigene Kopien, nie im Spiel)
@@ -4038,7 +4039,7 @@ const SPECIALS=[
 const FIN_DMG=110,FIN_COST=75;  // Finisher (110 seit v2026-12-13zza, vorher 85): braucht volle Leiste, kostet 75 Ki (wie ULTRA)
 // Finisher-Rüstung wie ULTRA: Treffer machen Schaden, unterbrechen aber nicht (Griffe/Konter/ULTRA beenden ihn ausdrücklich)
 // Hält gerade den Gegner fest (BLOBB kaut, TORAK hat gepackt): kein Auseinanderschieben, sonst rutscht der Haltende weg
-function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(f.style===7?f.specPh<=3:f.style===8&&f.specPh===2);}
+function finHolds(f){return f.spec&&f.fin&&f.specPh>=2&&(FINISHERS[f.style]===FINISHERS[7]?f.specPh<=3:FINISHERS[f.style]===FINISHERS[8]&&f.specPh===2);}
 // Liege-Drehung: K.o. (koRot) oder geschleift (dragT, TORAK-Finisher; läuft in updateFighter ab)
 function koR(f){return f.dragT>0?1.5:(f.koRot||0);}
 function finArmor(f){if(!f.active||!f.spec)return;if(!f.fin){if(!unstopOn(f))return;unstopSoak(f);}if(f.stun>0){f.stun=0;f.vx=f.fvx||0;f.vy=f.fvy||0;}else{f.fvx=f.vx;f.fvy=f.vy;}}
@@ -8359,8 +8360,8 @@ document.getElementById('pauseSel').addEventListener('click',backToSelect);
 // Eigene Kämpfer: Spezialangriff, Strahl, Namen, Siegerpose und Sprüche zeigen auf die gewählten Einträge (Kampf-Code liest alles über f.style)
 function linkCustom(i) {
   const k=BUILTIN_N+i,d=customs[i];
-  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.sp]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=d?d.w+1:1;
-  TXT.specNames[k]=d?TXT.specNames[d.sp]:'';TXT.finNames[k]=d?TXT.finNames[d.sp]:'';TXT.beamNames[k]=d?TXT.beamNames[d.bm]:'';TXT.winQuotes[k]=TXT.customQuotes;
+  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=d?d.w+1:1;
+  TXT.specNames[k]=d?TXT.specNames[d.sp]:'';TXT.finNames[k]=d?TXT.finNames[d.fi]:'';TXT.beamNames[k]=d?TXT.beamNames[d.bm]:'';TXT.winQuotes[k]=TXT.customQuotes;
 }
 customLinked=true;for(let i=0;i<CUSTOM_MAX;i++)linkCustom(i);
 // Start: gespeicherte Einstellungen anwenden, Schnellstart-Fokus auf zuletzt gespielten Modus
