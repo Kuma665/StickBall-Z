@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27t</p>
+      <p class="version">v2026-12-27u</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -4294,13 +4294,11 @@ function poseUnstop(f) {
   else{spK=6;spA=Math.min(1,.5+.5*f.specT/UNSTOP_REC);}
 }
 // Grüne Kraft-Hülle um TORAK, solange er unaufhaltsam ist (flackert über specT)
-function drawUnstop(f,alpha) {
-  if(f.specPh>1)return;
-  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,sz=fSize(f),k=f.specPh===0?Math.min(1,f.specT/UNSTOP_ROAR):1,fl=1+Math.sin(f.specT*40)*.04;
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  ctx.globalAlpha=.18*k;ctx.fillStyle='#7cff3a';ctx.beginPath();ctx.ellipse(x,y-46*sz,34*sz*fl,58*sz*fl,0,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.7*k;ctx.strokeStyle='#d4f55a';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y-46*sz,34*sz*fl,58*sz*fl,0,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
+function drawUnstop(f,alpha) {  // Energie-Schild (brkShield): platzt beim Brüllen auf, bleibt beim Stapfen, Schweif beim Schulterstoß, verblasst danach
+  const p=f.specPh,x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,sz=fSize(f),o=p===0?clamp(f.specT/.16,0,1):1,k=p===3?1-f.specT/.16:o;if(k<=0)return;
+  ctx.save();ctx.translate(x,y);ctx.scale(f.face*sz*(.6+.6*o),sz*(.6+.6*o));ctx.lineCap='round';ctx.lineJoin='round';
+  if(p===2){ctx.translate(0,SHD_Y);ctx.rotate(Math.atan2(f.specY,Math.abs(f.specX)));ctx.translate(0,-SHD_Y);}
+  brkShield(k,'#7cff3a',p===2,p!==0);ctx.restore();ctx.globalAlpha=1;
 }
 const SPECIALS=[
   {id:"comet",cost:40,cd:1.3,ai:{min:70,max:430,dy:260,low:false},start:startComet,update:updComet,pose:poseComet,draw:drawCometTrail},   // BLAZE
@@ -5003,9 +5001,9 @@ function drawBrk(f,alpha) {
   }
   ctx.restore();ctx.globalAlpha=1;
 }
-// Energie-Schild (Vorbild Powered Shell aus FighterZ; Füße bei 0/0): Kugel mit dunklem Rand, Blitze, unten Licht; run = im Ansturm mit Schweif nach hinten
+// Energie-Schild (Vorbild Powered Shell aus FighterZ; Füße bei 0/0): Kugel mit dunklem Rand, Blitze, unten Licht; run = im Ansturm mit Schweif nach hinten, calm = ohne Licht vom Boden; Finisher und ✕
 const SHD_R=52,SHD_Y=-37;
-function brkShield(k,c,run) {
+function brkShield(k,c,run,calm) {
   const R=SHD_R+Math.sin(clock*34)*1.2,q=Math.floor(clock*16);
   ctx.save();ctx.globalCompositeOperation='source-over';if(run){ctx.translate(9,6);ctx.scale(.86,.86);}
   if(run)for(let i=0;i<3;i++){const w=R*(.96-i*.24),h=Math.asin(w/R),e=-Math.cos(h)*R,l=[150,118,84][i],fl=Math.sin(clock*43+i*2.1)*7;ctx.globalAlpha=[.26,.32,.4][i]*k;ctx.fillStyle=i===2?'#eaffd0':c;ctx.beginPath();  // Schweif
@@ -5014,7 +5012,7 @@ function brkShield(k,c,run) {
   ctx.globalAlpha=.6*k;ctx.strokeStyle='#1c7a2c';ctx.lineWidth=8;ctx.beginPath();ctx.arc(0,SHD_Y,R+4,0,6.2832);ctx.stroke();
   ctx.globalAlpha=k;ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,SHD_Y,R,0,6.2832);ctx.stroke();
   ctx.globalAlpha=.75*k;ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();run?ctx.arc(0,SHD_Y,R-4,-.75,.75):ctx.arc(0,SHD_Y,R-5,-2.6,-1.75);ctx.stroke();  // Glanz: im Ansturm vorn
-  if(!run){ctx.fillStyle='#f0ffe0';ctx.globalAlpha=.5*k;ctx.beginPath();ctx.moveTo(-40,-4);for(let n=0;n<9;n++){const x=-40+n*10;ctx.lineTo(x+3,-10-fxH(n+q)*22);ctx.lineTo(x+8,-3);}ctx.quadraticCurveTo(0,20,-40,-4);ctx.fill();}  // Licht schießt vom Boden hoch
+  if(!run&&!calm){ctx.fillStyle='#f0ffe0';ctx.globalAlpha=.5*k;ctx.beginPath();ctx.moveTo(-40,-4);for(let n=0;n<9;n++){const x=-40+n*10;ctx.lineTo(x+3,-10-fxH(n+q)*22);ctx.lineTo(x+8,-3);}ctx.quadraticCurveTo(0,20,-40,-4);ctx.fill();}  // Licht schießt vom Boden hoch
   for(let n=0;n<(fxLevel>0?4:2);n++){const a=fxH(n*3.7+q)*6.283,b=a+.5+fxH(n+q*1.3)*.5,u=R*.98,v=R*(.62+.2*fxH(n*5+q));ctx.globalAlpha=k;drawBolt(Math.cos(a)*u,SHD_Y+Math.sin(a)*u,Math.cos(b)*v,SHD_Y+Math.sin(b)*v,q*1.7+n*3,c,.6,false);}
   ctx.restore();
 }
