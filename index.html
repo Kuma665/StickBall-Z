@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26y</p>
+      <p class="version">v2026-12-26z</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -353,7 +353,7 @@ const TXT={
 // Kostüme (v2026-12-17p, Wunsch: wie die Vorbilder): limb = Arme/Beine (Haut oder Ärmel), face = Gesicht, torso = Oberteil, pants = Hose, sash = Gürtel/Schärpe, hands = Handschuhe, collar = Kragen, belt = Stiefel/Armbänder. color bleibt Figurfarbe für Aura/HUD/Umriss
 const SKIN_C='#e8b07c',FACE_C='#f6cfa2';
 const CHARS=[
-  {hero:true,supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:'#f3c496',face:'#f3c496',headK:.74,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#1a8cff','#4fc8ff','#f0fcff']},
+  {supHair:true,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#1a8cff','#4fc8ff','#f0fcff']},
   {supHair:true,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
   {supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,size:1.07,mus:1.22,broad:1.4,headK:.94,eyeO:2,hair:11,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#4f7cff','#8fb4ff','#ffffff']},
@@ -372,9 +372,9 @@ function deriveLook(L){if(L.face)L.faceR=mixHex(L.face,'#3a1408',.5);if(L.limb)L
 CHARS.forEach(deriveLook);
 // Gesichtszüge je Figur (26.12.), Index wie CHARS: bw Brauen-Dicke (0 = keine Brauen, nur Stirnwulst), h Augenhöhe, iris Augenfarbe, jw Kiefer-Breite 0–1, cr 2 = Zornesfalte, lash dunkle Lidschatten, ring Ohrring
 // Körperbau je Figur (26.12.c, nur Zeichnung): [Muskeln mus, Schultern broad]
-[[1.08,1.7],[1.06,.6],[1.22,1.4],[1.02,.3],[1.12,1.5],[.86,-.8],[1.06,1],[1.16,.2],[1.03,.6],[1.1,.8]].forEach((t,i)=>{CHARS[i].mus=t[0];CHARS[i].broad=t[1];});
+[[1.1,.9],[1.06,.6],[1.22,1.4],[1.02,.3],[1.12,1.5],[.86,-.8],[1.06,1],[1.16,.2],[1.03,.6],[1.1,.8]].forEach((t,i)=>{CHARS[i].mus=t[0];CHARS[i].broad=t[1];});
 const FC_STD={bw:1,h:1,iris:'',jw:.3,cr:0,lash:'',ring:'',hd:0,ey:0};  // hd Kopfform (headP), ey eigene Augen/Nase/Mund (vilEyes/vilMouth): 1 VEXA, 2 KRYX, 3 BLOBB, 4 TORAK
-[{bw:1.05,h:1.08,jw:.35,hd:8},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:1.1,h:.8,cr:2,ring:'#ffd34d',hd:7,ey:4,cold:true},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
+[{bw:1.05,h:1.08,jw:.35},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:1.1,h:.8,cr:2,ring:'#ffd34d',hd:7,ey:4,cold:true},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
   .forEach((t,i)=>CHARS[i].fc=Object.assign({},FC_STD,t));
 // TORAK (26.12.f, Vorbild Z-Film): Grundform und Gebändigt groß, aber schlank mit schmalem Gesicht, Gesicht steigert sich (26.12.h): Grundform still und ernst (fc.cold), Gebändigt wütend mit zusammengebissenen Zähnen, erst Legendär irres breites Grinsen; erst Legendär (supLv 2) Muskelberg mit breitem Kiefer. big = [mus, broad, Kopfgröße], fcB = Gesicht dazu
 CHARS[8].big=[1.52,3.4,.95];CHARS[8].fcB=Object.assign({},FC_STD,{bw:1.2,jw:1,cr:2,hd:4,ey:4});
