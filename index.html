@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25m</p>
+      <p class="version">v2026-12-25n</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1019,13 +1019,33 @@ const STANCES=[
 const RUN_LEAN=4,RUN_SWING=9;  // Laufen: Vorneigung, Armschwung (alt: 0 und 4) – gilt nur noch in der Luft und beim Gleiten
 // Lockere Bewegung (v2026-12-25f, nur Optik): Stand und Laufen mit biegsamem Rücken, Hüfte gegen Schulter, Kopf und Arme schwingen nach
 const LOOSE=true,SHIFT_X=1.1,RUN_HOP=2.2,RUN_TW=.75,HIP_TW=2.4,LAG_V=2400;  // Vorwiegen im Stand (px), Flugphase (px), Schulter-/Hüftdrehung, Feder-Tempo für vollen Nachschwung
+// Eigene Bewegungsart je Figur (25.12.n, nur Optik), Index = f.style, 1 = Maßstab ZAP. cd Schritt-Takt, hop Flugphase, ln Vorneigung, st Stampfen, id Federn im Stand,
+// ld Tiefe der Landung, ht Ausschlag bei Treffern, an Ausholen, jl Wabbeln, gB/gF Hände beim Gleiten [x,y ab Schulter]
+const FEEL=[
+  {cd:12,hop:1.15,ln:1,st:0,id:1.1,ld:1,ht:1,an:1.05,jl:0},          // BLAZE: locker
+  {cd:12.6,hop:.55,ln:.6,st:0,id:.7,ld:.75,ht:.85,an:.9,jl:0},       // VOLT: aufrecht, straff
+  {cd:12,hop:1,ln:1,st:0,id:1,ld:1,ht:1,an:1,jl:0},                  // ZAP: Maßstab
+  {cd:13,hop:.8,ln:1.45,st:0,id:.9,ld:.85,ht:1,an:.95,jl:0},         // RAZOR: flacher Sprint
+  {cd:11,hop:.6,ln:.75,st:0,id:.7,ld:.7,ht:.8,an:.95,jl:0},          // SAGE: ruhig
+  {cd:12,hop:0,ln:2,st:0,id:.8,ld:.4,ht:1.1,an:.9,jl:0,gB:[-13,13],gF:[14,5]},   // VEXA: gleitet, eine Hand hinten
+  {cd:12,hop:0,ln:1.6,st:0,id:.85,ld:.45,ht:.9,an:1,jl:0,gB:[-11,14],gF:[10,13]}, // KRYX: gleitet, Hände tief
+  {cd:11,hop:1.1,ln:.7,st:.35,id:1.1,ld:1.1,ht:.75,an:1.1,jl:1},     // BLOBB: wabbelt
+  {cd:9.4,hop:.5,ln:1.1,st:1,id:1.2,ld:1.25,ht:.45,an:1.2,jl:0},     // TORAK: stampft, kaum zu erschüttern
+  {cd:13.4,hop:1.35,ln:.85,st:0,id:1.1,ld:.75,ht:.9,an:.85,jl:0},    // NOVA: leichtfüßig
+  {cd:12,hop:1,ln:1,st:0,id:1,ld:1,ht:1,an:1,jl:0}                   // eigene Kämpfer
+];
+const feelOf=f=>FEEL[f.style]||FEEL[FEEL.length-1];
+function jelly(f,at) {  // Wabbeln: schwingt nach Tempowechsel, Treffer und Schlag aus
+  const a=f.hitAge===undefined?9:f.hitAge,p=at-PUNCH_SNAP[1];
+  return clamp(((f.swVY||0)-Math.abs(f.swVX||0)*.6)/32000,-.1,.1)+.13*Math.exp(-a*5)*Math.sin(a*24)+(p>0?.08*Math.exp(-p*6)*Math.sin(p*20):0)+.012*Math.sin(f.t*4.8);
+}
 // Treffer, Landen, Fliegen (25.12.m, nur Optik): alle Posen gehen weich ineinander über
 const HIT_BACK=.16,BLOW_V=[260,300],AIR_LEAN=.13;  // s bis zurück in die Haltung · weggeschleudert ab Tempo (+ Spanne) · Vorlehnen/Bremsen in der Luft (rad)
 const flyWant=f=>FLY_TILT&&f.y<terrainY(f.x)-28&&f.stun<=0&&f.punch<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.guarding&&!f.charging&&!f.smashHolding&&!f.cannonHolding&&f.shotAnim<=0?clamp((f.vx*f.face-150)/450,0,1):0;  // Superhelden-Flug: schnell vorwärts in der Luft
 const HP={k:0,i:0,b:0,s:1,v:0};  // Treffer-Pose: k Anteil, i Wucht (1 im Einschlag, federt auf .55), b weggeschleudert, s Richtung (1 = von vorn), v 0 Kopf / 1 Bauch
 function hitPose(f,airK,speed) {
   const neu=f.hitFlash>(f.hitPrev||0)+.001,a=neu?0:f.hitAge||0;
-  HP.k=smooth(f.stun/HIT_BACK);HP.v=neu?(f.hitVar?0:1):f.hitVar||0;HP.i=.55+.5*Math.exp(-a*10)*Math.cos(a*14);
+  HP.k=smooth(f.stun/HIT_BACK);HP.v=neu?(f.hitVar?0:1):f.hitVar||0;HP.i=(.55+.5*Math.exp(-a*10)*Math.cos(a*14))*feelOf(f).ht;
   HP.b=airK*clamp((speed-BLOW_V[0])/BLOW_V[1],0,1);HP.s=clamp(.6-f.vx*f.face/100,-1,1);
   return -HP.k*HP.s*((1-HP.b)*(HP.v?-.2:.27)*HP.i+HP.b*(.5+clamp(f.vy/900,-.3,.5)));  // Drehung des Körpers
 }
@@ -5537,6 +5557,7 @@ function updateFighter(f,index,dt) {
   const floor=terrainY(f.x);
   if(f.y>floor&&f.stun>0&&vyIn>560){gouge(f.x,30+Math.min(40,vyIn*.03),170);spawnRocks(f.x,floor,4,380,0);burst(f.x,floor-4,arena.dust||'rgb(170,190,210)',8,140);screenShake=Math.max(screenShake,4);playSfx('crater');}  // harter Aufschlag
   if(f.landT>0)f.landT=Math.max(0,f.landT-dt);
+  if(DUST&&f.y>=floor-3&&f.stun<=0&&f.punch<=0&&!f.spec&&Math.abs(f.vx)>150&&feelOf(f).st>=1){const n=Math.floor((f.t*feelOf(f).cd-.35)/Math.PI);if(n!==f.stepN){f.stepN=n;dustPuff(f.x+f.face*6,floor-2,3,70);}}  // TORAK: Staub je Schritt
   if(MARKS&&f.y>=floor-3&&f.stun>0&&Math.abs(f.vx)>MARK_SKID_V)skidMark(f);else f._skid=null;  // Schleifspur beim Wegrutschen
   if(f.y>floor&&vyIn>LAND_VMIN&&f.landT<=0){f.landT=LAND_T;f.landK=clamp(vyIn/480,.5,1);if(vyIn>300)dustPuff(f.x,floor-2,vyIn>600?8:4,60+Math.min(120,vyIn*.12));}  // Landepose (nur Optik)
   if(f.y>floor&&f.bounce&&f.stun>0&&vyIn>120){f.bounce=0;f.y=floor;f.vy=-BOUNCE_VY;f.vx*=.6;f.stun=Math.max(f.stun,BOUNCE_STUN);dustPuff(f.x,floor-2,8,160);burst(f.x,floor-4,arena.dust||'rgb(170,190,210)',10,170);spawnRing(f.x,floor-6,50,'#ffffff',3,.2);screenShake=Math.max(screenShake,6);hitStop=Math.max(hitStop,.05);playSfx('smash');}  // Abprall (Combo-Ende)
@@ -6982,15 +7003,16 @@ function drawFighter(f,alpha) {
   const ssj=f.superTime>0,L=f.look,sz=fSize(f);
   const ssjB=ssj&&!f.stKeep&&!L.supHair;  // supHair (17.12.): Saiyajin – nur Haare/Aura färben sich, Körper bleibt. Super färbt den Körper um (nicht bei supKeep: ultimativer Gohan, Super-Perfekt, Super-Buu)
   ctx.globalAlpha=clamp(1-speed/900,.18,.55);ctx.fillStyle='#050a12';ctx.beginPath();ctx.ellipse(x,floor+5,(12+speed*.012)*sz,3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  const ST=STANCES[f.style]||STANCES[STANCES.length-1];
+  const ST=STANCES[f.style]||STANCES[STANCES.length-1],FE=feelOf(f);
   const calm=f.stun<=0&&!f.spec&&f.beam<=0&&!f.beamHeld&&!f.charging,flyK=!calm?0:f.flyF>=0?f.flyF:flyWant(f);
   const hurtP=f.stun>0&&!(f.dazed>0)&&!kneelOn(f)&&Math.abs(koR(f))<=.6,hitR=hurtP?hitPose(f,airK,speed):f.stun>0&&!(f.dazed>0)&&!kneelOn(f)?-.24-HIT_BEND*clamp(f.stun/.3,0,1):0;
   ctx.save();ctx.translate(x+(f._scn?0:attack*(f.attackType===4?10:4)),y+(f._scn?0:bob));ctx.scale(f.face*sz*(ssj&&L.supWide?1+(L.supWide-1)*(f.transT>0?1-f.transT/TRANS_T:Math.min(1,f.superTime/.4)):1),sz);ctx.scale(1,f.guarding?.84:.9);let SC=f._scn||null;if(SC){f._gr=SC[4];ctx.translate(0,-40);ctx.rotate(SC[4]);ctx.translate(0,40);}else ctx.rotate(f._gr=clamp(f.vx*f.face/2200,-.16,.16)+attack*(f.attackType===1?-.12:f.attackType===2?.2:f.attackType===4?.3:.1)+hitR+(calm?clamp((f.swVX||0)/LAG_V,-1,1)*AIR_LEAN*airK:0)+(f.dazed>0?.12:0)+koR(f)+flyK*FLY_TILT);
   ctx.lineCap='round';ctx.lineJoin='round';
   if(MOVE_FX){let sq=0;  // Gummi-Effekt um die Füße: >0 gestreckt (Absprung/Steigen), <0 gestaucht (Landung, Treffer)
     if(y<floor-6&&f.vy<-150&&f.stun<=0)sq=clamp(-f.vy/1400,0,SQ_JUMP);
-    if(f.landT>0){const p=1-f.landT/LAND_T;sq=-f.landK*SQ_LAND*(p<.15?p/.15:1-smooth((p-.15)/.85));}
+    if(f.landT>0){const p=1-f.landT/LAND_T;sq=-f.landK*FE.ld*SQ_LAND*(p<.15?p/.15:1-smooth((p-.15)/.85));}
     if(f.hitFlash>0)sq-=SQ_HIT*clamp(f.hitFlash/.2,0,1);
+    if(FE.jl&&!f._scn&&!f.spec&&f.beam<=0)sq+=FE.jl*jelly(f,attackTime);
     if(sq)ctx.scale(1-sq*.6,1+sq);}
   specPose(f);
   if(spS&&!SC){SC=spS;ctx.translate(SC[2],SC[3]-40);ctx.rotate(SC[4]);ctx.translate(0,40);if(SC[20]&8)ctx.scale(-1,1);if(spQ)ctx.scale(1+spQ,1-spQ);}
@@ -7107,7 +7129,7 @@ function drawFighter(f,alpha) {
   if(smashing)ctx.translate(Math.sin(clock*70)*smashC*1.3,0);
   // Beim Aufladen in der Aushol-Pose verharren (atkT .15 = volles Ausholen, noch keine Wischspur)
   const atkT=SC?-1:spK?spA:smashing?.15:!stunned&&f.punch>0&&f.attackDuration>0?1-f.punch/f.attackDuration:-1;
-  const AH=!MOVE_FX||spK?.4:smashing||f.attackType>=5||f.attackType===3?ANTIC_HEAVY:ANTIC;  // Ausholen: starke Schläge weiter
+  const AH=!MOVE_FX||spK?.4:(smashing||f.attackType>=5||f.attackType===3?ANTIC_HEAVY:ANTIC)*FE.an;  // Ausholen: starke Schläge weiter
   const ext=atkT<0?0:!spK&&!smashing?punchExt(atkT,AH,f.smashPower>1):atkT<.18?-AH*ease(atkT/.18):atkT<.4?-AH+(1+AH)*ease((atkT-.18)/.22):atkT<.68?1:1-(atkT-.68)/.32;
   const k=clamp(ext,0,1),u=clamp((ext+AH)/(1+AH),0,1);
   // 1 Gerade hinten · 2 Kick · 3 Uppercut · 4 Hammer · 5 Heavy · 6 Rush · 7 Jab · 8 Stark tief · 9 Stark hoch
@@ -7117,7 +7139,7 @@ function drawFighter(f,alpha) {
   // lk = Anteil lockere Bewegung (0 in allen festen Haltungen), ac = Anfahren (+) / Bremsen (-) aus der Feder; hfX/hbX = Hüftpunkte, hdX/hdY/hdR = Kopf, spine = Rücken, rw = Laufen, id = Stand
   const free=LOOSE&&!SC&&!f.spec&&!pwr&&!airborne&&!stunned&&!dz&&!knee&&!ready&&!f.guarding&&!finP&&!spK&&!f.winPose&&!(f.beamHeld)&&Math.abs(koR(f))<.01,glide=ST.run===3;
   let lk=free?(kind?stW:1)*(1-airK):0,id=lk*(1-walking),rw=glide?0:lk*walking,hfX=0,hbX=0,hipT=0,hdX=0,hdY=0,hdR=0,spine=0,shX=0,hop=0,twL=0;
-  const ac=lk?clamp((f.swVX||0)/LAG_V,-1,1)*lk:0,idA=.8+ST.a*.5,idP=f.t*(2.6+ST.v*.45)+f.style,fd=l=>.5-.5*Math.cos(idP-l),bt=breathe*(1-lk);neckY+=(bt-breathe)*.4;  // Stand: EIN Takt für alles (25i; mehrere Takte wirkten schwammig), idA = Höhe, fd = 0 oben … 1 tief in den Knien, l = Verzögerung
+  const ac=lk?clamp((f.swVX||0)/LAG_V,-1,1)*lk:0,idA=(.8+ST.a*.5)*FE.id,idP=f.t*(2.6+ST.v*.45)+f.style,fd=l=>.5-.5*Math.cos(idP-l),bt=breathe*(1-lk);neckY+=(bt-breathe)*.4;  // Stand: EIN Takt für alles (25i; mehrere Takte wirkten schwammig), idA = Höhe, fd = 0 oben … 1 tief in den Knien, l = Verzögerung
   const dgX=clamp((f.swX||0)/520,-1,1)*airK,dgY=clamp((f.swY||0)/650,-1,1)*airK;let lnA=0,lnB=0;  // Luftwiderstand: Arme und Beine hängen der Bewegung nach; lnA/lnB = Landen (Arme)
   let bkX,bkY,bfX,bfY,fkX,fkY,ffX,ffY,beX=0,beY=0,bhX,bhY,feX=0,feY=0,fhX,fhY;
   const airLegs=()=>{
@@ -7129,13 +7151,13 @@ function drawFighter(f,alpha) {
   if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,pump=Math.sin(clock*9)*.8*(1+ct);const sw=Math.sin(f.t*2.2)*.8;hipY=-20.5+pump*.3;neckX=1;neckY=-47.5+pump+Math.sin(clock*31)*(.4+ct*.8);bfX=-12;bfY=0;ffX=12.5;ffY=0;bkX=-2.5+sw*.5;bkY=hipY*.5-1;fkX=11.5-sw*.5;fkY=hipY*.5-1;}  // fester Stand: Füße auseinander, Knie gebeugt
   else if(airborne)airLegs();
   else {
-    const ph=f.t*12,w=walking;
-    if(!kind&&!f.guarding&&(glide||!LOOSE)){neckX+=w*RUN_LEAN;hipY+=w*1.2+Math.abs(Math.sin(ph))*w*1.5;}  // Laufen: vorgeneigt, leichtes Auf und Ab
-    const rs=kind||f.guarding?0:ST.run,gl=rs===3?w:0,sl=(rs===2?12:14)+rw*clamp((speed-250)/180,0,1)*1.5,lf=(rs===2?10:7)+rw*4;  // Laufstil je Figur
+    const ph=f.t*FE.cd,w=walking;
+    if(!kind&&!f.guarding&&(glide||!LOOSE)){neckX+=w*RUN_LEAN*FE.ln;hipY+=w*1.2+Math.abs(Math.sin(ph))*w*1.5;}  // Laufen: vorgeneigt, leichtes Auf und Ab
+    const rs=kind||f.guarding?0:ST.run,gl=rs===3?w:0,sl=(rs===2?12:14)+rw*clamp((speed-250)/180,0,1)*1.5+FE.st*2.5*rw,lf=(rs===2?10:7)+rw*(4+FE.st*4);  // Laufstil je Figur
     ffX=10*(1-w)+Math.sin(ph)*sl*w;ffY=-Math.max(0,Math.cos(ph))*lf*w*(1-Math.sin(ph)*.45*rw);
     bfX=-9*(1-w)-Math.sin(ph)*sl*w;bfY=-Math.max(0,-Math.cos(ph))*lf*w*(1+Math.sin(ph)*.45*rw);
     if(rs===2){hipY+=w*2;neckY+=w*2;}
-    if(gl>0){const g=Math.sin(f.t*5)*1.2;ffX+=(-3-ffX)*gl;ffY+=(-3+g-ffY)*gl;bfX+=(-12-bfX)*gl;bfY+=(-5+g-bfY)*gl;hipY-=gl*3;}  // gleitet knapp über dem Boden
+    if(gl>0){const g=Math.sin(f.t*5)*1.2;ffX+=(-3-ffX)*gl;ffY+=(-3+g-ffY)*gl;bfX+=(-12-bfX)*gl;bfY+=(-5+g-bfY)*gl;hipY-=gl*3;if(!kind)hop=gl*(2.5+Math.sin(f.t*3))*(1-airK);}  // gleitet knapp über dem Boden
     // Im Stand Kampfhaltung: Füße weiter, Knie gebeugt, Körper atmet
     const idle=L.cross?(kind||f.guarding?0:1-w):stW*(1-w);
     ffX+=idle*2;bfX-=idle*2;hipY+=idle*(1.4+bt*.6);neckY+=idle*bt*.5;
@@ -7146,10 +7168,10 @@ function drawFighter(f,alpha) {
       shX=(fd(.15)-.5)*SHIFT_X*id;neckX+=(fd(.35)-.5)*.8*id;spine=-(1+fd(.35)*.8)*id;hfX=1.4*id;hbX=-1.4*id;twL=(fd(.5)-.5)*.14*id;
       hdY=(fd(.65)-fd(.35))*idA*id;hdR=(fd(.65)-.5)*.03*id;
       if(rw>0){  // Laufen: Abdruck hebt den Körper, Aufsetzen drückt ihn zusammen, Brust und Kopf folgen verzögert; Hüfte dreht mit dem Bein, Schultern dagegen
-        const u=l=>.5-.5*Math.cos(2*(ph-.35)-l),sn=Math.sin(ph);hop=u(0)*RUN_HOP*rw;hipY+=rw*(1.9+(1-u(0))*1.4);neckY+=rw*(2.4+(1-u(.6))*1.8);neckX+=rw*(6+(1-u(.6))*1.2);hdY+=rw*(u(.6)-u(1.3))*2;
-        spine+=rw*(-2.2+(1-u(.3))*-1.4);hfX+=sn*HIP_TW*rw;hbX-=sn*HIP_TW*rw;hipT+=Math.cos(ph)*-.8*rw;twL+=-Math.sin(ph-.3)*RUN_TW*rw;hdR-=.07*rw;}
+        const u=l=>.5-.5*Math.cos(2*(ph-.35)-l),sn=Math.sin(ph);hop=u(0)*RUN_HOP*FE.hop*rw;hipY+=rw*(1.9+(1-u(0))*1.4);neckY+=rw*(2.4+(1-u(.6))*1.8);neckX+=rw*(6*FE.ln+(1-u(.6))*1.2);if(FE.st){const c=Math.pow(1-u(0),2)*FE.st*rw,d=Math.pow(1-u(.7),2)*FE.st*rw;hipY+=c*3;neckY+=d*4.5;hdR+=d*.08;neckX+=sn*1.8*FE.st*rw;}hdY+=rw*(u(.6)-u(1.3))*2;
+        spine+=rw*(-2.2+(1-u(.3))*-1.4);hfX+=sn*HIP_TW*rw;hbX-=sn*HIP_TW*rw;hipT+=Math.cos(ph)*-.8*rw;twL+=-Math.sin(ph-.3)*RUN_TW*(1+FE.st*.25)*rw;hdR-=.07*rw;}
       neckX+=ac*3.5;spine-=ac*1.8;hdX-=ac*2;hdR-=ac*.07;ffX-=Math.min(0,ac)*3*(1-w);ffX-=shX;bfX-=shX;}
-    if(f.landT>0){const tt=LAND_T-f.landT,w=f.landK*(1-.5*walking),lc=l=>{const t=tt-l;return w*(t<=0?0:t<.045?smooth(t/.045):t<.12?1:1-smooth((t-.12)/(LAND_T-.12-l)));},a=lc(0),b=lc(.025),c=lc(.055);  // Landen: erst Hüfte, dann Rumpf, dann Kopf und Arme; weich wieder hoch
+    if(f.landT>0){const tt=LAND_T-f.landT,w=f.landK*FE.ld*(1-.5*walking),lc=l=>{const t=tt-l;return w*(t<=0?0:t<.045?smooth(t/.045):t<.12?1:1-smooth((t-.12)/(LAND_T-.12-l)));},a=lc(0),b=lc(.025),c=lc(.055);  // Landen: erst Hüfte, dann Rumpf, dann Kopf und Arme; weich wieder hoch
       hipY+=a*13;neckY+=b*15;neckX+=b*6;ffX+=a*6;bfX-=a*6;hdY+=(c-b)*4;hdR+=c*.12;lnA=a-c;{const t=tt-.03;lnB=w*(t<=0?0:t<.11?smooth(t/.11):1-smooth((t-.11)/(LAND_T-.14)));}}
     fkX=ffX*.5+4+idle*1.5;fkY=hipY*.5+ffY*.5-1;bkX=bfX*.5+3+idle*1.5;bkY=hipY*.5+bfY*.5-1;
     if(!kind&&!gl){const a=Math.max(0,Math.cos(ph))*w,b=Math.max(0,-Math.cos(ph))*w;fkX+=a*5;fkY-=a*2.5;bkX+=b*5;bkY-=b*2.5;}  // Laufen: Knie hoch
@@ -7183,13 +7205,14 @@ function drawFighter(f,alpha) {
   const sx=neckX,sy=neckY+4,hx=neckX+(SC?SC[16]:stunned&&!hit?(MOVE_FX?-5:-3):pwr?-1.5:1)+hdX,hy=neckY-10+(SC?SC[17]:0)+hdY;SPB=spine;
   let flash=0,twist=false,fire=false,kiP=false;  // Kamehameha laden / Strahl feuern
   let openH=0;  // offene Hände (1 vorn, 2 hinten)
-  const sw=Math.sin(f.t*12)*walking*(ST.run===2?10:RUN_SWING),wk=ST.wink&&Math.sin(f.t*1.1)>.55?Math.max(0,Math.sin(f.t*9))*5:0,hb=bt*.6;
+  const sw=Math.sin(f.t*FE.cd)*walking*(ST.run===2?10:RUN_SWING),wk=ST.wink&&Math.sin(f.t*1.1)>.55?Math.max(0,Math.sin(f.t*9))*5:0,hb=bt*.6;
   const si=1-walking,rn=ST.run===3;  // si: Haltung, sonst Laufarme
   let gfX=ST.F[0]-wk,gfY=ST.F[1]+hb-wk*1.4,gbX=ST.B[0],gbY=ST.B[1]+hb*.7;
   if(si<1&&!rn){const q=1-si,gx=gfX,gy=gfY,bx=gbX,by=gbY;gfX+=(13+sw-gfX)*q;gfY+=(-3-sw*.3-gfY)*q;gbX+=(1-sw-gbX)*q;gbY+=(12-Math.abs(sw)*.3-gbY)*q;
-    if(rw>0){const s=Math.sin(f.t*12-.35),A=ST.run===2?1.2:1.05,arm=(s,i)=>{const a=.05+s*A,b=a+1.5+.3*s;return 13.4*(i?Math.cos(a)+Math.cos(b):Math.sin(a)+Math.sin(b));},m=1-airK;  // Laufarme: gegengleich zu den Beinen, Ellbogen angewinkelt, leicht verzögert
+    if(rw>0){const s=Math.sin(f.t*FE.cd-.35),A=ST.run===2?1.2:1.05,arm=(s,i)=>{const a=.05+s*A,b=a+1.5+.3*s;return 13.4*(i?Math.cos(a)+Math.cos(b):Math.sin(a)+Math.sin(b));},m=1-airK;  // Laufarme: gegengleich zu den Beinen, Ellbogen angewinkelt, leicht verzögert
       gfX+=(gx+(arm(-s,0)-gx)*q-gfX)*m;gfY+=(gy+(arm(-s,1)-gy)*q-gfY)*m;gbX+=(bx+(arm(s,0)-bx)*q-gbX)*m;gbY+=(by+(arm(s,1)-by)*q-gbY)*m;}}
   if(lk>0){const a=idA*id;gfY+=(fd(.75)*1.3-fd(.35)*1.15)*a;gbY+=(fd(.95)*1.3-fd(.35)*1.15)*a;gfX-=ac*3.5;gbX-=ac*4.5;gfY+=Math.abs(ac)*1.5;}  // Hände schwingen nach
+  if(rn&&FE.gB&&!stunned){const q=walking*(1-airK);gbX+=(FE.gB[0]-gbX)*q;gbY+=(FE.gB[1]-gbY)*q;gfX+=(FE.gF[0]-gfX)*q;gfY+=(FE.gF[1]-gfY)*q;}  // Gleiten: Arme ziehen nach
   if(lnA||lnB){gfX+=lnA*4-lnB*2;gfY+=-lnA*9+lnB*6;gbX-=lnB*15;gbY+=-lnA*8+lnB*3;}  // Landen: Arme kommen verspätet nach
   if(airK>0&&!stunned){gfX-=dgX*4*(1-flyK);gbX-=dgX*7*(1-flyK);gfY-=dgY*7;gbY-=dgY*9;}  // in der Luft: fallen = Arme hoch, steigen = Arme unten
   if(tiredK>0){gfX+=(9-gfX)*tiredK;gfY+=(11-gfY)*tiredK;gbX+=(4-gbX)*tiredK;gbY+=(12-gbY)*tiredK;}
