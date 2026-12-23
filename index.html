@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27c</p>
+      <p class="version">v2026-12-27d</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6800,7 +6800,7 @@ let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rück
 const spB=u=>SPB*2*u*(1-u);
 // Oberkörper zur Seite gedreht (26.12.w): Brustmitte, Ausschnitt und Bauchlinie wandern nach vorn, Ränder bleiben, am Hals und Gürtel weniger
 const turnX=(u,w)=>w+(HERO?4.6:2.6)*clamp(4*u*(1-u)+.25*u,0,1)*Math.max(0,1-w*w/170);
-const CUP_SH=7.4;  // BLAZE-Kamehameha laden: vordere Schulter nach vorn gedreht (px)
+const CUP_SH=5.5;  // BLAZE-Kamehameha laden: vordere Schulter nach vorn gedreht (px)
 const FIRE_STAND=5,FIRE_HEAD=3.4,FIRE_BACK=2.6;  // BLAZE-Kamehameha: ganzer Oberkörper samt Schultern richtet sich auf, Kopf dazu höher und zurück (px), Hände bleiben am Strahl: Arme unter dem Gesicht
 const HIP_GO=[0,5,0,0,2.5,5.5,0,3.5,4.5];  // so weit (px) schiebt die Hüfte je Schlagart nach vorn (26.12.v, nur Zeichnung)
 let TORSO_B=0;  // breitere Schultern/Brust (look.broad), je Figur in drawFighter gesetzt
@@ -7665,7 +7665,7 @@ function drawFighter(f,alpha) {
           const o=ease(clamp(charge/.12,0,1)),k=clamp((charge-NK0)/(NK1-NK0),0,1),e=k*k*(3-2*k),fa=-.55*o+(2.2+.55)*e,ba=Math.PI*(1+.15*o)+(1.9-Math.PI*1.15)*e,R=26.3-2*e;twist=k>.55;
           fhX=sx+Math.cos(fa)*R*(.6+.4*o);fhY=sy+Math.sin(fa)*R;bhX=sx+Math.cos(ba)*R*(.6+.4*o);bhY=sy+Math.sin(ba)*R;feX=(sx+fhX)/2;feY=(sy+fhY)/2+1;beX=(sx+bhX)/2;beY=(sy+bhY)/2+1;openH=3;orbX=sx-21;orbY=sy+18;break;}
         case 'ring':   // Perfektes Kamehameha: wie Kamehameha (Schwanz hebt sich, siehe L.tail)
-        case 'kame':twist=true;fhX=sx-13;fhY=sy+18;bhX=sx-10;bhY=sy+12.6;orbX=sx-20;orbY=sy+15;openH=3;if(bPose==='star'){fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;}if(f.style===0){const g=1.6*Math.min(charge,1);orbX=sx-20-1.5*g;orbY=sy+12.5;fhX=sx-21;fhY=orbY-9.5-g;bhX=sx-15;bhY=orbY+8+g*.4;}break;   // BLAZE: Hände über und unter der Kugel. NOVA behält das Ende des eigenen Schwungs. Haltung aus 22.12.l: ein Arm vor der Brust, Hände hinter der Kugel (parallele Arme aus 22.12.m wirkten schlaff)
+        case 'kame':twist=true;fhX=sx-13;fhY=sy+18;bhX=sx-10;bhY=sy+12.6;orbX=sx-20;orbY=sy+15;openH=3;if(bPose==='star'){fhX=sx-14.5;fhY=sy+19.5;bhX=sx-6.5;bhY=sy+19.5;orbX=sx-21;orbY=sy+18;}if(f.style===0){const g=Math.min(charge,1);orbX=sx-15-9-2*g;orbY=sy+14;fhX=sx-15;fhY=orbY-5-g;bhX=sx-15+1;bhY=orbY+5+g;}break;   // BLAZE: Handgelenke zusammen an der Hüfte, Kugel davor. NOVA behält das Ende des eigenen Schwungs. Haltung aus 22.12.l: ein Arm vor der Brust, Hände hinter der Kugel (parallele Arme aus 22.12.m wirkten schlaff)
         case 'blade':{const k=ease(clamp((charge-.72)/.1,0,1)),o=ease(clamp(charge/.1,0,1));signAt(clock*SIGN_V);   // Burning Attack (v2026-12-22p): schnelle Handzeichen, dann beide Hände als Raute nach vorn
           fhX=sx+12+(SGN.ax-12)*o;fhY=sy+4+(SGN.ay-4)*o;bhX=sx+14+(SGN.bx-14)*o;bhY=sy+7+(SGN.by-7)*o;fhX+=(sx+26-fhX)*k;fhY+=(sy-5-fhY)*k;bhX+=(sx+26-bhX)*k;bhY+=(sy+4-bhY)*k;
           feX=(sx+fhX)/2+1;feY=(sy+fhY)/2+5;beX=(sx+bhX)/2+1;beY=(sy+bhY)/2+5;openH=3;orbX=sx+34;orbY=sy;break;}
@@ -7691,10 +7691,10 @@ function drawFighter(f,alpha) {
   if(lie)crossP=false;WB_OFF=crossP;
   // Schulterdrehung (v2026-12-25): die schlagende Schulter dreht nach vorn, die andere zurück (auch beim Laufen und Schießen)
   const TW=SC||crossP||dz||stunned?0:kind?(kind===1?-ext:kind===2?-.5*k:kind===4?.35*ext:ext)*(1-stW):shot>0?shot*.8:lk>0?twL:si<1&&!rn&&!ready&&!pwr&&!f.guarding&&!airborne?sw/9*.6:0;
-  const cup=twist&&f.style===0&&bPose==='kame',tB=bPose==='star'?4:cup?CUP_SH:5,armsUp=finP==='up'&&!lie&&!stunned,bigK=L.big&&f.superTime>0&&f.supLv>=2?(f.transT>0?clamp(1-f.transT/TRANS_T,0,1):1):0,BRO=(L.broad||0)+(bigK?(L.big[1]-L.broad)*bigK:0),SBR=BRO*.5,sB=lie?0:twist?tB:armsUp?6:kiP?5:fire||crossP||thr>0?2.2:ready||SC?3.4:5.2+SBR-TW*(TW<0?HERO?0:2:6),sF=lie?0:twist?-4:armsUp?-6:kiP?-5:crossP?-3:fire||thr>0?-1.6:ready||SC?-3:-5-SBR+TW*(TW<0&&HERO?0:6),aB=sB,aF=sF;  // Schulterversatz
+  const cup=twist&&f.style===0&&bPose==='kame',tB=bPose==='star'?4:cup?CUP_SH:5,armsUp=finP==='up'&&!lie&&!stunned,bigK=L.big&&f.superTime>0&&f.supLv>=2?(f.transT>0?clamp(1-f.transT/TRANS_T,0,1):1):0,BRO=(L.broad||0)+(bigK?(L.big[1]-L.broad)*bigK:0),SBR=BRO*.5,sB=lie?0:twist?tB:armsUp?6:kiP?5:fire||crossP||thr>0?2.2:ready||SC?3.4:5.2+SBR-TW*(TW<0?HERO?0:2:6),sF=lie?0:twist?-4:armsUp?-6:kiP?-5:crossP?-3:fire||thr>0?-1.6-3.6*fq:ready||SC?-3:-5-SBR+TW*(TW<0&&HERO?0:6),aB=sB,aF=sF;  // Schulterversatz
   if(HERO&&kind&&TW<0){fhX-=TW*6;feX-=TW*6;}  // Schulter bleibt am Rumpf: Hand geht mit, sonst sticht der Ellbogen heraus
   if(FU){const h=y=>sy+(FU+(y-sy)*.45)*2.22;fhY=h(fhY);bhY=h(bhY);feY=(sy+fhY)*.5;beY=(sy+bhY)*.5;}  // Arme zeigen leicht nach unten zum Strahl
-  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===4?1:-1):kiP?1:hvB);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,cup?-1:twist||kiP?1:hvF);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===4?1:-1):kiP?1:hvB);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,cup?-1:twist||kiP?1:hvF);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;if(cup){feX=(sx+aF+fhX)/2+2.5;feY=(sy+fhY)/2+2;}
     if(armsUp){const k=1.16,a=sx+aF,b=sx+aB;feX=a+(feX-a)*k;feY=sy+(feY-sy)*k;fhX=a+(fhX-a)*k;fhY=sy+(fhY-sy)*k;beX=b+(beX-b)*k;beY=sy+(beY-sy)*k;bhX=b+(bhX-b)*k;bhY=sy+(bhY-sy)*k;}  // nach oben gereckt
     if(fire&&!bPose){orbX=(SC?bhX:fhX)+5;orbY=(SC?bhY:fhY)+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
@@ -8079,8 +8079,8 @@ function drawFighter(f,alpha) {
     ctx.globalAlpha=1;
     }
   }
-  if(cup){const c=!ssjB&&L.hands||lineColor;ctx.lineCap='round';ctx.lineJoin='round';  // Kamehameha laden: beide Arme vor der Kugel, Hände halten sie von oben und unten
-    armFront(sx+sF,feX,feY,fhX,fhY);fillHand(c,fhX,fhY,fhX+9,fhY+1,4.2*HK,MU,RIM);bandF(feX,feY,fhX,fhY);armFront(sx+sB,beX,beY,bhX,bhY);fillHand(c,bhX,bhY,bhX+9,bhY-3,4.2*HK,MU,RIM,true);bandF(beX,beY,bhX,bhY);}
+  if(cup){const c=!ssjB&&L.hands||lineColor;ctx.lineCap='round';ctx.lineJoin='round';  // Kamehameha laden: beide Arme vor der Kugel, Handgelenke zusammen, Finger öffnen sich wie eine Schale
+    armFront(sx+sF,feX,feY,fhX,fhY);fillHand(c,fhX,fhY,fhX+8,fhY+7,4.2*HK,MU,RIM);bandF(feX,feY,fhX,fhY);armFront(sx+sB,beX,beY,bhX,bhY);fillHand(c,bhX,bhY,bhX+8,bhY-7,4.2*HK,MU,RIM,true);bandF(beX,beY,bhX,bhY);}
   if(f.guarding) {
     ctx.save();ctx.scale(f.face,1);ctx.globalAlpha=.9;ctx.textAlign='center';ctx.font='800 9px system-ui';ctx.fillStyle='#a8f3ff';ctx.fillText(TXT.block,0,-101);ctx.restore();ctx.globalAlpha=1;
   }
