@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25k</p>
+      <p class="version">v2026-12-25l</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -990,6 +990,14 @@ const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255
 for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
+// Anime-Takt der Schläge (25.12.l, nur Optik), Anteile der Schlagdauer: ausholen, kurz gespannt warten, in PUNCH_SNAP vorschnellen (voll vorne, wenn der Treffer ab .38 zählt), stehen, weich zurück
+const PUNCH_WIND=.2,PUNCH_SNAP=[.27,.37],PUNCH_BACK=.64,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+function punchExt(t,AH,held) {  // -AH = ausgeholt, 1 = gestreckt; held = kommt aus dem Aufladen (steht schon ausgeholt)
+  const a=PUNCH_SNAP[0],b=PUNCH_SNAP[1];
+  if(t<a)return held?-AH:-AH*(.92*smooth(t/PUNCH_WIND)+.08*t/a);
+  if(t<b){const q=(t-a)/(b-a);return -AH+(1+PUNCH_OVER+AH)*q*q*(2-q);}
+  return (1+PUNCH_OVER*Math.pow(1-clamp((t-b)/.16,0,1),2))*(1-smooth((t-PUNCH_BACK)/(1-PUNCH_BACK)));
+}
 const MOVE_FX=true,ANTIC=.55,ANTIC_HEAVY=.7,HIT_BEND=.16,SQ_JUMP=.14,SQ_LAND=.16,SQ_HIT=.12;  // Bewegungs-Feinschliff (v2026-12-14k): Ausholen (vorher .4), Treffer-Einknicken (rad), Strecken/Stauchen – nur Zeichnung
 // Kampfhaltung (v2026-12-22j): alle in der Art von ZAP – beide Hände vorn, Knie gebeugt – mit kleinen Unterschieden je Figur. Index = f.style; letzter Eintrag = eigene Kämpfer aus dem Editor. Nur Optik.
 // n = Oberkörper vor, h/k = Hüfte/Hals tiefer, ff/bf = Füße, F/B = vordere/hintere Hand [x,y ab Schulter], o = offene Hände (1 vorn, 2 hinten, 3 beide), v/a = Federn (Tempo, Höhe)
@@ -7087,11 +7095,11 @@ function drawFighter(f,alpha) {
   // Beim Aufladen in der Aushol-Pose verharren (atkT .15 = volles Ausholen, noch keine Wischspur)
   const atkT=SC?-1:spK?spA:smashing?.15:!stunned&&f.punch>0&&f.attackDuration>0?1-f.punch/f.attackDuration:-1;
   const AH=!MOVE_FX||spK?.4:smashing||f.attackType>=5||f.attackType===3?ANTIC_HEAVY:ANTIC;  // Ausholen: starke Schläge weiter
-  const ext=atkT<0?0:atkT<.18?-AH*ease(atkT/.18):atkT<.4?-AH+(1+AH)*ease((atkT-.18)/.22):atkT<.68?1+(spK?0:PUNCH_OVER*Math.sin(clamp((atkT-.4)/.2,0,1)*Math.PI)):1-(atkT-.68)/.32;  // PUNCH_OVER: kurz über die Endposition hinaus (Durchschlag)
+  const ext=atkT<0?0:!spK&&!smashing?punchExt(atkT,AH,f.smashPower>1):atkT<.18?-AH*ease(atkT/.18):atkT<.4?-AH+(1+AH)*ease((atkT-.18)/.22):atkT<.68?1:1-(atkT-.68)/.32;
   const k=clamp(ext,0,1),u=clamp((ext+AH)/(1+AH),0,1);
   // 1 Gerade hinten · 2 Kick · 3 Uppercut · 4 Hammer · 5 Heavy · 6 Rush · 7 Jab · 8 Stark tief · 9 Stark hoch
   const kind=spK?spK:atkT<0?0:smashing?(f.bufferedHeavyType===6?8:f.bufferedHeavyType===5?9:5):f.attackType===6?8:f.attackType===5?9:f.attackType===4?6:f.attackType===3?5:f.attackType===2?4:f.attackType===1?3:f.attackStep===3?2:f.attackStep===2?1:7;
-  const stW=L.cross||f.guarding?0:!kind?1:spK||smashing?0:atkT<.12?1-atkT/.12:atkT>.72?ease((atkT-.72)/.28):0;  // Anteil der Kampfhaltung: Schlag geht weich aus ihr heraus und zurück
+  const stW=L.cross||f.guarding?0:!kind?1:spK||smashing?0:atkT<.16?(f.smashPower>1?0:1-smooth(atkT/.16)):smooth((atkT-PUNCH_BACK)/(1-PUNCH_BACK));  // Anteil der Kampfhaltung: Schlag geht weich aus ihr heraus und zurück
   let hipY=-24,neckX=2,neckY=-50+breathe*.4,tiredK=0;
   // lk = Anteil lockere Bewegung (0 in allen festen Haltungen), ac = Anfahren (+) / Bremsen (-) aus der Feder; hfX/hbX = Hüftpunkte, hdX/hdY/hdR = Kopf, spine = Rücken, rw = Laufen, id = Stand
   const free=LOOSE&&!SC&&!f.spec&&!pwr&&!airborne&&!stunned&&!dz&&!knee&&!ready&&!f.guarding&&!finP&&!spK&&!f.winPose&&!(f.beamHeld)&&Math.abs(koR(f))<.01,glide=ST.run===3;
@@ -7266,9 +7274,10 @@ function drawFighter(f,alpha) {
     if(fire&&!bPose){orbX=(SC?bhX:fhX)+5;orbY=(SC?bhY:fhY)+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
   // Wischspur hinter Faust/Fuß während des Zuschlagens
-  if(kind&&atkT>.16&&atkT<.62) {
+  const swA=spK?.16:PUNCH_SNAP[0];  // Spur erst beim Vorschnellen
+  if(kind&&atkT>swA&&atkT<.62) {
     // leuchtend: breiter farbiger Schein + heller Kern, Geraden mit zwei Tempo-Strichen
-    const sa=clamp(1-(atkT-.16)/.46,0,1),core=ssj?f.supCore:'#ffffff';
+    const sa=clamp(1-(atkT-swA)/(.62-swA),0,1),core=ssj?f.supCore:'#ffffff';
     ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=lineColor;ctx.strokeStyle=lineColor;
     if(kind===2||kind===3||kind===4||kind===8||kind===9) {
       const cx=kind===2?0:sx,cy=kind===2?hipY:sy,r=Math.hypot(pfX-cx,pfY-cy),a1=Math.atan2(pfY-cy,pfX-cx),lw=kind===4||kind>=8?17:14,a0=kind===4?-1.9:kind===8?-2.5:kind===2?1.1:1.4;
