@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26p</p>
+      <p class="version">v2026-12-26q</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -277,14 +277,14 @@ const TXT={
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
   winQuotes:[
     ['Ich werde jeden Tag stärker!','Guter Kampf! Nochmal?','Mein Feuer brennt heißer denn je!'],
-    ['Hmpf. Du warst nie auf meinem Level.','Ich bin der Prinz der Blitze!','Merk dir meinen Namen: VOLT!'],
+    ['Hmpf. Du warst nie auf meinem Level.','Ich bin der Prinz der Blitze!','Merk dir meinen Namen: {x}!'],
     ['Zu langsam! Viel zu langsam!','Hast du mich überhaupt gesehen?','Zack – und weg!'],
     ['Meine Klinge irrt sich nie.','Ein Schnitt genügt.','Trainiere weiter, dann sehen wir uns wieder.'],
     ['Geduld schlägt Kraft.','Du hast noch viel zu lernen, junger Kämpfer.','Wahre Stärke kommt von innen.'],
     ['Wie niedlich. Du hast es wirklich versucht.','Knie nieder vor deiner Herrscherin!','Das war nicht mal ein Prozent meiner Kraft.'],
     ['Ich bin perfekt!','Mein Panzer ist unzerbrechlich!','Mehr Gegner! Ich will noch stärker werden!'],
     ['Blubb! Das hat Spaß gemacht!','Dich mach ich zu Pudding!','Hunger! Gibt’s jetzt Kekse?'],
-    ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','TORAK ZERSTÖRT ALLES!'],
+    ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','{x} ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
   selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
@@ -2552,7 +2552,7 @@ function winPose(f) {
   f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
   f.guarding=false;f.shotAnim=0;f.stun=0;f.hitFlash=0;f.boosting=false;
   f.winPose=WIN_POSE[f.style]||1;f.charging=f.winPose===3||f.winPose===9;if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
-  const q=TXT.winQuotes[f.style]||[''];winQuote=q[Math.floor(Math.random()*q.length)];
+  const q=TXT.winQuotes[f.style]||[''];winQuote=fmt(q[Math.floor(Math.random()*q.length)],{x:f.name});
 }
 function endMatch(w) {
   state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.on=false;overBan=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
