@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27h</p>
+      <p class="version">v2026-12-27i</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6807,6 +6807,15 @@ function vilMouth(hx,hy,k,ink,skin){const s=(c,w,g)=>{ctx.strokeStyle=c;ctx.line
   else if(k===5){s(ink,1,()=>{m(2.5,7.5);l(4.4,7.2);l(7.1,7.2);});s(d,.65,()=>{m(3.9,8.8);l(5.8,8.7);});}  // TORAK Grundform: Mund zu, gerade, ernst (Grinsen wirkte albern)
   else if(k===6){const g=()=>{m(2.1,7);l(4.6,6.5);l(7.3,6.6);l(7.5,8.1);l(4.8,8.3);l(2.3,8.8);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(2.3,7.9);l(4.8,7.4);l(7.3,7.4);for(const x of [3.4,4.7,6]){m(x,6.8);l(x,8.4);}});s(ink,.9,g);s(d,.7,()=>{m(1.3,5.6);q(.6,6.8,1.2,8.3);m(3.9,10);l(5.7,9.9);});}  // TORAK Gebändigt: Zähne zusammengebissen, angespannt
   else{const g=()=>{m(1,6);q(4.4,7.5,7.9,5.7);q(7.2,8.7,4.6,8.9);q(2.2,8.7,1,6);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(1.9,7.5);q(4.6,8.4,7.3,7.2);for(const x of [2.9,4.5,6.1]){m(x,6.7);l(x,8.6);}});s(ink,.9,g);s(d,.7,()=>{m(.3,5);q(-.1,6,.7,6.9);m(3.8,10.2);l(5.6,10.1);});}}  // böses Grinsen mit Zähnen, Wangenfalte
+// Schmerzgesicht (v2026-12-27i): Nase und Mund auch bei Treffer, Betäubung und K.o. (vorher nur die zugekniffenen Augen). k: 0 Kopftreffer = Aufschrei, 1 Körpertreffer = Zähne zusammen, 2 benommen = welliger Mund, 3 K.o. = schlaff offen, -1 nur Nase
+function hurtFace(hx,hy,k,ink,skin,T){const M=(x,y)=>ctx.moveTo(hx+x,hy+y),l=(x,y)=>ctx.lineTo(hx+x,hy+y),q=(a,b,x,y)=>ctx.quadraticCurveTo(hx+a,hy+b,hx+x,hy+y),e=T.ey||0,dk=shd(shd(skin));ctx.lineCap='round';ctx.lineJoin='round';
+  if(e===1){ctx.strokeStyle=dk;ctx.lineWidth=.6;ctx.beginPath();M(6.5,4);q(6.9,4.5,7.3,3.9);ctx.stroke();}  // Nase wie in dbEyes/vilEyes, BLOBB hat keine
+  else if(e!==3&&!T.nn){ctx.fillStyle=shd(skin);ctx.beginPath();M(6.4,2.2);l(7.6,4.3);l(5.7,4.9);ctx.closePath();ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=.75;ctx.beginPath();M(6.3,2.6);l(7.4,4.1);l(6,4.7);ctx.stroke();}
+  if(k===1)drawTeeth(hx,hy+.3,ink);
+  else if(k===2){ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();M(1.5,7.2);q(2.4,5.9,3.3,6.9);q(4.2,7.9,5,6.7);q(5.7,5.7,6.6,6.5);ctx.stroke();}
+  else if(k===0||k===3){const g=()=>{ctx.beginPath();if(k)ctx.ellipse(hx+4,hy+7.2,1.9,1.35,-.12,0,6.2832);else{M(1.3,6.3);q(3.8,5.1,6.7,5.5);q(6.9,8.3,4.9,9);q(1.9,9.4,1.3,6.3);ctx.closePath();}};
+    ctx.fillStyle='#4a0610';g();ctx.fill();if(!k){ctx.fillStyle='#fff';ctx.beginPath();M(1.7,6.2);q(3.9,5.3,6.5,5.6);l(6.4,6.6);q(4,6.4,1.9,7.2);ctx.closePath();ctx.fill();ctx.fillStyle='#e0566a';ctx.beginPath();ctx.ellipse(hx+4,hy+8.2,1.5,.6,-.12,0,6.2832);ctx.fill();}ctx.strokeStyle=ink;ctx.lineWidth=.85;g();ctx.stroke();}
+  ctx.lineCap='butt';}
 let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rücken rund), je Figur in drawFighter gesetzt
 const spB=u=>SPB*2*u*(1-u);
 // Oberkörper zur Seite gedreht (26.12.w): Brustmitte, Ausschnitt und Bauchlinie wandern nach vorn, Ränder bleiben, am Hals und Gürtel weniger
@@ -7927,6 +7936,7 @@ function drawFighter(f,alpha) {
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=.95;ctx.moveTo(hx+2,mY+7);ctx.lineTo(hx+4.4,mY+6.9);ctx.lineTo(hx+6.1,mY+6.4);ctx.stroke();ctx.strokeStyle=shd(FACEC);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(hx+3.5,mY+8.3);ctx.lineTo(hx+5.1,mY+8.1);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund, Schatten der Unterlippe
   }
   if(HERO&&(stunned||f.hitFlash>0)){noseH(hx,hy,INK,FACEC);if(!shout&&!laugh)drawTeeth(hx-.3,mY,INK);}  // Treffer: Zähne zusammengebissen
+  else if(stunned||f.hitFlash>0)hurtFace(hx,hy,shout||laugh?-1:!stunned?1:f.hp<=0?3:f.stun>.6||f.dazed>0?2:hurtP&&!f.hitVar?0:1,INK,FACEC,FT);
   if(L.supHair){ctx.fillStyle=FACEC;ctx.strokeStyle=INK;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(hx-3.4,hy-.8);ctx.quadraticCurveTo(hx-6.6,hy-2.2,hx-6.3,hy+1);ctx.quadraticCurveTo(hx-6,hy+3.4,hx-4,hy+3.9);ctx.lineTo(hx-3.2,hy+2.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle=shd(shd(FACEC));ctx.beginPath();ctx.moveTo(hx-3.9,hy+.2);ctx.quadraticCurveTo(hx-5.6,hy-.6,hx-5.2,hy+1.1);ctx.lineTo(hx-4.3,hy+2.2);ctx.stroke();
     if(FT.ring){ctx.fillStyle=FT.ring;ctx.strokeStyle=INK;ctx.lineWidth=.6;ctx.beginPath();dotP(hx-4.1,hy+5.2,1.35);ctx.fill();ctx.stroke();}}  // Ohr, Ohrring (NOVA)
   if(L.crest)drawCrest(L,hx,hy,mixHex(RIM,'#05060c',.55));
