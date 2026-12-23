@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26r</p>
+      <p class="version">v2026-12-26s</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -273,22 +273,22 @@ const TXT={
   modeTrain:'TRAINING',modeBot:'KAMPF',
   trBot:'GEGNER: ',trBots:['STEHT','BLOCKT','KÄMPFT'],trHp:'LEBEN: ',trKi:'KI-LEISTE: ',trLvl:'CPU-STÄRKE: ',trInf:'∞',trNorm:'NORMAL',trReset:'NEUSTART',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
-  charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
+  charNames:['GOKU','VEGETA','GOHAN','TRUNKS','PICCOLO','FREEZER','CELL','BUU','BROLY','VEGITO'],  // Code/Kommentare: BLAZE, VOLT, ZAP, RAZOR, SAGE, VEXA, KRYX, BLOBB, TORAK, NOVA
   // Siegersprüche je Figur (Index wie CHARS), einer wird zufällig gewählt
   winQuotes:[
     ['Ich werde jeden Tag stärker!','Guter Kampf! Nochmal?','Mein Feuer brennt heißer denn je!'],
-    ['Hmpf. Du warst nie auf meinem Level.','Ich bin der Prinz der Blitze!','Merk dir meinen Namen: {x}!'],
+    ['Hmpf. Du warst nie auf meinem Level.','Ich bin der Prinz der Saiyajins!','Merk dir meinen Namen: {x}!'],
     ['Zu langsam! Viel zu langsam!','Hast du mich überhaupt gesehen?','Zack – und weg!'],
     ['Meine Klinge irrt sich nie.','Ein Schnitt genügt.','Trainiere weiter, dann sehen wir uns wieder.'],
     ['Geduld schlägt Kraft.','Du hast noch viel zu lernen, junger Kämpfer.','Wahre Stärke kommt von innen.'],
-    ['Wie niedlich. Du hast es wirklich versucht.','Knie nieder vor deiner Herrscherin!','Das war nicht mal ein Prozent meiner Kraft.'],
-    ['Ich bin perfekt!','Mein Panzer ist unzerbrechlich!','Mehr Gegner! Ich will noch stärker werden!'],
+    ['Wie niedlich. Du hast es wirklich versucht.','Knie nieder vor deinem Herrscher!','Das war nicht mal ein Prozent meiner Kraft.'],
+    ['Ich bin perfekt!','Das ist wahre Perfektion!','Mehr Gegner! Ich will noch stärker werden!'],
     ['Blubb! Das hat Spaß gemacht!','Dich mach ich zu Pudding!','Hunger! Gibt’s jetzt Kekse?'],
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','{x} ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
   selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
-  ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {n} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
+  ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {x} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
   on:'AN',off:'AUS',gfxNames:['AUTO','NIEDRIG','MITTEL','HOCH'],goreNames:['AUS','WENIG','BRUTAL'],
@@ -306,10 +306,10 @@ const TXT={
   // HUD und Ergebnis
   combo:'COMBO ×',comboHits:"{n} HITS!",comboRate:['GUT!','SUPER!','WAHNSINN!'],block:'BLOCK',guardBreak:'BLOCK GEBROCHEN!',wallHit:'AUFPRALL!',chase:'JAGEN!',chaseNoKi:'KI!',chaseHit:'VERFOLGUNG ×',escape:'AUSGEWICHEN!',perfect:'PERFEKT!',counterHit:'KONTER!',enderNames:['','HOCHWURF!','ABPRALL!','SCHLEUDER!'],superReady:'SUPER',
   // Spezialangriffe (Index wie CHARS, leer = keiner, dann normale Druckwelle)
-  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','HEAT DOME ATTACK','LANGER ARM','DOPPELSCHEIBE','PANZER-KUPPEL','GUMMIBAUCH','UNAUFHALTSAM','LÄSSIGER KONTER'],
+  specNames:['DRACHENFAUST','BLITZ-SALVE','BAUCHSTOSS','HEAT DOME ATTACK','LANGER ARM','DOPPELSCHEIBE','PERFEKTER ANSTURM','GUMMIBAUCH','UNAUFHALTSAM','LÄSSIGER KONTER'],
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   fskSolo:'ULTIMATIVES KAMEHAMEHA',  // ZAP-Finisher ohne BLAZE im Team
-  finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','KRYX-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
+  finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','CELL-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],5:['GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
@@ -339,7 +339,7 @@ const TXT={
   rulePad:'Stick runter + {r1} zielt auf den Boden und reißt große Krater. Je weiter du fliegst, desto größer wird die Welt. {start} pausiert.',
   guideTouch:[['Fliegen / zielen · links irgendwo ziehen','<kbd>Stick</kbd>'],['Antippen: Ausweichen · halten + Richtung: Turbo · knapp vor Treffer: Nachbild','<kbd>DASH</kbd>'],
     ['Leichte Combo · Ende mit ↑ ↓ → · Schüsse wegschlagen','<kbd>✊</kbd>'],['Heavy · nach Treffer nochmal: Verfolgen · H leuchtet rot: ULTRA','<kbd>H</kbd>'],['Blocken · Stick runter + weg · genau beim Blitz: Perfekt · beim Strahl: abwehren','<kbd>Stick</kbd>'],['Ki-Schuss · halten: Ki-Salve','<kbd>KI!</kbd>'],
-    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Packen & Werfen · geht durch den Block · Stick = Wurfrichtung','<kbd>GRIFF</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Verwandeln · 100 Ki · halten: zurück','<kbd>SSJ</kbd>'],['Partner-Hilfe (Team, je Figur, 15–25 Ki) · Knopf mit dem Namen','<kbd>VOLT</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
+    ['Antippen: Ki-Druckwelle · halten: Strahl (je Figur)','<kbd>KAME</kbd>'],['Finisher (je Figur, 100 Ki)','<kbd>KI</kbd> + <kbd>KAME</kbd>'],['Spezialangriff (je Figur, 40–50 Ki)','<kbd>SPEZ</kbd>'],['Packen & Werfen · geht durch den Block · Stick = Wurfrichtung','<kbd>GRIFF</kbd>'],['Ki laden','<kbd>KI</kbd>'],['Verwandeln · 100 Ki · halten: zurück','<kbd>SSJ</kbd>'],['Partner-Hilfe (Team, je Figur, 15–25 Ki) · Knopf mit dem Namen','<kbd>VEGETA</kbd>'],['Kämpfer wechseln (Team)','<kbd>⇄</kbd>']],
   ruleTouch:'Stick runter + <kbd>KI!</kbd> zielt auf den Boden. <kbd>❚❚</kbd> pausiert.',
   // alte Hinweiszeile #hint (per CSS ausgeblendet)
   hintKey:'F/J Combo · V/U Heavy · 2× Richtung: Ausweichen, halten: Turbo · Ki-Schuss mit WASD lenken · Beam mit W/S lenken',
@@ -384,7 +384,6 @@ const SPOTS=[[-3,-7,1.8],[3,-3,1.5],[-1,2,2],[4,5,1.4],[-4,8,1.6],[2,-10,1.3]];
 // Gespeichert unter CUSTOM_KEY als Liste kurzer Zahlen-Felder (Indizes in Paletten/Listen), robust gelesen über cleanCustom.
 // In gespeicherten Teams steht ein eigener Kämpfer als CUSTOM_ID + Platz (toStable/fromStable), damit neue eingebaute Figuren hinten dazukommen können.
 const BUILTIN_N=CHARS.length,CUSTOM_MAX=6,CUSTOM_ID=100,CUSTOM_KEY='stickballz.custom.v1';
-const CHAR_DEF=TXT.charNames.slice(0,BUILTIN_N);  // Originalnamen; eigene Namen in settings.names (leer = Original)
 const PAL=['#ff3f55','#ff8a2a','#ffd34d','#c2ea5a','#2fbf6a','#22c9b5','#4fd8ff','#36a9ff','#6a7bff','#a46bff','#e05cff','#ff7fc8','#f2f0e6','#b8c4d6','#5c6178','#2b3a4e','#a0683a','#6b4226','#1d1f2b','#1f2f6e','#8e1f2c','#1f6b3a'];  // Braun hell/dunkel (v2026-12-05l, nur hinten anhängen: Index steht in gespeicherten Kämpfern)
 const HAIR_PAL=['#14161f','#2a0c14','#0c1a33','#3a1208','#7a4a24','#f2f0e6','#ffd34d','#ff8a2a','#ff3f55','#36a9ff','#2fbf6a','#b04cff','#ff7fc8'];
 const SKINS=[null,['#e8b07c','#f6cfa2'],['#f0c49a','#fbdcbc'],['#c98552','#e3a878'],['#8a5230','#a86a42'],['#5c3722','#7a4c32'],['#2f9e5c','#45b872'],['#ff7fc8','#ff9fd6'],['#8a7ad0','#a99ae6'],['#5fa8dc','#8accf2'],['#aeb8c8','#d2dae6']];  // Haut [Körper, Gesicht]; 0 = wie der Anzug (alte Kämpfer)
@@ -585,7 +584,7 @@ const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem A
 let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
-const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,names:[],teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
+const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
 // Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
 function defaultTeams(m){return {size:1,r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
@@ -643,11 +642,8 @@ try {
     else if(d.lastMode==='local')settings.lastMode='bot';  // alter Modus 2–4 Spieler (Freiflug -> Vorgabe train)
     if(d.train&&typeof d.train==='object'){const t=d.train;if(Number.isInteger(t.bot)&&t.bot>=0&&t.bot<=2)settings.train.bot=t.bot;if(typeof t.hp==='boolean')settings.train.hp=t.hp;if(typeof t.ki==='boolean')settings.train.ki=t.ki;}
     if(d.teams&&typeof d.teams==='object')for(const m of ['free','bot','train'])settings.teams[m]=readTeams(d.teams[m],m);
-    if(Array.isArray(d.names))settings.names=d.names.slice(0,BUILTIN_N).map(v=>typeof v==='string'?cleanName(v).trim():'');
   }
 }catch(e){}
-function applyNames(){for(let i=0;i<BUILTIN_N;i++)TXT.charNames[i]=settings.names[i]||CHAR_DEF[i];}
-applyNames();
 // Team-Figuren stabil speichern (eigene Kämpfer als CUSTOM_ID + Platz)
 function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings,(k,v)=>k==='p'&&Array.isArray(v)?v.map(a=>Array.isArray(a)?a.map(toStable):a):v));}catch(e){}}
 // Grafik: 0 niedrig · 1 mittel · 2 hoch; Auto startet hoch und stuft bei Ruckeln herunter
@@ -916,7 +912,7 @@ function updateCornerUI() {
     const s=k=>padBadge(padKind,k);
     txt=nameEdOpen?s('a')+' '+TXT.ok+' · '+s('x')+' '+TXT.neDel+' · '+s('b')+' '+TXT.hintBack:
       editorOpen?s('a')+' '+TXT.select+' · '+s('l1')+s('r1')+' '+TXT.tab+' · '+s('x')+' '+TXT.edSuperV+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack:
-      selectOpen?(selStep?s('a')+' '+TXT.selGo+' · '+s('b')+' '+TXT.hintBack:s('a')+' '+TXT.select+' · '+s('x')+' '+TXT.ctrlSwitch+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack+' · '+s('start')+' '+TXT.next):
+      selectOpen?(selStep?s('a')+' '+TXT.selGo+' · '+s('b')+' '+TXT.hintBack:s('a')+' '+TXT.select+' · '+s('x')+' '+TXT.ctrlSwitch+' · '+(sideChar(selAct.t)>=BUILTIN_N?s('y')+' '+TXT.neName+' · ':'')+s('b')+' '+TXT.hintBack+' · '+s('start')+' '+TXT.next):
       settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
   }
   const key=(inMenu?'1':'0')+(creditsOpen?'c':'')+txt;
@@ -1771,7 +1767,7 @@ function drawCraterFx(left,right,step,phase) {
 }
 function resetFighter(f,index) {
   f.finAt=-99;f.kneeT0=-9;f.kneeHp=0;f.kneeAir=0;f.wearHp=0;f.wearA=0;f.wearS=0;f.wearWas=0;f.wearMin=0;f.wearC=null;
-  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asShield=0;f.asCtl=false;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asCtl=false;f.tpHold=0;f.tpCd=0;f.tpX=0;f.tpY=0;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -2144,7 +2140,7 @@ function renderSelect() {
 function selSideInfo() {
   for(const S of selSides){if(S.el.hidden)continue;const c=sideChar(S.t);fitSelPic(S.pic);
     const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c];if(key===S.key)continue;S.key=key;S.c=c;
-    S.name.textContent=c<0?TXT.arenaRandom:TXT.charNames[c];S.name.style.color=c<0?'#ffd84a':uiCol(CHARS[c].color);S.ren.style.visibility=c<0?'hidden':'';
+    S.name.textContent=c<0?TXT.arenaRandom:TXT.charNames[c];S.name.style.color=c<0?'#ffd84a':uiCol(CHARS[c].color);S.ren.style.visibility=c<BUILTIN_N?'hidden':'';
     S.el.style.setProperty('--c',c<0?'#ffd84a':CHARS[c].color);
     S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
     if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
@@ -2420,12 +2416,11 @@ neIn.addEventListener('keydown',e=>{
 document.getElementById('neKb').addEventListener('click',neFocusIn);
 document.getElementById('neOk').addEventListener('click',()=>neDone(true));
 document.getElementById('neBack').addEventListener('click',()=>neDone(false));
-// Namen speichern: eingebaute Kämpfer in settings.names (Original = leer), eigene im Kämpfer selbst
+// Umbenennen nur für selbst erstellte Kämpfer (Wunsch 26.12.)
 function setCharName(c,n) {
-  if(c<BUILTIN_N){settings.names[c]=n===CHAR_DEF[c]?'':n;applyNames();saveSettings();}
-  else{const i=c-BUILTIN_N;if(customs[i]){setCustom(i,cleanCustom(Object.assign({},customs[i],{n}),i));saveCustoms();}}
+  const i=c-BUILTIN_N;if(customs[i]){setCustom(i,cleanCustom(Object.assign({},customs[i],{n}),i));saveCustoms();}
 }
-function renameChar(c,viaPad){if(!charOk(c))return;openNameEd(TXT.charNames[c],c<BUILTIN_N?CHAR_DEF[c]:TXT.edDefName+' '+(c-BUILTIN_N+1),n=>{setCharName(c,n);if(selectOpen)renderSelect();},viaPad);}
+function renameChar(c,viaPad){if(c<BUILTIN_N||!charOk(c))return;openNameEd(TXT.charNames[c],TXT.edDefName+' '+(c-BUILTIN_N+1),n=>{setCharName(c,n);if(selectOpen)renderSelect();},viaPad);}
 function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
 // Pause als Raster: Zeile 1 WEITER/EINSTELLUNGEN/MENÜ, Zeile 2 (nur Training) Gegner/Leben/Ki/Neustart; ←/→ in der Zeile, ↑/↓ zum nächstgelegenen Knopf der anderen Zeile
 function pauseRows(){  // Zeilen nach Lage auf dem Bildschirm (gleiche Oberkante), je Zeile von links nach rechts
@@ -2773,7 +2768,7 @@ const assistBodies=[{on:false},{on:false}];
 // Eigene Aktionen (26.12.o, Runde 1): Funktion(b,t,dt,e,f) je Vorbild-Figur (scnIdx, eigene Kämpfer nach ihrem Spezial); b.aP = Phase, b.aQ = Zeit darin; true = fertig.
 // Alle blockbar (Seite des Spielers zählt, auch wenn der Partner hinten steht) und ausweichbar. asCtl: Hochschleudern/Heranziehen nur einmal je Combo.
 const AS_BEAM_T=.38,AS_BEAM_ON=.34,AS_BEAM_LEN=620,AS_BEAM_DMG=34,AS_KICK_T=.3,AS_KICK_DMG=26,AS_KICK_VY=600,AS_KICK_STUN=.95;
-const AS_ARM_T=.2,AS_ARM_LEN=560,AS_ARM_DMG=8,AS_ARM_DMG2=14,AS_ARM_STUN=.6,AS_ARM_STOP=70,AS_DOME_T=.16,AS_SHIELD=1.2,AS_SHIELD_R=78,AS_DOME_DMG=10;
+const AS_ARM_T=.2,AS_ARM_LEN=560,AS_ARM_DMG=8,AS_ARM_DMG2=14,AS_ARM_STUN=.6,AS_ARM_STOP=70,AS_ROLL_DMG=11;
 const assistKind=c=>scnIdx({style:c}),assistKi=c=>ASSIST_FX[assistKind(c)]?ASSIST_KI2:ASSIST_KI;
 // Treffer eines Partners: zählt zur Combo des Spielers, ohne Verwandlungs-/Finisher-Bonus. Rückgabe: true Treffer, false geblockt/verfehlt
 function assistHit(t,v,dmg,kx,ky,stun,col) {
@@ -2832,24 +2827,24 @@ const ASSIST_FX={
     }
     b.specX=Math.max(0,b.specX-ARM_BACK*dt);return b.specX<=0&&b.aQ>.15;
   },
-  6(b,t,dt,e,f) {  // KRYX: Panzer-Kuppel um den Spieler, stößt nahe Gegner weg und lässt AS_SHIELD s nichts durch
-    if(b.aP===0) {
-      if(b.aQ<AS_DOME_T)return false;
-      f.asShield=AS_SHIELD;f.dashInvuln=Math.max(f.dashInvuln,AS_SHIELD);
-      spawnRing(f.x,f.y-40,AS_SHIELD_R*1.3,'#ffffff',5,.3);burst(f.x,f.y-40,DOME_COLOR,18,240);playSfx('dome');rumble(t,.5,.5,120);
-      if(Math.hypot(e.x-f.x,e.y-f.y)<AS_SHIELD_R+34)assistHit(t,e,AS_DOME_DMG,520,-200,.3,DOME_COLOR);
-      b.spec=false;assistPhase(b,1);
+  6(b,t,dt,e,f) {  // KRYX: grüner Wirbel, reißt den Gegner mit und schleudert ihn weg
+    if(b.aP===0){if(b.aQ<ROLL_WIND)return false;b.specY=rollAim(b,e,.7);b.asS=ROLL_A[1];b.specN=0;playSfx('whir');assistPhase(b,1);}
+    b.asT=Math.min(b.aQ,.4);
+    if(b.aP===1) {
+      const v=b.specN?380:ROLL_SPEED;b.x=clamp(b.x+Math.cos(b.specY)*v*b.face*dt,-worldRadius,worldRadius);b.y=Math.min(b.y+(b.specN?-120:Math.sin(b.specY)*v)*dt,terrainY(b.x));
+      if(!b.specN) {
+        if(Math.abs(e.x-b.x)<62&&Math.abs(e.y-b.y)<80&&!(e.dashInvuln>0)){if(!assistHit(t,e,AS_ROLL_DMG,40,-60,.35,ROLL_C))return true;b.specN=1;b.specX=ROLL_GAP;}
+        return b.aQ>.75;
+      }
+      if(e.dashInvuln>0||e.heldT>0||koFx.on||clash.on)return true;
+      e.x=clamp(b.x+b.face*42,-worldRadius,worldRadius);e.y=Math.min(b.y,terrainY(e.x));e.vx=0;e.vy=0;
+      if((b.specX-=dt)>0)return false;
+      b.specN++;b.specX=ROLL_GAP;const last=b.specN>=3;assistHit(t,e,AS_ROLL_DMG,last?460:40,last?-280:-60,last?.5:.35,ROLL_C);
+      if(last)assistPhase(b,2);return false;
     }
-    return b.aQ>=.45;
+    return b.aQ>.16;
   }
 };
-// Kuppel um den Spieler: Sechseck-Platten, zuletzt flackernd
-function drawAssistShield(f,alpha) {
-  const k=f.asShield,x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-40*fSize(f),r=AS_SHIELD_R*Math.min(1,.5+(AS_SHIELD-k)*6),fa=k<.35?.45+.35*Math.sin(clock*50):1;
-  ctx.save();ctx.lineJoin='round';ctx.globalAlpha=.16*fa;ctx.fillStyle=DOME_COLOR;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
-  ctx.globalAlpha=.6*fa;ctx.strokeStyle=DOME_COLOR;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+clock*.8;hexPath(x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,r*.2);}ctx.stroke();
-  ctx.globalAlpha=.9*fa;ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.stroke();ctx.restore();
-}
 function assistMember(t,n){const tm=teams[t];let i=0;for(let k=0;k<tm.size;k++){if(k===tm.cur)continue;if(++i===n)return k;}return -1;}
 function tryAssist(t,n) {
   const f=fighters[t],tm=teams[t],k=assistMember(t,n),m=k>=0?tm.m[k]:null;
@@ -2861,7 +2856,7 @@ function tryAssist(t,n) {
   b.punch=0;b.attackDuration=0;b.attackType=0;b.attackStep=0;b.beam=0;b.beamHeld=false;b.beamCharge=0;b.charging=false;b.guarding=false;b.smashHolding=false;b.cannonHolding=false;
   b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.tpVan=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
   b.x=clamp(f.x-f.face*ASSIST_DX,-worldRadius,worldRadius);b.y=Math.min(f.y-20,terrainY(b.x));b.px=b.x;b.py=b.y;b.vx=0;b.vy=0;b.face=e.x>=b.x?1:-1;
-  b.aP=0;b.aQ=0;b.aHit=false;b.asS=null;b.asT=0;b.specPh=0;b.specT=0;b.specX=0;b.specY=0;b.fvx=0;b.finBeam=null;b.ultra=false;b.heldT=0;b.candy=0;b.kneeT=0;b.spec=[2,4,6].includes(assistKind(m.c));if(ASSIST_FX[assistKind(m.c)])b.ki=0;  // Haltung wie beim Spezial; ki 0 = kein Voll-Leuchten
+  b.aP=0;b.aQ=0;b.aHit=false;b.asS=null;b.asT=0;b.specPh=0;b.specT=0;b.specX=0;b.specY=0;b.fvx=0;b.finBeam=null;b.ultra=false;b.heldT=0;b.candy=0;b.kneeT=0;b.spec=[2,4].includes(assistKind(m.c));if(ASSIST_FX[assistKind(m.c)])b.ki=0;  // Haltung wie beim Spezial; ki 0 = kein Voll-Leuchten
   f.ki-=assistKi(m.c);tm.alock=ASSIST_LOCK;
   m.acd=ASSIST_CD;
   spawnRing(b.x,b.y-40,80,b.color,4,.3);burst(b.x,b.y-40,b.color,16,200);playSfx('dash');rumble(t,.2,.4,60);
@@ -2872,7 +2867,6 @@ function updateAssists(dt) {
   for(let t=0;t<2;t++) {
     const tm=teams[t];if(tm.alock>0)tm.alock-=dt;for(let k=0;k<4;k++)if(tm.m[k].acd>0)tm.m[k].acd-=dt;
     const F=fighters[t];if(F.stun<=0)F.asCtl=false;
-    if(F.asShield>0){F.asShield-=dt;for(const p of projectiles)if(p.active&&p.owner!==t&&!p.big&&Math.hypot(p.x-F.x,p.y-F.y+40)<AS_SHIELD_R+p.r){p.active=false;burst(p.x,p.y,p.color,8,140);}}
     const b=assistBodies[t];if(!b.on)continue;
     const e=fighters[1-t];b.aT+=dt;b.t+=dt;b.px=b.x;b.py=b.y;b.shotAnim=Math.max(0,b.shotAnim-dt);
     const fx=ASSIST_FX[assistKind(b.style)];
@@ -3905,53 +3899,58 @@ function swatShot(f,index,prog) {
     return;
   }
 }
-// KRYX · Panzer-Kuppel: lädt kurz geduckt (Phase 0, Panzerplatten leuchten), dann explodiert eine Energiekuppel rundum (1):
-// wirft nahe Gegner weg und löscht gegnerische Schüsse im Radius DOME_R. Gut, wenn er bedrängt wird.
-const DOME_WIND=.3,DOME_REC=.34,DOME_R=170,DOME_POW=44,DOME_COLOR='#c2ea5a';
-function startDome(f){f.vx*=.2;f.vy*=.2;spawnRing(f.x,f.y-40,40,DOME_COLOR,3,.25);playSfx('dash');}
-function updDome(f,index,enemy,dt) {
-  f.vx*=Math.pow(.7,dt*60);f.vy*=Math.pow(.7,dt*60);
-  if(f.specPh===0) {
-    if(Math.random()<.8){const a=Math.random()*Math.PI*2,r=70+Math.random()*40;addParticle(f.x+Math.cos(a)*r,f.y-40+Math.sin(a)*r,-Math.cos(a)*r*3.2,-Math.sin(a)*r*3.2,Math.random()<.5?'#fff':DOME_COLOR,2,.28);}
-    if(f.specT<DOME_WIND)return;
-    const cx=f.x,cy=f.y-40;
-    for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];if(p.active&&p.owner!==index&&Math.hypot(p.x-cx,p.y-cy)<DOME_R+p.r){p.active=false;burst(p.x,p.y,p.color,8,140);}}
-    if(enemy.active&&enemy.dashInvuln<=0) {
-      const dx=enemy.x-cx,dy=enemy.y-42-cy,d=Math.hypot(dx,dy);
-      if(d<DOME_R&&!parry(enemy,index)){const nx=d>1?dx/d:f.face,ny=d>1?dy/d:0,dir=nx>=0?1:-1;specHit(f,index,enemy,DOME_POW,dir,nx*820,ny*560-260,.5,DOME_COLOR);}
+// KRYX · Perfekter Ansturm (26.12.s, ersetzt die Panzer-Kuppel): 0 ducken, 1 grüner Wirbel nach vorn (3 Treffer, reißt den Gegner mit), 2 verschwunden,
+// 3 über dem Gegner, Tritt nach unten (Abprall + Krater), 4 fertig, 5 geblockt/verfehlt (offen)
+const ROLL_WIND=.18,ROLL_SPEED=920,ROLL_T=.44,ROLL_GAP=.075,ROLL_TICK=8,ROLL_VAN=.12,ROLL_KICK_T=.16,ROLL_KICK=38,ROLL_REC=.3,ROLL_MISS=.42,ROLL_C='#c2ea5a';
+function startRoll(f){f.vx*=.2;f.vy*=.2;f.specX=0;f.specY=0;spawnRing(f.x,f.y-40,50,ROLL_C,3,.22);playSfx('dash');}
+function rollAim(f,e,m){return e.active?clamp(Math.atan2(e.y-f.y,Math.abs(e.x-f.x)||1),-m,m):0;}
+function updRoll(f,index,enemy,dt) {
+  const p=f.specPh;
+  if(p===0){f.vx*=.8;f.vy*=.8;if(f.specT<ROLL_WIND)return;if(enemy.active&&Math.abs(enemy.x-f.x)>4)f.face=enemy.x>f.x?1:-1;f.specY=rollAim(f,enemy,.7);f.specPh=1;f.specT=0;f.specN=0;playSfx('whir');return;}
+  if(p===1) {
+    smashShots(index,f.x,f.y-40,36);
+    if(f.specN===0) {
+      f.vx=Math.cos(f.specY)*ROLL_SPEED*f.face;f.vy=Math.sin(f.specY)*ROLL_SPEED;
+      if(enemy.active&&Math.abs(enemy.x-f.x)<62&&Math.abs(enemy.y-f.y)<80&&!(enemy.heldT>0)&&noDodge(enemy,index)) {
+        if(parry(enemy,index)){endSpecial(f);return;}
+        if(specTick(f,index,enemy,ROLL_TICK,f.face,ROLL_C)){f.specN=1;f.specX=ROLL_GAP;}else{f.specPh=5;f.specT=0;f.vx=-f.face*120;f.vy=-80;}
+      } else if(f.specT>=ROLL_T||Math.abs(f.x)>=worldRadius){f.specPh=5;f.specT=0;}
+      return;
     }
-    spawnRing(cx,cy,DOME_R,'#ffffff',7,.32);spawnRing(cx,cy,DOME_R*1.35,DOME_COLOR,4,.45);
-    burst(cx,cy,DOME_COLOR,22,300);burst(cx,cy,'rgb(255,255,255)',14,240);
-    flash(.18,'#eaffc0');screenShake=Math.max(screenShake,10);hitStop=Math.max(hitStop,.05);
-    playSfx('dome');rumble(index,.8,.7,160);
-    f.specPh=1;f.specT=0;return;
+    f.vx=f.face*380;f.vy=-170;  // reißt den Gegner mit
+    if(!enemy.active||enemy.dashInvuln>0||enemy.heldT>0){f.specPh=5;f.specT=0;return;}
+    enemy.x=clamp(f.x+f.face*42,-worldRadius,worldRadius);enemy.y=Math.min(f.y,terrainY(enemy.x));enemy.vx=0;enemy.vy=0;enemy.stun=Math.max(enemy.stun,.2);
+    if((f.specX-=dt)>0)return;
+    if(f.specN<3){f.specN++;f.specX=ROLL_GAP;specTick(f,index,enemy,ROLL_TICK,f.face,ROLL_C);return;}
+    const g=addGhost(f);if(g)g.color=ROLL_C;spawnRing(f.x,f.y-40,50,'#ffffff',3,.2);playSfx('blink');f.specPh=2;f.specT=0;f.vx=0;f.vy=0;return;
   }
-  if(f.specT>=DOME_REC)endSpecial(f);
+  if(p===2||p===3) {
+    f.vx=0;f.vy=0;
+    if(!enemy.active||enemy.dashInvuln>0||enemy.heldT>0){f.specPh=5;f.specT=0;return;}
+    enemy.vx=0;enemy.vy=0;enemy.stun=Math.max(enemy.stun,.2);
+    if(p===2) {
+      if(f.specT<ROLL_VAN)return;
+      f.x=clamp(enemy.x-f.face*26,-worldRadius,worldRadius);f.y=Math.min(enemy.y-74,terrainY(f.x));f.px=f.x;f.py=f.y;
+      spawnRing(f.x,f.y-40,70,'#ffffff',4,.22);burst(f.x,f.y-40,ROLL_C,12,200);f.specPh=3;f.specT=0;return;
+    }
+    if(f.specT<ROLL_KICK_T)return;
+    if(specHit(f,index,enemy,ROLL_KICK,f.face,f.face*90,680,.75,ROLL_C)){enemy.bounce=1;if(terrainY(enemy.x)-enemy.y<150)makeCrater(enemy.x,false);}
+    f.specPh=4;f.specT=0;return;
+  }
+  f.vx*=Math.pow(.85,dt*60);if(p===4)f.vy=0;
+  if(f.specT>=(p===4?ROLL_REC:ROLL_MISS))endSpecial(f);
 }
-function poseDome(f){if(f.specPh===0){spK=3;spA=.15*Math.min(1,f.specT/DOME_WIND);}else{spK=9;spA=Math.min(1,.45+.55*f.specT/DOME_REC);}}
-// Sechseck (Panzerplatte) mit Mittelpunkt x,y und Radius r
-function hexPath(x,y,r){for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();}
-function drawDome(f,alpha) {
-  const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-40;
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
-  if(f.specPh===0) {
-    // Panzerplatten ziehen sich um KRYX zusammen und leuchten auf
-    const t=Math.min(1,f.specT/DOME_WIND),r=56-t*18;
-    ctx.globalAlpha=.15+.25*t;ctx.fillStyle=DOME_COLOR;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=.5+.4*t;ctx.strokeStyle=DOME_COLOR;ctx.lineWidth=2;ctx.beginPath();
-    for(let i=0;i<6;i++){const a=i*Math.PI/3+f.specT*4;hexPath(x+Math.cos(a)*r*.75,y+Math.sin(a)*r*.75,r*.28);}
-    ctx.stroke();ctx.restore();return;
-  }
-  // Kuppel: wächst schnell auf, Sechseck-Raster, verblasst
-  const t=f.specT/DOME_REC,e=.35+.65*(1-(1-Math.min(1,f.specT/.14))**3),  // sofort sichtbar (Trefferpause hält specT kurz bei 0)
-        r=DOME_R*e,fade=clamp(1-t,0,1);
-  ctx.globalAlpha=.22*fade;ctx.fillStyle=DOME_COLOR;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.75*fade;ctx.strokeStyle=DOME_COLOR;ctx.lineWidth=2;ctx.beginPath();
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;hexPath(x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.45,r*.16);}
-  for(let i=0;i<12;i++){const a=i*Math.PI/6+Math.PI/12;hexPath(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,r*.15);}
-  hexPath(x,y,r*.16);ctx.stroke();
-  ctx.globalAlpha=.95*fade;ctx.strokeStyle='#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
-  ctx.restore();
+function poseRoll(f){const p=f.specPh;spS=scnAt(p<2?ROLL_A[p]:p===5?ROLL_A[3]:ROLL_A[2],p===4?ROLL_KICK_T+f.specT:p===2?0:f.specT,SCN_T);if(p===1)spS[4]+=f.specY;}
+function hideRoll(f){return f.specPh===2;}
+function drawRoll(f,alpha){const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha;if(f.specPh===1)drawWhirl(x,y,f.face,f.specY,Math.min(1,f.specT/.06),fSize(f));
+  else if(f.specPh===3||f.specPh===4){ctx.save();ctx.translate(x,y);ctx.scale(f.face,1);ctx.globalCompositeOperation='lighter';scnTrail(ROLL_A[2],f.specPh===4?ROLL_KICK_T+f.specT:f.specT,ROLL_KICK_T,3,fSize(f),ROLL_C);ctx.restore();ctx.globalAlpha=1;}}
+// Grüner Wirbel um den waagerecht fliegenden Körper: Kegel mit umlaufenden Bändern (auch Partner-Hilfe)
+function drawWhirl(x,y,face,ang,k,sz) {
+  ctx.save();ctx.translate(x,y-38*sz);ctx.scale(face*sz,sz);ctx.rotate(ang);ctx.lineCap='round';
+  ctx.fillStyle='#7fc21e';ctx.globalAlpha=.42*k;ctx.beginPath();ctx.moveTo(46,0);ctx.quadraticCurveTo(20,-34,-58,-22);ctx.quadraticCurveTo(-40,0,-58,22);ctx.quadraticCurveTo(20,34,46,0);ctx.fill();
+  for(let i=0;i<6;i++){const u=i/5,X=34-u*84,R=8+24*Math.sin(Math.min(1,.25+u)*1.9),a=clock*34-i*.9;
+    for(let q=0;q<2;q++){ctx.globalAlpha=k*(q?1:.85)*(1-u*.35);ctx.strokeStyle=q?'#f6ffdc':'#8fd62a';ctx.lineWidth=q?2.4:7.5;ctx.beginPath();ctx.ellipse(X,0,7,R,0,a,a+2.5);ctx.stroke();}}
+  ctx.restore();ctx.globalAlpha=1;
 }
 // BLOBB · Gummibauch: rollt sich zur Kugel (Phase 0), springt schräg auf den Gegner zu und prallt von Boden und Gegner ab
 // (1, specN = Abpraller bis BALL_BOUNCES, specX = Drehwinkel, specY = letzte Fallgeschwindigkeit, specS = Quetschen), danach wackelt er lustig (2, verwundbar).
@@ -4255,7 +4254,7 @@ const SPECIALS=[
   {id:"heat",cost:40,cd:1.3,ai:{min:0,max:95,dy:380,low:false},start:startHeat,update:updHeat,pose:poseHeat,draw:drawHeat},   // RAZOR
   {id:"arm",cost:40,cd:1.6,ai:{min:60,max:400,dy:170,low:false},start:startArm,update:updArm,pose:poseArm,draw:drawArm},   // SAGE
   {id:"sickle",cost:40,cd:1.3,ai:{min:120,max:620,dy:240,low:false},start:startSickle,update:updSickle,pose:poseSickle,draw:drawSickleCharge},   // VEXA
-  {id:"dome",cost:40,cd:2,ai:{min:0,max:150,dy:140,low:false,shots:true},start:startDome,update:updDome,pose:poseDome,draw:drawDome},   // KRYX
+  {id:"roll",cost:40,cd:1.4,ai:{min:60,max:380,dy:170,low:false},start:startRoll,update:updRoll,pose:poseRoll,draw:drawRoll,hide:hideRoll},   // KRYX
   {id:"ball",cost:40,cd:1.3,ai:{min:80,max:480,dy:200,low:false},start:startBall,update:updBall,pose:poseBall,draw:drawBall,hide:hideBall},   // BLOBB
   {id:"unstop",cost:50,cd:1.6,ai:{min:0,max:320,dy:120,low:false},start:startUnstop,update:updUnstop,pose:poseUnstop,draw:drawUnstop},      // TORAK
   {id:"rush",cost:60,cd:1.3,ai:{min:60,max:420,dy:180,low:false},start:startRush,update:updRush,pose:poseRush,draw:drawRush}   // NOVA
@@ -7200,6 +7199,9 @@ function scnTrail(l,t,hit,w,sz,col,wk=1){  // Leuchtband hinter Faust/Fuß/Kling
   ctx.globalAlpha=1;}
 // ZAP-Partner: duckt sich, Tritt steil nach oben (Fuß oben genau beim Treffer AS_KICK_T), kurz stehen, zurück
 const AS_KICK_A=mkScn([[0,0,0,0,0,'duck',2],[.19,0,-2,0,.06,'duck',2],[.25,1,3,-2,-.1,'kwind',2],[AS_KICK_T,1,10,-6,-.16,'khigh',2],[AS_KICK_T+.16,0,10,-8,-.2,'khigh',2],[AS_KICK_T+.3,0,2,0,0,'rdy',2]]);
+// KRYX Perfekter Ansturm: ducken, waagerecht fliegen, Tritt nach unten (Fuß trifft bei ROLL_KICK_T), offen
+const ROLL_A=[mkScn([[0,0,0,0,0,'rdy',2],[.08,0,-3,0,.05,'crou',2],[ROLL_WIND,0,-4,0,.08,'crou',2]]),mkScn([[0,0,0,-6,.1,'ram',2],[.5,0,0,-6,.1,'ram',2]]),
+  mkScn([[0,0,0,0,-.25,'khigh',2],[.09,0,-2,-3,-.4,'khigh',2],[ROLL_KICK_T,1,6,4,.85,'kmid',2],[ROLL_KICK_T+.14,0,7,5,.9,'kmid',2],[ROLL_KICK_T+.3,0,0,0,0,'rdy',2]]),mkScn([[0,0,0,0,.15,'crou',2],[.25,0,0,0,.08,'crou',2],[ROLL_MISS,0,0,0,0,'rdy',2]])];
 const scnIdx=f=>{if(f.style<BUILTIN_N)return f.style;for(let i=0;i<BUILTIN_N;i++)if(SPECIALS[i]===SPECIALS[f.style])return i;return 0;};
 // Drache aus Ki um den Aufwärtshaken (BLAZE): Körperband windet sich hoch, Kopf mit Hörnern und offenem Maul
 function ultraDragon(u,col,front){
@@ -8507,8 +8509,8 @@ function render(alpha) {
   const cineOn=cine.a>0;  // Finisher-Kino: Angreifer samt Angriff und Schüssen wird erst nach dem Abdunkeln gezeichnet
   for(let i=0;i<2;i++){if(cineOn&&i===cine.att)continue;const f=fighters[i],s=f.active&&f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.draw)s.draw(f,alpha);}
   for(const b of assistBodies)if(b.on&&b.spec&&assistKind(b.style)!==2)curSpec(b).draw(b,alpha);
-  for(const b of assistBodies)if(b.on&&b.asS&&b.asT>.22&&b.asT<AS_KICK_T+.12){ctx.save();ctx.translate(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha);ctx.scale(b.face,1);ctx.globalCompositeOperation='lighter';scnTrail(AS_KICK_A,b.asT,AS_KICK_T,3,fSize(b),b.color);ctx.restore();ctx.globalAlpha=1;}  // Leuchtspur am Fuß
-  for(const f of fighters)if(f.active&&f.asShield>0)drawAssistShield(f,alpha);
+  for(const b of assistBodies)if(b.on&&b.asS===AS_KICK_A&&b.asT>.22&&b.asT<AS_KICK_T+.12){ctx.save();ctx.translate(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha);ctx.scale(b.face,1);ctx.globalCompositeOperation='lighter';scnTrail(AS_KICK_A,b.asT,AS_KICK_T,3,fSize(b),b.color);ctx.restore();ctx.globalAlpha=1;}  // Leuchtspur am Fuß
+  for(const b of assistBodies)if(b.on&&b.asS===ROLL_A[1]&&b.aP===1)drawWhirl(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha,b.face,b.specY,1,fSize(b));
   drawJuniors(alpha);
   for(const f of fighters)drawSpit(f,alpha);
   drawOrbBoom();
@@ -8682,7 +8684,7 @@ function render(alpha) {
       ctx.textAlign='center';ctx.fillStyle='#111';ctx.fillText(winQuote,cx,cy+6);
     }
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
-    ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{n:winner+1}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
+    ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{x:wf.name}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
   }
 }
 let sceneAt=0;  // Menü-Kulisse auf 120/144-Hz-Bildschirmen nur jedes 2. Bild: gleichmäßig statt mal 7, mal 14 ms, Knöpfe reagieren mit voller Bildrate (60 Hz unverändert)
