@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28b</p>
+      <p class="version">v2026-12-28c</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2209,16 +2209,15 @@ function selSideInfo() {
     S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
     if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
 }
-// Kurzer Auftritt nach dem Antippen (26.12.v): lädt den eigenen Strahl auf; Aura-Figuren (WIN_POSE 3/9) laden Ki, eigene Kämpfer zeigen ihre gewählte Siegpose
+// Vorschau in der Auswahl (v2026-12-28c, Wunsch): dauernd die bewegte Siegpose wie im Sieger-Bildschirm (VIC_A); eigene Kämpfer zeigen ihre gewählte Siegpose kurz nach dem Antippen
 const SEL_T=1.4,SEL_FADE=.18;  // Dauer, weiches Überblenden am Anfang und Ende (s)
 function selShow(f,t) {
-  const w=t>0?WIN_POSE[f.style]||1:0,ki=w===3||w===9,own=f.style>=BUILTIN_N;f.winPose=ki||own?w:0;f.charging=ki;
-  f.beamCharge=w&&!ki&&!own?BEAM_FULL_T*Math.min((SEL_T-t)/1.15,1):0;
+  const own=f.style>=BUILTIN_N;f.winPose=own?(t>0?WIN_POSE[f.style]||1:0):11;f.charging=own?f.winPose===3||f.winPose===9:!!VIC_AURA[f.style];
 }
 // Beide Vorschau-Figuren jeden Frame (statt der Spielszene, die unter der Auswahl nicht gezeichnet wird)
 function drawSelectPics(dt) {
   selSideInfo();
-  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height,on=S.winT>dt;
+  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height,on=S.winT>dt&&f.style>=BUILTIN_N;
     if(on!==S.on){S.on=on;S.fade=SEL_FADE;S.old=S.old||document.createElement('canvas');S.old.width=cv.width;S.old.height=h;S.old.getContext('2d').drawImage(cv,0,0);}  // letztes Bild merken
     pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,cv.width,h);
     if(S.c<0){pc.font='italic 900 '+Math.round(h*.62)+'px system-ui';pc.textAlign='center';pc.lineJoin='round';pc.lineWidth=h*.05;pc.strokeStyle='#000';pc.strokeText('?',cv.width/2,h*.74);pc.fillStyle='#ffd84a';pc.fillText('?',cv.width/2,h*.74);continue;}
