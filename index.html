@@ -2828,7 +2828,7 @@ const SHOTS=[
   {st:'needle',r:5,spd:1000,ki:4,dmg:8.5,cd:.32,col:'#d86bff',vr:4,vspd:900,vki:2,vdmg:3.6,vgap:.08,vsp:.08},  // VEXA Todesfinger
   {col:'#ffcf3a'},                                            // KRYX goldgelb
   {st:'gum',spd:470,g:950,lift:-260,bn:2,vspd:540},           // BLOBB Gummikugel, Salve etwas langsamer
-  {st:'eraser',r:17,spd:340,ki:9,dmg:19.5,push:2,col:'#7cff3a',vr:9,vspd:520,vki:4,vdmg:7.2,vgap:.16},  // TORAK grüne Wucht-Kugeln
+  {st:'eraser',r:17,spd:340,ki:9,dmg:19.5,push:2,col:'#7cff3a',vr:9,vspd:520,vki:4,vdmg:7.2,vgap:.16,keepC:true},  // TORAK grüne Wucht-Kugeln, in jeder Stufe grün (keepC, wie im Film)
   {st:'twin',col:'#9fe8ff',col2:'#3aa8ff',vspd:720}           // NOVA zwei Kugeln hellblau/blau
 ];
 const SHOT0={},shotOf=f=>SHOTS[f.style]||SHOT0;
@@ -2867,7 +2867,7 @@ function spawnVolley(f,index,input) {
   p.active=true;p.owner=index;p.x=f.x+Math.cos(a)*(back?20:28);p.y=f.y-(back?38:44)+Math.sin(a)*12;p.px=p.x;p.py=p.y;
   p.vx=Math.cos(a)*p.speed;p.vy=Math.sin(a)*p.speed;
   p.life=1.4;p.power=(s.vdmg||VOLLEY_DMG)*supPw(f,1.4);p.big=false;p.kind=5;p.hit=false;
-  p.color=f.superTime>0?f.supC:s.col2?(back?s.col2:s.col):s.col||f.color;if(s.st==='needle')p.st='needle';
+  p.color=f.superTime>0&&!s.keepC?f.supC:s.col2?(back?s.col2:s.col):s.col||f.color;if(s.st==='needle')p.st='needle';
   addParticle(p.x,p.y,ux*90,uy*90-20,'#ffffff',2,.12);
   screenShake=Math.max(screenShake,.8);rumble(index,.12,.25,25);
   if(f.volN=(f.volN||0)+1,f.volN%2)playSfx('shot');  // nur jeder zweite Schuss klingt (sonst Dauerrauschen)
@@ -5159,7 +5159,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.25,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
   7:[{},
   {pw:1.1,spd:1.25,grow:.82,aura:'#ff7ad0'}],
-  8:[{grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6'],beam:FB_GOLD},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
+  8:[{grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
   {pw:1.28,spd:1.08,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
   9:[{beam:FB_GOLD},
   {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
