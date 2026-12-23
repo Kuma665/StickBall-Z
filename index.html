@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26n</p>
+      <p class="version">v2026-12-26o</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -361,7 +361,7 @@ const CHARS=[
   {color:'#c2ea5a',noBelt:true,dark:'#6c8f1f',belt:'#2c3318',face:'#f2eee6',cheek:'#a040c0',sash:'#17171f',collar:'#17171f',hair:5,hairColor:'#4d6a12',fixHair:true,supKeep:true,supZap:'#fff1a0',sup:['#ffe66d','#fff6c4','#6c8f1f','#97bd3c','#2c3318'],wings:true,spots:true,crest:true,evil:true,beam:["#6fd21e","#dcef34","#fbffe0"]},
   {color:'#ff7fc8',dark:'#c2468f',belt:'#f2c23a',face:'#ff7fc8',torso:'#2a2236',bellyC:'#ff9fd6',acc:'cape',accColor:'#5a2a7a',pants:'#f4f1e8',sash:'#2a2236',hands:'#f4f1e8',hair:-1,antenna:true,belly:true,size:1.05,supKeep:true,supSlim:true,supGrow:1.1,sup:['#ff7fc8','#ffe0f2','#c2468f','#e062ab','#3a1a50'],evil:true,beam:['#ff3aa8','#ff7ad0','#fff0fa']},
   {supHair:true,color:'#3fbf5a',dark:'#1f7034',belt:'#ffd34d',limb:'#dc9f6c',face:'#f0c08e',torso:'#dc9f6c',pants:'#efebe0',pantsD:'#b9b2a0',sash:'#c8202e',circlet:true,necklace:true,bareT:true,mus:1.28,hair:12,hairColor:'#120d16',size:1.14,supGrow:1.15,evil:true,sup:['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],whiteEyes:true,beam:['#40e020','#7cff3a','#efffe0']},
-  {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#f4f2ea',limb:'#1f2f6e',face:FACE_C,torso:'#2c48b4',under:'#ff8a20',hands:'#f4f2ea',pants:'#1f2f6e',sash:'#1f2f6e',collar:'#1f2f6e',hair:10,hairColor:'#0d0d1a',beam:['#2a78ff','#5fd0ff','#ffffff']}
+  {supHair:true,color:'#e4f3ff',dark:'#2a6ef0',belt:'#f4f2ea',limb:SKIN_C,face:FACE_C,torso:'#2743b0',under:'#ff8a20',vN:1,sleeve:true,hands:'#f4f2ea',pants:'#2743b0',sash:'#4f9be8',hair:10,hairColor:'#0d0d1a',beam:['#2a78ff','#5fd0ff','#ffffff']}
 ];
 // Farben mischen (#rrggbb), einmalig beim Start: mid = Oberkörper (zwischen vorn/hinten), bootDark = hinterer Stiefel
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);let o='#';for(let s=16;s>=0;s-=8){const v=Math.round(((pa>>s)&255)*(1-t)+((pb>>s)&255)*t);o+=(v<16?'0':'')+v.toString(16);}return o;}
@@ -6647,12 +6647,13 @@ function torsoArt(L,ssjB,tc,hipY,nx,ny,skin){const H=ny-hipY,X=(u,w)=>nx*u+w+spB
     ctx.fillStyle=L.abs;ctx.beginPath();ctx.moveTo(X(.44,-14),Y(.44));ctx.quadraticCurveTo(X(.3,1.4),Y(.28),X(.46,14),Y(.46));ctx.lineTo(14,hipY+4);ctx.lineTo(-14,hipY+4);ctx.fill();ctx.fillStyle=shd(L.abs);ctx.beginPath();ctx.moveTo(-14,hipY+4);ctx.lineTo(X(.44,-14),Y(.44));ctx.lineTo(X(.4,-3.6),Y(.4));ctx.lineTo(-2,hipY+4);ctx.fill();
     ctx.strokeStyle=shd(shd(L.abs));ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(.44,-14),Y(.44));ctx.quadraticCurveTo(X(.3,1.4),Y(.28),X(.46,14),Y(.46));for(const u of [.23,.1]){ctx.moveTo(X(u,-9),Y(u+.03));ctx.quadraticCurveTo(X(u,1),Y(u-.07),X(u,9),Y(u+.03));}ctx.moveTo(X(.34,1.4),Y(.34));ctx.lineTo(1,hipY);ctx.stroke();
     for(const d of [-1,1]){ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(X(1.06,d<0?-5.4:6.8),Y(1.06));ctx.lineTo(X(.84,d<0?-6.6:8.4),Y(.84));ctx.strokeStyle=ln;ctx.lineWidth=4.2;ctx.stroke();ctx.strokeStyle=L.abs;ctx.lineWidth=2.8;ctx.stroke();ctx.lineCap='round';}}
-  else if(L.under&&!ssjB){  // Gi: wenige große Falten, Stoff bauscht über dem Gürtel, Revers, Hemd bzw. Haut im Ausschnitt
+  else if(L.under&&!ssjB){  // Gi: wenige große Falten, Stoff bauscht über dem Gürtel, Revers, Hemd bzw. Haut im Ausschnitt; vN = Hemd hoch geschlossen, V weiter (NOVA)
+    const vn=L.vN||0,vr=vn*1.6,vb=.5-vn*.05;
     ctx.fillStyle=sh;ctx.beginPath();ctx.moveTo(-7,hipY+3);ctx.lineTo(X(.17,-6.4),Y(.17));ctx.quadraticCurveTo(X(.06,0),Y(.05),X(.2,6.6),Y(.2));ctx.lineTo(7,hipY+3);ctx.closePath();w(.12,-3,.56,-6.6,1.4,2.6);w(.7,9.6,.5,2.6,-.6,-2.4);ctx.fill();
-    ctx.fillStyle=L.under;ctx.beginPath();ctx.moveTo(X(1.12,-4.4),Y(1.12));ctx.lineTo(X(1.12,7.4),Y(1.12));ctx.lineTo(X(.92,6.6),Y(.92));ctx.lineTo(X(.5,2.8),Y(.5));ctx.lineTo(X(.94,-4.2),Y(.94));ctx.closePath();ctx.fill();ctx.save();ctx.clip();
+    ctx.fillStyle=L.under;ctx.beginPath();ctx.moveTo(X(1.12,-4.4),Y(1.12));ctx.lineTo(X(1.12,7.4+vr),Y(1.12));ctx.lineTo(X(.92,6.6+vr),Y(.92));ctx.lineTo(X(vb,2.8),Y(vb));ctx.lineTo(X(.94,-4.2),Y(.94));ctx.closePath();ctx.fill();ctx.save();ctx.clip();
     if(L.under===skin){ctx.strokeStyle=shd(shd(skin));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X(.92,1.8),Y(.92));ctx.lineTo(X(.62,2.4),Y(.62));ctx.moveTo(X(.7,-3),Y(.7));ctx.quadraticCurveTo(X(.6,0),Y(.62),X(.68,2.3),Y(.68));ctx.quadraticCurveTo(X(.6,4),Y(.62),X(.7,7),Y(.7));ctx.stroke();}
-    else{ctx.fillStyle=skin;ctx.strokeStyle=shd(shd(L.under));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X(1.12,-3.6),Y(1.12));ctx.lineTo(X(.98,-3),Y(.98));ctx.lineTo(X(.84,1.8),Y(.84));ctx.lineTo(X(.98,5.6),Y(.98));ctx.lineTo(X(1.12,6),Y(1.12));ctx.fill();ctx.stroke();}
-    ctx.restore();ctx.strokeStyle=ln;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(X(1.02,-5),Y(1.02));ctx.lineTo(X(.92,-4.6),Y(.92));ctx.lineTo(X(.5,2.8),Y(.5));ctx.lineTo(X(.92,7),Y(.92));ctx.lineTo(X(1.02,7.4),Y(1.02));ctx.stroke();ctx.strokeStyle=tc;ctx.lineWidth=1.3;ctx.stroke();
+    else{ctx.fillStyle=skin;ctx.strokeStyle=shd(shd(L.under));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X(1.12,-3.6),Y(1.12));ctx.lineTo(X(.98,-3),Y(.98));if(vn)ctx.quadraticCurveTo(X(.86,1.8),Y(.86),X(.98,5.6),Y(.98));else{ctx.lineTo(X(.84,1.8),Y(.84));ctx.lineTo(X(.98,5.6),Y(.98));}ctx.lineTo(X(1.12,6),Y(1.12));ctx.fill();ctx.stroke();}
+    ctx.restore();ctx.strokeStyle=ln;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(X(1.02,-5),Y(1.02));ctx.lineTo(X(.92,-4.6),Y(.92));ctx.lineTo(X(vb,2.8),Y(vb));ctx.lineTo(X(.92,7+vr),Y(.92));ctx.lineTo(X(1.02,7.4+vr),Y(1.02));ctx.stroke();ctx.strokeStyle=tc;ctx.lineWidth=1.3;ctx.stroke();
     ctx.strokeStyle=ln;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(.5,2.8),Y(.5));ctx.quadraticCurveTo(X(.3,1.6),Y(.3),-2,hipY+1);ctx.stroke();
     ctx.fillStyle=hiC(tc);ctx.beginPath();w(.82,8.8,.6,6.6,.8,1.1);ctx.fill();}
   else if(!L.belly){pecs(sh,ln,hiC(tc));  // Brust, Bauch, seitliche Muskeln
