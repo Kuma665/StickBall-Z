@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25n</p>
+      <p class="version">v2026-12-26</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -369,6 +369,10 @@ function lumOf(h){const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&25
 const uiCols={};function uiCol(c){return uiCols[c]||(uiCols[c]=lumOf(c)<.35?mixHex(c,'#ffffff',.5):c);}  // Namen in dunklen Figurenfarben lesbar machen
 function deriveLook(L){if(L.face)L.faceR=mixHex(L.face,'#3a1408',.5);if(L.limb)L.limbD=mixHex(L.limb,'#05080f',.35);if(L.pants&&!L.pantsD)L.pantsD=mixHex(L.pants,'#05080f',.25);if(L.hands)L.handsD=mixHex(L.hands,'#05080f',.25);L.mid=mixHex(L.color,L.dark,.55);L.bootDark=mixHex(L.belt,'#05080f',.45);L.wingD=mixHex(L.dark,'#05080f',.35);}
 CHARS.forEach(deriveLook);
+// Gesichtszüge je Figur (26.12.), Index wie CHARS: bw Brauen-Dicke (0 = keine Brauen, nur Stirnwulst), h Augenhöhe, iris Augenfarbe, jw Kiefer-Breite 0–1, cr Falten (1 Wange, 2 dazu Zornesfalte), lash dunkle Lidschatten, ring Ohrring
+const FC_STD={bw:1,h:1,iris:'',jw:.3,cr:0,lash:'',ring:''};
+[{bw:1.05,h:1.08,jw:.35},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.84,jw:.75,cr:2},{bw:0,h:.8,iris:'#d0142a',jw:0,lash:'#5a2a8a'},{bw:0,h:.84,iris:'#b8328c',jw:.2,lash:'#5a2468'},{bw:0,h:.74,iris:'#d0142a',nn:1},{bw:1.2,h:.74,jw:1,cr:2},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
+  .forEach((t,i)=>CHARS[i].fc=Object.assign({},FC_STD,t));
 // KRYX-Flecken auf dem Oberkörper: [x, y relativ zur Rumpfmitte, Radius]
 const TAIL_PTS=new Float32Array(52);  // Freezer-Schwanz: Randpunkte (wiederverwendet, nichts pro Frame anlegen)
 const SPOTS=[[-3,-7,1.8],[3,-3,1.5],[-1,2,2],[4,5,1.4],[-4,8,1.6],[2,-10,1.3]];
@@ -6353,7 +6357,10 @@ function legP(ax,ay,ex,ey,hx,hy,k,wide){if(wide){dotP(ax,ay,4*k);muscle(ax,ay,ex
   else{dotP(ax,ay,3.6*k);muscle(ax,ay,ex,ey,3.8*k,5.2*k,2.6*k);dotP(ex,ey,2.7*k);muscle(ex,ey,hx,hy,2.7*k,4.8*k,1.9*k);}}
 function bootP(fx,fy,kx,ky,tx,ty,w=3.9){const l=Math.hypot(kx-fx,ky-fy)||1,ux=(kx-fx)/l,uy=(ky-fy)/l;muscle(fx+ux*6.6,fy+uy*6.6,fx,fy,w,w*.74,2.8);  // w = halbe Schaftbreite oben (passend zum Bein)
   ctx.moveTo(fx-tx*2.9+ux*2,fy-ty*2.9+uy*2);ctx.lineTo(fx+tx*2+ux*3.2,fy+ty*2+uy*3.2);ctx.quadraticCurveTo(fx+tx*7.8+ux*2.2,fy+ty*7.8+uy*2.2,fx+tx*7.6-ux*2.3,fy+ty*7.6-uy*2.3);ctx.lineTo(fx-tx*3-ux*2.3,fy-ty*3-uy*2.3);ctx.closePath();}
-function headP(x,y,round,j=0){if(round){dotP(x,y,8.5);return;}ctx.moveTo(x-8.5,y);ctx.arc(x,y,8.5,Math.PI,Math.PI*2);ctx.quadraticCurveTo(x+8.7,y+3,x+7.5,y+5.6+j*.5);ctx.lineTo(x+5.3,y+9.3+j);ctx.quadraticCurveTo(x+4.6,y+10.2+j,x+3,y+9.9+j);ctx.lineTo(x-2.9,y+7.3+j*.5);ctx.quadraticCurveTo(x-8.2,y+4.8,x-8.5,y);ctx.closePath();}
+let JAW_W=.3;  // Kiefer-Breite 0 schmal … 1 kantig, je Figur in drawFighter gesetzt
+function headP(x,y,round,j=0){if(round){ctx.moveTo(x-8.5,y);ctx.arc(x,y,8.5,Math.PI,Math.PI*2);ctx.bezierCurveTo(x+8.5,y+6.4,x+6,y+10.4,x+1.4,y+10.4);ctx.bezierCurveTo(x-4,y+10.4,x-8.5,y+6.4,x-8.5,y);ctx.closePath();return;}const q=JAW_W;ctx.moveTo(x-8.5,y);ctx.arc(x,y,8.5,Math.PI,Math.PI*1.94);  // Stirn, Augenhöhle, Wangenknochen, kantiges Kinn, Kieferwinkel, Hinterkopf
+  ctx.quadraticCurveTo(x+8.3,y+.6,x+7.7,y+2);ctx.quadraticCurveTo(x+8.2,y+3.4,x+7.3+q*.4,y+5.6+j*.5);ctx.lineTo(x+5.8+q*.5,y+9+j);ctx.quadraticCurveTo(x+5.2+q*.5,y+10.2+j,x+3.7,y+10.1+j);ctx.lineTo(x+1.8-q*.7,y+9.6+j);
+  ctx.lineTo(x-3.6-q*.7,y+6.4+q*.5+j*.5);ctx.quadraticCurveTo(x-5.6,y+5,x-6,y+2.8);ctx.quadraticCurveTo(x-8.4,y+2.6,x-8.5,y);ctx.closePath();}
 function fillArm(c,ax,ay,ex,ey,hx,hy,k,bare,dim){ctx.fillStyle=shd(c);ctx.beginPath();armP(ax,ay,ex,ey,hx,hy,k);ctx.fill();ctx.fillStyle=c;ctx.beginPath();armP(ax+LDX*1.2,ay-1,ex+LDX*1.2,ey-1,hx+LDX,hy-.8,k*.72);ctx.fill();
   const dx=ex-ax,dy=ey-ay,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,fx=hx-ex,fy=hy-ey,m=Math.hypot(fx,fy)||1,vx=fx/m,vy=fy/m;
   ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(ax+ux*4.6-uy*3.4*k,ay+uy*4.6+ux*3.4*k);ctx.quadraticCurveTo(ax+ux*7.4,ay+uy*7.4,ax+ux*5+uy*2*k,ay+uy*5-ux*2*k);  // Schulter-Kante
@@ -6372,15 +6379,15 @@ function fillBoot(c,trim,fx,fy,kx,ky,tx,ty,w,rim){const l=Math.hypot(kx-fx,ky-fy
   ctx.lineCap='butt';ctx.strokeStyle='#0a0c14';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(fx-tx*3-ux*1.8,fy-ty*3-uy*1.8);ctx.lineTo(fx+tx*7.4-ux*1.8,fy+ty*7.4-uy*1.8);ctx.stroke();ctx.lineCap='round';
   const b=w+.55;ctx.fillStyle=trim;ctx.strokeStyle=rim;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(...P(7.5,-b));ctx.quadraticCurveTo(...P(6.5,0),...P(7.5,b));ctx.lineTo(...P(5.3,b*.95));ctx.quadraticCurveTo(...P(4.3,0),...P(5.3,-b*.95));ctx.closePath();ctx.fill();ctx.stroke();}  // Stulpe: gebogenes Band, umschließt das Bein
 function fillFist(c,x,y,ex,ey,r){const a=Math.atan2(y-ey,x-ex),ca=Math.cos(a),sa=Math.sin(a);ctx.lineCap='round';  // Faust: Handrücken, vier eingerollte Finger, Daumen (gleicher Stil und gleiche Größe wie fillHand)
-  for(let q=0;q<2;q++){ctx.fillStyle=q?c:'#060a14';const g=q?0:1;ctx.beginPath();ctx.arc(x,y,r*.86+g,0,6.2832);
+  for(let q=0;q<2;q++){ctx.fillStyle=q?c:'#060a14';const g=q?0:.75;ctx.beginPath();ctx.arc(x,y,r*.86+g,0,6.2832);
     for(let i=0;i<4;i++){const o=(i-1.5)*r*.46,u=r*(i===0||i===3?.62:.74),px=x+ca*u-sa*o,py=y+sa*u+ca*o;ctx.moveTo(px+r*.36+g,py);ctx.arc(px,py,r*.36+g,0,6.2832);}ctx.fill();}
   ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.75;ctx.beginPath();for(let i=-1;i<2;i++){const o=i*r*.46;ctx.moveTo(x+ca*r*.42-sa*o,y+sa*r*.42+ca*o);ctx.lineTo(x+ca*r*.98-sa*o,y+sa*r*.98+ca*o);}
   ctx.moveTo(x-ca*r*.3+sa*r*.7,y-sa*r*.3-ca*r*.7);ctx.quadraticCurveTo(x+ca*r*.35+sa*r*.5,y+sa*r*.35-ca*r*.5,x+ca*r*.3-sa*r*.15,y+sa*r*.3+ca*r*.15);ctx.stroke();}
 function fillHand(c,x,y,ex,ey,r){const a=Math.atan2(y-ey,x-ex);ctx.lineCap='round';  // offene Hand: Handfläche, vier Finger, Daumen
-  for(let q=0;q<2;q++){ctx.strokeStyle=q?c:'#060a14';ctx.lineWidth=q?1.7:3.7;ctx.beginPath();
+  for(let q=0;q<2;q++){ctx.strokeStyle=q?c:'#060a14';ctx.lineWidth=q?1.8:3.3;ctx.beginPath();
     for(let i=0;i<4;i++){const b=a+(i-1.5)*.36,l=r*(i===0||i===3?1.35:1.55);ctx.moveTo(x+Math.cos(b)*r*.5,y+Math.sin(b)*r*.5);ctx.lineTo(x+Math.cos(b)*l,y+Math.sin(b)*l);}
     ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a-1.35)*r*1.15,y+Math.sin(a-1.35)*r*1.15);ctx.stroke();
-    ctx.fillStyle=q?c:'#060a14';ctx.beginPath();ctx.arc(x,y,r*.78+(q?0:1),0,6.2832);ctx.fill();}}
+    ctx.fillStyle=q?c:'#060a14';ctx.beginPath();ctx.arc(x,y,r*.78+(q?0:.75),0,6.2832);ctx.fill();}}
 // Haarumriss aus HAIR_P: Kanten zur Spitze nach außen, zurück nach innen gebogen = geschwungene Strähnen
 function hairCurve(n,cx,cy){const P=HAIR_P;ctx.moveTo(P[0],P[1]);for(let i=1;i<n;i++){const ax=P[i*2-2],ay=P[i*2-1],bx=P[i*2],by=P[i*2+1],dx=bx-ax,dy=by-ay,k=(bx-cx)*(bx-cx)+(by-cy)*(by-cy)>(ax-cx)*(ax-cx)+(ay-cy)*(ay-cy)?.16:-.1;ctx.quadraticCurveTo((ax+bx)*.5-dy*k,(ay+by)*.5+dx*k,bx,by);}
   if(P[n*2-2]<cx-4)ctx.quadraticCurveTo(cx-5,cy-6.5,P[0],P[1]);ctx.closePath();}  // Schläfe frei, sonst verdeckt das Haar das Auge
@@ -6427,7 +6434,7 @@ function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){
   ctx.lineJoin='miter';ctx.miterLimit=6;
   ctx.beginPath();for(let i=0;i<n;i++)one(i,0,0,1);cap(true);  // Umriss um alles
   if(gold){ctx.save();ctx.lineJoin='round';ctx.globalAlpha=.22+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=8;ctx.stroke();ctx.restore();}
-  ctx.strokeStyle=ink;ctx.lineWidth=2.3;ctx.stroke();
+  ctx.strokeStyle=ink;ctx.lineWidth=1.6;ctx.stroke();
   for(let i=0;i<n;i++){
     if(i===nb)capFill();  // Haaransatz über die Wurzeln, davor das Pony
     ctx.fillStyle=HDK;ctx.beginPath();one(i,0,0,1);ctx.fill();ctx.fillStyle=HL;ctx.beginPath();one(i,LDX*1.3,-.9,.72);ctx.fill();
@@ -6435,14 +6442,29 @@ function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){
   if(n===nb)capFill();
   ctx.lineJoin='round';}
 // Zwei Augen im Dreiviertel-Blick: o = Öffnung, fr = grimmig, iris = Farbe ('' = leer weiß), slit = schmal (Bösewicht)
-function dbEyes(hx,hy,o,fr,iris,ink,ridge,shut){hx-=.5;const iy=hy+(fr?.7:0),oy=hy-(fr?1.7:1.6),b=Math.max(iy+.2,hy+.2+o);
-  if(o>.1){ctx.save();ctx.beginPath();if(!shut){ctx.moveTo(hx-1,oy);ctx.lineTo(hx+4.3,iy);ctx.quadraticCurveTo(hx+4,b+.5,hx+2,b+.4);ctx.quadraticCurveTo(hx-.6,b,hx-1,oy);}ctx.moveTo(hx+8.2,oy+.3);ctx.lineTo(hx+6,iy);ctx.quadraticCurveTo(hx+6,b+.4,hx+7,b+.2);ctx.quadraticCurveTo(hx+8.1,b-.2,hx+8.2,oy+.3);
-    ctx.fillStyle='#ffffff';ctx.fill();
-    if(iris){ctx.clip();const y=(iy+b)*.5-.3;ctx.fillStyle=iris;ctx.beginPath();dotP(hx+2.7,y,1.5);dotP(hx+6.7,y,1.15);ctx.fill();ctx.fillStyle='#05070c';ctx.beginPath();dotP(hx+2.8,y,.75);dotP(hx+6.7,y,.6);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();dotP(hx+2.2,y-.6,.42);ctx.fill();}
+function dbEyes(hx,hy,o,fr,iris,ink,T,skin,brow,shut){hx-=.5;  // 26.12.: hohe, kantige Augen; Pupille hängt am Oberlid, Braue sitzt direkt darauf. T = Gesichtszüge, brow = Brauenfarbe
+  const iy=hy+(fr?.7:-.15),oy=hy-2,b=hy+.6+o*.95*T.h,my=(iy+oy)*.5,cl=o<=.1||shut;
+  if(T.lash){ctx.fillStyle=T.lash;ctx.beginPath();ctx.moveTo(hx+4.9,iy-.5);ctx.quadraticCurveTo(hx+1.4,my-2,hx-2.4,oy-.9);ctx.lineTo(hx-1.5,b-.2);ctx.quadraticCurveTo(hx+1.4,b+1.1,hx+4.2,b);ctx.closePath();ctx.moveTo(hx+5.4,iy-.5);ctx.quadraticCurveTo(hx+7.2,my-1.4,hx+8.7,oy-.4);ctx.lineTo(hx+8.1,b-.2);ctx.quadraticCurveTo(hx+7,b+.9,hx+5.7,b);ctx.closePath();ctx.fill();}
+  if(!cl){ctx.save();ctx.beginPath();ctx.moveTo(hx-1.4,oy);ctx.quadraticCurveTo(hx+1.6,my-.5,hx+4.3,iy);ctx.lineTo(hx+4,b-.6);ctx.quadraticCurveTo(hx+3.7,b,hx+2.8,b);ctx.lineTo(hx+.7,b-.1);ctx.quadraticCurveTo(hx-.8,b-.7,hx-1.4,oy);
+    ctx.moveTo(hx+8.2,oy+.4);ctx.quadraticCurveTo(hx+7.1,my-.3,hx+5.8,iy);ctx.lineTo(hx+5.9,b-.6);ctx.quadraticCurveTo(hx+6,b,hx+6.6,b);ctx.quadraticCurveTo(hx+7.9,b-.4,hx+8.2,oy+.4);ctx.fillStyle='#ffffff';ctx.fill();
+    if(iris){ctx.clip();const y=(my+b)*.5+.25,ry=Math.max(.9,(b-my)*.5-.1),c=iris!=='#14161f';ctx.fillStyle=c?ink:'#07080d';ctx.beginPath();ctx.ellipse(hx+2.65,y,1.25,ry,0,0,6.2832);ctx.ellipse(hx+6.75,y,.85,ry*.95,0,0,6.2832);ctx.fill();
+      if(c){ctx.fillStyle=iris;ctx.beginPath();ctx.ellipse(hx+2.65,y+.15,.95,ry-.35,0,0,6.2832);ctx.ellipse(hx+6.75,y+.15,.6,ry*.95-.35,0,0,6.2832);ctx.fill();ctx.fillStyle='#07080d';ctx.beginPath();ctx.ellipse(hx+2.7,y,.5,ry*.5,0,0,6.2832);ctx.ellipse(hx+6.75,y,.34,ry*.5,0,0,6.2832);ctx.fill();}
+      ctx.fillStyle='#ffffff';ctx.beginPath();dotP(hx+2.15,y-ry*.35,.45);dotP(hx+6.4,y-ry*.35,.3);ctx.fill();}
     ctx.restore();}
-  ctx.strokeStyle=ink;ctx.lineWidth=1.25;ctx.beginPath();if(shut){ctx.moveTo(hx-.8,iy+1.8);ctx.lineTo(hx+4.2,iy);}ctx.moveTo(hx-1.4,oy);ctx.lineTo(hx+4.4,iy);ctx.moveTo(hx+8.4,oy+.3);ctx.lineTo(hx+5.9,iy);ctx.stroke();
-  const by=fr?0:-.7;if(ridge){ctx.strokeStyle=ridge;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(hx-2,oy-2.4);ctx.quadraticCurveTo(hx+1.5,oy-2.8,hx+4.6,iy-1.5);ctx.moveTo(hx+8.6,oy-2);ctx.quadraticCurveTo(hx+7.2,oy-2.2,hx+5.8,iy-1.5);ctx.stroke();ctx.strokeStyle=ink;}else{ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(hx-2.2,oy-2.9+by);ctx.lineTo(hx+4.7,iy-1.9+by);ctx.lineTo(hx+4.4,iy-.6+by);ctx.lineTo(hx-1.8,oy-1.2+by);ctx.closePath();ctx.moveTo(hx+8.9,oy-2.4+by);ctx.lineTo(hx+5.7,iy-1.9+by);ctx.lineTo(hx+5.9,iy-.6+by);ctx.lineTo(hx+8.7,oy-.9+by);ctx.closePath();ctx.fill();}  // Brauen
-  ctx.lineWidth=.85;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(hx+5.6,hy+1.6);ctx.lineTo(hx+7,hy+4);ctx.lineTo(hx+5.5,hy+4.2);ctx.stroke();}  // Nase
+  // Oberlid: Keil, außen dicker mit Wimpern-Ecke; geschlossen = Bogen
+  const ly=cl?1.7:0;ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(hx+4.6,iy-.2+ly*.6);ctx.quadraticCurveTo(hx+1.5,my-1.2+ly,hx-1.9,oy-.5+ly);ctx.lineTo(hx-2,oy+.9+ly);ctx.quadraticCurveTo(hx+1.5,my+.1+ly,hx+4.5,iy+.5+ly*.6);ctx.closePath();
+  ctx.moveTo(hx+5.6,iy-.2+ly*.6);ctx.quadraticCurveTo(hx+7.1,my-.9+ly,hx+8.5,oy+ly);ctx.lineTo(hx+8.5,oy+1+ly);ctx.quadraticCurveTo(hx+7.1,my+.2+ly,hx+5.7,iy+.5+ly*.6);ctx.closePath();ctx.fill();
+  if(!cl){ctx.strokeStyle=ink;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(hx+.4,b);ctx.lineTo(hx+3.1,b+.05);ctx.moveTo(hx+6.2,b);ctx.lineTo(hx+7.3,b-.2);ctx.stroke();}
+  // Braue: innen tief und stumpf, Knick, außen spitz; ohne Brauen = Stirnwulst in Hautfarbe
+  const w=T.bw||.95,up=(fr?.55:.95),B=()=>{ctx.beginPath();ctx.moveTo(hx+4.9,iy-up);ctx.lineTo(hx+4.7,iy-up-1.5*w);ctx.lineTo(hx-.6,oy-up-1.6*w);ctx.lineTo(hx-3,oy-up+.3);ctx.lineTo(hx-.5,oy-up-.1);ctx.closePath();ctx.moveTo(hx+5.6,iy-up);ctx.lineTo(hx+5.7,iy-up-1.4*w);ctx.lineTo(hx+7.9,oy-up-.9*w);ctx.lineTo(hx+8.8,oy-up+.6);ctx.lineTo(hx+7.8,oy-up+.3);ctx.closePath();};
+  if(T.bw&&brow){ctx.lineJoin='round';ctx.fillStyle=brow;B();ctx.fill();if(brow!==ink){ctx.strokeStyle=ink;ctx.lineWidth=.45;ctx.stroke();}}
+  else{ctx.fillStyle=shd(skin);B();ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+4.7,iy-up-1.4);ctx.lineTo(hx-.6,oy-up-1.5);ctx.lineTo(hx-2.6,oy-up);ctx.moveTo(hx+5.8,iy-up-1.3);ctx.lineTo(hx+7.9,oy-up-.8);ctx.stroke();}
+  const dk=shd(shd(skin));ctx.strokeStyle=dk;ctx.lineWidth=.6;ctx.beginPath();
+  if(T.cr>1&&fr){ctx.moveTo(hx+5.1,iy-3.4);ctx.lineTo(hx+5.2,iy-1.6);}
+  if(T.cr){ctx.moveTo(hx-.4,b+1.1);ctx.quadraticCurveTo(hx+1.6,b+1.7,hx+3,b+1.1);}ctx.stroke();
+  if(T.nn)return;  // BLOBB: keine Nase
+  ctx.fillStyle=shd(skin);ctx.beginPath();ctx.moveTo(hx+7.3,hy+4.2);ctx.lineTo(hx+5.7,hy+4.6);ctx.lineTo(hx+6.4,hy+5.3);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=ink;ctx.lineWidth=.75;ctx.lineCap='round';ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(hx+6.5,hy+2.7);ctx.lineTo(hx+7.4,hy+4.1);ctx.lineTo(hx+6,hy+4.6);ctx.stroke();ctx.lineJoin='round';ctx.lineCap='butt';}  // Nase: kleine Spitze mit Schatten
 let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rücken rund), je Figur in drawFighter gesetzt
 const spB=u=>SPB*2*u*(1-u);
 let TORSO_B=0;  // breitere Schultern/Brust (look.broad), je Figur in drawFighter gesetzt
@@ -6590,7 +6612,7 @@ let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-St
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
 const FACE_LOW=.3,TIRED=true;  // TIRED: unter FACE_LOW gebückte, keuchende Haltung im Stand (v2026-12-16g)
 const HEAD_K=1.07,NECK_UP=-.4,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf etwas größer (v2026-12-25 kleiner: 1.2 → 1.07, Hals sichtbar), Glieder kräftiger – nur Zeichnung
-function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
+function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.strokeStyle=c;ctx.lineWidth=.8;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(hx+1.4,hy+6.2);ctx.lineTo(hx+6.3,hy+5.4);ctx.lineTo(hx+5.9,hy+7.6);ctx.lineTo(hx+1.9,hy+8.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.lineWidth=.45;ctx.beginPath();ctx.moveTo(hx+1.7,hy+7.2);ctx.lineTo(hx+6.1,hy+6.5);ctx.stroke();}  // zusammengebissene Zahnreihe
 // Final Flash laden: zwei gleiche Kugeln in den Händen, Blitze vom Körper hinein, dann eine große Kugel (k = 0 getrennt … 1 vereint)
 function flashOrb(x,y,r,col,sd){const br=arena._br;ctx.fillStyle=col;ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y,r*2.3,0,6.2832);ctx.fill();ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.5+Math.sin(clock*33+sd)*r*.12,0,6.2832);ctx.fill();
   ctx.globalAlpha=br?.8:1;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();ctx.fillStyle='#fff';ctx.globalAlpha=.95;ctx.beginPath();ctx.arc(x,y,r*.6,0,6.2832);ctx.fill();
@@ -7118,7 +7140,7 @@ function drawFighter(f,alpha) {
   // ---- Strichmännchen: Pose berechnen (lokal, Blick nach rechts, Fuß bei y=0) ----
   const knee=kneelOn(f),stunned=f.stun>0&&!knee,airborne=y<floor-28,hit=hurtP&&!SC;
   const dz=f.dazed>0;  // ausgepowert nach Schild-Bruch
-  const SILC=false;const CSG=-f.face;const RIM=mixHex(ssjB?f.supC:f.color,'#05060c',.8);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj&&!L.supHair?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:(L.limb||f.color),backColor=SILC?SIL_B:ssjB?f.supDark:(L.limbD||f.dark);
+  const SILC=false;const CSG=-f.face;const RIM=mixHex(ssjB?f.supC:f.color,'#05060c',.88);  /* Umriss in dunkler Figurfarbe (v2026-12-14n, vorher hell aufgehellt) */const ACC=ssj&&!L.supHair?f.supC:f.color,lineColor=SILC?SIL_C:ssjB?f.supL:(L.limb||f.color),backColor=SILC?SIL_B:ssjB?f.supDark:(L.limbD||f.dark);
   if(f._shK!==lineColor||f._shA0!==ACC){f._shK=lineColor;f._shA0=ACC;const lt=(c,t)=>mixHex(c,ACC,t);f._shL=lt(lineColor,.55);f._shB=lt(backColor,.38);f._shM=lt(ssjB?f.supMid:L.mid,.5);  // Licht in Arenafarbe
     f._shA=lt(ssjB?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssjB?'#fff2b0':f.belt,.5);f._shBt=lt(SILC?SIL_B:ssjB?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
@@ -7386,14 +7408,14 @@ function drawFighter(f,alpha) {
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
   const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||f.charging||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
   const shout=scream||!stunned&&!smirk&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
-  const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.8);  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
+  const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=L.fc||FC_STD;JAW_W=FT.jw;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=id>0?1-id:1,ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
   LDX=f.face*.7;TORSO_B=(L.broad||0)+(.5-fd(.35))*.9*id;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,BW=(wide?4:3.7)*MU;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
   const hfY=hipY+2+hipT,hbY=hipY+2-hipT;  // Hüftpunkte
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(hbX,hbY,bkX,bkY,bfX,bfY,MU,wide);legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty,BW);bootP(ffX,ffY,fkX,fkY,ftx,fty,BW);torsoPath(hipY,neckX,neckY);};
-  ctx.strokeStyle=RIM;ctx.lineWidth=3;ctx.beginPath();sil();ctx.stroke();
+  ctx.strokeStyle=RIM;ctx.lineWidth=2.1;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.rotate(hdR);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly,JAW);ctx.stroke();ctx.restore();
   // Wehendes Accessoire (hinter dem Kopf)
   const idle=.16+.08*Math.sin(f.t*1.9+f.style),swx=f.swX||0,swy=f.swY||0,wind=SWING?idle+clamp(swx/520,-.4,1)*(1-idle):Math.max(clamp(speed/520,0,1),idle),wave=Math.sin(f.t*15)*(1.5+Math.abs(wind)*3),lift=clamp(-(SWING?swy:f.vy)/420,-1.3,1.3)*5;
@@ -7454,7 +7476,7 @@ function drawFighter(f,alpha) {
       if(WR>1){ctx.translate(bx-.5,by+3.4);ctx.rotate(-.5);for(let i=0;i<2;i++){ctx.fillStyle='#f0d2a0';ctx.strokeStyle='#8a6238';ctx.lineWidth=.8;ctx.beginPath();ctx.rect(-4.4,-1.5,8.8,3);ctx.fill();ctx.stroke();ctx.rotate(1.35);}}}ctx.restore();}  // BLOBB: Schrammen und Pflaster
   if(crossP){const ux=feX-4.5,uy=feY-.8;ctx.lineCap='round';ctx.strokeStyle=SIL?RIM:'#060a14';ctx.lineWidth=6.2*LIMB_K;ctx.beginPath();ctx.moveTo(feX,feY);ctx.lineTo(ux,uy);ctx.stroke();ctx.strokeStyle=mixHex(lineColor,'#05080f',.3);ctx.lineWidth=3.8*LIMB_K;ctx.stroke();}  // verschränkt: kurzes Stück Unterarm hinter dem Oberarm (Skizze 18.12.)
   // Vorderer Arm mit eigenem dunklen Rand, damit er sich vom Oberkörper abhebt
-  ctx.strokeStyle=RIM;ctx.lineWidth=1.8;ctx.beginPath();legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);ctx.stroke();
+  ctx.strokeStyle=RIM;ctx.lineWidth=1.4;ctx.beginPath();legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);ctx.stroke();
   fillLeg(legC,hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);
   if(WR){const lk=WK===3?wearInk(legC):shd(shd(legC));if(WC){if(WR>2)wearLimb(fkX,fkY,ffX,ffY,(wide?4.6:4)*MU,legC,WS,lk);if(WR>1)wearPatch(hfX,hfY,fkX,fkY,WR>2?.55:.9,3.2,2.4,2,WS,lk);else wearPatch(hfX,hfY,fkX,fkY,.6,2.4,1,5,WS,lk);}else{wearMark(hfX,hfY,fkX,fkY,.62,lk);if(WR>1)wearMark(fkX,fkY,ffX,ffY,.45,lk);}}
   fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty,BW,RIM);
@@ -7468,8 +7490,8 @@ function drawFighter(f,alpha) {
   ctx.save();ctx.translate(hx,hyS);ctx.rotate(hdR);ctx.scale(HS,HS);ctx.translate(-hx,-hy);  // ganzer Kopf (Haare, Gesicht) um HEAD_K vergrößert, endet vor dem Skelett
   ctx.save();ctx.beginPath();headP(hx,hy,L.belly,JAW);ctx.fillStyle=shd(FACEC);ctx.fill();ctx.clip();ctx.translate(LDX*3.4,-1.7);ctx.fillStyle=FACEC;ctx.beginPath();headP(hx,hy,L.belly,JAW);ctx.fill();ctx.translate(-LDX*3.4,1.7);
   if(L.supHair&&L.hair>=0){ctx.fillStyle=shd(FACEC);ctx.beginPath();ctx.moveTo(hx+9,hy-3.4);ctx.lineTo(hx+5.8,hy-5);ctx.lineTo(hx+3.6,hy-2.6);ctx.lineTo(hx+1.2,hy-4.8);ctx.lineTo(hx-.8,hy-2);ctx.lineTo(hx-1.4,hy+2.6);ctx.lineTo(hx-3.4,hy+4);ctx.lineTo(hx-9,hy+4);ctx.lineTo(hx-9,hy-10);ctx.lineTo(hx+9,hy-10);ctx.fill();}  // Haar wirft harten Schatten auf Stirn und Wange
-  ctx.fillStyle=hiC(FACEC);ctx.beginPath();ctx.moveTo(hx+.2,hy+4.4);ctx.quadraticCurveTo(hx+1.6,hy+3,hx+3.4,hy+3.6);ctx.quadraticCurveTo(hx+1.6,hy+3.8,hx+.2,hy+4.4);ctx.fill();ctx.restore();  // Gesicht mit Schatten hinten unten
-  ctx.strokeStyle=INK;ctx.lineWidth=1.1;ctx.beginPath();headP(hx,hy,L.belly,JAW);ctx.stroke();
+  ctx.fillStyle=hiC(FACEC);ctx.beginPath();ctx.moveTo(hx-.6,hy+5);ctx.quadraticCurveTo(hx+1.2,hy+4,hx+3,hy+4.6);ctx.quadraticCurveTo(hx+1.2,hy+4.7,hx-.6,hy+5);ctx.fill();if(FT.cr&&!L.belly){ctx.fillStyle=shd(FACEC);ctx.beginPath();ctx.moveTo(hx-5,hy+3.2);ctx.lineTo(hx+1.3,hy+6.4);ctx.lineTo(hx-.4,hy+8.8);ctx.lineTo(hx-6,hy+7);ctx.fill();}ctx.restore();  // Gesicht mit Schatten hinten unten
+  ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();headP(hx,hy,L.belly,JAW);ctx.stroke();
   if(L.hair===6&&!(ssj&&L.supBare)) {
     // Freezer-Kopfkuppel: liegt genau im Kopfkreis (kein Schirm), dünner Rand, Glanzpunkt (v2026-12-13)
     ctx.save();ctx.beginPath();ctx.arc(hx,hy,8.5,0,Math.PI*2);ctx.clip();
@@ -7495,7 +7517,8 @@ function drawFighter(f,alpha) {
     ctx.fillStyle=af?'#ff7ad0':lineColor;ctx.beginPath();ctx.arc(ax,ay,af?3.6:2.6,0,Math.PI*2);ctx.fill();
   }
   if(WR)wearHead(WR,hx,hy,FACEC);
-  if(L.cheek){ctx.strokeStyle=L.cheek;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+1);ctx.lineTo(hx-.3,hy+5.6);ctx.stroke();}  // Streifen unter dem Auge (KRYX, VEXA; v2026-12-17s)
+  if(L.cheek){ctx.fillStyle=L.cheek;ctx.beginPath();ctx.moveTo(hx-.4,hy+2.2);ctx.lineTo(hx+1.3,hy+2.7);ctx.quadraticCurveTo(hx+1.2,hy+5,hx-.6,hy+7.6);ctx.quadraticCurveTo(hx-.6,hy+4.6,hx-.4,hy+2.2);ctx.fill();}  // Streifen unter dem Auge (KRYX, VEXA)
+  if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();ctx.ellipse(hx-4.6,hy-1.4,.8,1.1,0,0,6.2832);ctx.ellipse(hx-5.4,hy+1.8,.75,1,0,0,6.2832);ctx.ellipse(hx-2.4,hy-5.2,.8,.95,.5,0,6.2832);ctx.fill();}  // Dampflöcher (BLOBB)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
   const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8);  // Sieg-Lachen: offener Mund
   const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
@@ -7503,34 +7526,35 @@ function drawFighter(f,alpha) {
   if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
   if(scream) {
     // Schrei: großer offener Mund mit Zahnreihen und Zunge
-    const o=JAW||Math.sin(clock*34)*.35,m=()=>{ctx.beginPath();ctx.moveTo(hx+.7,hy+4.4);ctx.lineTo(hx+7.3,hy+3.6);ctx.quadraticCurveTo(hx+7.2,hy+6.6+o*.6,hx+5.4,hy+7.8+o);ctx.lineTo(hx+2.8,hy+8+o);ctx.quadraticCurveTo(hx+.8,hy+7+o*.5,hx+.7,hy+4.4);ctx.closePath();};  // DBZ-Schrei (v2026-12-25): Mund reißt weit auf, Kiefer geht mit, zwei Zahnreihen, Zunge, Wangenfalte
+    const o=JAW||Math.sin(clock*34)*.35,m=()=>{ctx.beginPath();ctx.moveTo(hx+.9,hy+5.5);ctx.lineTo(hx+6.8,hy+5);ctx.quadraticCurveTo(hx+7,hy+7+o*.6,hx+5.5,hy+8.5+o);ctx.lineTo(hx+2.9,hy+8.7+o);ctx.quadraticCurveTo(hx+.9,hy+7.6+o*.5,hx+.9,hy+5.5);ctx.closePath();};  // DBZ-Schrei (v2026-12-25): Mund reißt weit auf, Kiefer geht mit, zwei Zahnreihen, Zunge, Wangenfalte
     ctx.fillStyle='#4a0610';m();ctx.fill();
-    ctx.save();ctx.clip();ctx.fillStyle='#e0566a';ctx.beginPath();ctx.ellipse(hx+3.8,hy+7.4+o,2.3,1.9,-.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx,hy+4);ctx.lineTo(hx+8,hy+3);ctx.lineTo(hx+7.6,hy+4.7);ctx.lineTo(hx+1.2,hy+5.6);ctx.closePath();ctx.moveTo(hx+2,hy+7.3+o);ctx.lineTo(hx+6.4,hy+6.9+o);ctx.lineTo(hx+6,hy+9+o);ctx.lineTo(hx+2,hy+9+o);ctx.closePath();ctx.fill();ctx.restore();
-    ctx.strokeStyle=INK;ctx.lineWidth=.95;m();ctx.stroke();ctx.strokeStyle=shd(shd(FACEC));ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx-.2,hy+3.2);ctx.quadraticCurveTo(hx-1,hy+4.6,hx-.7,hy+6);ctx.stroke();
+    ctx.save();ctx.clip();ctx.fillStyle='#e0566a';ctx.beginPath();ctx.ellipse(hx+3.9,hy+8.1+o,2.2,1.7,-.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx,hy+5);ctx.lineTo(hx+8,hy+4.4);ctx.lineTo(hx+7.4,hy+5.9);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.moveTo(hx+2,hy+8+o);ctx.lineTo(hx+6.4,hy+7.6+o);ctx.lineTo(hx+6,hy+9.6+o);ctx.lineTo(hx+2,hy+9.6+o);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle=INK;ctx.lineWidth=.95;m();ctx.stroke();ctx.strokeStyle=shd(shd(FACEC));ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+.2,hy+4.4);ctx.quadraticCurveTo(hx-.7,hy+5.8,hx-.3,hy+7.4);ctx.stroke();
   } else if(shout) {
     // Schrei-Mund: offener dunkelroter Mund, Mundwinkel hinten tief (= grimmig, kein Lächeln), gerade weiße Zahnkante oben; Unterkante zittert leicht
     const o=Math.sin(clock*30)*.25;
-    const m=()=>{ctx.beginPath();ctx.moveTo(hx+1,hy+5.2);ctx.lineTo(hx+6.9,hy+4.1);ctx.lineTo(hx+6.2,hy+7+o);ctx.lineTo(hx+4.6,hy+8.2+o);ctx.lineTo(hx+1.9,hy+8+o);ctx.closePath();};
-    ctx.fillStyle='#5a0814';m();ctx.fill();ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx,hy+4.8);ctx.lineTo(hx+8,hy+3.4);ctx.lineTo(hx+7.4,hy+5.4);ctx.lineTo(hx+1,hy+6.5);ctx.closePath();ctx.moveTo(hx+1,hy+7.6+o);ctx.lineTo(hx+7,hy+7+o);ctx.lineTo(hx+7,hy+9);ctx.lineTo(hx+1,hy+9);ctx.fill();ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=.85;m();ctx.stroke();
+    const m=()=>{ctx.beginPath();ctx.moveTo(hx+1.2,hy+6.1);ctx.lineTo(hx+6.6,hy+5.4);ctx.lineTo(hx+6.1,hy+7.6+o);ctx.lineTo(hx+4.8,hy+8.7+o);ctx.lineTo(hx+2.2,hy+8.6+o);ctx.closePath();};
+    ctx.fillStyle='#5a0814';m();ctx.fill();ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(hx,hy+5.6);ctx.lineTo(hx+8,hy+4.8);ctx.lineTo(hx+7.4,hy+6.2);ctx.lineTo(hx+1,hy+7);ctx.closePath();ctx.moveTo(hx+1,hy+8.1+o);ctx.lineTo(hx+7,hy+7.6+o);ctx.lineTo(hx+7,hy+9.6);ctx.lineTo(hx+1,hy+9.6);ctx.fill();ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=.85;m();ctx.stroke();
   }
-  if(laugh){const o=Math.abs(Math.sin(clock*14))*1.3;ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1,hy+3.6);ctx.lineTo(hx+6.3,hy+2.5);ctx.quadraticCurveTo(hx+5.6,hy+7.2+o,hx+1.8,hy+6.2+o*.6);ctx.closePath();ctx.fill();
-    ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(hx,hy+2,8,2.2);ctx.restore();}
+  if(laugh){const o=Math.abs(Math.sin(clock*14))*1.3;ctx.fillStyle='#7a0f1e';ctx.beginPath();ctx.moveTo(hx+1.2,hy+5.7);ctx.lineTo(hx+6.6,hy+5.1);ctx.quadraticCurveTo(hx+5.7,hy+8.9+o*.6,hx+2.2,hy+8+o*.5);ctx.closePath();ctx.fill();
+    ctx.save();ctx.clip();ctx.fillStyle='#fff';ctx.fillRect(hx,hy+4.6,8,1.9);ctx.restore();}
   if(stunned&&f.hp>0&&(f.stun>.6||f.dazed>0)){ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.lineCap="round";ctx.beginPath();const sy0=hy-.2,r0=clock*11;for(let q=0;q<2;q++)for(let i=0;i<=17;i++){const sx0=hx+(q?7:1.8),a=r0+i*.6,r=(.2+i*.19)*(q?.42:.72);if(i)ctx.lineTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);else ctx.moveTo(sx0+Math.cos(a)*r,sy0+Math.sin(a)*r);}ctx.stroke();ctx.lineCap="butt";}  // betäubt: drehendes Spiral-Auge (schwindelig); X nur bei K.o.
   else if(stunned&&f.hp>0){ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}  // kurz betäubt: Auge vor Schmerz zugekniffen
   else if(stunned){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx-.2,hy-2.4);ctx.lineTo(hx+3.4,hy+1.4);ctx.moveTo(hx+3.4,hy-2.4);ctx.lineTo(hx-.2,hy+1.4);ctx.moveTo(hx+5.7,hy-2.2);ctx.lineTo(hx+8,hy+1.2);ctx.moveTo(hx+8,hy-2.2);ctx.lineTo(hx+5.7,hy+1.2);ctx.stroke();}
   else if(f.hitFlash>0){ctx.strokeStyle=INK;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy-2.2);ctx.lineTo(hx+3.8,hy-.2);ctx.lineTo(hx,hy+1.6);ctx.moveTo(hx+8,hy-2);ctx.lineTo(hx+5.8,hy-.2);ctx.lineTo(hx+8,hy+1.4);ctx.stroke();}
   else {
     const fr=fierce||shout||low||L.evil,blink=!fr&&(f.t+f.style*.73)%3.6<.12||!!(SC&&SC[20]&128),wh=f.eyeShow||ssj&&L.evil&&f.stWhite;
-    dbEyes(hx,hy,blink?0:wh?2.2:L.evil?1.3:shout?1.7:fr?1.9:L.eyeO||2.6,fr,wh?'':L.evil?'#d0142a':ssj&&!f.stKeep?(L.supHair&&f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):'#14161f',INK,ssj&&f.stHair==='s3'?shd(shd(FACEC)):'',WR>2);  // Super-Saiyajin: türkise Augen
+    dbEyes(hx,hy,blink?0:wh?2.3:shout?2.1:fr?2.3:L.eyeO&&L.eyeO<2.6?2.4:2.7,fr,wh?'':ssj&&!f.stKeep&&L.supHair?(f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):FT.iris||(L.evil&&!L.fc?'#d0142a':'#14161f'),INK,FT,FACEC,ssj&&f.stHair==='s3'?'':ssj&&L.supHair&&!f.stKeep&&!L.fixHair?shd(f.supC):L.hairColor&&lumOf(L.hairColor)<.2?INK:L.supHair?mixHex(L.hairColor,'#1a1030',.45):INK,WR>2);  // Super-Saiyajin: türkise Augen, Brauen in Haarfarbe
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
-    else if(smirk){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+.9,hy+5.8);ctx.quadraticCurveTo(hx+4.6,hy+8,hx+6.6,hy+4.6);ctx.stroke();ctx.lineCap='butt';}
-    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.4,hy+6.6);ctx.lineTo(hx+4,hy+6.5);ctx.quadraticCurveTo(hx+5.6,hy+6.3,hx+6.2,hy+5.2);ctx.stroke();ctx.lineCap='butt';}
+    else if(smirk){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=1;ctx.moveTo(hx+1.4,hy+7);ctx.quadraticCurveTo(hx+4.6,hy+8.2,hx+6.5,hy+5.8);ctx.stroke();ctx.lineCap='butt';}
+    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=.95;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.8,hy+7.3);ctx.lineTo(hx+4.2,hy+7.2);ctx.quadraticCurveTo(hx+5.7,hy+7,hx+6.3,hy+6);ctx.stroke();ctx.lineCap='butt';}
     }
     else if(low||grit)drawTeeth(hx,hy,INK);
-    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=1.15;ctx.moveTo(hx+1.7,hy+6.5);ctx.quadraticCurveTo(hx+2.4,hy+5.9,hx+4,hy+5.9);ctx.lineTo(hx+5.9,hy+5.7);ctx.stroke();ctx.strokeStyle=shd(FACEC);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(hx+3.3,hy+7.6);ctx.lineTo(hx+5,hy+7.4);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund, Schatten der Unterlippe
+    else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=.95;ctx.moveTo(hx+2,hy+7);ctx.lineTo(hx+4.4,hy+6.9);ctx.lineTo(hx+6.1,hy+6.4);ctx.stroke();ctx.strokeStyle=shd(FACEC);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(hx+3.5,hy+8.3);ctx.lineTo(hx+5.1,hy+8.1);ctx.stroke();ctx.lineCap='butt';}  // entschlossener Mund, Schatten der Unterlippe
   }
-  if(L.supHair){ctx.fillStyle=FACEC;ctx.strokeStyle=shd(shd(FACEC));ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(hx-4.6,hy+1.2,1.7,2.5,-.2,0,6.2832);ctx.fill();ctx.stroke();}  // Ohr
+  if(L.supHair){ctx.fillStyle=FACEC;ctx.strokeStyle=INK;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(hx-3.4,hy-.8);ctx.quadraticCurveTo(hx-6.6,hy-2.2,hx-6.3,hy+1);ctx.quadraticCurveTo(hx-6,hy+3.4,hx-4,hy+3.9);ctx.lineTo(hx-3.2,hy+2.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle=shd(shd(FACEC));ctx.beginPath();ctx.moveTo(hx-3.9,hy+.2);ctx.quadraticCurveTo(hx-5.6,hy-.6,hx-5.2,hy+1.1);ctx.lineTo(hx-4.3,hy+2.2);ctx.stroke();
+    if(FT.ring){ctx.fillStyle=FT.ring;ctx.strokeStyle=INK;ctx.lineWidth=.6;ctx.beginPath();dotP(hx-4.1,hy+5.2,1.35);ctx.fill();ctx.stroke();}}  // Ohr, Ohrring (NOVA)
   if(L.hair>=0&&L.hair!==6&&!(ssj&&L.supBare)) {
     // Haare: etwas größer (im Super noch höher), dunkler Umriss, Füllung, Glanzstreifen (auf die Haarform beschnitten)
     // Breite hsX, Höhe hsY: im Super stehen die Stacheln deutlich höher
@@ -7546,7 +7570,7 @@ function drawFighter(f,alpha) {
     for(let i=0;i<n;i++){const x0=hair[i*2],y0=hair[i*2+1],yy=y0+(gold&&y0<-8?-(.5+.5*Math.sin(fl*.6+i*.7))*1.3:0),h=yy<0?-yy/20:0;P[i*2]=hx+x0*hsX+hwx*h;P[i*2+1]=hy+yy*(yy<0?hsY:hsX)+hwy*h;}
     ctx.beginPath();hairCurve(n,hx,hy);
     if(gold){ctx.globalAlpha=.3+.15*Math.sin(clock*13);ctx.strokeStyle=f.supC;ctx.lineWidth=9;ctx.stroke();ctx.globalAlpha=1;}
-    ctx.strokeStyle=gold?'#060a14':mixHex(RIM,'#05060c',.55);ctx.lineWidth=2.6;ctx.lineJoin='miter';ctx.miterLimit=5;ctx.stroke();ctx.fillStyle=HDK;ctx.fill();
+    ctx.strokeStyle=gold?'#060a14':mixHex(RIM,'#05060c',.55);ctx.lineWidth=1.8;ctx.lineJoin='miter';ctx.miterLimit=5;ctx.stroke();ctx.fillStyle=HDK;ctx.fill();
     ctx.save();ctx.clip();ctx.translate(LDX*2.4,-2);ctx.fillStyle=HL;ctx.beginPath();hairCurve(n,hx,hy);ctx.fill();ctx.translate(-LDX*2.4,2);  // Anime-Schatten an der Unterseite jeder Strähne
     ctx.translate(-LDX*1.1,1);ctx.globalAlpha=gold?.9:.6;ctx.strokeStyle=gold?f.supCore:dkH?mixHex('#7c86ac',ACC,.4):mixHex(HC,'#ffffff',.5);ctx.lineWidth=gold?1.5:1.1;ctx.beginPath();hairCurve(n,hx,hy);ctx.stroke();ctx.translate(LDX*1.1,-1);ctx.globalAlpha=1;  // schmale Lichtkante oben
     ctx.strokeStyle=HDK;ctx.lineWidth=1.1;ctx.beginPath();for(let i=1;i<n-1;i++){const x=P[i*2],y=P[i*2+1],d=Math.hypot(x-hx,y-hy);if(d<Math.hypot(P[i*2-2]-hx,P[i*2-1]-hy)&&d<Math.hypot(P[i*2+2]-hx,P[i*2+3]-hy)){ctx.moveTo(x,y);ctx.quadraticCurveTo(x+(hx-x)*.25-(y-hy)*.12,y+(hy-3-y)*.25,x+(hx-x)*.5,y+(hy-4-y)*.5);}}ctx.stroke();
@@ -7565,7 +7589,7 @@ function drawFighter(f,alpha) {
   // Vorderer Arm, Faust und Ladekugel NACH dem Kopf (v2026-12-22b): Hände liegen vor dem Gesicht
   ctx.lineCap='round';ctx.lineJoin='round';
   const armFront=(ax0,ex,ey,hX,hY)=>{
-  ctx.strokeStyle=RIM;ctx.lineWidth=2.4;ctx.beginPath();armP(ax0,sy,ex,ey,hX,hY,MU);ctx.stroke();
+  ctx.strokeStyle=RIM;ctx.lineWidth=1.7;ctx.beginPath();armP(ax0,sy,ex,ey,hX,hY,MU);ctx.stroke();
   fillArm(lineColor,ax0,sy,ex,ey,hX,hY,MU,bare&&!L.sleeve);
   if(WR){const ak=WK===3?wearInk(lineColor):shd(shd(lineColor));if(WA){if(WR>1)wearLimb(ex,ey,hX,hY,3.6*MU,lineColor,WS,ak);else wearPatch(ax0,sy,ex,ey,.7,2.2,1.1,3,WS,ak);if(WR>2)wearPatch(ax0,sy,ex,ey,.45,2.6,1.9,6,WS,ak);}else{if(WR>1)wearMark(ex,ey,hX,hY,.45,ak);if(WR>2)wearMark(ax0,sy,ex,ey,.8,ak);}}
   if(L.sleeve&&!ssjB&&WR<2){const dx=ex-ax0,dy=ey-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=ax0,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
