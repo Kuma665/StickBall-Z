@@ -152,6 +152,8 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .sel-tile canvas{flex:1;min-height:0;width:100%;height:0;object-fit:contain;object-position:50% 100%}.sel-tile span{width:100%;height:15px;flex-shrink:0;margin-bottom:3px;font-size:9.5px;line-height:15px;font-weight:900;font-style:italic;text-align:center;white-space:nowrap;overflow:hidden;background:#000a}
 .sel-tile span.long{font-size:7.6px;letter-spacing:-.03em}.sel-tile i{flex:1;display:flex;align-items:center;font-size:34px;font-weight:950;color:#ffd84a}
 .sel-tile em{position:absolute;top:2px;min-width:15px;height:15px;padding:0 3px;border:1px solid #000;border-radius:8px;font-size:9.5px;line-height:13px;font-weight:900;font-style:normal;text-align:center;color:#fff}.sel-tile .m1{left:2px;background:#e02c44}.sel-tile .m2{right:2px;background:#1c7fe0}
+/* Zwei Spieler wählen gleichzeitig: Cursor in Teamfarbe, auf derselben Kachel beide Ringe */
+.select .cur0{outline:3px solid #ff5a6c;outline-offset:1px}.select .cur1{outline:3px solid #4ab0ff;outline-offset:1px}.select .cur0.cur1{position:relative;z-index:1;outline-color:#ff5a6c;box-shadow:0 0 0 7px #4ab0ff}
 /* schmale Bühne (4:3) */
 .narrow .sel-body{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:6px}.narrow .sel-grid{gap:4px}.narrow .sel-tile span{font-size:8px}.narrow .sel-tile span.long{font-size:6.6px}.narrow .sel-side{padding:4px 4px 5px}.narrow .sel-slot .sel-ctrl{flex-basis:29px}.narrow #selSizes{width:150px}.narrow .sel-head h2{font-size:14px}.narrow .mode small{font-size:8.5px}
 /* Kämpfer-Editor: links Vorschau, rechts Reiter mit direkt antippbaren Kacheln/Farbfeldern */
@@ -287,7 +289,7 @@ const TXT={
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','{x} ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
-  selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {x} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -1941,7 +1943,7 @@ function pollPads() {
   let kind='';for(let s=0;s<PAD_MAX&&!kind;s++)if(padStates[s].connected)kind=padStates[s].kind;
   if(kind!==padKind||count!==padCount) {
     padKind=kind;padCount=count;
-    refreshInputTexts();updateTouch();
+    refreshInputTexts();updateTouch();if(selectOpen&&!selStep)renderSelect();
   }
   handlePadUI();
 }
@@ -2085,7 +2087,7 @@ for(let t=0;t<2;t++) {
     const r=mkEl('div','sel-slot',box),btn=mkEl('button','sel-char',r),pic=mkEl('canvas','',btn);pic.width=pic.height=56;
     const sl={t,s,el:r,charBtn:btn,pic,lab:mkEl('span','',btn),ctrlBtn:mkEl('button','sel-ctrl',r)};
     btn.addEventListener('click',()=>{setAct(t,s);setSelFocus(btn);renderSelect();});
-    sl.ctrlBtn.addEventListener('click',()=>{setAct(t,s);setSelFocus(sl.ctrlBtn);cycleCtrl(sl);});
+    sl.ctrlBtn.addEventListener('click',()=>{setAct(t,s);if(!selDual)setSelFocus(sl.ctrlBtn);cycleCtrl(sl);});
     selSlots.push(sl);
   }
 }
@@ -2094,35 +2096,54 @@ for(let c=0;c<CHARS.length+2;c++) {
   const id=c<CHARS.length?c:c===CHARS.length?-1:-2,b=mkEl('button','sel-tile'+(id<0?' sp':''),selGridEl),pic=id>=0?mkEl('canvas','',b):null;
   if(pic)pic.width=pic.height=112;else mkEl('i','',b).textContent=id===-1?'?':'＋';
   const T={id,el:b,pic,lab:mkEl('span','',b),m:[mkEl('em','m1',b),mkEl('em','m2',b)]};
-  b.addEventListener('click',()=>{setSelFocus(b);pickTile(T);});
+  b.addEventListener('click',e=>{setSelFocus(b);pickTile(T,e.detail>0);});
   selTiles.push(T);
 }
 function selCfg(){return settings.teams[selMode];}
-function setAct(t,s){selAct.t=t;selAct.s=s;}
-const focusTile=()=>selTiles.find(T=>T.el===selFocus)||null;
+function setAct(t,s){if(selDual)takeSide(t);selAct.t=t;selAct.s=s;}
+// ---- Zwei Spieler wählen gleichzeitig (v2026-12-26w): spielt in beiden Teams ein Mensch, hat jedes Team einen eigenen Cursor.
+// selAct/selFocus gehören der Seite, die zuletzt etwas gedrückt hat, selAlt merkt sich Platz und Cursor der anderen; takeSide tauscht. Cursor auf WEITER = bereit.
+let selDual=false;const selAlt={s:0,f:null};
+function takeSide(t){if(selAct.t===t)return;const s=selAct.s,f=selFocus;selAct.t=t;selAct.s=selAlt.s;selFocus=selAlt.f;selAlt.s=s;selAlt.f=f;}
+const sideFocus=t=>t===selAct.t?selFocus:selDual?selAlt.f:null,sideSlot=t=>t===selAct.t?selAct.s:selDual?selAlt.s:0;
+const focusTile=t=>{const e=sideFocus(t);return e&&selTiles.find(T=>T.el===e)||null;};
+const slotTile=(t,s)=>{const cfg=selCfg(),id=cfg.r[t][s]?-1:cfg.p[t][s];return selTiles.find(T=>T.id===id).el;};
+const hasInput=k=>k>=0&&(padStates[k].connected||k===1&&!touchUI);  // Spieler 2 geht auch an der Tastatur
+const sideHuman=t=>{const cfg=selCfg();for(let s=0;s<cfg.size;s++)if(cfg.c[t][s]>=0&&(!t||hasInput(cfg.c[t][s])))return cfg.c[t][s];return -1;};
+const selSideOf=k=>selDual&&inTeam(selCfg(),1,k)?1:0;
+// Controller, der noch in keinem Team ist, darf mit ✕ ins CPU-Team rechts einsteigen
+function canJoin(k){const cfg=selCfg();return k>0&&selMode!=='free'&&padStates[0].connected&&padStates[k].connected&&!inTeam(cfg,0,k)&&!inTeam(cfg,1,k)&&inTeam(cfg,1,-1);}
+function joinSide(k){const c=selCfg().c[1];for(let s=0;s<4;s++)if(c[s]<0)c[s]=k;saveSettings();playSfx('uiok');renderSelect();}
+function leaveSide(k){const c=selCfg().c[1];for(let s=0;s<4;s++)if(c[s]===k)c[s]=-1;saveSettings();playSfx('ui');renderSelect();}
+function syncDual(){
+  const d=selMode!=='free'&&sideHuman(0)>=0&&sideHuman(1)>=0;if(d===selDual)return;
+  if(d){selDual=true;selAct.t=0;selAct.s=0;selAlt.s=0;selAlt.f=slotTile(1,0);}else{takeSide(0);selDual=false;}
+}
+function selWhole(){if(!selDual||selFocus===selGo&&selAlt.f===selGo){openArena();return;}setSelFocus(selGo);playSfx('ui');renderSelect();}  // weiter erst, wenn beide bereit sind
 // Figur in der großen Vorschau: auf der aktiven Seite die gerade markierte Kachel, sonst der gewählte Platz (-1 = Zufall)
-function sideChar(t){const cfg=selCfg(),T=t===selAct.t&&focusTile();if(T&&T.id>=-1&&selSides[t].winT<=0)return T.id;const s=t===selAct.t?selAct.s:0;return cfg.r[t][s]?-1:cfg.p[t][s];}
-function selEls() {
+function sideChar(t){const cfg=selCfg(),T=focusTile(t);if(T&&T.id>=-1&&selSides[t].winT<=0)return T.id;const s=sideSlot(t);return cfg.r[t][s]?-1:cfg.p[t][s];}
+function selEls(side=-1) {  // side: nur was dieser Cursor bei zwei Spielern erreichen darf (rechts: Kacheln, eigene Plätze, WEITER)
   if(selStep)return arBtns.map(b=>b.el);
-  const o=[selBack,...selSizeBtns];
-  for(const sl of selSlots)if(!sl.el.hidden)o.push(sl.charBtn,sl.ctrlBtn);
+  const o=side===1?[]:[selBack,...selSizeBtns];
+  for(const sl of selSlots)if(!sl.el.hidden){if(side<0||side===sl.t)o.push(sl.charBtn);if(side!==1||sl.t===1)o.push(sl.ctrlBtn);}
   for(const T of selTiles)if(!T.el.hidden)o.push(T.el);
   o.push(selGo);return o;
 }
-function setSelFocus(e){selFocus=e;for(const q of selEls())q.classList.toggle('pad-focus',q===e);}
-function focusActTile(){const cfg=selCfg(),id=cfg.r[selAct.t][selAct.s]?-1:cfg.p[selAct.t][selAct.s];setSelFocus(selTiles.find(T=>T.id===id).el);}
+function setSelFocus(e){selFocus=e;const d=selDual&&!selStep;for(const q of selEls()){q.classList.toggle('pad-focus',!d&&q===e);if(!selStep)for(let t=0;t<2;t++)q.classList.toggle('cur'+t,d&&q===sideFocus(t));}}
+function focusActTile(){setSelFocus(slotTile(selAct.t,selAct.s));}
 function fitSelPic(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(w>0&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;}}
 function renderSelect() {
   if(selStep){renderArena();return;}
   const cfg=selCfg(),solo=selMode==='free';
   selectLayer.classList.toggle('solo',solo);selSides[1].el.hidden=solo;
   if(fixTeams(cfg,selMode))saveSettings();
-  if(selAct.s>=cfg.size)selAct.s=cfg.size-1;
+  syncDual();
+  if(selAct.s>=cfg.size)selAct.s=cfg.size-1;if(selAlt.s>=cfg.size)selAlt.s=cfg.size-1;
   selSizeBtns.forEach((b,i)=>b.classList.toggle('on',i===cfg.size-1));
   for(const sl of selSlots) {
     const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;if(!show)continue;
     const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s],rnd=cfg.r[sl.t][sl.s];
-    sl.el.classList.toggle('act',sl.t===selAct.t&&sl.s===selAct.s);
+    sl.el.classList.toggle('act',(selDual||sl.t===selAct.t)&&sl.s===sideSlot(sl.t));
     sl.lab.textContent=rnd?TXT.arenaRandom:TXT.charNames[c];sl.lab.style.color=rnd?'#ffd84a':uiCol(CHARS[c].color);
     sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c);
     sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:shellEl.classList.contains('narrow')?TXT.ctrlShort[k]:TXT.ctrlNames[k];sl.ctrlBtn.classList.toggle('cpu',k<0);
@@ -2134,7 +2155,11 @@ function renderSelect() {
     for(let t=0;t<2;t++){let n='';if(!(solo&&t))for(let s=0;s<cfg.size;s++)if(T.id===-1?cfg.r[t][s]:!cfg.r[t][s]&&cfg.p[t][s]===T.id)n=cfg.size>1&&T.id>=0?s+1:'●';T.m[t].textContent=n;T.m[t].hidden=n==='';}
   }
   const nT=selTiles.filter(T=>!T.el.hidden).length;selGridEl.style.gridTemplateColumns='repeat('+(nT<=12?4:nT<=15||shellEl.classList.contains('narrow')?5:6)+',minmax(0,1fr))';
-  for(const S of selSides)S.el.classList.toggle('act',S.t===selAct.t);
+  const joiner=selDual?-1:[1,2,3].findIndex(canJoin)+1,rdy=[0,1].map(t=>selDual&&sideFocus(t)===selGo);
+  for(const S of selSides){S.el.classList.toggle('act',selDual||S.t===selAct.t);const n=TXT.ctrlNames[sideHuman(S.t)];
+    const tx=selDual?rdy[S.t]?TXT.selReady:n:S.t&&joiner>0?fmt(TXT.selJoin,{b:padBadge(padStates[joiner].kind,'a'),x:TXT.ctrlNames[joiner]}):'';if(S.h.innerHTML!==tx)S.h.innerHTML=tx;}
+  selGo.textContent=rdy[0]!==rdy[1]?fmt(TXT.selWait,{x:TXT.ctrlNames[sideHuman(rdy[0]?1:0)]}):TXT.selNext;
+  if(selDual&&!selEls(1-selAct.t).includes(selAlt.f))selAlt.f=slotTile(1-selAct.t,selAlt.s);
   selSideInfo();setSelFocus(selEls().includes(selFocus)?selFocus:selGo);
 }
 function selSideInfo() {
@@ -2156,7 +2181,7 @@ function drawSelectPics(dt) {
     try{ctx.setTransform(sc,0,0,sc,cv.width/2,h-9*sc-f.y*sc);ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,f.y+1,30,4.5,0,0,6.2832);ctx.fill();ctx.globalAlpha=1;drawFighter(f,1);}finally{ctx=keep;}
   }
 }
-function pickTile(T) {
+function pickTile(T,mouse) {
   if(T.id===-2){edSlot=Math.max(0,customs.findIndex(d=>!d));openEditor();return;}
   const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t];
   if(T.id<0)r[s]=1;
@@ -2164,17 +2189,19 @@ function pickTile(T) {
   saveSettings();playSfx('uiok');
   const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=1.1;
   // weiter: erst Team 1 durch, dann Team 2, danach WEITER
-  if(s+1<cfg.size)selAct.s++;else if(t===0&&selMode!=='free')setAct(1,0);else{setSelFocus(selGo);renderSelect();return;}
+  if(s+1<cfg.size)selAct.s++;
+  else if(selDual){setSelFocus(selGo);if(mouse&&selAlt.f!==selGo){takeSide(1-t);setSelFocus(selFocus);}renderSelect();return;}  // eigene Seite fertig; mit der Maus gleich zur anderen
+  else if(t===0&&selMode!=='free')setAct(1,0);else{setSelFocus(selGo);renderSelect();return;}
   focusActTile();renderSelect();
 }
 function openSelect(m) {
-  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;}
+  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;selDual=false;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;}
   document.getElementById('selTitle').textContent=TXT.selTitle;
   selFocus=null;renderSelect();focusActTile();queueThumbs();
 }
 function closeSelect(){clearTimeout(arTimer);selectOpen=false;selStep=0;selectLayer.hidden=true;arenaLayer.hidden=true;menu.hidden=state!=='menu';if(state==='menu')stageMenu();}
 function startFromSelect(){rollRandom(selCfg());saveSettings();closeSelect();begin(selMode);}
-function setSize(n){const cfg=selCfg();if(cfg.size===n)return;cfg.size=n;setAct(0,0);saveSettings();playSfx('ui');renderSelect();}
+function setSize(n){const cfg=selCfg();if(cfg.size===n)return;cfg.size=n;setAct(0,0);if(selDual){selAlt.s=0;selAlt.f=slotTile(1,0);}saveSettings();playSfx('ui');renderSelect();}
 // Zufalls-Plätze beim Start auslosen (nur Figuren, die im Team noch frei sind)
 function rollRandom(cfg){
   for(let t=0;t<2;t++){
@@ -2200,7 +2227,7 @@ for(let i=0;i<ARENAS.length+1;i++) {
   arBtns.push({id,el:b,cv,done:false});
 }
 function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');}
-function arenaBack(){clearTimeout(arTimer);selStep=0;arenaLayer.hidden=true;selectLayer.hidden=false;setAct(0,0);for(const S of selSides)S.key='';selFocus=selGo;renderSelect();}
+function arenaBack(){clearTimeout(arTimer);selStep=0;arenaLayer.hidden=true;selectLayer.hidden=false;setAct(0,0);for(const S of selSides)S.key='';selFocus=selAlt.f=selGo;selAlt.s=0;renderSelect();}
 function renderArena(){
   for(const b of arBtns)b.el.classList.toggle('on',b.id===settings.arena);
   setSelFocus(arBtns.find(b=>b.id===settings.arena).el);arName.textContent=settings.arena<0?TXT.arenaRandom:TXT.arenaNames[settings.arena];
@@ -2232,22 +2259,32 @@ function stageCam(){const S=stageOf();zoom=S.z;cameraX=Math.sin(clock*.3)*16-(S.
 // ---- Steuerung der Auswahl (Controller, Tastatur)
 function moveSelFocus(dx,dy) {
   if(selStep){if(dx)changeArena(dx);return;}
-  const n=navNext(selEls(),selFocus,dx,dy);if(n===selFocus)return;
-  setSelFocus(n);playSfx('ui');const sl=selSlots.find(q=>q.charBtn===n||q.ctrlBtn===n);if(sl)setAct(sl.t,sl.s);renderSelect();
+  const n=navNext(selEls(selDual?selAct.t:-1),selFocus,dx,dy);if(n===selFocus)return;
+  setSelFocus(n);playSfx('ui');const sl=selSlots.find(q=>q.charBtn===n||q.ctrlBtn===n);if(sl&&(!selDual||sl.t===selAct.t))setAct(sl.t,sl.s);renderSelect();
 }
 function selActivate() {
   if(selStep){startFromSelect();return;}
   const sl=selSlots.find(q=>q.charBtn===selFocus);
+  if(selDual){
+    if(selFocus===selGo){selWhole();return;}
+    const cs=selSlots.find(q=>q.ctrlBtn===selFocus);if(cs){if(selAct.t)selCtrlToggle();else cycleCtrl(cs);return;}
+  }
   if(sl){setAct(sl.t,sl.s);focusActTile();renderSelect();}else if(selFocus)selFocus.click();
 }
 function selStepSlot(d){  // L1/R1: anderer Platz; Arena: blättern
   if(selStep){changeArena(d);return;}
-  const n=selCfg().size,all=selMode==='free'?n:n*2,i=(selAct.t*n+selAct.s+d+all)%all;setAct(Math.floor(i/n),i%n);focusActTile();playSfx('ui');renderSelect();
+  const n=selCfg().size;if(selDual){selAct.s=(selAct.s+d+n)%n;focusActTile();playSfx('ui');renderSelect();return;}
+  const all=selMode==='free'?n:n*2,i=(selAct.t*n+selAct.s+d+all)%all;setAct(Math.floor(i/n),i%n);focusActTile();playSfx('ui');renderSelect();
 }
-function selCtrlToggle(){if(!selStep)cycleCtrl(selSlots[selAct.t*4+selAct.s]);}
+function selCtrlToggle(){
+  if(selStep)return;if(!selDual||!selAct.t){cycleCtrl(selSlots[selAct.t*4+selAct.s]);return;}
+  const c=selCfg().c[1],k=sideHuman(1);c[selAct.s]=c[selAct.s]===k?-1:k;saveSettings();playSfx('ui');renderSelect();  // rechts bei zwei Spielern: nur selbst oder CPU
+}
 function selRename(viaPad){if(selStep)return;const c=sideChar(selAct.t);if(c>=0)renameChar(c,viaPad);}
-function selNext(){if(selStep)startFromSelect();else openArena();}
+function selNext(){if(selStep)startFromSelect();else selWhole();}
 function selPrev(){if(selStep)arenaBack();else closeSelect();}
+// ○ bei zwei Spielern: erst „bereit“ zurücknehmen, dann steigt Spieler rechts aus bzw. links zurück ins Menü
+function selCancel(k){if(!selDual||selStep)selPrev();else if(selFocus===selGo){focusActTile();playSfx('ui');renderSelect();}else if(selAct.t)leaveSide(k);else selPrev();}
 selGo.addEventListener('click',openArena);selBack.addEventListener('click',closeSelect);
 arGo.addEventListener('click',startFromSelect);arBack.addEventListener('click',arenaBack);
 // ---- Kämpfer-Editor (Hauptmenü „ERSTELLEN“, v2026-12-24b): Vollbild, links große Vorschau, rechts Reiter; jede Option ist direkt antippbar.
@@ -2477,14 +2514,18 @@ function handlePadUI() {
     }
     if(selectOpen) {
       // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Name, L1/R1 anderer Platz, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
+      if(!selStep&&canJoin(s)){if(padPressed(st,0))joinSide(s);continue;}
+      const side=selSideOf(s);
+      if(selStep){if(side&&(padPressed(st,0)||padPressed(st,9)))continue;}  // Arena bestätigt Spieler links (sonst startet ein zu spätes ✕ den Kampf)
+      else if(selDual&&(nav||navY||[0,1,2,3,4,5,9].some(k=>padPressed(st,k))))takeSide(side);
       if(navY)moveSelFocus(0,navY);
       else if(nav)moveSelFocus(nav,0);
-      else if(padPressed(st,0)){selActivate();return;}
+      else if(padPressed(st,0)){selActivate();if(selDual&&selectOpen&&!selStep&&!editorOpen)continue;return;}
       else if(padPressed(st,2))selCtrlToggle();
       else if(padPressed(st,3)){selRename(true);return;}
       else if(padPressed(st,4))selStepSlot(-1);
       else if(padPressed(st,5))selStepSlot(1);
-      else if(padPressed(st,1)){selPrev();return;}
+      else if(padPressed(st,1)){selCancel(s);return;}
       else if(padPressed(st,9)){selNext();return;}
       continue;
     }
@@ -8820,6 +8861,11 @@ window.addEventListener('keydown',e=>{
   if(selectOpen) {
     // Auswahl per Tastatur: Pfeile bewegen, Enter wählt, N = Name, Esc zurück
     e.preventDefault();
+    if(selDual&&!selStep){  // zwei Spieler: Tasten wie im Kampf (WASD + F links, Pfeile + J oder Enter rechts)
+      const c=e.code,k=keyMaps.findIndex(m=>[m.left,m.right,m.up,m.down,m.punch].includes(c)),i=c==='Enter'||c==='Space'?1:k;
+      if(i>=0){const m=keyMaps[i];takeSide(selSideOf(i));
+        if(c===m.up||c===m.down)moveSelFocus(0,c===m.down?1:-1);else if(c===m.left||c===m.right)moveSelFocus(c===m.right?1:-1,0);else if(!e.repeat)selActivate();return;}
+    }
     if(e.code==='ArrowUp')moveSelFocus(0,-1);else if(e.code==='ArrowDown')moveSelFocus(0,1);
     else if(e.code==='ArrowLeft'||e.code==='ArrowRight')moveSelFocus(e.code==='ArrowRight'?1:-1,0);
     else if(!e.repeat&&e.code==='KeyM')toggleMute();
