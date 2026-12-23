@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25</p>
+      <p class="version">v2026-12-25b</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6513,7 +6513,7 @@ function drawSpeedLines(f,alpha){
 let SHADE=true;const SIL=true,SIL_C='#0b0c12',SIL_B='#06070a';  // Leuchtrand-Stil (v2026-12-14l): Rand RIM in dunkler Figurfarbe (seit n, vorher hell) statt fast schwarz, Haar-Randlicht und Augen-Schein in Figurfarbe, Körper flach (keine SHADE-Glanzlinien); SILC=Körper schwarz (Schatten-Variante, aus)
 // Gesicht bei wenig Leben (unter FACE_LOW × MAX_HP): zusammengebissene Zähne (drawTeeth)
 const FACE_LOW=.3,TIRED=true;  // TIRED: unter FACE_LOW gebückte, keuchende Haltung im Stand (v2026-12-16g)
-const HEAD_K=1.07,NECK_UP=2,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf etwas größer (v2026-12-25 kleiner: 1.2 → 1.07, Hals sichtbar), Glieder kräftiger – nur Zeichnung
+const HEAD_K=1.07,NECK_UP=-.4,LIMB_K=1.12;  // Feinschliff (v2026-12-14j): Kopf etwas größer (v2026-12-25 kleiner: 1.2 → 1.07, Hals sichtbar), Glieder kräftiger – nur Zeichnung
 function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hx+1.3,hy+4.3);ctx.lineTo(hx+5.5,hy+2.9);ctx.lineTo(hx+5.5,hy+5.3);ctx.lineTo(hx+1.3,hy+6.6);ctx.closePath();ctx.fill();ctx.strokeStyle="#060a14";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(hx+1.3,hy+5.45);ctx.lineTo(hx+5.5,hy+4.1);ctx.stroke();}  // wenig Leben: gerade zusammengebissene Zahnreihe, nach hinten abfallend (kein Zickzack, kein Gitter)
 // Final Flash laden: zwei gleiche Kugeln in den Händen, Blitze vom Körper hinein, dann eine große Kugel (k = 0 getrennt … 1 vereint)
 function flashOrb(x,y,r,col,sd){const br=arena._br;ctx.fillStyle=col;ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(x,y,r*2.3,0,6.2832);ctx.fill();ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(x,y,r*1.5+Math.sin(clock*33+sd)*r*.12,0,6.2832);ctx.fill();
