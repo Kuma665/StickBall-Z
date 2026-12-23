@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28k</p>
+      <p class="version">v2026-12-28l</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1495,7 +1495,7 @@ function startDash(f,dx,dy) {
 // Teleport (27.12., Wunsch: einfacher): nur Controller, L1 halten + ○ = sofort. Ohne Richtung hinter den Gegner (bis TP_REACH, sonst TP_DIST auf ihn zu),
 // mit linkem Stick TP_DIST in diese Richtung. Kosten TP_KI, Abklingzeit TP_CD, danach TP_REC s kein Angriff.
 // L1 + ○ ist IMMER Teleport, nie Ausweichen: gesperrt (Schlag, Schuss, betäubt) = INPUT_BUF lang gemerkt, Pause/zu wenig Ki = graue Wolke + rotes ○ im HUD (tpNo)
-const TP_DIST=260,TP_REACH=380,TP_KI=15,TP_CD=1.5,TP_NO=.35,TP_INV=.15,TP_VAN=.06,TP_ZIP=.16,TP_REC=.12,TP_BEHIND=75,TP_BEHIND_Y=90;
+const TP_DIST=260,TP_REACH=380,TP_KI=15,TP_CD=1.5,TP_NO=.35,TP_POP=.45,TP_INV=.15,TP_VAN=.06,TP_ZIP=.16,TP_REC=.12,TP_BEHIND=75,TP_BEHIND_Y=90;
 function teleReady(f){return f.ki>=TP_KI&&f.tpCd<=0;}  // Anzeige im HUD
 function teleNo(f){f.tpNo=TP_NO;f.tpBuf=0;burst(f.x,f.y-40,'rgb(150,155,165)',6,60);}
 function canTele(f){return f.active&&teleReady(f)&&f.stun<=0&&!f.spec&&!f.fin&&!f.charging&&!(f.punch>0)&&!f.comboQueued&&!f.smashHolding&&!f.beamHeld&&!f.cannonHolding&&!(f.heldT>0)&&!(f.candy>0)&&!noDash(f)&&!koFx.on&&fightT<=0;}
@@ -1819,7 +1819,7 @@ function drawCraterFx(left,right,step,phase) {
 }
 function resetFighter(f,index) {
   f.finAt=-99;f.kneeT0=-9;f.kneeHp=0;f.kneeAir=0;f.wearHp=0;f.wearA=0;f.wearS=0;f.wearWas=0;f.wearMin=0;f.wearC=null;
-  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asCtl=false;f.tpCd=0;f.tpBuf=0;f.tpBx=0;f.tpBy=0;f.tpNo=0;f.tpLock=false;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
+  f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asCtl=false;f.tpCd=0;f.tpBuf=0;f.tpBx=0;f.tpBy=0;f.tpNo=0;f.tpPop=0;f.tpWas=true;f.tpLock=false;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
   clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
@@ -5575,6 +5575,7 @@ function updateFighter(f,index,dt) {
     if(teleReady(f))f.tpBuf=INPUT_BUF;else teleNo(f);}
   if(f.tpBuf>0){if(tryTeleport(f,f.tpBx,f.tpBy))f.tpBuf=0;else if((f.tpBuf-=dt)<=0)teleNo(f);}
   if(f.tpNo>0)f.tpNo-=dt;
+  {const rd=teleReady(f);if(rd&&!f.tpWas)f.tpPop=TP_POP;else if(f.tpPop>0)f.tpPop-=dt;f.tpWas=rd;}  // Schild leuchtet auf, sobald er wieder bereit ist
   if(dashPress&&!f.bot)f.dashBuf=INPUT_BUF;  // ○ gedrückt: merken (Eingabepuffer)
   const chaseKi=CHASE_KI[Math.min(2,f.chaseN)];
   const chasePress=input.heavy&&!f.heavyHeld,canChase=!stunned&&!f.spec&&f.chaseWindow>0&&enemy.active;
@@ -8625,11 +8626,13 @@ function drawHud() {
       ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(SX,43,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
       ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(SX,43,9.4,0,P2);ctx.stroke();
       if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(SX,43,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
-    // Teleport (L1 + ○) daneben, nur mit Controller: bereit = hellblau (nie Figurfarbe: Rot sähe aus wie „geht nicht“), Pause füllt den Rand, nicht möglich = kurz rot
-    const tpP=!f.bot&&f.ctrl>=0?padStates[f.ctrl]:null,tpOn=!!tpP&&tpP.connected,tpR=tpOn&&teleReady(f),TX=SX+25;
-    if(tpOn){const P2=Math.PI*2;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(TX,43,10.6,0,P2);ctx.fill();ctx.fillStyle=f.tpNo>0?'#8a1420':tpR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(TX,43,8.4,0,P2);ctx.fill();
-      ctx.lineWidth=2;ctx.strokeStyle=f.tpNo>0?'#ff4050':tpR?'#6fe6ff':'#363d50';ctx.beginPath();ctx.arc(TX,43,9.4,0,P2);ctx.stroke();
-      if(!tpR&&f.tpCd>0&&!(f.tpNo>0)){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(TX,43,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.tpCd/TP_CD,0,1));ctx.stroke();}}
+    // Teleport daneben, nur mit Controller: Schild „L1+○“, füllt sich in der Pause, leuchtet auf, wenn er bereit wird (tpPop), dann dezent hellblau; rot = geht nicht
+    const tpP=!f.bot&&f.ctrl>=0?padStates[f.ctrl]:null,tpOn=!!tpP&&tpP.connected,tpR=tpOn&&teleReady(f),TX=SX+32,pop=tpR?clamp((f.tpPop||0)/TP_POP,0,1):0;
+    if(tpOn){const pill=h=>{ctx.beginPath();ctx.arc(TX-18+9.4,43,h,Math.PI/2,Math.PI*1.5);ctx.arc(TX+18-9.4,43,h,-Math.PI/2,Math.PI/2);ctx.closePath();};
+      if(pop){ctx.globalAlpha=.6*pop;ctx.fillStyle='#6fe6ff';pill(9.4+4*pop);ctx.fill();ctx.globalAlpha=1;}
+      ctx.fillStyle='#000';pill(9.4);ctx.fill();ctx.fillStyle=f.tpNo>0?'#8a1420':tpR?'#1d4a5c':'#171b25';pill(7.4);ctx.fill();
+      if(!tpR&&!(f.tpNo>0)&&f.tpCd>0){ctx.save();ctx.clip();ctx.fillStyle='#46536e';ctx.fillRect(TX-18,34,36*clamp(1-f.tpCd/TP_CD,0,1),18);ctx.restore();}
+      ctx.lineWidth=1.6;ctx.strokeStyle=f.tpNo>0?'#ff4050':tpR?(pop?'#ffffff':'#4fb4cc'):'#363d50';pill(7.8);ctx.stroke();}
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
@@ -8644,7 +8647,7 @@ function drawHud() {
     ctx.restore();
     if(sp){const ps=f.ctrl>=0?padStates[f.ctrl]:null,sy=f.bot||(touchUI&&!padKind&&f.ctrl===0)?TXT.specIcon:ps&&ps.connected?padSym(ps.kind,'a'):f.ctrl===0?TXT.keySpec1:f.ctrl===1?TXT.keySpec2:TXT.specIcon;  // Taste im Spezial-Kreis
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+10*HUD_K+'px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(SX),y+43.5*HUD_K);ctx.textBaseline='alphabetic';}
-    if(tpOn){const sy=padSym(tpP.kind,'b');ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+10*HUD_K+'px system-ui';ctx.fillStyle=f.tpNo>0?'#fff':!tpR?'#5a6478':'#c8f6ff';ctx.fillText(sy,gx(TX),y+43.5*HUD_K);ctx.textBaseline='alphabetic';}
+    if(tpOn){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+8.5*HUD_K+'px system-ui';ctx.fillStyle=f.tpNo>0||pop?'#fff':tpR?'#c8f6ff':'#7c879e';ctx.fillText(padSym(tpP.kind,'l1')+'+'+padSym(tpP.kind,'b'),gx(TX),y+43.5*HUD_K);ctx.textBaseline='alphabetic';}
     // Name über der Leiste, Super-Hinweis (Taste + SUPER) bündig am Leistenende
     ctx.font='italic 900 '+13*HUD_K+'px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
