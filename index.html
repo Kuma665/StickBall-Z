@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26k</p>
+      <p class="version">v2026-12-26l</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -7329,7 +7329,7 @@ function drawFighter(f,alpha) {
   if(lnA||lnB){gfX+=lnA*4-lnB*2;gfY+=-lnA*9+lnB*6;gbX-=lnB*(15-std*9);gbY+=-lnA*(8-std*4)+lnB*(3+std*7);}  // Landen: Arme kommen verspätet nach
   if(airK>0&&!stunned){gfX-=dgX*4*(1-flyK);gbX-=dgX*7*(1-flyK);gfY-=dgY*7;gbY-=dgY*9;}  // in der Luft: fallen = Arme hoch, steigen = Arme unten
   if(tiredK>0){gfX+=(9-gfX)*tiredK;gfY+=(11-gfY)*tiredK;gbX+=(4-gbX)*tiredK;gbY+=(12-gbY)*tiredK;}
-  let pfX=0,pfY=0,crossP=false;  // crossP: verschränkte Arme (Hände unter den Oberarmen versteckt, keine Fäuste)
+  let pfX=0,pfY=0,crossP=false,hvF=0,hvB=0;  // crossP: verschränkte Arme (Hände unter den Oberarmen versteckt, keine Fäuste)
   if(dz){if(airborne){fhX=sx+3;fhY=sy+22;bhX=sx-2;bhY=sy+21;}else{fhX=fkX+1;fhY=fkY-2;bhX=bkX+5;bhY=bkY-2;}bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;}  // Hände auf den Knien / hängen schlaff
   else if(hit){const q=HP.k,i=clamp((HP.i-.55)*2,0,1),b=HP.b,s=HP.s,w=Math.sin(f.t*15+1)*2,m=(p,z,k)=>p+(z-p)*k;   // Kopf: Arme bleiben erst vorn, sinken dann; Bauch: Hände an den Bauch; geschleudert: Arme wehen nach
     const fx=HP.v?9+5*i:11+6*i,fy=HP.v?16-3*i:9-15*i,bx=HP.v?13+4*i:-7-7*i,by=HP.v?13-3*i:14-9*i;
@@ -7346,6 +7346,12 @@ function drawFighter(f,alpha) {
     else if(kind===4){const tx=sx+2+u*16,ty=sy-21+u*39;fhX=tx+2;fhY=ty;bhX=tx-1;bhY=ty-1;pfX=fhX;pfY=fhY;}
     else if(kind===5){fhX=sx+6+ext*30;fhY=sy+(ext<0?4:0);bhX=sx-16-k*4;bhY=sy+2+k*3;pfX=fhX;pfY=fhY;}
     else {fhX=sx+8+k*22;fhY=sy-1;bhX=sx-18;bhY=sy+6;pfX=fhX;pfY=fhY;}
+    if(!spK&&(kind===5||kind>=8)){  // starke Schläge (26.12.l): Ellbogen zeigt beim Ausholen nach hinten, andere Hand zielt nach vorn und zieht beim Schlag zur Hüfte; Faust-Endpunkt (u = 1) wie vorher
+      const g=Math.sin(u*Math.PI);hvF=hvB=1;
+      if(kind===5){fhX=sx-8+u*44;fhY=sy+9-u*9;}
+      else if(kind===8){fhX=sx-13+u*35+g*8;fhY=sy-19+u*43;hvF=-1+2*u+(2-2*u)*stW;}
+      else{fhX=sx+2+u*15+g*9;fhY=sy+17-u*45;}
+      bhX=sx+20-u*32;bhY=sy+(kind===9?6:1)+u*(kind===9?6:10)+g*8;pfX=fhX;pfY=fhY;}
     bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;
     bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
     if(stW>0){fhX+=(sx+gfX-fhX)*stW;fhY+=(sy+gfY-fhY)*stW;bhX+=(sx+gbX-bhX)*stW;bhY+=(sy+gbY-bhY)*stW;  // aus der Haltung heraus und zurück: Ellbogen mitmischen, sonst klappt er um
@@ -7430,7 +7436,7 @@ function drawFighter(f,alpha) {
   // Schulterdrehung (v2026-12-25): die schlagende Schulter dreht nach vorn, die andere zurück (auch beim Laufen und Schießen)
   const TW=SC||crossP||dz||stunned?0:kind?(kind===1?-ext:kind===2?-.5*k:kind===4?.35*ext:ext)*(1-stW):shot>0?shot*.8:lk>0?twL:si<1&&!rn&&!ready&&!pwr&&!f.guarding&&!airborne?sw/9*.6:0;
   const tB=bPose==='star'?4:5,armsUp=finP==='up'&&!lie&&!stunned,bigK=L.big&&f.superTime>0&&f.supLv>=2?(f.transT>0?clamp(1-f.transT/TRANS_T,0,1):1):0,BRO=(L.broad||0)+(bigK?(L.big[1]-L.broad)*bigK:0),SBR=BRO*.5,sB=lie?0:twist?tB:armsUp?6:kiP?5:fire||crossP||thr>0?2.2:ready||SC?3.4:5.2+SBR-TW*(TW<0?2:6),sF=lie?0:twist?-4:armsUp?-6:kiP?-5:crossP?-3:fire||thr>0?-1.6:ready||SC?-3:-5-SBR+TW*6,aB=sB,aF=sF;  // Schulterversatz
-  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===5?-1:1):kiP?1:0);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,twist||kiP?1:0);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
+  if(!crossP){armFix(sx+aB,sy,beX,beY,bhX,bhY,!!bPose||kiP,twist?(tB===5?-1:1):kiP?1:hvB);beX=ARM_FX.ex;beY=ARM_FX.ey;bhX=ARM_FX.hx;bhY=ARM_FX.hy;armFix(sx+aF,sy,feX,feY,fhX,fhY,!!bPose||kiP,twist||kiP?1:hvF);feX=ARM_FX.ex;feY=ARM_FX.ey;fhX=ARM_FX.hx;fhY=ARM_FX.hy;
     if(armsUp){const k=1.16,a=sx+aF,b=sx+aB;feX=a+(feX-a)*k;feY=sy+(feY-sy)*k;fhX=a+(fhX-a)*k;fhY=sy+(fhY-sy)*k;beX=b+(beX-b)*k;beY=sy+(beY-sy)*k;bhX=b+(bhX-b)*k;bhY=sy+(bhY-sy)*k;}  // nach oben gereckt
     if(fire&&!bPose){orbX=(SC?bhX:fhX)+5;orbY=(SC?bhY:fhY)+2;}
     if(kind&&kind!==2){pfX=kind===1?bhX:fhX;pfY=kind===1?bhY:fhY;}}
