@@ -138,6 +138,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .sel-side.act{box-shadow:0 0 0 2px #ff5a6c,0 0 18px #ff3f5566}.sel-side.t2.act{box-shadow:0 0 0 2px #4ab0ff,0 0 18px #36a9ff66}
 .sel-side h3{margin:0;font-size:10px;font-weight:900;letter-spacing:.14em;text-align:center;color:#ff8a96}.sel-side.t2 h3{color:#8accff}
 .sel-big{flex:1 1 0;min-height:0;width:100%;height:0;background:radial-gradient(ellipse at 50% 92%,var(--c) -60%,transparent 62%)}
+.sel-side:not(.ed-left)>.sel-big{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .sel-name{display:flex;justify-content:center;align-items:center;gap:5px;height:23px}.sel-name b{font-size:18px;font-weight:950;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 3px #000}
 .sel-ren{position:static;width:24px;height:22px;padding:0;border:0;background:none;color:#c7d3ea;font-size:13px;cursor:pointer;opacity:1;pointer-events:auto}
 .sel-atk{display:flex;flex-direction:column;margin:0 0 4px;color:#c7d3ea;font-size:8.5px;line-height:12px;font-weight:700;text-align:center}.sel-atk span{height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -194,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26u</p>
+      <p class="version">v2026-12-26v</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -371,7 +372,7 @@ function deriveLook(L){if(L.face)L.faceR=mixHex(L.face,'#3a1408',.5);if(L.limb)L
 CHARS.forEach(deriveLook);
 // Gesichtszüge je Figur (26.12.), Index wie CHARS: bw Brauen-Dicke (0 = keine Brauen, nur Stirnwulst), h Augenhöhe, iris Augenfarbe, jw Kiefer-Breite 0–1, cr Falten (1 Wange, 2 dazu Zornesfalte), lash dunkle Lidschatten, ring Ohrring
 // Körperbau je Figur (26.12.c, nur Zeichnung): [Muskeln mus, Schultern broad]
-[[1.08,3],[1.06,.6],[1.22,1.4],[1.02,.3],[1.12,1.5],[.86,-.8],[1.06,1],[1.16,.2],[1.03,.6],[1.1,.8]].forEach((t,i)=>{CHARS[i].mus=t[0];CHARS[i].broad=t[1];});
+[[1.08,1.7],[1.06,.6],[1.22,1.4],[1.02,.3],[1.12,1.5],[.86,-.8],[1.06,1],[1.16,.2],[1.03,.6],[1.1,.8]].forEach((t,i)=>{CHARS[i].mus=t[0];CHARS[i].broad=t[1];});
 const FC_STD={bw:1,h:1,iris:'',jw:.3,cr:0,lash:'',ring:'',hd:0,ey:0};  // hd Kopfform (headP), ey eigene Augen/Nase/Mund (vilEyes/vilMouth): 1 VEXA, 2 KRYX, 3 BLOBB, 4 TORAK
 [{bw:1.05,h:1.08,jw:.35,hd:8},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:1.1,h:.8,cr:2,ring:'#ffd34d',hd:7,ey:4,cold:true},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
   .forEach((t,i)=>CHARS[i].fc=Object.assign({},FC_STD,t));
@@ -2145,15 +2146,23 @@ function selSideInfo() {
     S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
     if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
 }
+// Kurzer Auftritt nach dem Antippen (26.12.v): lädt den eigenen Strahl auf; Aura-Figuren (WIN_POSE 3/9) laden Ki, eigene Kämpfer zeigen ihre gewählte Siegpose
+const SEL_T=1.4,SEL_FADE=.18;  // Dauer, weiches Überblenden am Anfang und Ende (s)
+function selShow(f,t) {
+  const w=t>0?WIN_POSE[f.style]||1:0,ki=w===3||w===9,own=f.style>=BUILTIN_N;f.winPose=ki||own?w:0;f.charging=ki;
+  f.beamCharge=w&&!ki&&!own?BEAM_FULL_T*Math.min((SEL_T-t)/1.15,1):0;
+}
 // Beide Vorschau-Figuren jeden Frame (statt der Spielszene, die unter der Auswahl nicht gezeichnet wird)
 function drawSelectPics(dt) {
   selSideInfo();
-  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height;
+  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height,on=S.winT>dt;
+    if(on!==S.on){S.on=on;S.fade=SEL_FADE;S.old=S.old||document.createElement('canvas');S.old.width=cv.width;S.old.height=h;S.old.getContext('2d').drawImage(cv,0,0);}  // letztes Bild merken
     pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,cv.width,h);
     if(S.c<0){pc.font='italic 900 '+Math.round(h*.62)+'px system-ui';pc.textAlign='center';pc.lineJoin='round';pc.lineWidth=h*.05;pc.strokeStyle='#000';pc.strokeText('?',cv.width/2,h*.74);pc.fillStyle='#ffd84a';pc.fillText('?',cv.width/2,h*.74);continue;}
-    const w0=S.winT>0;S.winT=Math.max(0,S.winT-dt);f.t+=Math.min(dt,.05);f.winPose=S.winT>0?WIN_POSE[f.style]||1:0;f.charging=f.winPose===3||f.winPose===9;if(w0&&S.winT<=0)S.key='';
+    const w0=S.winT>0;S.winT=Math.max(0,S.winT-dt);f.t+=Math.min(dt,.05);selShow(f,S.winT);if(w0&&S.winT<=0)S.key='';
     const sc=Math.min(h/126,cv.width/96),keep=ctx;ctx=pc;
     try{ctx.setTransform(sc,0,0,sc,cv.width/2,h-9*sc-f.y*sc);ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,f.y+1,30,4.5,0,0,6.2832);ctx.fill();ctx.globalAlpha=1;drawFighter(f,1);}finally{ctx=keep;}
+    if(S.fade>0){pc.setTransform(1,0,0,1,0,0);pc.globalAlpha=S.fade/SEL_FADE;pc.drawImage(S.old,0,0,cv.width,h);pc.globalAlpha=1;S.fade-=dt;}
   }
 }
 function pickTile(T) {
@@ -2162,7 +2171,7 @@ function pickTile(T) {
   if(T.id<0)r[s]=1;
   else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];}p[s]=T.id;r[s]=0;}
   saveSettings();playSfx('uiok');
-  const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=1.1;
+  const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=SEL_T;
   // weiter: erst Team 1 durch, dann Team 2, danach WEITER
   if(s+1<cfg.size)selAct.s++;else if(t===0&&selMode!=='free')setAct(1,0);else{setSelFocus(selGo);renderSelect();return;}
   focusActTile();renderSelect();
@@ -6576,7 +6585,7 @@ const HL_O=[[1.5,-.3,1.1,-.32,.74,-.28],[1.48,.06,1.1,.04,.74,.06],[1.34,.38,1.0
 const HL_FB=[[1.08,-.5,.85,-.5,.62,-.42],[1.1,-.08,.85,-.08,.6,-.04],[1.06,.32,.85,.32,.6,.32],[.88,-.92,.6,-.72,.2,-.62]],HL_FP=[[1.1,-.08,.9,-.08,.72,-.04],[1.06,.32,.8,.34,.5,.34],[1.02,-.5,.7,.05,.25,-.2]];  // Faust: Knöchel bzw. eingerollte Finger mit Daumen davor
 function fillFist(c,x,y,ex,ey,r,k=1,rim='#060a14',palm=false){handBody(HAND_F,palm?HL_FP:HL_FB,c,x,y,ex,ey,r,k,rim);}
 function fillHand(c,x,y,ex,ey,r,k=1,rim='#060a14',palm=false){handBody(HAND_O,palm?HL_OP:HL_OB,c,x,y,ex,ey,r*.93,k,rim);}
-// Dragon-Ball-Körperbau (v2026-12-26u, Wunsch: Formen statt Details; zuerst nur BLAZE): Figuren mit L.hero, HERO wird je Figur in drawFighter gesetzt. Nur Zeichnung.
+// Dragon-Ball-Körperbau (v2026-12-26v, Wunsch: Formen statt Details; zuerst nur BLAZE): Figuren mit L.hero, HERO wird je Figur in drawFighter gesetzt. Nur Zeichnung.
 // kleinerer Kopf auf sichtbarem Hals, breites Kreuz, schmale Taille, lange Beine; Schulterkugel, Bizeps/Trizeps, Unterarm als eigene Formen
 let HERO=0;
 const HERO_SZ=1.06,HERO_HIP=5.4,HERO_NECK=3.2,HERO_STD=2.8,HERO_MY=1.6;  // Bildgröße, Hüfte höher (px), Kopf höher (px), Stand aufrechter (px), Mund tiefer im längeren Gesicht
@@ -6791,6 +6800,7 @@ function vilMouth(hx,hy,k,ink,skin){const s=(c,w,g)=>{ctx.strokeStyle=c;ctx.line
   else{const g=()=>{m(1,6);q(4.4,7.5,7.9,5.7);q(7.2,8.7,4.6,8.9);q(2.2,8.7,1,6);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(1.9,7.5);q(4.6,8.4,7.3,7.2);for(const x of [2.9,4.5,6.1]){m(x,6.7);l(x,8.6);}});s(ink,.9,g);s(d,.7,()=>{m(.3,5);q(-.1,6,.7,6.9);m(3.8,10.2);l(5.6,10.1);});}}  // böses Grinsen mit Zähnen, Wangenfalte
 let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rücken rund), je Figur in drawFighter gesetzt
 const spB=u=>SPB*2*u*(1-u);
+const HIP_GO=[0,5,0,0,2.5,5.5,0,3.5,4.5];  // so weit (px) schiebt die Hüfte je Schlagart nach vorn (26.12.v, nur Zeichnung)
 let TORSO_B=0;  // breitere Schultern/Brust (look.broad), je Figur in drawFighter gesetzt
 let HIPW=5,HIPV=1;  // Hüfte (26.12.e): halbe Taillenbreite (wächst mit den Muskeln) und wie tief die Unterkante gewölbt ist (Bodys: Leistenbogen), je Figur in drawFighter gesetzt
 function torsoPath(hipY,nx,ny){if(HERO)return torsoH(hipY,nx,ny);const B=TORSO_B;
@@ -7546,6 +7556,7 @@ function drawFighter(f,alpha) {
   else if(kind===4){neckX=2+ext*6;neckY+=k*3;if(!airborne)hipY+=k*2;}
   else if(kind===1||kind===7){neckX=2+ext*(kind===1?10:7);if(!airborne){const st=kind===1?1:.75;ffX+=k*11*st;fkX+=k*7*st;bfX-=k*4*st;bkX-=k*2*st;hipY+=k*3*st;neckY+=k*2*st;}}  // Schritt in den Schlag
   if(kind&&stW>0&&!airborne)neckX+=ST.n*stW*(1-walking);
+  if(ext>0&&HIP_GO[kind]){const d=ext*HIP_GO[kind];neckX-=d;ffX-=d;bfX-=d;fkX-=d*.5;bkX-=d*.5;ctx.translate(d,0);}  // Hüfte geht im Schlag mit nach vorn, Faust und Füße bleiben am Platz: Brust wird nicht langgezogen
   if(dz&&!airborne){hipY=-20;neckX=9;neckY=-40+Math.sin(clock*10)*1.2;fkX+=2;bkX+=2;}  // vorgebeugt, keucht
   if(hit&&!kind){const q=HP.k,i=HP.i*(1-HP.b)*q,s=HP.s,b=HP.b*q,g=1-airK;  // Treffer-Reaktion (25.12.m)
     if(HP.v){neckX+=5*i*s;neckY+=6*i;hfX-=4*i*s;hbX-=4*i*s;hipY+=2.5*i*g;bfX-=5*i*g;ffX+=2*i*g;spine-=4*i;hdX+=3*i;hdR+=.3*i;}   // Bauch: klappt zusammen
