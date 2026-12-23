@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27j</p>
+      <p class="version">v2026-12-27k</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -295,7 +295,7 @@ const TXT={
   on:'AN',off:'AUS',gfxNames:['AUTO','NIEDRIG','MITTEL','HOCH'],goreNames:['AUS','WENIG','BRUTAL'],
   rotate:'BITTE HANDY QUER HALTEN',
   // Credits (Tippen auf die Versionsnummer im Hauptmenü); fremde Musik/Sounds hier mit Künstler und Quelle eintragen
-  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: „My True Strength“ von BeatKitchen (Pixabay) · Soundeffekte: im Spiel erzeugt (eigener Code)',
+  credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: „The Challenger’s Vow“ (Menü) und „Final Stance at Dawn“ (Kampf), mit Google Gemini erstellt · Soundeffekte: im Spiel erzeugt (eigener Code)',
   // Eckhinweis (nur mit Controller) und Stumm-Knopf
   ok:'OK',tab:'Reiter',hintBack:'Zurück',select:'Wählen',resume:'Weiterspielen',muteOn:'Ton aus',muteOff:'Ton an',fsOn:'Vollbild an',fsOff:'Vollbild aus',
   // Touch-Buttons und Bildschirmleser-Namen
@@ -657,8 +657,8 @@ function autoGfx(dt) {
   else autoTimer=Math.max(0,autoTimer-dt);
 }
 // Zwei Kanäle: Musik und Soundeffekte (je 0–100 %, 0 = aus); audioEnabled = Audio verfügbar
-let audioContext=null,audioMaster=null,musicBus=null,sfxBus=null,sfxComp=null,audioEnabled=true,musicEl=null,musicNode=null;
-const MUSIC_SRC='music.mp3?v=2',MUSIC_GAIN=.165;
+let audioContext=null,audioMaster=null,musicBus=null,sfxBus=null,sfxComp=null,audioEnabled=true,musicEl=null,musicNode=null,musicSrc='';
+const MUSIC_SRC={menu:'music-menu.mp3?v=1',fight:'music-fight.mp3?v=1'},MUSIC_GAIN=.2;
 const SFX_BASS=-6;  // Bass aller Effekte in dB (unter ~180 Hz; 0 = voll)
 const SFX_GAIN=1.8;  // MUSIC_GAIN: Datei ist lauter als die Code-Töne · SFX_GAIN: Effekte lauter, Kompressor sfxComp fängt Spitzen ab
 function ensureAudio() {
@@ -850,11 +850,13 @@ function startMusic() {
   if(!audioContext||!audioEnabled)return;
   // Musik-Datei (siehe TXT.credits) über musicBus: Regler, Stumm und Aussetzen beim App-Verlassen wirken wie bei den Effekten
   if(!musicEl) {
-    musicEl=new Audio(MUSIC_SRC);musicEl.loop=true;musicEl.preload='auto';
+    musicEl=new Audio();musicEl.loop=true;musicEl.preload='auto';
     // Lokal (file://) liefert Web-Audio aus Sicherheitsgründen nur Stille -> dort direkt über das Element regeln
     if(location.protocol!=='file:')try{musicNode=audioContext.createMediaElementSource(musicEl);musicNode.connect(musicBus);}catch(e){musicNode=null;}
     applyVolumes();
   }
+  const src=MUSIC_SRC[state==='menu'?'menu':'fight'];  // Kampflied auch in Pause und Ergebnis; Wechsel = Lied beginnt von vorn
+  if(musicSrc!==src){musicSrc=src;musicEl.src=src;}
   if(musicEl.paused)musicEl.play().catch(()=>{});
 }
 function stopMusic(rewind) {
@@ -2540,7 +2542,7 @@ function calmScene(){
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;cine.on=false;cine.a=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;sfT=0;
   screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;mangaFx.t=0;mangaFx.cd=0;
 }
-function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;overBar.hidden=true;menu.hidden=false;updateTouch();padCount=-1;stageMenu();}
+function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;overBar.hidden=true;menu.hidden=false;updateTouch();padCount=-1;stageMenu();if(audioContext)startMusic();}
 function backToSelect(){const m=mode;backToMenu();openSelect(m);}
 // Ergebnis: Knöpfe erst mit dem Siegerbild (PANEL_T), damit Kampf-Tippen nicht aus Versehen eine Revanche startet
 const overBar=document.getElementById('overBar'),overBtns=[...overBar.children],OVER_ACT=[()=>begin(mode),backToSelect,backToMenu];let overFocus=0;
