@@ -17,6 +17,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Pr
 <style>
 :root{color-scheme:dark;--bg:#070a15;--panel:#101629;--line:#25314d;--white:#f4f7ff;--muted:#9ba9c4;--orange:#ff743d;--cyan:#4ce1e8;--lime:#c5f36b;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(ellipse at 50% 110%,#182848 0%,var(--bg) 67%);color:var(--white)}
 .shell{position:fixed;left:0;top:0;width:680px;height:402px;display:block;transform-origin:0 0}
@@ -25,7 +26,6 @@ body{overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right)
 .status{display:flex;align-items:center;gap:8px}.dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px #c5f36b88}
 .frame{position:relative;overflow:hidden;width:100%;height:100%;background:#080d1b}
 canvas{display:block;width:100%;height:100%}
-.menu{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;align-items:center;gap:4%;padding:5.5% 6%;background:linear-gradient(90deg,#070b16ed 0%,#080d1bdc 45%,#080d1b48 100%)}
 .menu[hidden],.pause[hidden],.settings[hidden],.help[hidden]{display:none}
 .help{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:3%;background:#050914c8}
 .help-card{display:flex;flex-direction:column;gap:8px;width:min(780px,96%);max-height:100%}
@@ -34,24 +34,10 @@ canvas{display:block;width:100%;height:100%}
 .help .guide p{align-items:center;margin:4px 0;line-height:1.3}
 .help .guide .rule{margin-top:8px;padding-top:9px}
 .settings{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#050914b8}
-.settings-card{width:min(330px,92%);padding:16px 20px;border:1px solid #46536e;border-radius:8px;background:#0c1323f5}
-.settings-card h2{margin:0 0 10px;font-size:18px;letter-spacing:.08em;text-align:center}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0;padding:3px 6px;border-radius:5px;color:#c7d3ea;font-size:12px;font-weight:700}
-.set-row.pad-focus{outline:2px solid var(--cyan);outline-offset:1px}
 .set-val{min-width:120px;padding:6px 10px;border:1px solid #46536e;border-radius:4px;background:#151e30;color:var(--white);font-size:12px;font-weight:800;cursor:pointer}
-.set-back{width:100%;margin-top:4px;padding:8px;border:0;border-radius:4px;background:var(--orange);color:#160b07;font-size:12px;font-weight:800;cursor:pointer}
-.intro{max-width:510px}.eyebrow{margin:0 0 14px;color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.25em;text-transform:uppercase}
-h1{margin:0;font-size:clamp(42px,8.2vw,92px);line-height:.82;letter-spacing:-.09em;font-weight:950}
-h1 span{display:block;color:var(--orange);letter-spacing:-.075em}
-.lead{max-width:380px;margin:20px 0 24px;color:#b5c1d8;font-size:clamp(12px,1.35vw,15px);line-height:1.6}
-.modes{display:flex;flex-wrap:wrap;gap:9px}
 button{font:inherit}
-.mode{min-height:42px;padding:0 14px;border:1px solid #3c4964;border-radius:5px;background:#121b2d;color:var(--white);font-size:12px;font-weight:800;letter-spacing:.03em;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
-.mode:hover{transform:translateY(-2px);border-color:var(--cyan);background:#19283b}
-.mode.primary{border-color:transparent;background:var(--orange);color:#1c0c06}
-.mode.primary:hover{background:#ff9367}
 html.hide-cursor,html.hide-cursor *{cursor:none!important}
-.mode.pad-focus{outline:2px solid var(--cyan);outline-offset:2px}
 .guide{justify-self:end;width:min(100%,360px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:19px;border:1px solid #34405b;border-radius:9px;background:#0a1020d9;backdrop-filter:blur(8px)}
 .guide h2{margin:0 0 12px;color:#e9efff;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
 .guide p{display:flex;justify-content:space-between;gap:10px;margin:8px 0;color:#aab8d2;font-size:12px}
@@ -62,8 +48,6 @@ html.hide-cursor,html.hide-cursor *{cursor:none!important}
 .pause{position:absolute;inset:0;display:grid;place-items:center;background:#0509149c}
 .pause-card{padding:22px 32px;border:1px solid #46536e;border-radius:8px;background:#0c1323f2;text-align:center}
 .pause-card h2{margin:0 0 12px;font-size:26px;letter-spacing:.08em}
-.pause-card button{margin:0 4px;padding:9px 16px;border:0;border-radius:4px;background:var(--orange);color:#160b07;font-size:12px;font-weight:800;cursor:pointer}
-.pause-card button.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}
 .pause-train{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pause-train[hidden]{display:none}.pause-train button{margin:0}
 /* Umschalt-Knöpfe: alle Werte übereinander, nur der aktive sichtbar -> Breite = längster Wert, nichts springt beim Umschalten */
 .pause-train button.tr-opt{display:inline-grid;justify-items:center}.tr-opt>span{grid-area:1/1}.tr-opt>span.off{visibility:hidden}
@@ -85,11 +69,9 @@ html.touch-ui .touch:not([hidden]){display:block}
 .tpad .t-spec{right:132px;bottom:124px;width:42px;height:42px;font-size:10px;border-color:#ffe66d66;color:#ffe66d99}.tpad .t-spec.rdy{border-color:#ffe66dee;color:#ffe66d;background:#6b551466}
 .touch .t-spec{display:none}.touch.spec .t-spec{display:block}
 .touch .touch-pause{position:absolute;top:9%;left:50%;width:28px;height:28px;margin-left:-14px;font-size:9px;pointer-events:auto}
-.pause-card button.pad-focus{outline:2px solid var(--cyan);outline-offset:3px}
 /* Ein Layout fuer alle Bildschirme: entworfen fuer ca. 680x400, per JS (fitShell) proportional skaliert */
-.topbar{font-size:9px}.brand{font-size:10px}.hint{display:none}.frame{border-radius:8px}.menu{gap:3%;padding:3% 3.5%;background:linear-gradient(90deg,#070b16ed 0%,#080d1bdc 50%,#080d1b90 100%)}.intro{max-width:none}.eyebrow{margin-bottom:6px;font-size:9px;letter-spacing:.18em}h1{font-size:60px}.lead{max-width:460px;margin:8px 0 10px;font-size:11px;line-height:1.4}.modes{gap:6px}.mode{min-height:32px;padding:0 10px;font-size:10px}.guide{padding:8px 10px}.guide h2{margin-bottom:4px;font-size:9px}.guide p{margin:2px 0;font-size:10px;gap:6px}.guide kbd{min-width:18px;padding:1px 4px;font-size:9px}.guide .rule{margin-top:5px;padding-top:4px;font-size:9px;line-height:1.35}.version{bottom:3px}
+.topbar{font-size:9px}.brand{font-size:10px}.hint{display:none}.frame{border-radius:8px}.guide{padding:8px 10px}.guide h2{margin-bottom:4px;font-size:9px}.guide p{margin:2px 0;font-size:10px;gap:6px}.guide kbd{min-width:18px;padding:1px 4px;font-size:9px}.guide .rule{margin-top:5px;padding-top:4px;font-size:9px;line-height:1.35}
 .mute-btn{position:absolute;top:8px;right:8px;z-index:7;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #46536e;border-radius:50%;background:#0c1323d9;color:var(--white);font-size:13px;line-height:1;cursor:pointer}.mute-btn[hidden]{display:none}#muteBtn{right:42px}.fs-none #muteBtn{right:8px}
-.intro h1{margin-bottom:16px}
 .pad-hint{position:absolute;right:10px;bottom:15px;z-index:6;margin:0;color:#c7d3ea;font-size:10px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 3px #000c;pointer-events:none}.pad-hint[hidden]{display:none}
 /* Tastensymbole als runde Plakette (wie UCD .psg); psg0-3 = PS ✕○□△ per SVG/CSS, xb0-3 = Xbox A B X Y, psw = Schultertasten */
 .psg{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a3f47,#121418 70%);border:1px solid #7d8590;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.7);color:#f4f7ff;font:900 .9em/1 Arial,sans-serif;letter-spacing:0;text-shadow:none;vertical-align:middle;margin:0 .12em}
@@ -101,19 +83,7 @@ html.touch-ui .touch:not([hidden]){display:block}
 .psg3{color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5.6L14.6 13.7H5.4Z' fill='none' stroke='%233fe0a8' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat,radial-gradient(circle at 50% 30%,#3a3f47,#121418 70%);filter:drop-shadow(0 0 2px rgba(63,224,168,.5))}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .version{position:absolute;left:10px;bottom:3px;margin:0;color:var(--muted);font-size:9px;letter-spacing:.08em;opacity:.65;white-space:pre-line;text-align:left;line-height:1.4;cursor:pointer}
-/* Kämpfer-Auswahl: Team-Größe, je Team bis zu 4 Plätze (Bild, Figur, Steuerung) */
-.select{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#050914d4}.select[hidden]{display:none}
-.select-card{width:min(640px,96%);padding:10px 16px 12px;border:1px solid #46536e;border-radius:8px;background:#0c1323f5}
-.select-card h2{margin:0 0 6px;font-size:16px;letter-spacing:.08em;text-align:center}
-.sel-size{justify-content:center;margin:0 auto 4px;width:max-content}
-.sel-top{display:flex;justify-content:center;gap:14px;margin:0 auto 4px}.sel-top .sel-size{margin:0}
-#selArena{min-width:180px;padding-left:4px;padding-right:4px;white-space:nowrap}
-.sel-teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}.select.solo .sel-teams{grid-template-columns:1fr;width:52%;margin:0 auto}.select.solo .sel-team h3{display:none}
-.sel-team h3{margin:2px 0 2px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-align:center}
-.sel-slot{display:flex;align-items:center;gap:6px;margin:2px 0;padding:1px 5px;border-radius:5px}.sel-slot[hidden]{display:none}
-.sel-slot .set-val.pad-focus,.sel-size.pad-focus{outline:2px solid var(--cyan);outline-offset:1px}
-.sel-pic{width:34px;height:44px;flex-shrink:0;cursor:pointer}
-.sel-slot{position:relative}.sel-ren{position:absolute;left:31px;top:0;font-size:9px;font-style:normal;color:var(--muted);opacity:.75;pointer-events:none}
+.set-back{width:100%}
 /* Namenseingabe: 8 Felder, aktives mit ▲/▼ */
 .name-ed{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#050914e0}.name-ed[hidden]{display:none}
 .ne-card{padding:10px 18px 12px;border:1px solid #46536e;border-radius:8px;background:#0c1323f8;text-align:center}
@@ -125,7 +95,6 @@ html.touch-ui .touch:not([hidden]){display:block}
 .ne-box i{font-style:normal;font-size:12px;line-height:16px;height:16px;width:30px;color:var(--cyan);visibility:hidden}.ne-box.on i{visibility:visible}
 .ne-in{position:absolute;left:50%;top:30%;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
 .ne-card .sel-btns .set-back{min-width:90px}.ne-card .sel-btns .ne-kb{min-width:44px}
-.sel-char{flex:1;min-width:0;white-space:nowrap;overflow:hidden;padding-left:4px;padding-right:4px}.sel-char.long{font-size:10.5px}.sel-char,.sel-ctrl{line-height:16px}.sel-ctrl{min-width:84px;flex-shrink:0;color:#c7d3ea}
 .sel-btns{display:flex;justify-content:center;gap:8px;margin-top:7px}.sel-btns .set-back{width:auto;min-width:120px;margin:0}
 .sel-btns .set-back.secondary{border:1px solid #46536e;background:#151e30;color:var(--white)}.sel-btns .set-back.pad-focus{outline:2px solid var(--cyan);outline-offset:2px}
 .editor{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#050914d4}.editor[hidden]{display:none}
@@ -147,6 +116,77 @@ html.touch-ui .touch:not([hidden]){display:block}
 .touch .touch-tag{display:none}.touch.tag .touch-tag{display:block}
 .rotate{display:none}
 @media(orientation:portrait) and (pointer:coarse){.rotate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:10px;background:#070a15f5;color:var(--white);font-size:15px;font-weight:800;letter-spacing:.12em;text-align:center}.rotate b{font-size:42px;color:var(--orange)}}
+/* ==== Menü-Stil (v2026-12-24): schräge Knöpfe wie die HUD-Leisten, Gelb/Orange = Hauptaktion, Türkis = Markierung. Maße gelten für die 402 px hohe Bühne (fitShell) ==== */
+.btn1,.btn2,.set-back,.pause-card button,.over-bar button{min-height:32px;padding:0 18px;border:2px solid #000;border-radius:7px;font-size:13px;font-weight:900;font-style:italic;letter-spacing:.04em;cursor:pointer;color:#231003;background:linear-gradient(#ffd84a,#ff8a24 75%,#f06a14);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #0008}
+.btn2,.set-back.secondary,.pause-card button.secondary,.over-bar button.secondary{color:var(--white);background:linear-gradient(#2c3b60,#17213a);box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0008}
+.btn1:active,.btn2:active,.set-back:active,.mode:active,.sel-tile:active,.ar-card:active,.seg-b:active,.pause-card button:active,.over-bar button:active{transform:translateY(2px)}
+button.pad-focus,.set-row.pad-focus,.ed-row.pad-focus{outline:3px solid var(--cyan)!important;outline-offset:1px!important}
+.menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:6px 26px 16px;background:linear-gradient(90deg,#060a16f2 0%,#060a16c8 34%,#060a1600 62%)}
+.menu h1{margin:0;font-size:50px;line-height:1;font-weight:950;font-style:italic;letter-spacing:-.045em;white-space:nowrap;color:#fff;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px #2b6cff66)}
+.menu h1 span{display:inline-block;margin-left:7px;font-size:84px;line-height:.7;letter-spacing:0;padding-right:8px;background:linear-gradient(#fff3a8,#ffc52e 38%,#ff5a1a 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.modes{display:flex;flex-direction:column;gap:7px;width:270px}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:0 20px 0 18px;border:2px solid #000;border-radius:7px;color:var(--white);background:linear-gradient(90deg,#22304f,#141d33);box-shadow:inset 4px 0 0 #4ce1e8,inset 0 1px 0 #ffffff24,0 3px 0 #0007;transform:skewX(-9deg);cursor:pointer;text-align:left;transition:margin .12s}
+.mode>*{transform:skewX(9deg)}.mode b{font-size:17px;font-weight:950;font-style:italic;letter-spacing:.02em}.mode small{color:#a9b8d6;font-size:9.5px;font-weight:700;text-align:right}
+.mode.primary{color:#231003;background:linear-gradient(#ffd84a,#ff8a24 75%,#f06a14);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #0007}.mode.primary small{color:#5a2a08}
+.mode.pad-focus,.mode:hover{margin-left:9px;margin-right:-9px}.mode:active{transform:skewX(-9deg) translateY(2px)}
+.version{left:12px;bottom:4px}
+.pad-hint{bottom:4px;right:12px;z-index:8}
+/* Einrast-Auswahl: alle Werte sichtbar, gewählter gelb */
+.seg,.set-opts{display:flex;gap:4px}.seg-b{flex:1 1 0;min-width:0;min-height:29px;padding:0 9px;border:1px solid #46536e;border-radius:6px;background:#151e30;color:#b9c6e0;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.seg-b.on{border-color:#000;color:#231003;background:linear-gradient(#ffd84a,#ff9a2a);box-shadow:inset 0 1px 0 #fff8}
+/* Einstellungen */
+.settings-card,.pause-card,.ed-card,.ne-card,.help .guide{border:2px solid #000;border-radius:12px;background:linear-gradient(#16203af7,#0b1122f7);box-shadow:0 0 0 1px #46536e,0 10px 30px #000a}
+.settings-card{width:min(500px,96%);padding:9px 16px 11px}.settings-card h2,.pause-card h2,.ed-card h2,.ne-card h2{font-style:italic;font-weight:950}.settings-card h2{margin:0 0 4px;font-size:18px;text-align:center}
+.settings .set-row{margin:3px 0;padding:3px 6px}.set-row>span{flex:0 0 122px}.set-opts,.set-vol{flex:1}
+.set-vol{display:flex;align-items:center;gap:10px}.set-vol b{width:36px;text-align:right;color:#fff}
+.vol-bar{flex:1;height:29px;padding:9px 0;cursor:pointer;touch-action:none;background:linear-gradient(#0a1020,#0a1020) center/100% 13px no-repeat}
+.vol-bar i{display:block;height:11px;border-radius:3px;background:linear-gradient(#ffd84a,#ff8a24);position:relative;pointer-events:none}
+.vol-bar i::after{content:"";position:absolute;right:-8px;top:-5px;width:17px;height:21px;border:2px solid #000;border-radius:5px;background:#fff}
+.set-back{margin-top:2px;flex-shrink:0}
+.help{grid-template-rows:minmax(0,1fr);padding:8px 3%}.help .guide{padding:8px 16px}.help .guide p{margin:2px 0;line-height:1.2}
+/* Kämpfer-Auswahl */
+.select{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:6px;padding:8px 10px 20px;background:radial-gradient(ellipse at 0% 60%,#5a1c2a 0%,transparent 48%),radial-gradient(ellipse at 100% 60%,#14407c 0%,transparent 48%),#080d1c}
+.sel-head{display:flex;align-items:center;gap:12px;height:32px;flex-shrink:0;padding-right:70px}.sel-head h2{flex:1;min-width:0;margin:0;font-size:16px;font-weight:950;font-style:italic;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #000}.sel-head .btn2{font-size:11px;padding:0 12px;min-height:29px}
+#selSizes{width:190px}#selSizes .seg-b{padding:0}
+.sel-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr);gap:9px}.select.solo .sel-body{grid-template-columns:1fr 1.75fr}
+.sel-side{--c:#fff;position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;padding:5px 7px 7px;border:2px solid #000;border-radius:11px;background:linear-gradient(#ff3f5514,#0a1022d9 65%);box-shadow:0 0 0 1px #7a3040}
+.sel-side.t2{background:linear-gradient(#36a9ff18,#0a1022d9 65%);box-shadow:0 0 0 1px #2a5a94}
+.sel-side.act{box-shadow:0 0 0 2px #ff5a6c,0 0 18px #ff3f5566}.sel-side.t2.act{box-shadow:0 0 0 2px #4ab0ff,0 0 18px #36a9ff66}
+.sel-side h3{margin:0;font-size:10px;font-weight:900;letter-spacing:.14em;text-align:center;color:#ff8a96}.sel-side.t2 h3{color:#8accff}
+.sel-big{flex:1 1 0;min-height:0;width:100%;height:0;background:radial-gradient(ellipse at 50% 92%,var(--c) -60%,transparent 62%)}
+.sel-name{display:flex;justify-content:center;align-items:center;gap:5px;height:23px}.sel-name b{font-size:18px;font-weight:950;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 3px #000}
+.sel-ren{position:static;width:24px;height:22px;padding:0;border:0;background:none;color:#c7d3ea;font-size:13px;cursor:pointer;opacity:1;pointer-events:auto}
+.sel-atk{display:flex;flex-direction:column;margin:0 0 4px;color:#c7d3ea;font-size:8.5px;line-height:12px;font-weight:700;text-align:center}.sel-atk span{height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-slots{display:flex;flex-direction:column;gap:3px}
+.sel-slot{display:flex;gap:4px;margin:0;padding:0}.sel-slot button{height:29px;border:1px solid #3c4964;border-radius:6px;background:#131b2e;color:#dfe8fb;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden}
+.sel-slot .sel-char{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;padding:0 4px 0 2px;font-style:italic;font-weight:900}.sel-char canvas{width:25px;height:25px;flex-shrink:0}
+.sel-slot .sel-ctrl{flex:0 0 61px;min-width:0;padding:0;font-size:9.5px;background:#23467a}.sel-slot .sel-ctrl.cpu{background:#2a2f40;color:#aeb9d0}
+.sel-slot.act .sel-char{border-color:#ffd84a;background:#3a3012}
+.sel-mid{display:flex;flex-direction:column;gap:8px;min-height:0}.sel-mid .btn1{height:38px;font-size:16px;flex-shrink:0}
+.sel-grid{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px}
+.sel-tile{--c:#ffd84a;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:0;padding:0;border:2px solid #000;border-radius:8px;background:linear-gradient(#1c2743,#0f1629);box-shadow:inset 0 -3px 0 var(--c),0 0 0 1px #3c4964;color:#fff;cursor:pointer;overflow:hidden}
+.sel-tile canvas{flex:1;min-height:0;width:100%;height:0;object-fit:contain;object-position:50% 100%}.sel-tile span{width:100%;height:15px;flex-shrink:0;margin-bottom:3px;font-size:9.5px;line-height:15px;font-weight:900;font-style:italic;text-align:center;white-space:nowrap;overflow:hidden;background:#000a}
+.sel-tile span.long{font-size:7.6px;letter-spacing:-.03em}.sel-tile i{flex:1;display:flex;align-items:center;font-size:34px;font-weight:950;color:#ffd84a}
+.sel-tile em{position:absolute;top:2px;min-width:15px;height:15px;padding:0 3px;border:1px solid #000;border-radius:8px;font-size:9.5px;line-height:13px;font-weight:900;font-style:normal;text-align:center;color:#fff}.sel-tile .m1{left:2px;background:#e02c44}.sel-tile .m2{right:2px;background:#1c7fe0}
+/* schmale Bühne (4:3) */
+.narrow .sel-body{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:6px}.narrow .sel-grid{gap:4px}.narrow .sel-tile span{font-size:8px}.narrow .sel-tile span.long{font-size:6.6px}.narrow .sel-side{padding:4px 4px 5px}.narrow .sel-slot .sel-ctrl{flex-basis:29px}.narrow #selSizes{width:150px}.narrow .sel-head h2{font-size:14px}.narrow .mode small{font-size:8.5px}
+/* Arena-Auswahl: Kulisse läuft live dahinter */
+.arena-sel{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px 20px;background:linear-gradient(#060a16d0 0%,#060a1600 26%,#060a1600 58%,#060a16e8 78%)}
+.ar-name{position:absolute;left:0;right:0;top:48px;text-align:center;font-size:34px;font-weight:950;font-style:italic;color:#ffd84a;-webkit-text-stroke:6px #000;paint-order:stroke fill;pointer-events:none}
+.ar-foot{display:flex;flex-direction:column;align-items:center;gap:8px}.ar-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;width:100%;max-width:800px}
+.ar-card{position:relative;height:76px;padding:0;border:2px solid #000;border-radius:8px;overflow:hidden;background:#141d33;box-shadow:0 0 0 1px #56658a;color:#fff;cursor:pointer}.ar-card canvas{width:100%;height:100%;object-fit:cover}
+.ar-card span{position:absolute;left:0;right:0;bottom:0;padding:2px 1px;background:#000b;font-size:8.5px;line-height:11px;font-weight:900;font-style:italic}.ar-card i{font-size:42px;line-height:60px;font-weight:950;color:#ffd84a}
+.ar-card.on{box-shadow:0 0 0 3px #ffd84a,0 0 16px #ffb02488}.ar-card.on span{background:#ffd84a;color:#231003}.ar-card.pad-focus{outline:0!important}
+.ar-foot .btn1{min-width:200px;height:36px;font-size:18px}
+/* Pause und Ergebnis */
+.pause-card{padding:13px 22px 17px}.pause-main{display:flex;flex-direction:column;gap:7px;width:270px;margin:0 auto}.pause-card button{margin:0;min-height:36px}.pause-train button.tr-opt{min-height:32px;font-size:10.5px;padding:0 10px;align-items:center}
+.over-bar{position:absolute;left:0;right:0;bottom:9px;z-index:4;display:flex;justify-content:center;gap:9px}.over-bar button{min-width:138px;min-height:38px}
+.ed-row .set-val{min-height:25px}
+/* Touch-Knöpfe: kräftiger Rand, Glanz oben */
+.tpad button,.touch .touch-pause{border:2px solid #000a;background:radial-gradient(circle at 50% 18%,#ffffff3d,#16223a9c 62%);box-shadow:inset 0 0 0 1px #ffffff4a;text-shadow:0 1px 2px #000;color:#fff}
+.tpad .t-punch{background:radial-gradient(circle at 50% 18%,#ffe9a866,#a866149c 65%);box-shadow:inset 0 0 0 2px #ffd27a99}.tpad button.fire{background:radial-gradient(circle at 50% 18%,#ffc8a866,#c8401c9c 65%);box-shadow:inset 0 0 0 2px #ff956b99}
+.tpad .t-beam{background:radial-gradient(circle at 50% 18%,#c8f2ff66,#1c78c49c 65%);box-shadow:inset 0 0 0 2px #7ad0ff99}
+.tpad .t-heavy.ult{background:radial-gradient(circle at 50% 18%,#ffb8a088,#c81e0cb8 65%);box-shadow:inset 0 0 0 2px #ff5a3a,0 0 12px #ff4020}.tpad .t-spec.rdy{background:radial-gradient(circle at 50% 18%,#fff6b088,#a8800cb0 65%);box-shadow:inset 0 0 0 2px #ffe66d}.tpad button.on{background:#ffffff70}
 </style>
 </head>
 <body>
@@ -154,36 +194,39 @@ html.touch-ui .touch:not([hidden]){display:block}
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <div class="intro">
-        <p class="version">v2026-12-23g</p>
-        <h1>STICKBALL<span>Z</span></h1>
-        <div class="modes">
-          <button class="mode primary" data-mode="train" data-t="modeTrain"></button>
-          <button class="mode" data-mode="bot" data-t="modeBot"></button>
-          <button class="mode" id="menuEditor" type="button" data-t="menuEditor"></button>
-          <button class="mode" id="menuHelp" type="button" data-t="menuHelp"></button>
-          <button class="mode" id="menuSettings" type="button" data-ta="menuSettings">⚙</button>
-        </div>
+      <p class="version">v2026-12-24</p>
+      <h1>STICKBALL<span>Z</span></h1>
+      <div class="modes">
+        <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
+        <button class="mode" data-mode="train"><b data-t="modeTrain"></b><small data-t="subTrain"></small></button>
+        <button class="mode" id="menuEditor" type="button"><b data-t="menuEditor"></b><small data-t="subEditor"></small></button>
+        <button class="mode" id="menuHelp" type="button"><b data-t="menuHelp"></b><small data-t="subHelp"></small></button>
+        <button class="mode" id="menuSettings" type="button"><b data-t="pSettings"></b><small data-t="subSettings"></small></button>
       </div>
     </div>
     <div class="help" id="help" hidden><div class="help-card"><aside class="guide"></aside><button type="button" class="set-back pad-focus" id="helpBack" data-t="back"></button></div></div>
-    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><button id="resume" data-t="pResume"></button><button class="secondary" id="trResetBtn" data-t="trReset" hidden></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button><div class="pause-train" id="pauseTrain" hidden><button class="secondary" id="trBotBtn"></button><button class="secondary" id="trLvlBtn"></button><button class="secondary" id="trHpBtn"></button><button class="secondary" id="trKiBtn"></button></div></div></div>
+    <div class="pause" id="pause" hidden><div class="pause-card"><h2 data-t="pause"></h2><div class="pause-main"><button id="resume" data-t="pResume"></button><button class="secondary" id="trResetBtn" data-t="trReset" hidden></button><button class="secondary" id="pauseSel" data-t="pSelect"></button><button class="secondary" id="pauseSettings" data-t="pSettings"></button><button class="secondary" id="backMenu" data-t="pMenu"></button></div><div class="pause-train" id="pauseTrain" hidden><button class="secondary" id="trBotBtn"></button><button class="secondary" id="trLvlBtn"></button><button class="secondary" id="trHpBtn"></button><button class="secondary" id="trKiBtn"></button></div></div></div>
     <div class="settings" id="settings" hidden><div class="settings-card"><h2 data-t="setTitle"></h2>
-      <div class="set-row" data-set="music"><span data-t="setMusic"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="sfx"><span data-t="setSfx"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="vibration"><span data-t="setVib"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="shake"><span data-t="setShake"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="gfx"><span data-t="setGfx"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="bot"><span data-t="setBot"></span><button type="button" class="set-val"></button></div>
-      <div class="set-row" data-set="gore"><span data-t="setGore"></span><button type="button" class="set-val"></button></div>
+      <div class="set-row" data-set="music"><span data-t="setMusic"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="sfx"><span data-t="setSfx"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="bot"><span data-t="setBot"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="gfx"><span data-t="setGfx"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="gore"><span data-t="setGore"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="shake"><span data-t="setShake"></span><div class="set-opts"></div></div>
+      <div class="set-row" data-set="vibration"><span data-t="setVib"></span><div class="set-opts"></div></div>
       <div class="set-row" data-set="back"><button type="button" class="set-back" data-t="back"></button></div>
     </div></div>
-    <div class="select" id="select" hidden><div class="select-card"><h2 data-t="selTitle"></h2>
-      <div class="sel-top"><div class="set-row sel-size" id="selSizeRow"><span data-t="selSize"></span><button type="button" class="set-val" id="selSize"></button></div>
-      <div class="set-row sel-size" id="selArenaRow"><span data-t="selArena"></span><button type="button" class="set-val" id="selArena"></button></div></div>
-      <div class="sel-teams"><div class="sel-team" id="selT0"><h3></h3></div><div class="sel-team" id="selT1"><h3></h3></div></div>
-      <div class="sel-btns"><button type="button" class="set-back" id="selGo" data-t="selGo"></button><button type="button" class="set-back secondary" id="selBack" data-t="back"></button></div>
-    </div></div>
+    <div class="select" id="select" hidden>
+      <div class="sel-head"><button type="button" class="btn2" id="selBack" data-t="backArrow"></button><h2 id="selTitle"></h2><div class="seg" id="selSizes"></div></div>
+      <div class="sel-body"><div class="sel-side" id="selT0"></div>
+        <div class="sel-mid"><div class="sel-grid" id="selGrid"></div><button type="button" class="btn1" id="selGo" data-t="selNext"></button></div>
+        <div class="sel-side t2" id="selT1"></div></div>
+    </div>
+    <div class="arena-sel" id="arenaSel" hidden>
+      <div class="sel-head"><button type="button" class="btn2" id="arBack" data-t="arBack"></button><h2 data-t="arTitle"></h2></div>
+      <div class="ar-name" id="arName"></div>
+      <div class="ar-foot"><div class="ar-cards" id="arCards"></div><button type="button" class="btn1" id="arGo" data-t="selGo"></button></div>
+    </div>
     <div class="editor" id="editor" hidden><div class="ed-card"><h2 data-t="edTitle"></h2>
       <div class="ed-main"><div class="ed-col ed-left" id="edCol0"><canvas class="ed-pic" id="edPic" width="264" height="330"></canvas></div><div class="ed-col" id="edCol1"></div><div class="ed-col" id="edCol2"></div></div>
       <div class="sel-btns ed-btns"><button type="button" class="set-back secondary" id="edRandom" data-t="edRandom"></button><button type="button" class="set-back secondary" id="edDelete" data-t="edDelete"></button><button type="button" class="set-back" id="edDone" data-t="edDone"></button></div>
@@ -192,6 +235,7 @@ html.touch-ui .touch:not([hidden]){display:block}
       <input class="ne-in" id="neIn" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Name">
       <div class="sel-btns"><button type="button" class="set-back secondary ne-kb" id="neKb" data-t="neKb"></button><button type="button" class="set-back" id="neOk" data-t="neOk"></button><button type="button" class="set-back secondary" id="neBack" data-t="back"></button></div>
     </div></div>
+    <div class="over-bar" id="overBar" hidden><button type="button" data-t="rematch"></button><button type="button" class="secondary" data-t="pSelect"></button><button type="button" class="secondary" data-t="pMenu"></button></div>
     <button class="mute-btn" id="fsBtn" type="button">⛶</button>
     <button class="mute-btn" id="muteBtn" type="button">🔊</button>
     <p class="pad-hint" id="padHint" hidden></p>
@@ -219,7 +263,8 @@ html.touch-ui .touch:not([hidden]){display:block}
 // {x} = Platzhalter, gefüllt über fmt(); Steuerungs-Zeilen: [Text, Taste] (Controller: Tastenname aus PAD_SYM, sonst HTML).
 const TXT={
   // Hauptmenü, Pause, Einstellungen
-  modeFree:'FREIFLUG',modeTrain:'TRAINING',modeBot:'KAMPF',
+  modeFree:'FREIFLUG',subBot:'1 gegen 1 bis 4 gegen 4',subTrain:'Üben ohne Druck',subEditor:'Eigenen Kämpfer bauen',subHelp:'Tasten & Griffe',subSettings:'Ton, Grafik, CPU',
+  modeTrain:'TRAINING',modeBot:'KAMPF',
   trBot:'GEGNER: ',trBots:['STEHT','BLOCKT','KÄMPFT'],trHp:'LEBEN: ',trKi:'KI-LEISTE: ',trLvl:'CPU-STÄRKE: ',trInf:'∞',trNorm:'NORMAL',trReset:'NEUSTART',
   // Kämpfer-Auswahl und Teams (Figurennamen: Reihenfolge wie CHARS)
   charNames:['BLAZE','VOLT','ZAP','RAZOR','SAGE','VEXA','KRYX','BLOBB','TORAK','NOVA'],
@@ -236,11 +281,11 @@ const TXT={
     ['MEHR! ICH WILL MEHR!','Niemand kann mich aufhalten!','TORAK ZERSTÖRT ALLES!'],
     ['Zwei Herzen, eine Kraft!','Zusammen sind wir unschlagbar!','Das ist die Macht der Fusion!']
   ],
-  selTitle:'KÄMPFER WÄHLEN',selSize:'Team-Größe',selArena:'Arena',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',charRandom:'?',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {n} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
-  on:'AN',off:'AUS',gfxNames:['AUTO','NIEDRIG','MITTEL','HOCH'],gfxLevels:['NIEDRIG','MITTEL','HOCH'],goreNames:['AUS','WENIG','BRUTAL'],
+  on:'AN',off:'AUS',gfxNames:['AUTO','NIEDRIG','MITTEL','HOCH'],goreNames:['AUS','WENIG','BRUTAL'],
   rotate:'BITTE HANDY QUER HALTEN',
   // Credits (Tippen auf die Versionsnummer im Hauptmenü); fremde Musik/Sounds hier mit Künstler und Quelle eintragen
   credits:'Ein Spiel von Arox Games · Entwickelt von Aram Simon\n♪ Musik: „My True Strength“ von BeatKitchen (Pixabay) · Soundeffekte: im Spiel erzeugt (eigener Code)',
@@ -271,7 +316,7 @@ const TXT={
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
   botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
-  overKey:'Enter / Tippen: Revanche  ·  Esc: Menü',overTouch:'Tippen: Revanche  ·  Zurück: Menü',rematch:' Revanche',toMenu:' Menü',
+  rematch:'REVANCHE',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
   guideKey:[['Fliegen / lenken','<span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span>'],['Leichte Combo · bis zu 3 Treffer · Ende mit ↑ Hochwurf, ↓ Abprall, → Schleuder · Ki-Schüsse wegschlagen','<kbd>F</kbd>'],
@@ -385,7 +430,7 @@ let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, 
 const COMBO_TXT=26,END_TXT=19;function TXT_ZK(){return 1/Math.max(.5,renderZoom);}
 const HIT_SH_MAX=5,SF_T=.28,SF_DARK=.55,COMBO_RATE=[5,10,15];
 let hitShN=0,sfT=0,sfI=0;
-let padKind = '', overParts = null, overText = TXT.overKey;
+let padKind = '';
 // Zeitlupe: gameSpeed skaliert in frame() die Zeit (Physik bleibt bei DT); slowT = Rest der K.o.-Zeitlupe (Spielzeit).
 // ULTRA-SCHLAG: volle Ki + schwerer Schlag; Treffer -> Szene (Kämpfer eingefroren, 3 Treffer, Röntgenbild je nach Blut-Einstellung)
 let gameSpeed=1,slowT=0;
@@ -507,7 +552,7 @@ const CINE_IN=.7,CINE_MAX=2.4,CINE_DARK=.72,CINE_FADE=.35,CINE_ZOOM=2.2,CINE_ZOO
 const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem Abschuss in CINE_FADE ab)
 let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
-const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_LEVELS=TXT.gfxLevels,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
+const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,names:[],teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
 // Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
@@ -692,6 +737,8 @@ function playSfx(kind,heavy=false,step=0) {
     playNoise(.3,.8,'lowpass',500,70,t+.12,b);playTone(98,.55,'sawtooth',.22,t+.12,b);playTone(147,.5,'sawtooth',.16,t+.12,b);playTone(196,.45,'square',.09,t+.12,b);
     return;
   }
+  if(kind==='ui'){playTone(620,.05,'triangle',.16,t,b);return;}  // Menü: Bewegen / Bestätigen
+  if(kind==='uiok'){playTone(520,.07,'triangle',.2,t,b);playTone(880,.12,'triangle',.2,t+.06,b);return;}
   if(kind==='hit') {
     // Schlag wie aufgenommen: Knack (sehr kurzes hohes Rauschen) + Körper-Thump (tief, schnell abfallend, verzerrt) + Klatsch (Mitten-Rauschen); Tonhöhe leicht zufällig
     const v=.9+Math.random()*.2,d=getDrive();
@@ -809,8 +856,9 @@ function updateCornerUI() {
   if(padKind&&inMenu&&!helpOpen) {
     const s=k=>padBadge(padKind,k);
     txt=nameEdOpen?s('a')+' '+TXT.ok+' · '+s('x')+' '+TXT.neDel+' · '+s('b')+' '+TXT.hintBack:
-      selectOpen&&selCell().k==='char'?s('a')+' '+TXT.change+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack:
-      selectOpen||editorOpen?s('a')+' '+TXT.change+' · '+s('b')+' '+TXT.hintBack:settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
+      editorOpen?s('a')+' '+TXT.change+' · '+s('b')+' '+TXT.hintBack:
+      selectOpen?(selStep?s('a')+' '+TXT.selGo+' · '+s('b')+' '+TXT.hintBack:s('a')+' '+TXT.select+' · '+s('x')+' '+TXT.ctrlSwitch+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack+' · '+s('start')+' '+TXT.next):
+      settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
   }
   const key=(inMenu?'1':'0')+(creditsOpen?'c':'')+txt;
   if(key===cornerKey)return;
@@ -1145,6 +1193,7 @@ function fitShell(){
   const fh=Math.min(ah,aw/MIN_ASPECT),fw=Math.min(aw,fh*MAX_ASPECT),k=fh/SHELL_H;
   W=Math.round(H*fw/fh);
   shellEl.style.width=(fw/k).toFixed(2)+'px';shellEl.style.height=SHELL_H+'px';
+  shellEl.classList.toggle('narrow',fw/k<640);
   shellEl.style.transform='translate('+(pl+(aw-fw)/2).toFixed(1)+'px,'+(pt+(ah-fh)/2).toFixed(1)+'px) scale('+k.toFixed(4)+')';
 }
 function resize() {
@@ -1577,6 +1626,14 @@ function resetFighter(f,index) {
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;
   f.tagShow=0;f.landT=0;f.landK=0;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.hitSh=0;f.comboHp0=0;f.ctrT=0;f.ctrHit=false;f.bounce=0;f.endN=0;f.ender=0;f.endShow=0;f.endK=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
+// Boden zurücksetzen: Krater, Steine, Spuren, zerstörte Objekte
+function clearField() {
+  for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
+  propGone.clear();terrainVer++;
+  for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
+  for(let i=0;i<MAX_MARKS;i++)marks[i].on=false;
+  for(let i=0;i<MAX_RUBBLE;i++)rubble[i].on=false;for(let i=0;i<MAX_SMOKE;i++)smokes[i].on=false;for(let i=0;i<MAX_SLABS;i++)slabs[i].on=false;
+}
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
   for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);
@@ -1587,13 +1644,9 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;cine.on=false;cine.a=0;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
-  for(let i=0;i<MAX_CRATERS;i++)craters[i].active=false;for(let i=0;i<MAX_ROCKS;i++)rocks[i].active=false;for(let i=0;i<MAX_FALLS;i++)falls[i].on=false;
-  propGone.clear();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
+  clearField();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
   for(let i=0;i<MAX_PROJECTILES;i++)projectiles[i].active=false;
   for(let i=0;i<MAX_PARTICLES;i++)particles[i].active=false;for(let i=0;i<MAX_SPARKS;i++)sparks[i].on=false;for(let i=0;i<MAX_KROCKS;i++)kRocks[i].on=false;koBodies[0].on=koBodies[1].on=false;
-  for(let i=0;i<MAX_SPLATS;i++)splats[i].active=false;
-  for(let i=0;i<MAX_MARKS;i++)marks[i].on=false;
-  for(let i=0;i<MAX_RUBBLE;i++)rubble[i].on=false;for(let i=0;i<MAX_SMOKE;i++)smokes[i].on=false;for(let i=0;i<MAX_SLABS;i++)slabs[i].on=false;
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   screenFlash=0;
@@ -1656,7 +1709,7 @@ const PS_RE=/dualsense|dualshock|wireless controller|054c/i,XBOX_RE=/xbox|xinput
 // Tastensymbole je Controller: PS -> ✕ ○ □ △ / L1 R1 L2 R2; Xbox und unbekannt -> A B X Y / LB RB LT RT
 const PAD_SYM={ps:{a:'✕',b:'○',x:'□',y:'△',l1:'L1',r1:'R1',l2:'L2',r2:'R2',l3:'L3',r3:'R3',start:'OPTIONS'},xbox:{a:'A',b:'B',x:'X',y:'Y',l1:'LB',r1:'RB',l2:'LT',r2:'RT',l3:'LS',r3:'RS',start:'MENU'}};
 function padSym(kind,k){return (PAD_SYM[kind]||PAD_SYM.xbox)[k];}
-const FACE_KEYS=['a','b','x','y'],OVER_PAD=[{k:'a'},TXT.rematch+'  ·  ',{k:'b'},TXT.toMenu];
+const FACE_KEYS=['a','b','x','y'];
 // Symbol als HTML-Plakette (.psg): Gesichtstasten rund, Schulter-/Systemtasten als Pille
 function padBadge(kind,k){const t=padSym(kind,k),n=FACE_KEYS.indexOf(k);return '<b class="psg '+(n<0?'psw':(kind==='ps'?'psg':'xb')+n)+'">'+t+'</b>';}
 // Gleiche Plakette auf dem Canvas: Zeile aus Texten und {k:'a'}-Teilen, mittig um cx; Schrift setzt der Aufrufer
@@ -1780,15 +1833,13 @@ function resetTouchInput(){for(const id of [...tHold.keys()])tPress(id,null);sti
 function refreshInputTexts() {
   hint.textContent=padKind?buildPadHint(padKind):touchUI?TXT.hintTouch:TXT.hintKey;
   guideEl.innerHTML=padKind?padGuideHTML(padKind):touchUI?TOUCH_GUIDE:KEY_GUIDE;
-  overParts=padKind?OVER_PAD:null;
-  overText=padKind?padSym(padKind,'a')+TXT.rematch+'  ·  '+padSym(padKind,'b')+TXT.toMenu:touchUI?TXT.overTouch:TXT.overKey;
 }
 // Pause-Menü mit Steuerkreuz/Stick: links/rechts wählt, ✕/A bestätigt, ○/B oder Options = weiter
 const trBotBtn=document.getElementById('trBotBtn'),trLvlBtn=document.getElementById('trLvlBtn'),trHpBtn=document.getElementById('trHpBtn'),trKiBtn=document.getElementById('trKiBtn'),trResetBtn=document.getElementById('trResetBtn'),pauseTrain=document.getElementById('pauseTrain');
-const pauseButtons=[document.getElementById('resume'),trResetBtn,document.getElementById('pauseSettings'),document.getElementById('backMenu'),trBotBtn,trLvlBtn,trHpBtn,trKiBtn];
+const pauseButtons=[document.getElementById('resume'),trResetBtn,document.getElementById('pauseSettings'),document.getElementById('backMenu'),document.getElementById('pauseSel'),trBotBtn,trLvlBtn,trHpBtn,trKiBtn];
 let pauseFocus=0;
 const pauseVis=()=>pauseButtons.filter(b=>!b.hidden&&!(b.parentElement===pauseTrain&&pauseTrain.hidden));  // NEUSTART + Umschalter nur im Training
-function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])resumeGame();else if(b===pauseButtons[2])openSettings();else if(b===pauseButtons[3])backToMenu();
+function activatePauseButton(i){const b=pauseVis()[i];if(b===pauseButtons[0])resumeGame();else if(b===pauseButtons[2])openSettings();else if(b===pauseButtons[3])backToMenu();else if(b===pauseButtons[4])backToSelect();
   else if(b===trResetBtn)trainReset();else changeTrain(b);}
 // Training: Gegner-Verhalten, ∞ Leben, ∞ Ki (gespeichert), Neustart mit gleicher Arena
 const TRAIN_REGEN_T=1.5;
@@ -1803,125 +1854,169 @@ function trainReset(){if((mode==='train'||mode==='bot')&&(state==='playing'||sta
 // ---- Einstellungs-Menü (aus Hauptmenü und Pause): hoch/runter wählt, links/rechts ändert, ✕/A ändert, ○/B zurück ----
 const settingsLayer=document.getElementById('settings'),settingRows=Array.from(settingsLayer.querySelectorAll('.set-row'));
 let settingsOpen=false,settingFocus=0;
+// Jede Zeile zeigt alle Werte nebeneinander (antippen = wählen), Lautstärke als Balken zum Ziehen
+const SET_OPTS={vibration:[TXT.off,TXT.on],shake:[TXT.off,TXT.on],gfx:GFX_NAMES,bot:TXT.botNames,gore:GORE_NAMES};
+for(const row of settingRows) {
+  const key=row.dataset.set,box=row.querySelector('.set-opts');if(!box)continue;
+  if(SET_OPTS[key])SET_OPTS[key].forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='seg-b';b.textContent=n;b.addEventListener('click',()=>{settingFocus=settingRows.indexOf(row);setSetting(key,i);});box.appendChild(b);});
+  else {
+    box.className='set-vol';box.innerHTML='<div class="vol-bar"><i></i></div><b></b>';const bar=box.firstChild;let drag=false;
+    const at=e=>{const r=bar.getBoundingClientRect(),v=clamp(Math.round((e.clientX-r.left)/r.width*10),0,10);settingFocus=settingRows.indexOf(row);if(v!==Math.round(settings[key]*10))setSetting(key,v);else renderSettings();};
+    bar.addEventListener('pointerdown',e=>{drag=true;try{bar.setPointerCapture(e.pointerId);}catch(_){}at(e);});
+    bar.addEventListener('pointermove',e=>{if(drag)at(e);});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(n=>bar.addEventListener(n,()=>{drag=false;}));
+  }
+}
 function openSettings(){settingsOpen=true;settingFocus=0;settingsLayer.hidden=false;renderSettings();}
 function closeSettings(){settingsOpen=false;settingsLayer.hidden=true;}
 function renderSettings() {
-  for(let i=0;i<settingRows.length;i++) {
-    const row=settingRows[i],key=row.dataset.set,val=row.querySelector('.set-val');
-    row.classList.toggle('pad-focus',i===settingFocus);
-    if(!val)continue;
-    val.textContent=key==='music'||key==='sfx'?'◀ '+Math.round(settings[key]*100)+'% ▶':key==='vibration'||key==='shake'?(settings[key]?TXT.on:TXT.off):key==='gore'?GORE_NAMES[settings.gore]:key==='bot'?TXT.botNames[settings.bot]:
-      GFX_NAMES[settings.gfx]+(settings.gfx===0?' · '+GFX_LEVELS[gfxAuto]:'');
-  }
+  settingRows.forEach((row,i)=>{
+    const key=row.dataset.set;row.classList.toggle('pad-focus',i===settingFocus);
+    if(SET_OPTS[key])row.querySelectorAll('.seg-b').forEach((b,k)=>b.classList.toggle('on',k===+settings[key]));
+    else if(key!=='back'){row.querySelector('.vol-bar i').style.width=settings[key]*100+'%';row.querySelector('.set-vol b').textContent=Math.round(settings[key]*100)+'%';}
+  });
 }
-function changeSetting(key,dir,wrap) {
-  if(key==='back'){closeSettings();return;}
+function setSetting(key,v) {
   if(key==='music'||key==='sfx') {
-    let v=Math.round(settings[key]*10)+dir;
-    v=wrap?(v>10?0:v<0?10:v):clamp(v,0,10);
     settings[key]=v/10;
     ensureAudio();if(audioContext){audioContext.resume().catch(()=>{});startMusic();}  // Regler bewegt: Ton erlaubt -> Musik an
     applyVolumes();
     if(key==='sfx')playSfx('shot');
-  } else if(key==='vibration'){settings.vibration=!settings.vibration;if(settings.vibration)rumble(0,.5,.5,120);}
-  else if(key==='shake'){settings.shake=!settings.shake;if(settings.shake)screenShake=8;}
-  else if(key==='gfx'){settings.gfx=(settings.gfx+dir+4)%4;if(settings.gfx===0)gfxAuto=2;applyGfx();}
-  else if(key==='gore')settings.gore=(settings.gore+dir+3)%3;
-  else if(key==='bot')settings.bot=(settings.bot+dir+3)%3;
+  } else if(key==='vibration'){settings.vibration=!!v;if(v)rumble(0,.5,.5,120);}
+  else if(key==='shake'){settings.shake=!!v;if(v)screenShake=8;}
+  else if(key==='gfx'){settings.gfx=v;if(v===0)gfxAuto=2;applyGfx();}
+  else settings[key]=v;
   saveSettings();renderSettings();
 }
+function changeSetting(key,dir,wrap) {
+  if(key==='back'){closeSettings();return;}
+  const vol=!SET_OPTS[key],n=vol?11:SET_OPTS[key].length,v=(vol?Math.round(settings[key]*10):+settings[key])+dir;
+  setSetting(key,vol&&!wrap?clamp(v,0,10):(v+n)%n);
+}
 function moveSettingFocus(d){settingFocus=(settingFocus+d+settingRows.length)%settingRows.length;renderSettings();}
-settingRows.forEach((row,i)=>{
-  const b=row.querySelector('button');
-  b.addEventListener('click',()=>{settingFocus=i;changeSetting(row.dataset.set,1,true);});
-});
-// ---- Kämpfer-Auswahl (aus dem Hauptmenü vor jedem Kampf): Team-Größe, je Platz Figur (◀▶) und Steuerung (✕/Klick wechselt Spieler 1–4 / KI) ----
-const selectLayer=document.getElementById('select'),selSizeRow=document.getElementById('selSizeRow'),selSizeBtn=document.getElementById('selSize');
-const selGo=document.getElementById('selGo'),selBack=document.getElementById('selBack'),selSlots=[];
-const selArenaRow=document.getElementById('selArenaRow'),selArenaBtn=document.getElementById('selArena');
-let selectOpen=false,selMode='bot',selRow=0,selCol=0,selSlotLen=4,selGrid=[];
-const SEL_SIZE={k:'size',el:selSizeRow},SEL_ARENA={k:'arena',el:selArenaRow},SEL_GO={k:'go',el:selGo},SEL_BACK={k:'back',el:selBack},SEL_BTNS=[SEL_GO,SEL_BACK],SEL_TOP=[SEL_SIZE,SEL_ARENA],SEL_ALL=[SEL_SIZE,SEL_ARENA,SEL_GO,SEL_BACK];
+settingsLayer.querySelector('.set-back').addEventListener('click',closeSettings);
+// ---- Räumliche Navigation (Steuerkreuz/Pfeile): nächstes sichtbares Element in Richtung dx/dy, bevorzugt gleiche Zeile/Spalte ----
+function navNext(els,cur,dx,dy) {
+  if(!cur||!els.includes(cur))return els[0]||null;
+  const r=cur.getBoundingClientRect();let best=cur,bs=1e9;
+  for(const e of els){if(e===cur)continue;const q=e.getBoundingClientRect();if(!q.width)continue;
+    const along=dx>0?q.left-r.right:dx<0?r.left-q.right:dy>0?q.top-r.bottom:r.top-q.bottom;
+    if(along<-Math.min(r.height,q.height)*.3)continue;
+    const gap=dx?Math.max(0,q.top-r.bottom,r.top-q.bottom):Math.max(0,q.left-r.right,r.left-q.right);
+    const off=dx?Math.abs(q.top+q.bottom-r.top-r.bottom)/2:Math.abs(q.left+q.right-r.left-r.right)/2;
+    const s=Math.max(0,along)+gap*4+off*.3;if(s<bs){bs=s;best=e;}}
+  return best;
+}
+// ---- Kämpfer-Auswahl (v2026-12-24): Schritt 0 = Köpfe-Raster in der Mitte, je Team große Vorschau + Plätze; Schritt 1 = Arena mit Live-Kulisse.
+// Tippen auf einen Kopf besetzt den aktiven Platz (selAct) und springt zum nächsten; doppelte Figur im Team = Plätze tauschen.
+const selectLayer=document.getElementById('select'),selGo=document.getElementById('selGo'),selBack=document.getElementById('selBack'),selGridEl=document.getElementById('selGrid');
+const arenaLayer=document.getElementById('arenaSel'),arGo=document.getElementById('arGo'),arBack=document.getElementById('arBack'),arName=document.getElementById('arName'),arCards=document.getElementById('arCards');
+let selectOpen=false,selMode='bot',selStep=0,selFocus=null,arTimer=0;
+const selAct={t:0,s:0},selSlots=[],selSides=[],selTiles=[],selSizeBtns=[],arBtns=[];
 const portraitF=Object.assign({},fighters[0]);  // Vorschau-Figur (eigene Kopie, nie im Spiel)
-// Bild für den Zufalls-Platz: großes „?“
-function drawRandomPic(pic){
-  if(pic.dataset.c==='?')return;pic.dataset.c='?';
-  const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pic.width,pic.height);
-  pc.font='bold '+Math.round(pic.height*.7)+'px sans-serif';pc.textAlign='center';pc.textBaseline='middle';
-  pc.lineWidth=4;pc.strokeStyle='#000';pc.strokeText('?',pic.width/2,pic.height*.55);pc.fillStyle='#ffd84a';pc.fillText('?',pic.width/2,pic.height*.55);
-}
-function drawPortrait(pic,c) {
-  const key=c+':'+(CHARS[c].v||0);  // v: eigener Kämpfer geändert -> neu zeichnen
-  if(pic.dataset.c===key)return;
-  pic.dataset.c=key;
-  const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,pic.width,pic.height);
-  const f=portraitF;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:65});
-  f.x=0;f.y=terrainY(0);f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;f.face=1;f.active=true;f.t=.4;f.superTime=0;
-  const sc=pic.height/112,keep=ctx;
-  ctx=pc;
-  try{ctx.setTransform(sc,0,0,sc,pic.width/2,pic.height-6*sc-f.y*sc);drawFighter(f,1);}finally{ctx=keep;}
-}
-// Tippen/Klicken auf „◀ Wert ▶“: linke Hälfte zurück, rechte vor (Tastatur-Klick ohne Position: vor)
-const clickDir=e=>{if(!e.detail)return 1;const r=e.currentTarget.getBoundingClientRect();return e.clientX<r.left+r.width/2?-1:1;};
+const mkEl=(tag,cls,par)=>{const e=document.createElement(tag);e.className=cls;if(tag==='button')e.type='button';par.appendChild(e);return e;};
+for(let n=1;n<=4;n++){const b=mkEl('button','seg-b',document.getElementById('selSizes'));b.textContent=TXT.sizeShort[n-1];b.setAttribute('aria-label',TXT.sizeNames[n-1]);b.addEventListener('click',()=>{setSelFocus(b);setSize(n);});selSizeBtns.push(b);}
 for(let t=0;t<2;t++) {
-  const col=document.getElementById('selT'+t);
+  const el=document.getElementById('selT'+t),f=Object.assign({},fighters[t]);f.wounds=null;f._gp=null;
+  const S={t,el,h:mkEl('h3','',el),pic:mkEl('canvas','sel-big',el),f,c:-2,winT:0};
+  const row=mkEl('div','sel-name',el);S.name=mkEl('b','',row);S.ren=mkEl('button','sel-ren',row);S.ren.textContent='✎';S.ren.setAttribute('aria-label',TXT.neTitle);
+  S.atk=mkEl('p','sel-atk',el);const box=mkEl('div','sel-slots',el);
+  S.ren.addEventListener('click',()=>{const c=sideChar(t);if(c>=0)renameChar(c,false);});
+  selSides.push(S);
   for(let s=0;s<4;s++) {
-    const el=document.createElement('div');el.className='sel-slot';
-    el.innerHTML='<canvas class="sel-pic" width="68" height="88"></canvas><i class="sel-ren">✎</i><button type="button" class="set-val sel-char"></button><button type="button" class="set-val sel-ctrl"></button>';
-    col.appendChild(el);
-    const slot={t,s,el,pic:el.querySelector('canvas'),charBtn:el.querySelector('.sel-char'),ctrlBtn:el.querySelector('.sel-ctrl')};
-    slot.cells=[{k:'char',el:slot.charBtn,sl:slot},{k:'ctrl',el:slot.ctrlBtn,sl:slot}];
-    selSlots.push(slot);
-    slot.charBtn.addEventListener('click',e=>{focusSelCell(slot.cells[0]);changeChar(slot,clickDir(e));});
-    slot.pic.addEventListener('click',()=>{focusSelCell(slot.cells[0]);renderSelect();renameChar(selCfg().p[slot.t][slot.s],false);});  // Bild antippen = Namen ändern
-    slot.ctrlBtn.addEventListener('click',()=>{focusSelCell(slot.cells[1]);cycleCtrl(slot);});
+    const r=mkEl('div','sel-slot',box),btn=mkEl('button','sel-char',r),pic=mkEl('canvas','',btn);pic.width=pic.height=56;
+    const sl={t,s,el:r,charBtn:btn,pic,lab:mkEl('span','',btn),ctrlBtn:mkEl('button','sel-ctrl',r)};
+    btn.addEventListener('click',()=>{setAct(t,s);setSelFocus(btn);renderSelect();});
+    sl.ctrlBtn.addEventListener('click',()=>{setAct(t,s);setSelFocus(sl.ctrlBtn);cycleCtrl(sl);});
+    selSlots.push(sl);
   }
 }
-for(const sl of selSlots)SEL_ALL.push(...sl.cells);
+// Kacheln: alle Figuren (leere Editor-Plätze ausgeblendet), „?“ = Zufall, „＋“ = neuen Kämpfer bauen
+for(let c=0;c<CHARS.length+2;c++) {
+  const id=c<CHARS.length?c:c===CHARS.length?-1:-2,b=mkEl('button','sel-tile'+(id<0?' sp':''),selGridEl),pic=id>=0?mkEl('canvas','',b):null;
+  if(pic)pic.width=pic.height=112;else mkEl('i','',b).textContent=id===-1?'?':'＋';
+  const T={id,el:b,pic,lab:mkEl('span','',b),m:[mkEl('em','m1',b),mkEl('em','m2',b)]};
+  b.addEventListener('click',()=>{setSelFocus(b);pickTile(T);});
+  selTiles.push(T);
+}
 function selCfg(){return settings.teams[selMode];}
+function setAct(t,s){selAct.t=t;selAct.s=s;}
+const focusTile=()=>selTiles.find(T=>T.el===selFocus)||null;
+// Figur in der großen Vorschau: auf der aktiven Seite die gerade markierte Kachel, sonst der gewählte Platz (-1 = Zufall)
+function sideChar(t){const cfg=selCfg(),T=t===selAct.t&&focusTile();if(T&&T.id>=-1&&selSides[t].winT<=0)return T.id;const s=t===selAct.t?selAct.s:0;return cfg.r[t][s]?-1:cfg.p[t][s];}
+function selEls() {
+  if(selStep)return arBtns.map(b=>b.el);
+  const o=[selBack,...selSizeBtns];
+  for(const sl of selSlots)if(!sl.el.hidden)o.push(sl.charBtn,sl.ctrlBtn);
+  for(const T of selTiles)if(!T.el.hidden)o.push(T.el);
+  o.push(selGo);return o;
+}
+function setSelFocus(e){selFocus=e;for(const q of selEls())q.classList.toggle('pad-focus',q===e);}
+function focusActTile(){const cfg=selCfg(),id=cfg.r[selAct.t][selAct.s]?-1:cfg.p[selAct.t][selAct.s];setSelFocus(selTiles.find(T=>T.id===id).el);}
+function fitSelPic(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(w>0&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;}}
 function renderSelect() {
+  if(selStep){renderArena();return;}
   const cfg=selCfg(),solo=selMode==='free';
-  selectLayer.classList.toggle('solo',solo);
-  selSizeBtn.textContent='◀ '+(solo?TXT.soloNames:TXT.sizeNames)[cfg.size-1]+' ▶';
-  selArenaBtn.textContent='◀ '+(settings.arena<0?TXT.arenaRandom:TXT.arenaNames[settings.arena])+' ▶';
-  for(let t=0;t<2;t++)document.querySelector('#selT'+t+' h3').textContent=TXT.team+(t+1);
-  document.getElementById('selT1').hidden=solo;
+  selectLayer.classList.toggle('solo',solo);selSides[1].el.hidden=solo;
   if(fixTeams(cfg,selMode))saveSettings();
+  if(selAct.s>=cfg.size)selAct.s=cfg.size-1;
+  selSizeBtns.forEach((b,i)=>b.classList.toggle('on',i===cfg.size-1));
   for(const sl of selSlots) {
-    const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;
-    if(!show)continue;
-    const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s];
-    if(cfg.r[sl.t][sl.s]){sl.charBtn.textContent='◀ '+TXT.charRandom+' ▶';sl.charBtn.classList.remove('long');sl.charBtn.style.color='#fff';drawRandomPic(sl.pic);}else{
-      sl.charBtn.textContent='◀ '+(c>=BUILTIN_N?'★':'')+TXT.charNames[c]+' ▶';sl.charBtn.classList.toggle('long',TXT.charNames[c].length+(c>=BUILTIN_N?1:0)>=8);sl.charBtn.style.color=CHARS[c].color;
-    sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:TXT.ctrlNames[k];
-      drawPortrait(sl.pic,c);
-    }
+    const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;if(!show)continue;
+    const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s],rnd=cfg.r[sl.t][sl.s];
+    sl.el.classList.toggle('act',sl.t===selAct.t&&sl.s===selAct.s);
+    sl.lab.textContent=rnd?TXT.arenaRandom:TXT.charNames[c];sl.lab.style.color=rnd?'#ffd84a':CHARS[c].color;
+    sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c);
+    sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:shellEl.classList.contains('narrow')?TXT.ctrlShort[k]:TXT.ctrlNames[k];sl.ctrlBtn.classList.toggle('cpu',k<0);
   }
-  // Fokus-Raster: oben Größe, je Platz eine Zeile [T1 Figur, T1 Steuerung, T2 Figur, T2 Steuerung], unten LOS/ZURÜCK
-  selSlotLen=solo?2:4;selGrid=[SEL_TOP];
-  for(let s=0;s<cfg.size;s++){const row=[];for(let t=0;t<(solo?1:2);t++)row.push(...selSlots[t*4+s].cells);selGrid.push(row);}
-  selGrid.push(SEL_BTNS);
-  selRow=clamp(selRow,0,selGrid.length-1);selCol=clamp(selCol,0,selSlotLen-1);
-  const cur=selCell();
-  for(const c of SEL_ALL)c.el.classList.toggle('pad-focus',c===cur);
+  for(const T of selTiles) {
+    const none=T.id>=0&&!charOk(T.id),full=T.id===-2&&customs.every(Boolean);T.el.hidden=none||full;if(none||full)continue;
+    T.lab.textContent=T.id===-1?TXT.arenaRandom:T.id===-2?TXT.tileNew:TXT.charNames[T.id];T.lab.classList.toggle('long',T.lab.textContent.length>6);
+    if(T.pic){hudHead(T.pic,T.id,true);T.el.style.setProperty('--c',CHARS[T.id].color);}
+    for(let t=0;t<2;t++){let n='';if(!(solo&&t))for(let s=0;s<cfg.size;s++)if(T.id===-1?cfg.r[t][s]:!cfg.r[t][s]&&cfg.p[t][s]===T.id)n=cfg.size>1&&T.id>=0?s+1:'●';T.m[t].textContent=n;T.m[t].hidden=n==='';}
+  }
+  const nT=selTiles.filter(T=>!T.el.hidden).length;selGridEl.style.gridTemplateColumns='repeat('+(nT<=12?4:nT<=15||shellEl.classList.contains('narrow')?5:6)+',minmax(0,1fr))';
+  for(const S of selSides)S.el.classList.toggle('act',S.t===selAct.t);
+  selSideInfo();setSelFocus(selEls().includes(selFocus)?selFocus:selGo);
 }
-// Aktuelle Zelle; in der Knopfzeile entscheidet die Spalte: linke Hälfte LOS, rechte ZURÜCK
-function selCell(){const row=selGrid[selRow];return row.length===1?row[0]:row===SEL_BTNS||row===SEL_TOP?row[selCol*2>=selSlotLen?1:0]:row[selCol];}
-function focusSelCell(cell){
-  for(let r=0;r<selGrid.length;r++){const c=selGrid[r].indexOf(cell);if(c<0)continue;selRow=r;if(selGrid[r]===SEL_BTNS||selGrid[r]===SEL_TOP)selCol=c?selSlotLen/2:0;else if(selGrid[r].length>1)selCol=c;return;}
+function selSideInfo() {
+  for(const S of selSides){if(S.el.hidden)continue;const c=sideChar(S.t);fitSelPic(S.pic);
+    const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c];if(key===S.key)continue;S.key=key;S.c=c;
+    S.name.textContent=c<0?TXT.arenaRandom:TXT.charNames[c];S.name.style.color=c<0?'#ffd84a':CHARS[c].color;S.ren.style.visibility=c<0?'hidden':'';
+    S.el.style.setProperty('--c',c<0?'#ffd84a':CHARS[c].color);
+    S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
+    if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
 }
-function openSelect(m){selMode=m;selectOpen=true;selectLayer.hidden=false;selRow=99;selCol=0;renderSelect();}
-function closeSelect(){selectOpen=false;selectLayer.hidden=true;}
+// Beide Vorschau-Figuren jeden Frame (statt der Spielszene, die unter der Auswahl nicht gezeichnet wird)
+function drawSelectPics(dt) {
+  selSideInfo();
+  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height;
+    pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,cv.width,h);
+    if(S.c<0){pc.font='italic 900 '+Math.round(h*.62)+'px system-ui';pc.textAlign='center';pc.lineJoin='round';pc.lineWidth=h*.05;pc.strokeStyle='#000';pc.strokeText('?',cv.width/2,h*.74);pc.fillStyle='#ffd84a';pc.fillText('?',cv.width/2,h*.74);continue;}
+    const w0=S.winT>0;S.winT=Math.max(0,S.winT-dt);f.t+=Math.min(dt,.05);f.winPose=S.winT>0?WIN_POSE[f.style]||1:0;f.charging=f.winPose===3||f.winPose===9;if(w0&&S.winT<=0)S.key='';
+    const sc=Math.min(h/126,cv.width/96),keep=ctx;ctx=pc;
+    try{ctx.setTransform(sc,0,0,sc,cv.width/2,h-9*sc-f.y*sc);ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,f.y+1,30,4.5,0,0,6.2832);ctx.fill();ctx.globalAlpha=1;drawFighter(f,1);}finally{ctx=keep;}
+  }
+}
+function pickTile(T) {
+  if(T.id===-2){edSlot=Math.max(0,customs.findIndex(d=>!d));openEditor();return;}
+  const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t];
+  if(T.id<0)r[s]=1;
+  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];}p[s]=T.id;r[s]=0;}
+  saveSettings();playSfx('uiok');
+  const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=1.1;
+  // weiter: erst Team 1 durch, dann Team 2, danach WEITER
+  if(s+1<cfg.size)selAct.s++;else if(t===0&&selMode!=='free')setAct(1,0);else{setSelFocus(selGo);renderSelect();return;}
+  focusActTile();renderSelect();
+}
+function openSelect(m) {
+  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;}
+  document.getElementById('selTitle').textContent=TXT.selTitle;
+  selFocus=null;renderSelect();focusActTile();queueThumbs();
+}
+function closeSelect(){clearTimeout(arTimer);selectOpen=false;selStep=0;selectLayer.hidden=true;arenaLayer.hidden=true;menu.hidden=state!=='menu';if(state==='menu')stageMenu();}
 function startFromSelect(){rollRandom(selCfg());saveSettings();closeSelect();begin(selMode);}
-function changeSize(d,wrap){const cfg=selCfg();cfg.size=wrap?(cfg.size+d+3)%4+1:clamp(cfg.size+d,1,4);saveSettings();renderSelect();}
-function changeArena(d){settings.arena=(settings.arena+1+d+6)%6-1;saveSettings();renderSelect();}  // -1 Zufall, 0..4
-// Nächste/vorige Figur; im selben Team schon gewählte werden übersprungen
-function changeChar(sl,d){
-  // Reihe: freie Figuren, danach „?“ (Zufall, wird erst beim Start ausgelost)
-  const cfg=selCfg(),N=CHARS.length,r=cfg.r[sl.t];let c=r[sl.s]?N:cfg.p[sl.t][sl.s];
-  for(let n=0;n<=N;n++){c=(c+d+N+1)%(N+1);if(c===N||charOk(c)&&!charInTeam(cfg,sl.t,c,sl.s))break;}
-  if(c===N)r[sl.s]=1;else{r[sl.s]=0;cfg.p[sl.t][sl.s]=c;}
-  saveSettings();renderSelect();
-}
+function setSize(n){const cfg=selCfg();if(cfg.size===n)return;cfg.size=n;setAct(0,0);saveSettings();playSfx('ui');renderSelect();}
 // Zufalls-Plätze beim Start auslosen (nur Figuren, die im Team noch frei sind)
 function rollRandom(cfg){
   for(let t=0;t<2;t++){
@@ -1933,25 +2028,70 @@ function rollRandom(cfg){
   }
 }
 // Nächster Spieler/KI; außer im Freiflug werden Spieler übersprungen, die im anderen Team (sichtbare Plätze) schon spielen
-function cycleCtrl(sl,d=1){  // d = -1: rückwärts (□/L1)
+function cycleCtrl(sl,d=1){
   const cfg=selCfg(),free=selMode==='free',lo=free?0:-1;let k=cfg.c[sl.t][sl.s];
   for(let n=0;n<5;n++){k+=d;if(k>3)k=lo;else if(k<lo)k=3;if(k<0||free||!inTeam(cfg,1-sl.t,k))break;}
-  cfg.c[sl.t][sl.s]=k;saveSettings();renderSelect();
+  cfg.c[sl.t][sl.s]=k;saveSettings();playSfx('ui');renderSelect();
 }
-function moveSelFocus(d){selRow=(selRow+d+selGrid.length)%selGrid.length;renderSelect();selCell().el.scrollIntoView({block:'nearest'});}
-function selLeftRight(d) {
-  const cell=selCell();
-  {selCol=cell===SEL_GO||cell===SEL_SIZE?selSlotLen/2:cell===SEL_BACK||cell===SEL_ARENA?0:(selCol+d+selSlotLen)%selSlotLen;renderSelect();}
+// ---- Schritt 1: Arena. Karten mit gemaltem Vorschaubild; die markierte Arena ist sofort gewählt und läuft als Kulisse dahinter
+for(let i=0;i<ARENAS.length+1;i++) {
+  const id=i<ARENAS.length?i:-1,b=mkEl('button','ar-card'+(id<0?' rnd':''),arCards),cv=id>=0?mkEl('canvas','',b):null;
+  if(cv){cv.width=256;cv.height=144;}else mkEl('i','',b).textContent='?';
+  mkEl('span','',b).textContent=id<0?TXT.arenaRandom:TXT.arenaNames[id];
+  b.addEventListener('click',()=>{if(settings.arena===id)startFromSelect();else setArena(id);});  // zweiter Tipp auf dieselbe Karte = LOS
+  arBtns.push({id,el:b,cv,done:false});
+}
+function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');}
+function arenaBack(){clearTimeout(arTimer);selStep=0;arenaLayer.hidden=true;selectLayer.hidden=false;setAct(0,0);for(const S of selSides)S.key='';selFocus=selGo;renderSelect();}
+function renderArena(){
+  for(const b of arBtns)b.el.classList.toggle('on',b.id===settings.arena);
+  setSelFocus(arBtns.find(b=>b.id===settings.arena).el);arName.textContent=settings.arena<0?TXT.arenaRandom:TXT.arenaNames[settings.arena];
+}
+function setArena(id){settings.arena=id;saveSettings();playSfx('ui');renderArena();clearTimeout(arTimer);if(id>=0)arTimer=setTimeout(()=>{if(selStep)stageMenu();},140);}  // Kulisse erst malen, wenn die Auswahl kurz ruht
+function changeArena(d){const i=arBtns.findIndex(b=>b.id===settings.arena);setArena(arBtns[(i+d+arBtns.length)%arBtns.length].id);}
+// Vorschaubilder einzeln mit Pause malen, damit nichts ruckelt; Hintergrund-Ebenen wie drawBackground, dazu ein Streifen Boden
+let thumbCv=null,thumbTimer=0;
+function queueThumbs(){if(thumbTimer)return;const b=arBtns.find(q=>q.cv&&!q.done);if(!b)return;thumbTimer=setTimeout(()=>{thumbTimer=0;b.done=true;arenaThumb(b.id,b.cv);queueThumbs();},60);}
+function arenaThumb(i,cv) {
+  const A=ARENAS[i],g=cv.getContext('2d'),k=cv.height/H,w=cv.width/k;
+  if(!thumbCv){thumbCv=document.createElement('canvas');thumbCv.width=cv.width;thumbCv.height=cv.height;}
+  g.setTransform(k,0,0,k,0,0);g.fillStyle=bgGrad(g,0,H*.62,...A.sky);g.fillRect(0,0,w,H);BG_SKY[i](g,w);g.globalAlpha=1;
+  const q=thumbCv.getContext('2d');
+  for(let j=0;j<4;j++){q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,thumbCv.width,thumbCv.height);q.setTransform(k,0,0,k,(w/2-BG_P/2)*k,(j===3?-14:0)*k);BG_ART[i][j](q);q.globalAlpha=1;g.drawImage(thumbCv,0,0,w,H);}
+  const y=x=>418+Math.sin(x*.006+1)*9;g.beginPath();g.moveTo(0,H);for(let x=0;x<=w+8;x+=8)g.lineTo(x,y(x));g.lineTo(w+8,H);g.closePath();g.fillStyle=bgGrad(g,405,H,...A.ground);g.fill();
+  g.beginPath();for(let x=0;x<=w+8;x+=8)g.lineTo(x,y(x));g.strokeStyle=A.turf?A.turf[1]:A.line;g.lineWidth=13;g.stroke();g.strokeStyle=A.line;g.lineWidth=4;g.stroke();
+}
+// ---- Kulisse für Hauptmenü und Arena-Wahl: echte Spielszene mit den zuletzt gewählten Kämpfern, Kamera schwenkt sanft (nur state 'menu')
+const STAGE=[{dx:62,z:2.1,sx:.74,sy:.86},{dx:105,z:1.35,sx:.5,sy:.655}],STAGE_S={dx:46,z:1.7,sx:.79,sy:.86},stageOf=()=>selStep?STAGE[1]:W<960?STAGE_S:STAGE[0];  // [Menü, Arena], STAGE_S = Menü auf schmalem Bild: halber Abstand, Zoom, Mitte auf dem Bild (x, Bodenhöhe y)
+function stageMenu() {
+  const cfg=settings.teams[selectOpen?selMode:settings.lastMode],ar=settings.arena<0?arenaIdx:settings.arena,S=stageOf();
+  clearField();if(ar!==arenaIdx)applyArena(ar);fixTeams(cfg,selectOpen?selMode:settings.lastMode);
+  for(let t=0;t<2;t++){const f=fighters[t];resetFighter(f,t);applyMember(f,{c:cfg.p[t][0],ctrl:0,hp:MAX_HP,ki:60});
+    f.active=!(selStep&&cfg.r[t][0]);f.x=f.px=t?S.dx:-S.dx;f.y=f.py=terrainY(f.x);f.face=t?-1:1;}
+  stageCam();previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
+}
+function stageCam(){const S=stageOf();zoom=S.z;cameraX=Math.sin(clock*.3)*16-(S.sx-.5)*W/zoom;cameraY=terrainBase(0)-(S.sy-.5)*H/zoom;}
+// ---- Steuerung der Auswahl (Controller, Tastatur)
+function moveSelFocus(dx,dy) {
+  if(selStep){if(dx)changeArena(dx);return;}
+  const n=navNext(selEls(),selFocus,dx,dy);if(n===selFocus)return;
+  setSelFocus(n);playSfx('ui');const sl=selSlots.find(q=>q.charBtn===n||q.ctrlBtn===n);if(sl)setAct(sl.t,sl.s);renderSelect();
 }
 function selActivate() {
-  const cell=selCell();
-  if(cell===SEL_SIZE)changeSize(1,true);else if(cell===SEL_ARENA)changeArena(1);else if(cell===SEL_GO)startFromSelect();else if(cell===SEL_BACK)closeSelect();
-  else if(cell.k==='char')changeChar(cell.sl,1);else cycleCtrl(cell.sl);
+  if(selStep){startFromSelect();return;}
+  const sl=selSlots.find(q=>q.charBtn===selFocus);
+  if(sl){setAct(sl.t,sl.s);focusActTile();renderSelect();}else if(selFocus)selFocus.click();
 }
-function selCharStep(d){const cell=selCell();if(cell.k==='char')changeChar(cell.sl,d);else if(cell.k==='ctrl')cycleCtrl(cell.sl,d);else if(cell===SEL_SIZE)changeSize(d,false);else if(cell===SEL_ARENA)changeArena(d);}  // □ zurück, L1/R1 blättern (Figur, Spieler/CPU, Team-Größe, Arena)
-selSizeBtn.addEventListener('click',e=>{focusSelCell(SEL_SIZE);changeSize(clickDir(e),true);});
-selArenaBtn.addEventListener('click',e=>{focusSelCell(SEL_ARENA);changeArena(clickDir(e));});
-selGo.addEventListener('click',startFromSelect);selBack.addEventListener('click',closeSelect);
+function selStepSlot(d){  // L1/R1: anderer Platz; Arena: blättern
+  if(selStep){changeArena(d);return;}
+  const n=selCfg().size,all=selMode==='free'?n:n*2,i=(selAct.t*n+selAct.s+d+all)%all;setAct(Math.floor(i/n),i%n);focusActTile();playSfx('ui');renderSelect();
+}
+function selCtrlToggle(){if(!selStep)cycleCtrl(selSlots[selAct.t*4+selAct.s]);}
+function selRename(viaPad){if(selStep)return;const c=sideChar(selAct.t);if(c>=0)renameChar(c,viaPad);}
+function selNext(){if(selStep)startFromSelect();else openArena();}
+function selPrev(){if(selStep)arenaBack();else closeSelect();}
+selGo.addEventListener('click',openArena);selBack.addEventListener('click',closeSelect);
+arGo.addEventListener('click',startFromSelect);arBack.addEventListener('click',arenaBack);
 // ---- Kämpfer-Editor (Hauptmenü „ERSTELLEN“): CUSTOM_MAX Plätze; jede Änderung wird sofort gespeichert (leerer Platz erst bei Änderung oder FERTIG).
 // Raster aus 3 Spalten (links Platz/Name/Ansicht, Mitte Aussehen, rechts Kleidung/Angriffe), unter jeder Spalte ein Knopf (ZUFALL/LÖSCHEN/FERTIG).
 // Steuerkreuz bewegt, ✕/Enter nächster Wert, □/L1 voriger, R1 nächster, ○/Esc zurück; Tippen auf linke/rechte Hälfte des Werts = voriger/nächster.
@@ -2014,7 +2154,7 @@ function renderEditor() {
   for(const col of edGrid)for(const cell of col)cell.el.classList.toggle('pad-focus',cell===cur);
 }
 function openEditor(){editorOpen=true;editorLayer.hidden=false;edCol=0;edRow=0;edSuper=false;loadDraft();renderEditor();}
-function closeEditor(){if(document.activeElement===edNameIn)edNameIn.blur();editorOpen=false;editorLayer.hidden=true;}
+function closeEditor(){if(document.activeElement===edNameIn)edNameIn.blur();editorOpen=false;editorLayer.hidden=true;if(selectOpen){for(const S of selSides)S.key='';renderSelect();}}
 function edMove(dx,dy) {
   const atBtn=edRow===edGrid[edCol].length-1;
   if(dx){edCol=(edCol+dx+3)%3;edRow=atBtn?edGrid[edCol].length-1:Math.min(edRow,edGrid[edCol].length-2);}
@@ -2114,7 +2254,6 @@ function setCharName(c,n) {
   else{const i=c-BUILTIN_N;if(customs[i]){setCustom(i,cleanCustom(Object.assign({},customs[i],{n}),i));saveCustoms();}}
 }
 function renameChar(c,viaPad){if(!charOk(c))return;openNameEd(TXT.charNames[c],c<BUILTIN_N?CHAR_DEF[c]:TXT.edDefName+' '+(c-BUILTIN_N+1),n=>{setCharName(c,n);if(selectOpen)renderSelect();},viaPad);}
-function selRename(viaPad){const cell=selCell();if(cell.k==='char')renameChar(selCfg().p[cell.sl.t][cell.sl.s],viaPad);}
 function setPauseFocus(i){const v=pauseVis();pauseFocus=(i+v.length)%v.length;for(const b of pauseButtons)b.classList.toggle('pad-focus',b===v[pauseFocus]);}
 // Pause als Raster: Zeile 1 WEITER/EINSTELLUNGEN/MENÜ, Zeile 2 (nur Training) Gegner/Leben/Ki/Neustart; ←/→ in der Zeile, ↑/↓ zum nächstgelegenen Knopf der anderen Zeile
 function pauseRows(){  // Zeilen nach Lage auf dem Bildschirm (gleiche Oberkante), je Zeile von links nach rechts
@@ -2167,20 +2306,20 @@ function handlePadUI() {
       continue;
     }
     if(selectOpen) {
-      // Auswahl als Raster: Steuerkreuz bewegt frei (auf Team-Größe ←/→ ändern), ✕ ändert, □ vorige Figur, L1/R1 blättern, ○ zurück, Options startet
-      if(navY)moveSelFocus(navY);
-      else if(nav)selLeftRight(nav);
+      // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Name, L1/R1 anderer Platz, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
+      if(navY)moveSelFocus(0,navY);
+      else if(nav)moveSelFocus(nav,0);
       else if(padPressed(st,0)){selActivate();return;}
-      else if(padPressed(st,2))selCharStep(-1);
+      else if(padPressed(st,2))selCtrlToggle();
       else if(padPressed(st,3)){selRename(true);return;}
-      else if(padPressed(st,4))selCharStep(-1);
-      else if(padPressed(st,5))selCharStep(1);
-      else if(padPressed(st,1)){closeSelect();return;}
-      else if(padPressed(st,9)){startFromSelect();return;}
+      else if(padPressed(st,4))selStepSlot(-1);
+      else if(padPressed(st,5))selStepSlot(1);
+      else if(padPressed(st,1)){selPrev();return;}
+      else if(padPressed(st,9)){selNext();return;}
       continue;
     }
     if(state==='menu') {
-      if(nav)setMenuFocus(menuFocus+nav);
+      if(nav||navY)setMenuFocus(menuFocus+(navY||nav));
       else if(padPressed(st,0)||padPressed(st,9)){activateMenuButton(modeButtons[menuFocus]);return;}
     } else if(state==='playing') {
       if(padPressed(st,9)){pauseGame();return;}
@@ -2191,8 +2330,10 @@ function handlePadUI() {
       else if(padPressed(st,0)){activatePauseButton(pauseFocus);return;}
       else if(padPressed(st,9)||padPressed(st,1)){resumeGame();return;}
     } else if(state==='over') {
-      if(padPressed(st,0)||padPressed(st,9)){begin(mode);return;}
-      if(padPressed(st,1)){backToMenu();return;}
+      if(overBar.hidden)continue;
+      if(nav)setOverFocus(overFocus+nav);
+      else if(padPressed(st,0)||padPressed(st,9)){OVER_ACT[overFocus]();return;}
+      else if(padPressed(st,1)){backToMenu();return;}
     }
   }
 }
@@ -2220,7 +2361,13 @@ function calmScene(){
   ultra.on=false;clash.on=false;koFx.on=false;koFx.cam=0;cine.on=false;cine.a=0;gameSpeed=1;slowT=0;slowMo=0;hitStop=0;sfT=0;
   screenShake=0;screenFlash=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;mangaFx.t=0;mangaFx.cd=0;
 }
-function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;menu.hidden=false;updateTouch();padCount=-1;}
+function backToMenu(){calmScene();state='menu';pauseLayer.hidden=true;overBar.hidden=true;menu.hidden=false;updateTouch();padCount=-1;stageMenu();}
+function backToSelect(){const m=mode;backToMenu();openSelect(m);}
+// Ergebnis: Knöpfe erst mit dem Siegerbild (PANEL_T), damit Kampf-Tippen nicht aus Versehen eine Revanche startet
+const overBar=document.getElementById('overBar'),overBtns=[...overBar.children],OVER_ACT=[()=>begin(mode),backToSelect,backToMenu];let overFocus=0;
+function setOverFocus(i){overFocus=(i+overBtns.length)%overBtns.length;overBtns.forEach((b,k)=>b.classList.toggle('pad-focus',k===overFocus));}
+function updateOverBar(){const show=state==='over'&&overT>=PANEL_T;if(overBar.hidden===!show)return;overBar.hidden=!show;if(show)setOverFocus(0);}
+overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
 // ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
 // v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
 const WIN_POSE=[4,6,1,10,5,5,3,8,9,7];  // SAGE 5 statt 2 (verschränkte Arme raus, 18.12.)
@@ -5434,6 +5581,7 @@ function update(dt) {
     for(let i=0;i<2;i++){const f=fighters[i];f.px=f.x;f.py=f.y;}
     for(let i=0;i<MAX_PROJECTILES;i++){const p=projectiles[i];p.px=p.x;p.py=p.y;}
     previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
+    if(state==='menu'){clock+=dt;for(const f of fighters)f.t+=dt;stageCam();}  // lebendige Kulisse
     return;
   }
   updateKiTrail(dt);
@@ -7704,7 +7852,7 @@ function hudBar(x,y,w,h,sl,k,lag,c,n,fr,bg) {
 // Rundes Kopf-Porträt je Seite (eigene Canvas, nur bei Figuren-/Arenawechsel neu gezeichnet, wie drawPortrait)
 const hudCanvas=s=>{const c=document.createElement('canvas');c.width=c.height=s;return c;};
 const hudPics=[0,1].map(()=>hudCanvas(96)),hudMinis=[0,1].map(()=>[0,1,2,3].map(()=>hudCanvas(40)));  // groß je Seite, klein je Team-Platz
-function hudHead(pic,c) {
+function hudHead(pic,c,sq) {
   const key=c+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||''),S=pic.width;
   if(pic.dataset.c===key)return pic;
   pic.dataset.c=key;
@@ -7714,7 +7862,7 @@ function hudHead(pic,c) {
   const fs=fSize(f),sc=S/(46*fs),keep=ctx;
   ctx=pc;
   try{ctx.setTransform(sc,0,0,sc,S/2-4*sc,S*52/96-(f.y-50*fs)*sc);drawFighter(f,1);}finally{ctx=keep;}
-  pc.setTransform(1,0,0,1,0,0);pc.globalCompositeOperation='destination-in';pc.beginPath();pc.arc(S/2,S/2,S/2-1,0,Math.PI*2);pc.fill();pc.globalCompositeOperation='source-over';
+  pc.setTransform(1,0,0,1,0,0);if(sq)return pic;pc.globalCompositeOperation='destination-in';pc.beginPath();pc.arc(S/2,S/2,S/2-1,0,Math.PI*2);pc.fill();pc.globalCompositeOperation='source-over';
   return pic;
 }
 const hudPortrait=(i,c)=>hudHead(hudPics[i],c);
@@ -7757,16 +7905,18 @@ function drawCine() {
   }
   ctx.globalAlpha=1;
 }
+// HUD_K = Vergrößerung, HL = Länge der Lebensleiste (Platz bis zur Bildmitte), HUD_H = belegte Höhe (Texte im Kampf bleiben darunter)
+const HUD_K=1.2,HUD_H=96;
 function drawHud() {
-  const count=fighters[1].active?2:1;
+  const count=fighters[1].active?2:1,HL=clamp((W/2-62)/HUD_K-84,150,250),SX=HL+62;
   ctx.lineJoin='round';
   for(let i=0;i<count;i++) {
     const f=fighters[i],tm=teams[i],team=tm.size>1,sup=f.superTime>0;
     // schwerer Treffer: ganze Seite wackelt kurz, Porträt blitzt rot (hudHitT, gesetzt in updateManga)
     const hu=hudHitT[i]/HUD_HIT_T,hs=settings.shake&&hu>0?hu*hudHitK[i]:0;
-    const ox=(i===0?22:W-22)+Math.sin(clock*95)*5*hs,y=18+Math.cos(clock*80)*2.5*hs,gx=lx=>i===0?ox+lx:ox-lx;
+    const ox=(i===0?22:W-22)+Math.sin(clock*95)*5*hs,y=14+Math.cos(clock*80)*2.5*hs,gx=lx=>i===0?ox+lx*HUD_K:ox-lx*HUD_K;
     // Leisten in eigenem Koordinatensystem: 0 = Außenkante, P2 gespiegelt (beide leeren sich zur Bildmitte hin)
-    ctx.save();ctx.translate(ox,y);if(i===1)ctx.scale(-1,1);
+    ctx.save();ctx.translate(ox,y);ctx.scale(i===1?-HUD_K:HUD_K,HUD_K);
     // Porträt: schwarzer Rand, Ring in Figurenfarbe (Super: gold)
     const pc=team?tm.m[tm.cur].c:f.style;
     ctx.fillStyle='#000';ctx.beginPath();ctx.arc(25,27,25,0,Math.PI*2);ctx.fill();
@@ -7782,21 +7932,21 @@ function drawHud() {
     {const F=formsOf(f);if(F&&F.length>1)for(let k=0;k<F.length;k++){const px=25+(k-(F.length-1)/2)*10,on=sup&&k<f.supLv;ctx.fillStyle='#000';ctx.beginPath();ctx.arc(px,61,5,0,Math.PI*2);ctx.fill();ctx.fillStyle=on?(k===f.supLv-1?f.supC:mixHex(f.supC,'#ffffff',.35)):'#2a3044';ctx.beginPath();ctx.arc(px,61,3.7,0,Math.PI*2);ctx.fill();}}  // Verwandlungs-Stufen als Punkte unterm Porträt (17.12.)
     // Leben: grün > 50 %, gelb > 25 %, sonst rot; Schaden rot nachlaufend (auf Rot weiß), Striche je 50; wenig Leben: Kontur pulsiert rot
     const hk=clamp(f.hp/MAX_HP,0,1),low=hk<.25&&hk>0&&Math.sin(clock*10)>0;
-    hudBar(52,16,150,16,7,hk,hpLag[i]>f.hp&&!ko?clamp(hpLag[i]/MAX_HP,0,1):0,hudHpCol(hk),MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
+    hudBar(52,16,HL,16,7,hk,hpLag[i]>f.hp&&!ko?clamp(hpLag[i]/MAX_HP,0,1):0,hudHpCol(hk),MAX_HP/50,low?'#ff2030':'#000','#3a1016');  // Nachlauf (updateManga)
     // Ki: blaue Leiste, Marken bei Kamehameha- und ULTRA/Finisher-Kosten (leuchten ab genug Ki); bei 100 gold pulsierend
     const kFull=f.ki>=100,kp=kFull&&Math.sin(clock*9)>0;
-    hudBar(56,37,136,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,f.charging&&state==='playing'?(Math.sin(clock*30)>0?'#3cc6ff':'#bff0ff'):'#000','#0d1a33');  // Ki laden (L2): Kontur flackert blau
-    hudMark(56,37,136,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff',hudPop[i*2]/HUD_POP_T);
-    hudMark(56,37,136,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d',hudPop[i*2+1]/HUD_POP_T);
+    hudBar(56,37,HL-14,9,4,clamp(f.ki/100,0,1),0,kFull?(kp?HUD_KIF2:HUD_KIF):HUD_KI,0,f.charging&&state==='playing'?(Math.sin(clock*30)>0?'#3cc6ff':'#bff0ff'):'#000','#0d1a33');  // Ki laden (L2): Kontur flackert blau
+    hudMark(56,37,HL-14,9,4,BEAM_COST/100,f.ki>=BEAM_COST,'#bff0ff',hudPop[i*2]/HUD_POP_T);
+    hudMark(56,37,HL-14,9,4,ULTRA_COST/100,f.ki>=ULTRA_COST,'#ffd23d',hudPop[i*2+1]/HUD_POP_T);
     // Spezial (✕) rechts neben der Ki-Leiste als Controller-Taste: bereit = Rand in Figurfarbe + Symbol in Tastenfarbe, sonst grau mit sich füllendem Rand
     const sp=SPECIALS[f.style],spR=!!sp&&f.ki>=sp.cost&&f.specCd<=0&&!f.spec;
     if(sp){const ac=f.superTime>0?f.supC:f.color,P2=Math.PI*2;  // Controller-Taste (v2026-12-15f): dunkler Knopf, Rand in Figurfarbe pulsiert wenn bereit, Abklingzeit füllt den Rand
-      if(spR){ctx.globalAlpha=.3+.22*Math.sin(clock*6);ctx.fillStyle=ac;ctx.beginPath();ctx.arc(212,43,12.8,0,P2);ctx.fill();ctx.globalAlpha=1;}
-      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(212,43,10.6,0,P2);ctx.fill();
-      ctx.fillStyle=spR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(212,43,8.4,0,P2);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(212,43,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
-      ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(212,43,9.4,0,P2);ctx.stroke();
-      if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(212,43,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
+      if(spR){ctx.globalAlpha=.3+.22*Math.sin(clock*6);ctx.fillStyle=ac;ctx.beginPath();ctx.arc(SX,43,12.8,0,P2);ctx.fill();ctx.globalAlpha=1;}
+      ctx.fillStyle='#000';ctx.beginPath();ctx.arc(SX,43,10.6,0,P2);ctx.fill();
+      ctx.fillStyle=spR?'#2b303b':'#171b25';ctx.beginPath();ctx.arc(SX,43,8.4,0,P2);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(SX,43,6.6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();  // Glanz oben
+      ctx.lineWidth=2;ctx.strokeStyle=spR?ac:'#363d50';ctx.beginPath();ctx.arc(SX,43,9.4,0,P2);ctx.stroke();
+      if(!spR&&f.specCd>0){ctx.strokeStyle='#a3adc4';ctx.beginPath();ctx.arc(SX,43,9.4,-Math.PI/2,-Math.PI/2+P2*clamp(1-f.specCd/sp.cd,0,1));ctx.stroke();}}
     // Team: Mini-Kopf je Kämpfer mit Lebensring (aktiver weiß umrandet, K.o. blass ohne Ring)
     if(team)for(let k=0;k<tm.size;k++) {
       const m=tm.m[k],cx=64+k*22,cy=64,hk=m.out?0:clamp((k===tm.cur?f.hp:m.hp)/MAX_HP,0,1);
@@ -7810,15 +7960,15 @@ function drawHud() {
     }
     ctx.restore();
     if(sp){const ps=f.ctrl>=0?padStates[f.ctrl]:null,sy=f.bot||(touchUI&&!padKind&&f.ctrl===0)?TXT.specIcon:ps&&ps.connected?padSym(ps.kind,'a'):f.ctrl===0?TXT.keySpec1:f.ctrl===1?TXT.keySpec2:TXT.specIcon;  // Taste im Spezial-Kreis
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 10px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(212),y+43.5);ctx.textBaseline='alphabetic';}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+10*HUD_K+'px system-ui';ctx.fillStyle=!spR?'#5a6478':sy==='✕'?'#6fa8ff':sy==='A'?'#5fd35f':sy===TXT.specIcon?'#ffd23d':'#fff';ctx.fillText(sy,gx(SX),y+43.5*HUD_K);ctx.textBaseline='alphabetic';}
     // Name über der Leiste, Super-Hinweis (Taste + SUPER) bündig am Leistenende
-    ctx.font='italic 900 13px system-ui';ctx.textAlign=i===0?'left':'right';
+    ctx.font='italic 900 '+13*HUD_K+'px system-ui';ctx.textAlign=i===0?'left':'right';
     const nm=f.name+(f.bot?TXT.botTag:ctrlTags?TXT.ctrlTag+(f.ctrl+1):''),nx=gx(56);
-    hudText(nm,nx,y+11,f.color,3.5);
+    hudText(nm,nx,y+11*HUD_K,f.color,4);
     let st='';
     if(kFull&&!sup){const ps=f.ctrl>=0?padStates[f.ctrl]:null,key=f.bot?'':ps.connected?padSym(ps.kind,'l3'):f.ctrl===0?(touchUI&&!padKind?TXT.keyTouchSuper:TXT.keySuper1):f.ctrl===1?TXT.keySuper2:'';st=key?key+' '+TXT.superReady:TXT.superReady;}
-    if(st){const nw=ctx.measureText(nm).width;ctx.font='italic 900 10px system-ui';const sw=ctx.measureText(st).width,fit=56+nw+6+sw<=204;  // passt nicht neben den Namen: unter die Leisten
-      ctx.textAlign=i===0?(fit?'right':'left'):(fit?'left':'right');hudText(st,fit?gx(202):gx(56),fit?y+11:y+(team?80:70),'#ffd23d',3);}
+    if(st){const nw=ctx.measureText(nm).width;ctx.font='italic 900 '+10*HUD_K+'px system-ui';const sw=ctx.measureText(st).width,fit=56+(nw+sw)/HUD_K+6<=HL+54;  // passt nicht neben den Namen: unter die Leisten
+      ctx.textAlign=i===0?(fit?'right':'left'):(fit?'left':'right');hudText(st,fit?gx(HL+52):gx(56),y+HUD_K*(fit?11:team?86:70),'#ffd23d',3);}
   }
 }
 function render(alpha) {
@@ -7939,12 +8089,12 @@ function render(alpha) {
   ctx.textAlign='center';ctx.font='900 12px system-ui';
   for(let i=0;i<2;i++) {
     const f=fighters[i],sp=f.specShow>0,show=sp?f.specShow:f.beamShow,nm=sp?(f.finShow?finName(f):TXT.specNames[f.style]):TXT.beamNames[f.style];if(!f.active||!(show>0)||!nm)continue;  // Name von Spezialangriff oder Strahl
-    const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+80/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
+    const x=f.px+(f.x-f.px)*alpha,y=Math.max(renderCameraY-H/(2*renderZoom)+HUD_H/renderZoom,f.py+(f.y-f.py)*alpha-(f.tagShow>0?128:112)*fSize(f));  // nie über/in der HUD-Zone
     ctx.globalAlpha=clamp(show/.3,0,1);ctx.fillStyle='#050914';ctx.fillText(nm,x+1,y+1);ctx.fillStyle='#ffe66d';ctx.fillText(nm,x,y);
   }
   // Combo-Zähler ab 3 Treffern neben dem Gegner (wächst und springt mit jedem Treffer) + Schadens-Zahlen (v2026-12-13zz)
   ctx.save();ctx.lineJoin="round";
-  const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+80/renderZoom;
+  const vl=renderCameraX-W/(2*renderZoom),vr=renderCameraX+W/(2*renderZoom),vt=renderCameraY-H/(2*renderZoom)+HUD_H/renderZoom;
   for(let i=0;i<2;i++){const f=fighters[i],v=fighters[1-i];if(!f.active||!v.active||!(f.comboDisplay>0)||f.comboHits<3)continue;
     const n=Math.min(f.comboHits,20),sz=Math.round((COMBO_TXT+n*1.8)*(1+(f.comboPop||0)*2.5)*TXT_ZK()),s=fmt(TXT.comboHits,{n:f.comboHits}),hw=sz*2.2;
     const x=clamp(v.px+(v.x-v.px)*alpha+(v.x<f.x?-1:1)*(40+hw),vl+hw,vr-hw),y=Math.max(vt,v.py+(v.y-v.py)*alpha-80);
@@ -8049,14 +8199,14 @@ function render(alpha) {
     const wf=fighters[winner];
     const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
     if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
-    const by=panelOn?H-50:overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus; im Siegerbild ganz unten (Sprechblase über dem Kopf)
-    ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,64);
+    const by=panelOn?H-92:overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus; im Siegerbild ganz unten (Sprechblase über dem Kopf)
+    ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,48);
     if(winQuote&&panelOn) {
       // Siegerspruch als Sprechblase mittig über dem Kopf, kurzer Schwanz nach unten; Sprüche mit „!“ als gezackte Schrei-Blase
       const wx=(wf.px+(wf.x-wf.px)*alpha-renderCameraX)*renderZoom+W/2,hy=(wf.py+(wf.y-wf.py)*alpha-84-renderCameraY)*renderZoom+H/2,shout=winQuote.slice(-1)==='!';
       ctx.font='italic 800 16px system-ui';const bw=ctx.measureText(winQuote).width+28,bh=34;
       const px=shout?(bw/2+10)*1.22-bw/2:0,py=shout?(bh/2+10)*1.22-bh/2:0;  // Zacken ragen über den Textkasten hinaus
-      const cx=clamp(wx,16+px+bw/2,W-16-px-bw/2),cy=clamp(hy-12-py-bh/2,22+py+bh/2,H-80-py-bh/2),tb=cy+bh/2+(shout?10:0),tx=clamp(wx,cx-bw/2+14,cx+bw/2-14);
+      const cx=clamp(wx,16+px+bw/2,W-16-px-bw/2),cy=clamp(hy-12-py-bh/2,22+py+bh/2,H-122-py-bh/2),tb=cy+bh/2+(shout?10:0),tx=clamp(wx,cx-bw/2+14,cx+bw/2-14);
       const tail=hy-tb>4;
       ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.fillStyle='#fff';
       for(let pass=0;pass<2;pass++) {  // erst Umrisse, dann Füllungen (decken die inneren Linien von Schwanz und Blase ab)
@@ -8070,15 +8220,6 @@ function render(alpha) {
     }
     ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
     ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{n:winner+1}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
-    ctx.font='700 10px system-ui';ctx.fillStyle='#c4d2e8';
-    if(overParts)drawPadLine(padKind,overParts,W/2,by+30,10);else ctx.fillText(overText,W/2,by+30);
-  }
-  if(state==='menu') {
-    for(let i=0;i<5;i++) {
-      const f=fighters[i%2];if(i>1)continue;
-      ctx.globalAlpha=.3;ctx.fillStyle=f.color;ctx.beginPath();ctx.arc(W*.77+i*34,H*.65-Math.sin(clock*1.7+i)*16,5,0,Math.PI*2);ctx.fill();
-    }
-    ctx.globalAlpha=1;
   }
 }
 function frame(now) {
@@ -8090,9 +8231,10 @@ function frame(now) {
   pollPads();
   updateCornerUI();
   if(editorOpen)drawEditorPic(rawDt);
+  updateOverBar();const selFull=selectOpen&&!selStep;if(selFull&&!editorOpen)drawSelectPics(rawDt);
   while(accumulator>=DT){update(DT);accumulator-=DT;}
   updateChargeSounds();
-  render(accumulator/DT);requestAnimationFrame(frame);
+  if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
 }
 window.addEventListener('keydown',e=>{
   if(nameEdOpen) {
@@ -8132,13 +8274,14 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(selectOpen) {
-    // Auswahl per Tastatur: Pfeile bewegen frei im Raster (auf Team-Größe ←/→ ändern), Enter ändert, Esc zurück
+    // Auswahl per Tastatur: Pfeile bewegen, Enter wählt, N = Name, Esc zurück
     e.preventDefault();
-    if(e.code==='ArrowUp')moveSelFocus(-1);else if(e.code==='ArrowDown')moveSelFocus(1);
-    else if(e.code==='ArrowLeft'||e.code==='ArrowRight')selLeftRight(e.code==='ArrowRight'?1:-1);
+    if(e.code==='ArrowUp')moveSelFocus(0,-1);else if(e.code==='ArrowDown')moveSelFocus(0,1);
+    else if(e.code==='ArrowLeft'||e.code==='ArrowRight')moveSelFocus(e.code==='ArrowRight'?1:-1,0);
+    else if(!e.repeat&&e.code==='KeyM')toggleMute();
     else if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))selActivate();
     else if(!e.repeat&&e.code==='KeyN')selRename(false);
-    else if(!e.repeat&&e.code==='Escape')closeSelect();
+    else if(!e.repeat&&e.code==='Escape')selPrev();
     return;
   }
   // Hauptmenue und Pause per Tastatur: Pfeile waehlen, Enter/Leertaste bestaetigt
@@ -8155,9 +8298,8 @@ window.addEventListener('keydown',e=>{
     if(state==='playing')pauseGame();
     else if(state==='paused')resumeGame();
     else if(state==='over')backToMenu();
-  } else if(state==='over'&&(e.code==='Enter'||e.code==='Space'))begin(mode);
+  } else if(state==='over'&&!overBar.hidden){if(e.code==='ArrowLeft'||e.code==='ArrowRight')setOverFocus(overFocus+(e.code==='ArrowRight'?1:-1));else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();OVER_ACT[overFocus]();}}
 });
-canvas.addEventListener('pointerdown',()=>{if(state==='over')begin(mode);});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
 // Mauszeiger im laufenden Spiel ausblenden, bei Mausbewegung kurz zeigen
 let mouseSeenAt=0;
@@ -8166,6 +8308,7 @@ setInterval(()=>{document.documentElement.classList.toggle('hide-cursor',state==
 document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>openSelect(button.dataset.mode)));
 document.getElementById('resume').addEventListener('click',resumeGame);
 document.getElementById('backMenu').addEventListener('click',backToMenu);
+document.getElementById('pauseSel').addEventListener('click',backToSelect);
 // Eigene Kämpfer: Spezialangriff, Strahl, Namen, Siegerpose und Sprüche zeigen auf die gewählten Einträge (Kampf-Code liest alles über f.style)
 function linkCustom(i) {
   const k=BUILTIN_N+i,d=customs[i];
@@ -8174,7 +8317,7 @@ function linkCustom(i) {
 }
 customLinked=true;for(let i=0;i<CUSTOM_MAX;i++)linkCustom(i);
 // Start: gespeicherte Einstellungen anwenden, Schnellstart-Fokus auf zuletzt gespielten Modus
-applyGfx();
+applyGfx();applyArena(settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);stageMenu();
 setMenuFocus(Math.max(0,modeButtons.findIndex(b=>b.dataset.mode===settings.lastMode)));setPauseFocus(0);refreshInputTexts();
 document.getElementById('menuSettings').addEventListener('click',openSettings);
 document.getElementById('menuHelp').addEventListener('click',openHelp);
@@ -8211,8 +8354,8 @@ window.addEventListener('popstate',()=>{
   if(nameEdOpen)neDone(false);
   else if(helpOpen)closeHelp();
   else if(settingsOpen)closeSettings();
-  else if(selectOpen)closeSelect();
   else if(editorOpen)closeEditor();
+  else if(selectOpen)selPrev();
   else if(state==='playing')pauseGame();
   else if(state==='over')backToMenu();
 });
