@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27m</p>
+      <p class="version">v2026-12-27n</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -658,7 +658,7 @@ function autoGfx(dt) {
 }
 // Zwei Kanäle: Musik und Soundeffekte (je 0–100 %, 0 = aus); audioEnabled = Audio verfügbar
 let audioContext=null,audioMaster=null,musicBus=null,sfxBus=null,sfxComp=null,audioEnabled=true,musicEl=null,musicNode=null,musicSrc='';
-const MUSIC_SRC={menu:'music-menu.mp3?v=2',fight:'music-fight.mp3?v=2'},MUSIC_GAIN=.2;
+const MUSIC_SRC={menu:'music-menu.mp3?v=3',fight:'music-fight.mp3?v=2'},MUSIC_GAIN=.2;
 const SFX_BASS=-6;  // Bass aller Effekte in dB (unter ~180 Hz; 0 = voll)
 const SFX_GAIN=1.8;  // MUSIC_GAIN: Datei ist lauter als die Code-Töne · SFX_GAIN: Effekte lauter, Kompressor sfxComp fängt Spitzen ab
 function ensureAudio() {
