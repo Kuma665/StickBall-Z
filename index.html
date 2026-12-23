@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27q</p>
+      <p class="version">v2026-12-27r</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -7633,8 +7633,8 @@ function drawFighter(f,alpha) {
     if(b>0){const w=Math.sin(f.t*15)*1.6,m=(p,z)=>p+(z-p)*b;ffX=m(ffX,3+13*s);ffY=m(ffY,-13+w);fkX=m(fkX,3+7*s);fkY=m(fkY,-20);bfX=m(bfX,1+9*s);bfY=m(bfY,-5-w);bkX=m(bkX,1+5*s);bkY=m(bkY,-14);neckX=m(neckX,2+3*s);hdX-=4*b*s;hdR-=.2*b*s;spine-=4*b*s;}}   // weggeschleudert: Arme und Beine wehen dem Körper hinterher
   const lie=Math.abs(koR(f))>.6;if(lie||knee||SC)std=0;  // K.o. liegend: flach, schlaff (Pose im aufrechten Bezug, Rotation legt sie hin; +x zeigt nach oben)
   if(lie){hipY=-24;neckX=1;neckY=-50;bkX=2;bkY=-12;bfX=0;bfY=0;fkX=3.5;fkY=-11.5;ffX=1.5;ffY=.5;}
-  const thrE=clock-f.beamT0,thr=beamOf(f).ball&&!kind&&!stunned&&!ready&&!lie&&!f.guarding&&!f.spec&&thrE>=0&&thrE<.36?Math.min(1,(.36-thrE)/.12):0;  // TORAK wirft die Gigant-Kugel (nur Optik): 1 = voll, am Ende zurück in die Haltung
-  if(thr>0){const k=ease(clamp(thrE/.11,0,1));neckX+=(-4+10*k)*thr;neckY+=(-1+3*k)*thr;}
+  const thrE=clock-f.beamT0,thr=beamOf(f).ball&&!kind&&!stunned&&!ready&&!lie&&!f.guarding&&!f.spec&&thrE>=0&&thrE<.5?Math.min(1,(.5-thrE)/.14):0;  // TORAK stößt die Gigant-Kugel aus der Handfläche (nur Optik): 1 = voll, am Ende zurück in die Haltung
+  if(thr>0){const k=ease(clamp(thrE/.11,0,1));neckX+=(-4+6*k)*thr;neckY+=(-1+k)*thr;}
   if(bPose==='ball'){const o=ease(clamp(charge/.18,0,1));neckX-=4*o;neckY-=o;}  // Gigant-Kugel: Brust raus, leicht zurückgelehnt
   if(bPose==='wobble'){if(f.beam>0){neckX+=6;neckY+=2;}else{const k=charge;neckX-=2+k*4;neckY+=1+k;}}  // Mundstrahl: beim Laden Kopf zurück, beim Feuern nach vorn
   if(SC){hipY=SC[5];neckX=SC[6];neckY=SC[7];ffX=SC[12];ffY=SC[13];bfX=SC[14];bfY=SC[15];bendSide(0,hipY+2,ffX,ffY,12.4,-1);fkX=jointX;fkY=jointY;bendSide(0,hipY+2,bfX,bfY,12.4,-1);bkX=jointX;bkY=jointY;}  // ULTRA-Szene: feste Haltung
@@ -7747,7 +7747,7 @@ function drawFighter(f,alpha) {
     }
     else if(f.volHand===1&&f.cannonHolding){beX=8;beY=-41;bhX=punchX-3;bhY=punchY+3;feX=4;feY=-40;fhX=9;fhY=-47;}  // Ki-Salve: hintere Hand schießt
     else{beX=-4;beY=-40;bhX=5;bhY=-45;}
-  } else if(thr>0){const k=ease(clamp(thrE/.11,0,1)),a=BALL_A+(.16-BALL_A)*k,m=(p,q)=>p+(q-p)*thr;fhX=m(sx+gfX,sx+Math.cos(a)*27);fhY=m(sy+gfY,sy+Math.sin(a)*27);bhX=m(sx+gbX,sx+15-28*k);bhY=m(sy+gbY,sy+20-8*k);openH=1;
+  } else if(thr>0){const k=ease(clamp(thrE/.11,0,1)),h=clamp(thrE/.045,0,1),e=ease(clamp((thrE-.045)/.065,0,1)),m=(p,q)=>p+(q-p)*thr;fhX=m(sx+gfX,sx-28+18*h+37.3*e);fhY=m(sy+gfY,sy-8+18*h-9*e);bhX=m(sx+gbX,sx+15-26*k);bhY=m(sy+gbY,sy+20-2*k);openH=1;
     bendSide(sx,sy,bhX,bhY,13.5,1);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,1);feX=jointX;feY=jointY;}
   else if(L.cross&&!airborne&&walking<.08){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=sx+5.5;feY=sy+11.5+breathe*.3;fhX=feX;fhY=feY;crossP=true;}  // v2026-12-17v: Ellbogen vorn auf Brusthöhe, Unterarme waagerecht übereinander (vorher Ellbogen auf Hüfthöhe, Fäuste mitten auf der Brust)
   else {if(flyK>0){const q=smooth(flyK/.6),w=Math.sin(f.t*14)*.8,two=ST.fly;gfX+=((two?19:18)-gfX)*q;gfY+=((two?-15+w:-14)-gfY)*q;gbX+=((two?21:-5)-gbX)*q;gbY+=((two?-9-w:18)-gbY)*q;}  // Superhelden-Flug: Faust voraus, andere Hand am Körper (fly 2: beide Fäuste)
@@ -8110,7 +8110,7 @@ function drawFighter(f,alpha) {
     ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox,oy,5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=sc;ctx.beginPath();ctx.arc(ox,oy,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   }
-  if(thr>0){const k=ease(clamp(thrE/.11,0,1));ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';const oc=arena._br?f.beamC[0]:f.beamC[1];armTrail(sx,sy,30,BALL_A,BALL_A+(.16-BALL_A)*k,1-clamp((thrE-.1)/.16,0,1),oc);fxPop(sx+58,sy+3,clamp(thrE/.3,.01,1),1);ctx.restore();ctx.globalAlpha=1;}
+  if(thr>0){ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';fxPop(sx+58,sy+3,clamp(thrE/.3,.01,1),1);ctx.restore();ctx.globalAlpha=1;}
   if(SC&&SC[20]&64){const up=fhY<feY-6;drawFingers(fhX+(up?2.6:0),fhY,up?.62:fhX-feX,up?-1:fhY-feY,1,9.5,!ssjB&&L.hands||lineColor);}  // Todesball: ausgestreckter Zeigefinger (oben nach vorn geneigt)
   if(ready) {
     const isBall=!!beamOf(f).ball&&spId!=='fusion',glow=.55+.35*Math.sin(clock*20),orb=(isBall?9+charge*16:(7+charge*10)*(bPose==='laser'?.45:bPose==='drill'?.6:bPose==='wobble'?.7:1))*(1+.3*bOver),oc=spId==='fusion'||!f.beamC?(ssj?f.supC:f.color):f.beamC[1];
