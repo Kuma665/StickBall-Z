@@ -111,8 +111,8 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .modes{display:flex;flex-direction:column;gap:7px;width:270px}
 .mode{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:0 20px 0 18px;border:2px solid #000;border-radius:7px;color:var(--white);background:linear-gradient(90deg,#22304f,#141d33);box-shadow:inset 4px 0 0 #4ce1e8,inset 0 1px 0 #ffffff24,0 3px 0 #0007;transform:skewX(-9deg);cursor:pointer;text-align:left}
 .mode>*{transform:skewX(9deg)}.mode b{font-size:17px;font-weight:950;font-style:italic;letter-spacing:.02em}.mode small{color:#a9b8d6;font-size:9.5px;font-weight:700;text-align:right}
-.mode.primary{color:#231003;background:linear-gradient(#ffd84a,#ff8a24 75%,#f06a14);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #0007}.mode.primary small{color:#5a2a08}
-.mode.pad-focus,.mode:hover{transform:translateX(9px) skewX(-9deg)}.mode:active{transform:translate(9px,2px) skewX(-9deg)}
+.mode.pad-focus{outline:0!important;color:#231003;background:linear-gradient(#ffd84a,#ff8a24 75%,#f06a14);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #0007}.mode.pad-focus small{color:#5a2a08}
+.mode.pad-focus{transform:translateX(9px) skewX(-9deg)}.mode:active{transform:translate(9px,2px) skewX(-9deg)}
 .version{left:12px;bottom:4px}
 .pad-hint{bottom:4px;right:12px;z-index:8}
 /* Einrast-Auswahl: alle Werte sichtbar, gewählter gelb */
@@ -194,10 +194,10 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24h</p>
+      <p class="version">v2026-12-24j</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
-        <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
+        <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
         <button class="mode" data-mode="train"><b data-t="modeTrain"></b><small data-t="subTrain"></small></button>
         <button class="mode" id="menuEditor" type="button"><b data-t="menuEditor"></b><small data-t="subEditor"></small></button>
         <button class="mode" id="menuHelp" type="button"><b data-t="menuHelp"></b><small data-t="subHelp"></small></button>
@@ -2299,6 +2299,7 @@ function setMenuFocus(i) {
   menuFocus=(i+modeButtons.length)%modeButtons.length;
   for(let k=0;k<modeButtons.length;k++)modeButtons[k].classList.toggle('pad-focus',k===menuFocus);
 }
+modeButtons.forEach((b,i)=>b.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY)&&i!==menuFocus){setMenuFocus(i);playSfx('ui');}}));  // Maus und Tasten teilen sich eine Auswahl
 function handlePadUI() {
   for(let s=0;s<PAD_MAX;s++) {
     const st=padStates[s];if(!st.connected)continue;
@@ -5697,7 +5698,6 @@ function update(dt) {
 const BG_P=1600,BG_RES=[1,1.25,2],BG_AY=335,BG_Z=.42,BG_ZMIN=.58;let farZ=1,bgKey='',bgOY=0;
 const BG_L=[{par:.03,y0:0,h:300,zk:.35},{par:.09,y0:90,h:370,zk:.7},{par:.22,y0:40,h:420,zk:.9},{par:.45,y0:200,h:260,zk:1}];
 // Leere Zeilen oben je Arena und Ebene: werden gar nicht erst angelegt (weniger Fläche). Nach Änderungen an BG_ART neu messen: JS=bgcut.js mess.sh
-// Beim Zeichnen immer das GANZE Ebenen-Bild nehmen: drawImage mit wechselndem Ausschnitt oder Kopien vom Spielbild lassen Firefox (Grafikkarte) stocken (24.12.)
 const BG_CUT=[[81,30,77,13],[75,103,122,107],[54,99,87,75],[72,52,126,45],[15,73,24,12]];
 let bgRes=2;
 for(const L of BG_L){L.cv=document.createElement('canvas');L.g=L.cv.getContext('2d');L.x=L.y=0;L.s=1;L.res=1;}
@@ -8276,6 +8276,7 @@ function render(alpha) {
     ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{n:winner+1}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
   }
 }
+let sceneAt=0;  // Menü-Kulisse auf 120/144-Hz-Bildschirmen nur jedes 2. Bild: gleichmäßig statt mal 7, mal 14 ms, Knöpfe reagieren mit voller Bildrate (60 Hz unverändert)
 function frame(now) {
   if(!lastTime)lastTime=now;
   const rawDt=(now-lastTime)/1000;
@@ -8288,7 +8289,7 @@ function frame(now) {
   updateOverBar();const selFull=editorOpen||selectOpen&&!selStep;if(selFull&&!editorOpen)drawSelectPics(rawDt);
   while(accumulator>=DT){update(DT);accumulator-=DT;}
   updateChargeSounds();
-  if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
+  if(!selFull&&!(state==='menu'&&now-sceneAt<11)){sceneAt=now;render(accumulator/DT);}requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
 }
 window.addEventListener('keydown',e=>{
   if(nameEdOpen) {
