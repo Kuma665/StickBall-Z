@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25d</p>
+      <p class="version">v2026-12-25e</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6278,10 +6278,10 @@ function armP(ax,ay,ex,ey,hx,hy,k){dotP(ax,ay,4*k);muscle(ax,ay,ex,ey,3.9*k,4.3*
 const HI_M=new Map();function hiC(c){let h=HI_M.get(c);if(!h){h=mixHex(c,'#fff6e0',lumOf(c)>.75?.85:.42);if(HI_M.size<400)HI_M.set(c,h);}return h;}  // Glanzfarbe je Farbe (harte Glanzlichter wie im Anime)
 function shineP(ax,ay,bx,by,u0,u1,o){const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;if(nx*LDX-ny<0){nx=-nx;ny=-ny;}  // spitze Lichtlinse auf der Lichtseite eines Glieds
   const x0=ax+dx*u0+nx*o,y0=ay+dy*u0+ny*o,x1=ax+dx*u1+nx*o,y1=ay+dy*u1+ny*o,mx=(x0+x1)*.5,my=(y0+y1)*.5;ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx+nx*1.5,my+ny*1.5,x1,y1);ctx.quadraticCurveTo(mx-nx*.5,my-ny*.5,x0,y0);}
-function legP(ax,ay,ex,ey,hx,hy,k,wide){if(wide){dotP(ax,ay,4*k);muscle(ax,ay,ex,ey,4.2*k,5.8*k,3.9*k);dotP(ex,ey,3.9*k);muscle(ex,ey,hx,hy,3.9*k,6.2*k,2.7*k);}
+function legP(ax,ay,ex,ey,hx,hy,k,wide){if(wide){dotP(ax,ay,4*k);muscle(ax,ay,ex,ey,4.2*k,5.8*k,3.9*k);dotP(ex,ey,3.9*k);{const px=hx+(ex-hx)*.44,py=hy+(ey-hy)*.44;muscle(ex,ey,px,py,3.9*k,5.7*k,4*k);muscle(px,py,hx,hy,3.1*k,2.1*k,1.6*k);}}
   else{dotP(ax,ay,3.6*k);muscle(ax,ay,ex,ey,3.8*k,5.2*k,2.6*k);dotP(ex,ey,2.7*k);muscle(ex,ey,hx,hy,2.7*k,4.8*k,1.9*k);}}
-function bootP(fx,fy,kx,ky,tx,ty){const l=Math.hypot(kx-fx,ky-fy)||1,ux=(kx-fx)/l,uy=(ky-fy)/l;muscle(fx+ux*6.4,fy+uy*6.4,fx,fy,3.3,2.7,2.6);
-  ctx.moveTo(fx-tx*2.6+ux*2,fy-ty*2.6+uy*2);ctx.lineTo(fx+tx*2+ux*3,fy+ty*2+uy*3);ctx.quadraticCurveTo(fx+tx*7.6+ux*2,fy+ty*7.6+uy*2,fx+tx*7.4-ux*2.3,fy+ty*7.4-uy*2.3);ctx.lineTo(fx-tx*2.8-ux*2.3,fy-ty*2.8-uy*2.3);ctx.closePath();}
+function bootP(fx,fy,kx,ky,tx,ty,w=3.9){const l=Math.hypot(kx-fx,ky-fy)||1,ux=(kx-fx)/l,uy=(ky-fy)/l;muscle(fx+ux*6.6,fy+uy*6.6,fx,fy,w,w*.74,2.8);  // w = halbe Schaftbreite oben (passend zum Bein)
+  ctx.moveTo(fx-tx*2.9+ux*2,fy-ty*2.9+uy*2);ctx.lineTo(fx+tx*2+ux*3.2,fy+ty*2+uy*3.2);ctx.quadraticCurveTo(fx+tx*7.8+ux*2.2,fy+ty*7.8+uy*2.2,fx+tx*7.6-ux*2.3,fy+ty*7.6-uy*2.3);ctx.lineTo(fx-tx*3-ux*2.3,fy-ty*3-uy*2.3);ctx.closePath();}
 function headP(x,y,round,j=0){if(round){dotP(x,y,8.5);return;}ctx.moveTo(x-8.5,y);ctx.arc(x,y,8.5,Math.PI,Math.PI*2);ctx.quadraticCurveTo(x+8.7,y+3,x+7.5,y+5.6+j*.5);ctx.lineTo(x+5.3,y+9.3+j);ctx.quadraticCurveTo(x+4.6,y+10.2+j,x+3,y+9.9+j);ctx.lineTo(x-2.9,y+7.3+j*.5);ctx.quadraticCurveTo(x-8.2,y+4.8,x-8.5,y);ctx.closePath();}
 function fillArm(c,ax,ay,ex,ey,hx,hy,k,bare,dim){ctx.fillStyle=shd(c);ctx.beginPath();armP(ax,ay,ex,ey,hx,hy,k);ctx.fill();ctx.fillStyle=c;ctx.beginPath();armP(ax+LDX*1.2,ay-1,ex+LDX*1.2,ey-1,hx+LDX,hy-.8,k*.72);ctx.fill();
   const dx=ex-ax,dy=ey-ay,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,fx=hx-ex,fy=hy-ey,m=Math.hypot(fx,fy)||1,vx=fx/m,vy=fy/m;
@@ -6295,9 +6295,11 @@ function fillLeg(c,ax,ay,ex,ey,hx,hy,k,wide,dim){ctx.fillStyle=shd(c);ctx.beginP
     ctx.moveTo(mx+3.4*k,my+.4);ctx.quadraticCurveTo(mx,my+2.4,mx-2.6*k,my+1);ctx.quadraticCurveTo(mx,my+3.4,mx+3.4*k,my+.4);ctx.fill();}
   else{ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(ex+2.4*k,ey+1.2);ctx.quadraticCurveTo(ex,ey+2,ex-1.6*k,ey-.4);ctx.stroke();}  // Knie
   if(!dim){ctx.fillStyle=hiC(c);ctx.beginPath();shineP(ax,ay,ex,ey,.3,.78,2.5*k);if(!wide)shineP(ex,ey,hx,hy,.15,.5,2*k);ctx.fill();}}  // Stofffalten an Knie und Wade
-function fillBoot(c,trim,fx,fy,kx,ky,tx,ty){const l=Math.hypot(kx-fx,ky-fy)||1,ux=(kx-fx)/l,uy=(ky-fy)/l;ctx.fillStyle=c;ctx.beginPath();bootP(fx,fy,kx,ky,tx,ty);ctx.fill();
-  ctx.lineCap='butt';ctx.strokeStyle='#0a0c14';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(fx-tx*2.8-ux*1.8,fy-ty*2.8-uy*1.8);ctx.lineTo(fx+tx*7.2-ux*1.8,fy+ty*7.2-uy*1.8);ctx.stroke();
-  ctx.strokeStyle=trim;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(fx+ux*6-tx*3.2,fy+uy*6-ty*3.2);ctx.lineTo(fx+ux*6+tx*3.2,fy+uy*6+ty*3.2);ctx.stroke();ctx.lineCap='round';}
+function fillBoot(c,trim,fx,fy,kx,ky,tx,ty,w,rim){const l=Math.hypot(kx-fx,ky-fy)||1,ux=(kx-fx)/l,uy=(ky-fy)/l,nx=-uy,ny=ux,d=nx*tx+ny*ty<0?-1:1,vx=nx*d,vy=ny*d,P=(u,o)=>[fx+ux*u+vx*o,fy+uy*u+vy*o];  // v = quer zum Schienbein, nach vorn
+  ctx.fillStyle=shd(c);ctx.beginPath();bootP(fx,fy,kx,ky,tx,ty,w);ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...P(8,-w*.35));ctx.lineTo(...P(2.4,-w*.2));ctx.lineTo(fx-tx*1.2-ux*.4,fy-ty*1.2-uy*.4);ctx.lineTo(fx+tx*9-ux*.6,fy+ty*9-uy*.6);ctx.lineTo(...P(8,w+3));ctx.closePath();ctx.fill();ctx.restore();
+  ctx.strokeStyle=shd(shd(c));ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(...P(2.9,w*.62));ctx.quadraticCurveTo(...P(1.7,0),...P(2.5,-w*.5));ctx.stroke();  // Knöchelfalte
+  ctx.lineCap='butt';ctx.strokeStyle='#0a0c14';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(fx-tx*3-ux*1.8,fy-ty*3-uy*1.8);ctx.lineTo(fx+tx*7.4-ux*1.8,fy+ty*7.4-uy*1.8);ctx.stroke();ctx.lineCap='round';
+  const b=w+.55;ctx.fillStyle=trim;ctx.strokeStyle=rim;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(...P(7.5,-b));ctx.quadraticCurveTo(...P(6.5,0),...P(7.5,b));ctx.lineTo(...P(5.3,b*.95));ctx.quadraticCurveTo(...P(4.3,0),...P(5.3,-b*.95));ctx.closePath();ctx.fill();ctx.stroke();}  // Stulpe: gebogenes Band, umschließt das Bein
 function fillFist(c,x,y,ex,ey,r){const a=Math.atan2(y-ey,x-ex),ca=Math.cos(a),sa=Math.sin(a);ctx.lineCap='round';  // Faust: Handrücken, vier eingerollte Finger, Daumen (gleicher Stil und gleiche Größe wie fillHand)
   for(let q=0;q<2;q++){ctx.fillStyle=q?c:'#060a14';const g=q?0:1;ctx.beginPath();ctx.arc(x,y,r*.86+g,0,6.2832);
     for(let i=0;i<4;i++){const o=(i-1.5)*r*.46,u=r*(i===0||i===3?.62:.74),px=x+ca*u-sa*o,py=y+sa*u+ca*o;ctx.moveTo(px+r*.36+g,py);ctx.arc(px,py,r*.36+g,0,6.2832);}ctx.fill();}
@@ -6385,13 +6387,13 @@ function torsoArt(L,ssjB,tc,hipY,nx,ny,skin){const H=ny-hipY,X=(u,w)=>nx*u+w,Y=u
     ctx.fillStyle=L.abs;ctx.beginPath();ctx.moveTo(X(.44,-14),Y(.44));ctx.quadraticCurveTo(X(.3,1.4),Y(.28),X(.46,14),Y(.46));ctx.lineTo(14,hipY+4);ctx.lineTo(-14,hipY+4);ctx.fill();ctx.fillStyle=shd(L.abs);ctx.beginPath();ctx.moveTo(-14,hipY+4);ctx.lineTo(X(.44,-14),Y(.44));ctx.lineTo(X(.4,-3.6),Y(.4));ctx.lineTo(-2,hipY+4);ctx.fill();
     ctx.strokeStyle=shd(shd(L.abs));ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(.44,-14),Y(.44));ctx.quadraticCurveTo(X(.3,1.4),Y(.28),X(.46,14),Y(.46));for(const u of [.23,.1]){ctx.moveTo(X(u,-9),Y(u+.03));ctx.quadraticCurveTo(X(u,1),Y(u-.07),X(u,9),Y(u+.03));}ctx.moveTo(X(.34,1.4),Y(.34));ctx.lineTo(1,hipY);ctx.stroke();
     for(const d of [-1,1]){ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(X(1.06,d<0?-5.4:6.8),Y(1.06));ctx.lineTo(X(.84,d<0?-6.6:8.4),Y(.84));ctx.strokeStyle=ln;ctx.lineWidth=4.2;ctx.stroke();ctx.strokeStyle=L.abs;ctx.lineWidth=2.8;ctx.stroke();ctx.lineCap='round';}}
-  else if(L.under&&!ssjB){  // Gi: Falten von Gürtel und Achsel, Revers, Hemd bzw. Haut im Ausschnitt
-    ctx.fillStyle=ln;ctx.beginPath();w(.04,-3.4,.46,-5.4,1.6,1.2);w(.04,-.6,.36,-1,1,1.1);w(.04,3,.5,5.8,-1.8,-1.1);w(.74,-8,.56,-3,.4,1.4);w(.76,10,.56,5.6,-.4,-1.4);ctx.fill();
+  else if(L.under&&!ssjB){  // Gi: wenige große Falten, Stoff bauscht über dem Gürtel, Revers, Hemd bzw. Haut im Ausschnitt
+    ctx.fillStyle=sh;ctx.beginPath();ctx.moveTo(-7,hipY+3);ctx.lineTo(X(.17,-6.4),Y(.17));ctx.quadraticCurveTo(X(.06,0),Y(.05),X(.2,6.6),Y(.2));ctx.lineTo(7,hipY+3);ctx.closePath();w(.12,-3,.56,-6.6,1.4,2.6);w(.7,9.6,.5,2.6,-.6,-2.4);ctx.fill();
     ctx.fillStyle=L.under;ctx.beginPath();ctx.moveTo(X(1.12,-4.4),Y(1.12));ctx.lineTo(X(1.12,7.4),Y(1.12));ctx.lineTo(X(.92,6.6),Y(.92));ctx.lineTo(X(.5,2.8),Y(.5));ctx.lineTo(X(.94,-4.2),Y(.94));ctx.closePath();ctx.fill();ctx.save();ctx.clip();
     if(L.under===skin){ctx.strokeStyle=shd(shd(skin));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X(.92,1.8),Y(.92));ctx.lineTo(X(.62,2.4),Y(.62));ctx.moveTo(X(.7,-3),Y(.7));ctx.quadraticCurveTo(X(.6,0),Y(.62),X(.68,2.3),Y(.68));ctx.quadraticCurveTo(X(.6,4),Y(.62),X(.7,7),Y(.7));ctx.stroke();}
     else{ctx.fillStyle=skin;ctx.strokeStyle=shd(shd(L.under));ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(X(1.12,-3.6),Y(1.12));ctx.lineTo(X(.98,-3),Y(.98));ctx.lineTo(X(.84,1.8),Y(.84));ctx.lineTo(X(.98,5.6),Y(.98));ctx.lineTo(X(1.12,6),Y(1.12));ctx.fill();ctx.stroke();}
     ctx.restore();ctx.strokeStyle=ln;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(X(1.02,-5),Y(1.02));ctx.lineTo(X(.92,-4.6),Y(.92));ctx.lineTo(X(.5,2.8),Y(.5));ctx.lineTo(X(.92,7),Y(.92));ctx.lineTo(X(1.02,7.4),Y(1.02));ctx.stroke();ctx.strokeStyle=tc;ctx.lineWidth=1.3;ctx.stroke();
-    ctx.strokeStyle=ln;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(.5,2.8),Y(.5));ctx.lineTo(1.6,hipY);ctx.stroke();
+    ctx.strokeStyle=ln;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(.5,2.8),Y(.5));ctx.quadraticCurveTo(X(.3,1.6),Y(.3),-2,hipY+1);ctx.stroke();
     ctx.fillStyle=hiC(tc);ctx.beginPath();w(.82,8.8,.6,6.6,.8,1.1);ctx.fill();}
   else if(!L.belly){pecs(sh,ln,hiC(tc));  // Brust, Bauch, seitliche Muskeln
     ctx.fillStyle=sh;ctx.beginPath();w(.52,-6.8,.1,-3,.4,2);w(.52,8,.12,4,-.6,-2);ctx.fill();
@@ -7282,8 +7284,8 @@ function drawFighter(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftx=(ffY-fkY)/dl,fty=-(ffX-fkX)/dl;
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btx=(bfY-bkY)/dl,bty=-(bfX-bkX)/dl;
-  LDX=f.face*.7;TORSO_B=L.broad||0;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants;  // MU = Muskeln
-  const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty);bootP(ffX,ffY,fkX,fkY,ftx,fty);torsoPath(hipY,neckX,neckY);};
+  LDX=f.face*.7;TORSO_B=L.broad||0;const MU=(L.mus||1)*(ssj?1.05:1),wide=!!L.pants,BW=(wide?4:3.7)*MU;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
+  const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(0,hipY+2,bkX,bkY,bfX,bfY,MU,wide);legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty,BW);bootP(ffX,ffY,fkX,fkY,ftx,fty,BW);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=3;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly,JAW);ctx.stroke();ctx.restore();
   // Wehendes Accessoire (hinter dem Kopf)
@@ -7322,7 +7324,7 @@ function drawFighter(f,alpha) {
   const litB=kind===1&&k>.25,armB=litB?lineColor:backColor;  // schlagender hinterer Arm kommt nach vorn ins Licht
   if(!twist)fillArm(armB,sx+sB,sy,beX,beY,bhX,bhY,MU,litB&&bare&&!L.sleeve,!litB);if(WA&&WR>2&&!twist)wearLimb(beX,beY,bhX,bhY,3.6*MU,backColor,shd(WS),shd(shd(backColor)));fillLeg(legD,0,hipY+2,bkX,bkY,bfX,bfY,MU,wide,true);if(WC&&WR>1)wearPatch(bkX,bkY,bfX,bfY,WR>2?.1:.35,3,2.6,4,shd(WS),shd(shd(legD)));
   ctx.strokeStyle=SILC?SIL_B:litB?(ssjB?'#fff2b0':f.belt):ssjB?f.supBoot:L.bootDark;ctx.lineCap='butt';ctx.lineWidth=5.6*MU;ctx.beginPath();if(!twist)wristBand(beX,beY,bhX,bhY);ctx.stroke();ctx.lineCap='round';
-  fillBoot(ssjB?f.supBoot:L.bootDark,shd(trimB),bfX,bfY,bkX,bkY,btx,bty);
+  fillBoot(ssjB?f.supBoot:L.bootDark,shd(trimB),bfX,bfY,bkX,bkY,btx,bty,BW,RIM);
   if(lie)openH=0;
   if(!crossP&&!twist)(openH&2?fillHand:fillFist)(litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4*(kind===1?1+.42*k:1));
   // Oberkörper: Schattenform, helle Form versetzt (Anime-Schatten), dann Kostüm-Details (auf den Rumpf beschnitten)
@@ -7348,7 +7350,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=RIM;ctx.lineWidth=1.8;ctx.beginPath();legP(0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);ctx.stroke();
   fillLeg(legC,0,hipY+2,fkX,fkY,ffX,ffY,MU,wide);
   if(WR){const lk=WK===3?wearInk(legC):shd(shd(legC));if(WC){if(WR>2)wearLimb(fkX,fkY,ffX,ffY,(wide?4.6:4)*MU,legC,WS,lk);if(WR>1)wearPatch(0,hipY+2,fkX,fkY,WR>2?.55:.9,3.2,2.4,2,WS,lk);else wearPatch(0,hipY+2,fkX,fkY,.6,2.4,1,5,WS,lk);}else{wearMark(0,hipY+2,fkX,fkY,.62,lk);if(WR>1)wearMark(fkX,fkY,ffX,ffY,.45,lk);}}
-  fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty);
+  fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty,BW,RIM);
   // Gürtel mit wehenden Enden
   // Schärpe: breiter, Knoten hinten, zwei Enden
   if(!L.noBelt){  // noBelt: kein Gürtel (VOLT, VEXA, KRYX, RAZOR; v2026-12-17s)
