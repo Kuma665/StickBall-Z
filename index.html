@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25i</p>
+      <p class="version">v2026-12-25j</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -668,149 +668,174 @@ function ensureAudio() {
   sfxComp=audioContext.createDynamicsCompressor();sfxComp.threshold.value=-6;sfxComp.knee.value=4;sfxComp.ratio.value=8;sfxComp.attack.value=.002;sfxComp.release.value=.15;sfxComp.connect(audioMaster);
   sfxBus=audioContext.createGain();sfxBus.gain.value=settings.sfx*SFX_GAIN;sfxBus.connect(sfxComp);
 }
-function playTone(frequency,duration,wave,volume,when,bus) {
-  if(!audioEnabled||!audioContext||!bus)return;
-  const start=when===undefined?audioContext.currentTime:when;
-  const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
-  oscillator.type=wave;oscillator.frequency.setValueAtTime(frequency,start);
-  gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-  oscillator.connect(gain);gain.connect(bus);oscillator.start(start);oscillator.stop(start+duration+.02);
-}
-// Effekt-Bausteine: Rauschen (einmal erzeugter 1-s-Puffer, gefiltert) und Ton mit Tonhöhen-Sweep (für wuchtige "Thumps")
-let noiseBuf=null;
-function getNoise() {
-  if(!noiseBuf){const n=audioContext.sampleRate|0;noiseBuf=audioContext.createBuffer(1,n,audioContext.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
-  return noiseBuf;
-}
-function playNoise(dur,vol,type,freq,freqEnd,when,bus) {
-  const src=audioContext.createBufferSource(),fl=audioContext.createBiquadFilter(),g=audioContext.createGain();
-  src.buffer=getNoise();fl.type=type;fl.frequency.setValueAtTime(freq,when);if(freqEnd)fl.frequency.exponentialRampToValueAtTime(freqEnd,when+dur);
-  fl.Q.value=type==='bandpass'?1.4:.7;
-  g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.006);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
-  src.connect(fl);fl.connect(g);g.connect(bus);src.start(when,Math.random()*.4);src.stop(when+dur+.03);
-}
-function playSweep(f0,f1,dur,wave,vol,when,bus) {
-  const o=audioContext.createOscillator(),g=audioContext.createGain();
-  o.type=wave;o.frequency.setValueAtTime(f0,when);o.frequency.exponentialRampToValueAtTime(f1,when+dur);
-  g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.008);g.gain.exponentialRampToValueAtTime(.0001,when+dur);
-  o.connect(g);g.connect(bus);o.start(when);o.stop(when+dur+.03);
-}
-// Ki-Laden-Ton je Kämpfer (läuft, solange geladen wird): zwei verstimmte Sägezähne durch Tiefpass + pulsierende Lautstärke + Energie-Rauschen.
-// Tonhöhe, Helligkeit und Lautstärke steigen mit der Ki; bei 100 Ki kurzer "Bereit"-Klang. Aus bei Pause/Menü/verdeckter Seite.
-const chargeSnd=[null,null];
-function updateChargeSounds() {
-  for(let i=0;i<2;i++) {
-    const f=fighters[i],on=!!(audioEnabled&&audioContext&&settings.sfx>0&&state==='playing'&&f.active&&(f.charging||f.smashHolding||f.beamHeld)&&!document.hidden);
-    let s=chargeSnd[i];
-    if(on&&!s) {
-      const ac=audioContext,o1=ac.createOscillator(),o2=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
-      const lfo=ac.createOscillator(),lg=ac.createGain(),src=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();
-      o1.type='sawtooth';o2.type='sawtooth';o1.frequency.value=55;o2.frequency.value=55;o2.detune.value=14;
-      lp.type='lowpass';lp.frequency.value=350;lp.Q.value=4;g.gain.value=0;
-      lfo.frequency.value=7;lg.gain.value=.01;lfo.connect(lg);lg.connect(g.gain);
-      o1.connect(lp);o2.connect(lp);lp.connect(g);g.connect(sfxBus);
-      src.buffer=getNoise();src.loop=true;bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.8;ng.gain.value=0;
-      src.connect(bp);bp.connect(ng);ng.connect(sfxBus);
-      o1.start();o2.start();lfo.start();src.start();
-      s=chargeSnd[i]={o1,o2,lfo,src,lp,bp,g,ng,full:f.charging&&f.ki>=100};
+// Soundeffekte (25.12.j): jeder Klang wird beim Laden EINMAL aus vielen Schichten berechnet (OfflineAudioContext) und im Kampf nur noch abgespielt.
+// Baukasten k: k.n = Rauschen durch Filter, k.o = Ton. Aufruf (Start s, Dauer s, Lautstärke, Art, Frequenz-Verlauf [..], Optionen)
+// Optionen: a Anstieg s, q Filtergüte, d verzerrt (dreckig), r Hall-Anteil, t [Hz, Tiefe] Flattern, v [Hz, Anteil] Tonhöhen-Zittern, m [Faktor, Anteil] Metall/Laser, lp Tiefpass-Verlauf
+const SFX_RATE=44100;
+let sfxNoise=null,sfxIR=null;
+function sfxKit(ac) {
+  if(!sfxNoise){sfxNoise=ac.createBuffer(1,SFX_RATE*2,SFX_RATE);const d=sfxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  if(!sfxIR){const n=SFX_RATE*1.3|0;sfxIR=ac.createBuffer(2,n,SFX_RATE);for(let c=0;c<2;c++){const d=sfxIR.getChannelData(c);let lo=0;for(let i=0;i<n;i++){const x=i/n;lo+=((Math.random()*2-1)-lo)*(.55-.45*x);d[i]=lo*Math.pow(1-x,3.2);}}}  // Hall: weit, nach hinten dumpfer
+  const shaper=g=>{const n=1025,c=new Float32Array(n),w=ac.createWaveShaper();for(let i=0;i<n;i++)c[i]=Math.tanh((i/(n-1)*2-1)*g)/Math.tanh(g);w.curve=c;return w;};
+  const out=ac.createGain(),pre=ac.createGain(),clip=shaper(2),drv=shaper(3.5),rev=ac.createConvolver();
+  pre.gain.value=.5;out.connect(pre);pre.connect(clip);clip.connect(ac.destination);drv.connect(out);rev.buffer=sfxIR;rev.connect(out);
+  const path=(p,f,t,d)=>{p.setValueAtTime(f[0],t);for(let i=1;i<f.length;i++)p.exponentialRampToValueAtTime(f[i],t+d*i/(f.length-1));};
+  const lfo=(hz,amt,p,t,d)=>{const l=ac.createOscillator(),g=ac.createGain();l.frequency.value=hz;g.gain.value=amt;l.connect(g);g.connect(p);l.start(t);l.stop(t+d+.05);};
+  const chain=(node,t,d,vol,o)=>{
+    const g=ac.createGain(),a=o.a||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(vol*.001,t+Math.max(d,a+.01));g.gain.linearRampToValueAtTime(0,t+Math.max(d,a+.01)+.01);
+    node.connect(g);let end=g;
+    if(o.t){end=ac.createGain();end.gain.value=1-o.t[1]/2;lfo(o.t[0],o.t[1]/2,end.gain,t,d);g.connect(end);}
+    end.connect(o.d?drv:out);if(o.r){const s=ac.createGain();s.gain.value=o.r;end.connect(s);s.connect(rev);}
+  };
+  return {
+    r:x=>1+(Math.random()*2-1)*x,
+    n(t,d,vol,type,f,o={}) {
+      const s=ac.createBufferSource(),fl=ac.createBiquadFilter();s.buffer=sfxNoise;s.loop=true;fl.type=type;fl.Q.value=o.q||.8;path(fl.frequency,f,t,d);
+      s.connect(fl);chain(fl,t,d,vol,o);s.start(t,Math.random()*1.9);s.stop(t+d+.05);
+    },
+    o(t,d,vol,wave,f,o={}) {
+      const s=ac.createOscillator();s.type=wave;path(s.frequency,f,t,d);let end=s;
+      if(o.v)lfo(o.v[0],f[0]*o.v[1],s.frequency,t,d);
+      if(o.m){const m=ac.createOscillator(),g=ac.createGain();path(m.frequency,f.map(x=>x*o.m[0]),t,d);path(g.gain,f.map(x=>x*o.m[1]),t,d);m.connect(g);g.connect(s.frequency);m.start(t);m.stop(t+d+.05);}
+      if(o.lp){end=ac.createBiquadFilter();end.type='lowpass';path(end.frequency,o.lp,t,d);s.connect(end);}
+      chain(end,t,d,vol,o);s.start(t);s.stop(t+d+.05);
     }
-    if(!s)continue;
-    const now=audioContext.currentTime;
-    if(on) {
-      // △ halten / R2 laden (v2026-12-13zz): Ton steigt deutlich mit der Ladung, "Bereit"-Klang bei voll (△ 1 s bricht Block, R2 volle Stärke)
-      const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
-      const fr=atk?(sm?60:80)+k*k*170:55+k*55,rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
-      s.o1.frequency.setTargetAtTime(fr,now,.08);s.o2.frequency.setTargetAtTime(fr,now,.08);
-      s.lp.frequency.setTargetAtTime(350+k*1400,now,.08);s.bp.frequency.setTargetAtTime(500+k*1500,now,.08);
-      s.g.gain.setTargetAtTime(atk?.04+k*.04:.03+k*.02,now,.06);s.ng.gain.setTargetAtTime(.015+k*.025,now,.06);  // leise (v2026-11-24za; ursprünglich .3+k*.2 / .15+k*.25)
-      if(rdy&&!s.full){s.full=true;playSweep(420,950,.28,'triangle',.1,now,sfxBus);playNoise(.25,.08,'highpass',2500,6000,now,sfxBus);}
-      else if(!rdy)s.full=false;
-    } else {
-      s.g.gain.setTargetAtTime(0,now,.05);s.ng.gain.setTargetAtTime(0,now,.05);
-      for(const n of [s.o1,s.o2,s.lfo,s.src])n.stop(now+.3);
-      chargeSnd[i]=null;
-    }
-  }
+  };
 }
-// Gemeinsame Verzerrung für Schlag-Thumps (einmal angelegt, hängt am Effekt-Kanal): macht den Bass dumpf und "dreckig"
-let driveNode=null;
-function getDrive() {
-  if(!driveNode) {
-    const n=1024,curve=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;curve[i]=Math.tanh(x*3)/Math.tanh(3);}
-    driveNode=audioContext.createWaveShaper();driveNode.curve=curve;driveNode.oversample='2x';driveNode.connect(sfxBus);
-  }
-  return driveNode;
+// Bausteine, die in mehreren Klängen stecken
+const sxCrack=(k,t,v)=>{k.n(t,.016,v,'highpass',[2800]);k.n(t,.05,v*.7,'bandpass',[4200,1300],{q:1});};                     // Peitschen-Knack
+const sxBoom=(k,t,d,v,f)=>{k.o(t,d,v,'sine',[f,f*.36,f*.2],{d:1});k.o(t,d*.3,v*.45,'square',[f*2.1,f*.5],{d:1,lp:[1400,200]});};  // Bass-Schlag (Obertöne: auch auf Handy-Lautsprechern hörbar)
+const sxAura=(k,t,d,v,f,hz)=>{k.n(t,d,v,'bandpass',[f,f*2.6,f*1.1],{q:.9,a:.05,t:[hz,.75],r:.3});k.n(t,d,v*.7,'lowpass',[f*.5,f,f*.3],{a:.04,t:[hz*.5,.6],d:1});};  // flatternde Aura
+const sxDebris=(k,t0,t1,n,v)=>{for(let i=0;i<n;i++){const x=Math.random(),t=t0+(t1-t0)*x;k.n(t,.03+Math.random()*.06,v*(1-x*.75),'bandpass',[500+Math.random()*1800,250],{q:2.5,r:.25});}};  // Steinbrocken
+const sxMetal=(k,t,d,v,f,parts)=>parts.forEach((p,i)=>k.o(t,d*(1-i*.11),v/(1+i*.55),'sine',[f*p,f*p*.996],{r:.35}));
+const sxForm=(k,lv)=>{  // Verwandlung: Aufbäumen, Knall, flatternde Aura; je Stufe tiefer und länger
+  const q=1/(1+(lv-1)*.14),d=1.1+lv*.35;
+  sxCrack(k,0,1);sxBoom(k,0,.7+lv*.15,1.3,210*q);k.n(0,.5,1,'lowpass',[4200,200],{d:1,r:.6});sxAura(k,.03,d,1.1,620*q,15);
+  k.o(0,d*.8,.35,'sawtooth',[90*q,175*q,120*q],{d:1,lp:[600,2400,500],v:[13,.03]});k.o(.02,d*.75,.16,'triangle',[520*q,1560*q,1040*q],{v:[17,.03],r:.6,a:.05});
+  for(let i=0;i<4+lv*3;i++)k.n(.1+Math.random()*d*.7,.03,.45,'highpass',[3000+Math.random()*3000],{r:.3});
+};
+// Rezepte: s Länge, v Lautstärke, n Varianten, w Tonhöhen-Streuung beim Abspielen, mk Schichten. Endung „H“ = schwere Fassung (playSfx(kind,true))
+const SFX={
+  // Menü: kurze Scouter-Pieper
+  ui:{s:.12,v:.13,mk(k){k.o(0,.035,.6,'square',[1850],{lp:[4200]});k.o(.03,.05,.5,'square',[2480],{lp:[4200]});}},
+  uiok:{s:.5,v:.2,mk(k){[0,.055,.11].forEach((t,i)=>k.o(t,i===2?.2:.045,.6,'square',[[1850,2480,3100][i]],{lp:[5000],r:.12}));k.n(.1,.25,.25,'bandpass',[900,3600],{a:.05,r:.3});}},
+  // Nahkampf
+  swing:{s:.24,v:.26,n:4,w:.08,mk(k){k.n(0,.17,1,'bandpass',[700,2900,800],{q:2.4,a:.05});k.n(.02,.13,.2,'highpass',[3500,6000],{a:.04});}},
+  swingH:{s:.42,v:.42,n:3,w:.06,mk(k){k.n(0,.32,1.2,'bandpass',[320,1900,380],{q:2,a:.1});k.n(.04,.26,.5,'bandpass',[1200,4600,1500],{q:1.5,a:.08});k.o(0,.28,.35,'sine',[90,190,70],{a:.08});}},
+  hit:{s:.36,v:.85,n:5,w:.05,mk(k){const p=k.r(.1);sxCrack(k,0,1);k.n(0,.085,1.3,'bandpass',[2200*p,460*p],{q:1.6,d:1});k.o(0,.12,1.2,'sine',[340*p,75],{d:1});k.o(0,.045,.5,'square',[640*p,130],{d:1});k.n(.01,.15,.5,'lowpass',[1300,180],{r:.35});}},
+  hitH:{s:1,v:1.15,n:4,w:.05,mk(k){const p=k.r(.08);sxCrack(k,0,1.3);k.n(0,.17,1.5,'bandpass',[2700*p,320*p],{q:1.3,d:1,r:.35});sxBoom(k,0,.4,1.4,230*p);k.n(.045,.4,.9,'lowpass',[1800,90],{d:1,r:.45});k.o(.05,.45,1,'sine',[125*p,30],{d:1});}},
+  smash:{s:1.7,v:1,n:2,w:.04,mk(k){sxCrack(k,0,1.5);k.n(0,.26,1.6,'bandpass',[3200,260],{q:1.1,d:1,r:.6});sxBoom(k,0,.85,1.6,200);k.n(.03,.8,1,'lowpass',[2400,60],{d:1,r:.6});[.13,.26,.39].forEach((t,i)=>k.n(t,.14,.7/(i+1.3),'bandpass',[1700-i*350,320],{q:1.2,d:1,r:.4}));}},
+  smashH:{s:1.8,v:1,n:2,w:.03,mk(k){SFX.smash.mk(k);sxMetal(k,0,1.1,.4,1760,[1,1.5,2.01,2.74]);k.n(0,.3,.5,'highpass',[5000,9000],{r:.4});}},
+  fist:{s:1.2,v:1.1,n:2,w:.05,mk(k){sxCrack(k,0,1.4);sxBoom(k,0,.55,1.5,185);k.n(0,.16,1.4,'bandpass',[1900,380],{q:1.3,d:1,r:.4});k.n(.03,.5,.9,'lowpass',[1500,90],{d:1,r:.5});sxMetal(k,0,.5,.3,640,[1,2.36,3.7]);}},
+  fistH:{s:1.7,v:1.2,mk(k){SFX.fist.mk(k);k.n(.05,1.1,.9,'lowpass',[900,45],{d:1,r:.5});k.o(.05,1,1,'sine',[90,24],{d:1});}},
+  wumms:{s:1.4,v:1.15,n:2,w:.04,mk(k){sxCrack(k,0,1.3);sxBoom(k,0,.8,1.6,170);k.n(.01,.9,1.1,'lowpass',[1500,45],{d:1,r:.5});k.n(0,.16,.9,'bandpass',[1700,350],{q:1.2,d:1});}},
+  wummsH:{s:2.2,v:1.25,mk(k){sxCrack(k,0,1.5);sxBoom(k,0,1.3,1.7,150);k.n(.01,1.5,1.3,'lowpass',[2000,40],{d:1,r:.7});k.n(0,.22,1.1,'bandpass',[2100,300],{q:1.1,d:1,r:.4});sxDebris(k,.2,1.5,14,.5);}},
+  block:{s:.42,v:.62,n:3,w:.07,mk(k){k.n(0,.012,.9,'highpass',[2600]);k.n(0,.07,1,'bandpass',[1500,520],{q:1.8,d:1});k.o(0,.12,.9,'sine',[270,110],{d:1});k.o(0,.2,.28,'triangle',[1280,900],{m:[1.41,.6],r:.35});}},
+  clang:{s:1.1,v:.48,n:2,w:.05,mk(k){sxCrack(k,0,1.2);sxMetal(k,0,.9,.7,540,[1,2.63,4.21,6.05,8.4]);k.o(0,.13,.9,'sine',[260,90],{d:1});k.n(0,.25,.4,'highpass',[6000,4000],{r:.3});}},
+  // Bewegung: Verschwinden wie ein Wimpernschlag (Zischen hoch, Ton stürzt ab)
+  dash:{s:.5,v:.42,n:3,w:.07,mk(k){k.n(0,.15,1.1,'bandpass',[900,5600,2200],{q:2,a:.02});k.o(0,.09,.3,'sawtooth',[2700,480],{lp:[5000,1200]});k.n(.06,.26,.55,'bandpass',[3600,600],{q:1.4,r:.35});k.o(0,.14,.4,'sine',[190,70]);}},
+  tele:{s:.6,v:.36,mk(k){for(let i=0;i<5;i++)k.o(i*.034,.05,.45,'square',[1700+i*420,520+i*190],{lp:[5200,2200],r:.25});k.n(0,.26,.9,'bandpass',[1200,7000],{q:1.6,a:.06,r:.3});}},
+  telepop:{s:.4,v:.42,mk(k){k.o(0,.08,.5,'square',[3000,420],{lp:[5200,1400],r:.25});k.n(0,.13,.9,'bandpass',[5600,900],{q:1.6,r:.3});k.o(0,.09,.6,'sine',[260,80]);}},
+  tpfull:{s:.55,v:.4,mk(k){k.n(0,.12,1,'bandpass',[1200,7500],{q:2,a:.03});k.o(0,.1,.45,'square',[3300,600],{lp:[5500,1500],r:.35});k.o(.05,.4,.22,'sine',[2093,2110],{r:.5});}},
+  blink:{s:.5,v:.42,w:.05,mk(k){k.o(0,.07,.45,'square',[600,3600],{lp:[6000]});k.n(0,.18,1.1,'bandpass',[1500,8000,3000],{q:1.5,a:.02,r:.3});k.o(.07,.09,.4,'square',[3400,500],{lp:[5500,1300],r:.3});}},
+  uidodge:{s:.55,v:.4,w:.05,mk(k){k.n(0,.2,1,'bandpass',[1800,7000,2600],{q:1.8,a:.05,r:.4});k.o(0,.35,.22,'sine',[1480,1100],{r:.6});}},
+  // Ki
+  shot:{s:.7,v:.36,n:4,w:.07,mk(k){const p=k.r(.08);k.n(0,.02,.8,'highpass',[3000]);k.o(0,.2,.75,'sine',[1500*p,300*p,120],{m:[1.5,.5]});k.o(0,.18,.4,'sawtooth',[1100*p,170],{lp:[4500,500],d:1});k.n(0,.2,.8,'bandpass',[3400,500],{q:1.2});k.o(.005,.26,1,'sine',[200,48],{d:1});k.n(.05,.4,.35,'lowpass',[1800,200],{r:.5});}},
+  shotH:{s:1.2,v:.5,n:2,w:.05,mk(k){sxCrack(k,0,1);k.o(0,.34,.8,'sine',[900,190,70],{m:[1.5,.6]});sxBoom(k,0,.5,1.4,170);k.n(0,.4,1.1,'bandpass',[2800,300],{q:1,d:1,r:.4});k.n(.05,.7,.6,'lowpass',[1600,120],{r:.6});}},
+  spark:{s:.4,v:.34,n:4,w:.12,mk(k){for(let i=0;i<6;i++)k.n(Math.random()*.16,.02+Math.random()*.03,.8,'bandpass',[2000+Math.random()*4500,1200],{q:1.5,r:.2});k.o(0,.2,.6,'sawtooth',[160,70],{d:1,lp:[1500,300]});}},  // Strahl-Duell: es knistert am Treffpunkt
+  ready:{s:.9,v:.24,mk(k){k.o(0,.12,.5,'triangle',[700,2100]);[1568,2349,3136].forEach((f,i)=>k.o(.08+i*.03,.6,.4/(i+1),'sine',[f,f*1.004],{v:[16,.012],r:.5}));k.n(.04,.35,.45,'highpass',[4000,8000],{a:.05,r:.4});}},
+  fizz:{s:.35,v:.3,mk(k){k.o(0,.16,.6,'triangle',[420,120],{t:[38,.8]});k.n(0,.2,.6,'bandpass',[1800,400],{q:1.2,t:[31,.9]});}},  // Strahl nicht bereit: verpufft
+  beam:{s:2.4,v:.55,n:2,w:.03,mk(k){sxCrack(k,0,1.2);sxBoom(k,0,1,1.5,190);k.n(0,.35,1.2,'lowpass',[6000,500],{d:1,r:.6});k.n(.02,1.8,1.1,'bandpass',[500,2400,1300,500],{q:.7,a:.08,t:[24,.4],r:.4});
+    k.o(0,1.5,.5,'sawtooth',[95,150,88],{d:1,lp:[900,3200,500],v:[21,.03]});k.o(0,1.5,.4,'sawtooth',[96.5,152,89],{d:1,lp:[900,3000,500]});k.o(.01,1.1,.22,'triangle',[600,1750,1150],{v:[15,.04],a:.05,r:.5});k.o(.05,1.7,1,'sine',[70,48,30],{d:1});}},
+  crater:{s:2,v:.75,n:3,w:.06,mk(k){sxCrack(k,0,1.2);sxBoom(k,0,.9,1.6,170);k.n(0,.3,1.3,'lowpass',[5000,600],{d:1,r:.6});k.n(.03,1.3,1.2,'lowpass',[1500,70],{d:1,r:.5});k.n(.08,.9,.5,'bandpass',[700,250],{t:[17,.7],d:1});sxDebris(k,.18,1.3,12,.5);}},
+  craterH:{s:3.2,v:1.1,n:2,w:.04,mk(k){sxCrack(k,0,1.5);sxBoom(k,0,1.5,1.8,150);k.n(0,.45,1.6,'lowpass',[7000,500],{d:1,r:.8});sxBoom(k,.13,1.6,1.3,105);k.n(.1,2.4,1.4,'lowpass',[1700,45],{d:1,r:.6});k.n(.2,1.9,.7,'bandpass',[600,180],{t:[13,.75],d:1});sxDebris(k,.3,2.5,24,.55);}},
+  kiai:{s:1.3,v:.55,n:2,w:.05,mk(k){sxCrack(k,0,.9);sxBoom(k,0,.5,1.3,200);k.n(0,.3,1,'lowpass',[4500,300],{d:1,r:.5});sxAura(k,.02,.95,1.1,650,17);k.o(0,.7,.3,'sawtooth',[110,190,95],{d:1,lp:[700,2600,500],v:[15,.04]});}},
+  form1:{s:2,v:.65,mk(k){sxForm(k,1);}},form2:{s:2.4,v:.7,mk(k){sxForm(k,2);}},form3:{s:2.8,v:.78,mk(k){sxForm(k,3);}},
+  uiform:{s:2.8,v:.4,mk(k){[330,495,660,990,1320].forEach((f,i)=>k.o(i*.06,2,.3/(1+i*.35),'sine',[f,f*1.003],{a:.25,v:[5,.004],r:.8}));k.n(0,1.4,.5,'bandpass',[1500,7000,3000],{q:1.2,a:.35,r:.6});k.o(0,1.2,1.1,'sine',[110,45],{d:1});k.n(0,.3,.5,'lowpass',[2500,200],{r:.6});}},  // Ultra Instinct: ruhig, hell
+  freeze:{s:1.2,v:.65,mk(k){k.n(0,.24,1.1,'bandpass',[500,6000],{q:1.4,a:.12});k.o(0,.2,.35,'sawtooth',[260,1500],{lp:[1500,5000],a:.08});sxCrack(k,.18,.8);k.o(.18,.4,1,'sine',[160,42],{d:1});sxMetal(k,.18,.8,.35,2093,[1,1.5,2.02]);}},
+  // Figuren
+  fire:{s:1.3,v:.7,w:.05,mk(k){sxBoom(k,0,.5,1.2,170);k.n(0,.9,1.2,'lowpass',[2800,900,250],{d:1,a:.03,t:[23,.55],r:.4});k.n(0,.6,.8,'bandpass',[700,3400,1200],{q:1,a:.05,t:[31,.5]});for(let i=0;i<9;i++)k.n(.08+Math.random()*.7,.02,.6,'highpass',[2500+Math.random()*2500]);}},
+  shing:{s:1.2,v:.5,w:.05,mk(k){k.n(0,.16,1,'bandpass',[2200,9000],{q:2,a:.03});sxMetal(k,.02,.95,.7,1480,[1,1.87,2.81,3.93]);k.n(.02,.3,.5,'highpass',[7000,9000],{r:.4});k.n(0,.1,.7,'bandpass',[2600,700],{q:1.2,d:1});}},
+  zap:{s:.35,v:.26,n:4,w:.1,mk(k){for(let i=0;i<5;i++)k.n(i*.022+Math.random()*.012,.02+Math.random()*.02,.9,'highpass',[2200+Math.random()*3500]);k.o(0,.1,.5,'square',[1700,320],{m:[.37,.9],lp:[6000,1500]});k.o(0,.09,.7,'sine',[240,80],{d:1});}},
+  zapH:{s:1.1,v:.5,n:2,w:.06,mk(k){sxCrack(k,0,1.3);for(let i=0;i<14;i++)k.n(i*.035+Math.random()*.02,.02+Math.random()*.035,1-i*.05,'highpass',[1800+Math.random()*4000],{r:.2});k.o(0,.45,.5,'sawtooth',[900,110],{m:[.31,1.1],lp:[6000,700],d:1});sxBoom(k,0,.5,1.2,170);}},
+  whir:{s:.75,v:.35,w:.05,mk(k){k.n(0,.55,1.2,'bandpass',[1200,3200,1500],{q:2.5,a:.04,t:[27,.95],r:.25});k.o(0,.5,.35,'sawtooth',[340,720,420],{lp:[2600],t:[27,.8]});k.o(0,.3,.5,'sine',[150,90]);}},
+  fcharge:{s:.85,v:.36,mk(k){k.o(0,.5,.5,'sawtooth',[140,900],{a:.25,lp:[600,4500],v:[19,.04]});k.o(0,.5,.4,'sine',[282,1810],{a:.25,r:.4});k.n(0,.5,.8,'bandpass',[500,5000],{q:1.3,a:.3,t:[22,.6]});}},
+  fusion:{s:1.4,v:.45,mk(k){sxBoom(k,0,.7,1.3,170);k.o(0,1,.6,'sawtooth',[62,105,70],{d:1,lp:[900,2800,500]});k.o(0,1,.5,'sawtooth',[63.4,107,71],{d:1,lp:[900,2800,500]});k.n(0,.9,.9,'bandpass',[600,2600,800],{q:.9,t:[19,.6],r:.4});k.o(0,.7,.25,'triangle',[330,1320],{v:[14,.03],r:.5});}},
+  dome:{s:1.5,v:.95,w:.04,mk(k){sxBoom(k,0,.9,1.5,150);k.n(0,.6,1,'lowpass',[2600,110],{d:1,r:.6});k.o(0,.8,.4,'sine',[260,1250,900],{m:[1.5,.35],v:[12,.03],r:.5});k.n(.03,.6,.6,'bandpass',[1500,5000,2500],{q:1.2,t:[21,.5],r:.3});}},
+  boing:{s:.65,v:.62,n:3,w:.1,mk(k){k.o(0,.17,1,'sine',[130,620],{m:[.5,.25]});k.o(.15,.3,.8,'sine',[620,240],{v:[24,.14],r:.2});k.o(0,.13,.8,'sine',[150,55],{d:1});k.n(0,.06,.4,'bandpass',[900,400],{q:2});}},
+  stomp:{s:1.5,v:.95,n:2,w:.06,mk(k){k.n(0,.02,.8,'bandpass',[1800,700]);sxBoom(k,0,.8,1.6,140);k.n(0,.9,1.2,'lowpass',[1300,60],{d:1,r:.4});k.n(0,.18,.8,'bandpass',[1100,260],{q:1.3,d:1});sxDebris(k,.1,.8,8,.4);}},
+  // FIGHT!: Luftzug, dann Turnier-Gong mit Wumms
+  fight:{s:3,v:.45,mk(k){k.n(0,.2,1,'bandpass',[400,4500],{q:1.3,a:.12});sxCrack(k,.13,.9);sxBoom(k,.13,.9,1.3,170);sxMetal(k,.13,2.5,.8,131,[1,1.49,2.08,2.77,3.58,4.92,6.31]);k.n(.13,1.3,.5,'bandpass',[3800,1200],{q:.8,t:[9,.4],r:.5});}},
+  // Dauerklänge (Schleife, siehe startLoop)
+  auraL:{s:2,l:1,mk(k,s){k.n(0,s*9,1,'bandpass',[620],{q:.8,t:[12,.85]});k.n(0,s*9,.8,'lowpass',[260],{t:[6,.6]});k.o(0,s*9,.22,'sawtooth',[58],{lp:[700]});k.o(0,s*9,.22,'sawtooth',[58.5],{lp:[700]});k.o(0,s*9,.12,'triangle',[348],{v:[8,.05]});}},
+  beamL:{s:2,l:1,mk(k,s){k.n(0,s*9,1,'bandpass',[1150],{q:.6,t:[23,.45]});k.n(0,s*9,1,'lowpass',[330],{t:[9,.4],d:1});k.o(0,s*9,.4,'sawtooth',[84],{lp:[1600],d:1});k.o(0,s*9,.4,'sawtooth',[85.5],{lp:[1600],d:1});k.o(0,s*9,.07,'triangle',[1092],{v:[14,.04]});}}
+};
+// Vorberechnen: ein Klang nach dem anderen im Hintergrund, Menü zuerst; jeder auf vollen Pegel gebracht (Lautstärke nur über v)
+const sfxBuf={},SFX_LOOP_X=.4;
+function bakeSfx() {
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;
+  const jobs=[];for(let v=0;v<5;v++)for(const key in SFX)if(v<(SFX[key].n||1))jobs.push(key);  // erst jeder Klang einmal, dann die Varianten
+  const next=()=>{
+    const key=jobs.shift();if(!key)return;
+    const S=SFX[key],len=S.s+(S.l?SFX_LOOP_X:0),ac=new OAC(S.s>=.7&&!S.l?2:1,Math.ceil(len*SFX_RATE),SFX_RATE);
+    S.mk(sfxKit(ac),S.s);
+    ac.oncomplete=e=>{(sfxBuf[key]=sfxBuf[key]||[]).push(finishSfx(ac,e.renderedBuffer,S));setTimeout(next,8);};
+    const p=ac.startRendering();if(p&&p.catch)p.catch(()=>setTimeout(next,8));
+  };
+  next();
 }
-// Echo für große Treffer (einmal angelegt): Verzögerung mit Rückkopplung durch Tiefpass, hängt am Effekt-Kanal
-let echoNode=null;
-function getEcho() {
-  if(!echoNode) {
-    const ac=audioContext,dl=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),out=ac.createGain();
-    dl.delayTime.value=.12;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=1400;out.gain.value=.55;
-    dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);out.connect(sfxBus);echoNode=dl;
+function finishSfx(ac,b,S) {
+  const x=SFX_LOOP_X*SFX_RATE|0;
+  if(S.l){  // Schleife nahtlos: Überhang am Ende weich in den Anfang blenden
+    const n=S.s*SFX_RATE|0,o=ac.createBuffer(1,n,SFX_RATE),s=b.getChannelData(0),d=o.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=i<x?s[i]*Math.sqrt(i/x)+s[n+i]*Math.sqrt(1-i/x):s[i];
+    b=o;
   }
-  return echoNode;
+  let m=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>m)m=a;}}
+  const g=m>0?1/m:0,fade=S.l?0:SFX_RATE*.03|0;
+  for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c),n=d.length;for(let i=0;i<n;i++)d[i]*=g*(n-i<fade?(n-i)/fade:1);}
+  return b;
 }
+setTimeout(bakeSfx,200);
+const SFX_MAX=24,SFX_GAP=.025,sfxLast={};  // höchstens so viele Klänge zugleich; derselbe Klang nicht doppelt im selben Augenblick
+let sfxVoices=0;
+// heavy = schwere Fassung („H“), bei 'form' die Stufe; step = Combo-Schritt (klingt je Schritt etwas höher)
 function playSfx(kind,heavy=false,step=0) {
   if(!audioEnabled||!audioContext||settings.sfx<=0)return;
-  const t=audioContext.currentTime,b=sfxBus;
-  if(kind==='fight') {
-    // FIGHT!: Luftzug hoch, dann tiefer Schlag + kurzer Akkord
-    playNoise(.3,.45,'bandpass',500,3800,t,b);
-    playNoise(.3,.8,'lowpass',500,70,t+.12,b);playTone(98,.55,'sawtooth',.22,t+.12,b);playTone(147,.5,'sawtooth',.16,t+.12,b);playTone(196,.45,'square',.09,t+.12,b);
-    return;
+  const key=kind==='form'?'form'+clamp(+heavy||1,1,3):heavy&&SFX[kind+'H']?kind+'H':kind,S=SFX[key],list=sfxBuf[key],t=audioContext.currentTime;
+  if(!S||!list||sfxVoices>=SFX_MAX||t-(sfxLast[key]??-1)<SFX_GAP)return;
+  sfxLast[key]=t;
+  const src=audioContext.createBufferSource(),g=audioContext.createGain();
+  src.buffer=list[Math.random()*list.length|0];src.playbackRate.value=(1+(Math.random()*2-1)*(S.w||0))*(1+Math.max(0,step-1)*.08);g.gain.value=S.v;
+  src.connect(g);g.connect(sfxBus);sfxVoices++;src.onended=()=>{sfxVoices--;g.disconnect();};src.start(t);
+}
+// Dauerklänge: Aura beim Ki-Laden/Aufladen (steigt mit der Ladung, bei voll "Bereit"-Klang) und Dröhnen, solange ein Strahl läuft. Aus bei Pause/Menü/verdeckter Seite.
+function startLoop(key) {
+  const list=sfxBuf[key];if(!list)return null;
+  const ac=audioContext,src=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=list[0];src.loop=true;lp.type='lowpass';lp.frequency.value=900;g.gain.value=0;
+  src.connect(lp);lp.connect(g);g.connect(sfxBus);src.start(0,Math.random()*1.5);return {src,lp,g,full:false};
+}
+function setLoop(s,rate,cut,vol){const t=audioContext.currentTime;s.src.playbackRate.setTargetAtTime(rate,t,.08);s.lp.frequency.setTargetAtTime(cut,t,.08);s.g.gain.setTargetAtTime(vol,t,.05);}
+function stopLoop(s,fade){const t=audioContext.currentTime;s.g.gain.cancelScheduledValues(t);s.g.gain.setTargetAtTime(0,t,fade);s.src.stop(t+fade*6);}
+const chargeSnd=[null,null],beamSnd=[null,null];
+function updateChargeSounds() {
+  const live=!!(audioEnabled&&audioContext&&settings.sfx>0&&state==='playing'&&!document.hidden);
+  for(let i=0;i<2;i++) {
+    const f=fighters[i],on=live&&f.active&&(f.charging||f.smashHolding||f.beamHeld),beam=live&&f.active&&f.beam>0;
+    let s=chargeSnd[i];
+    if(on&&!s){s=chargeSnd[i]=startLoop('auraL');if(s)s.full=!!f.charging&&f.ki>=100;}
+    if(s&&on) {
+      const atk=!f.charging,sm=f.smashHolding,k=!atk?clamp(f.ki/100,0,1):sm?clamp(f.smashCharge/SMASH_HOLD_MAX,0,1):clamp(f.beamCharge/BEAM_MAX_T,0,1);
+      const rdy=!atk?k>=1:sm?f.smashCharge>=1:f.beamCharge>=BEAM_FULL_T;
+      setLoop(s,atk?.8+k*1.1:.85+k*.5,900+k*5000,atk?.13+k*.12:.11+k*.07);  // bewusst leiser als die Treffer
+      if(rdy&&!s.full){s.full=true;playSfx('ready');}else if(!rdy)s.full=false;
+    } else if(s){stopLoop(s,.05);chargeSnd[i]=null;}
+    let b=beamSnd[i];
+    if(beam&&!b)b=beamSnd[i]=startLoop('beamL');
+    if(b&&beam)setLoop(b,clash.on?1.1+Math.min(.4,clash.t*.08):1,6500,.24);  // Strahl-Duell: wird immer höher
+    else if(b){stopLoop(b,.09);beamSnd[i]=null;}
   }
-  if(kind==='ui'){playTone(620,.05,'triangle',.16,t,b);return;}  // Menü: Bewegen / Bestätigen
-  if(kind==='uiok'){playTone(520,.07,'triangle',.2,t,b);playTone(880,.12,'triangle',.2,t+.06,b);return;}
-  if(kind==='hit') {
-    // Schlag wie aufgenommen: Knack (sehr kurzes hohes Rauschen) + Körper-Thump (tief, schnell abfallend, verzerrt) + Klatsch (Mitten-Rauschen); Tonhöhe leicht zufällig
-    const v=.9+Math.random()*.2,d=getDrive();
-    playNoise(.012,.9,'highpass',3500,0,t,b);
-    if(heavy) {
-      playSweep(85*v,38,.22,'sine',1,t,d);playSweep(60*v,32,.3,'sine',.8,t+.018,d);
-      playNoise(.11,.85,'bandpass',800*v,350,t,b);playNoise(.26,.5,'lowpass',700,120,t+.01,b);
-      playSweep(50*v,24,.55,'sine',.8,t+.03,d);playNoise(.04,.45,'highpass',6500,3000,t+.003,b);playSweep(1900*v,950,.16,'triangle',.07,t+.012,b);  // v2026-12-16b: Nachhall-Bass, Luft-Knall, heller Funken-Klang
-    } else {
-      const st=1+Math.max(0,step-1)*.07;playSweep(105*v*st,55*st,.09,'sine',1,t,d);  // Combo-Schritte klingen leicht höherplayNoise(.05,.8,'bandpass',1100*v,500,t,b);
-      playSweep(2600*v,1400,.025,'triangle',.16,t,b);playNoise(.03,.35,'lowpass',420,160,t+.008,b);  // knackiges Tick + kurzer Körper
-    }
-  }
-  else if(kind==='smash'){  // 18.12.y: Combo-Ende, Konter, Abprall, Block-Brecher – Sub-Bass + Knall mit Echo; heavy = heller Konter-Klang dazu
-    const d=getDrive(),e=getEcho();
-    playSweep(70,22,.7,'sine',1,t,d);playNoise(.35,.7,'lowpass',1200,90,t,b);playNoise(.06,.6,'bandpass',2200,800,t,b);
-    playSweep(140,50,.25,'sine',.5,t,e);playNoise(.12,.5,'bandpass',1500,400,t,e);
-    if(heavy){playTone(1760,.35,'sine',.09,t,b);playTone(2637,.28,'sine',.06,t+.01,b);playTone(1760,.3,'sine',.05,t,e);}
-  }
-  else if(kind==='freeze'){playNoise(.22,.35,'bandpass',600,4500,t,b);playSweep(300,1200,.2,'triangle',.1,t,b);playTone(2093,.3,'sine',.06,t+.12,b);playSweep(90,40,.3,'sine',.45,t,getDrive());}  // Super-Freeze: Luftzug hoch + Glanz
-  else if(kind==='block'){const d=getDrive();playNoise(.01,.6,'highpass',2500,0,t,b);playSweep(150,80,.07,'sine',.7,t,d);playNoise(.06,.6,'bandpass',600,300,t,b);playNoise(.04,.25,'highpass',5000,0,t+.005,b);}
-  else if(kind==='shot'){playNoise(.16,.5,'bandpass',2400,600,t,b);playSweep(heavy?260:520,heavy?110:220,.16,'triangle',.45,t,b);if(heavy)playSweep(90,45,.25,'sine',.6,t,b);}
-  else if(kind==='beam'){playSweep(90,180,.6,'sawtooth',.35,t,b);playSweep(180,420,.5,'triangle',.25,t,b);playNoise(.7,.5,'lowpass',900,300,t,b);playNoise(.5,.35,'bandpass',3000,1200,t+.05,b);}
-  else if(kind==='crater'){playSweep(110,28,.55,'sine',1,t,b);playNoise(.6,.85,'lowpass',900,120,t,b);playNoise(.15,.5,'bandpass',1800,500,t,b);if(heavy){playSweep(70,18,1.1,"sine",1,t,getDrive());playNoise(1,.7,"lowpass",400,60,t,b);}}
-  else if(kind==='kiai'){playSweep(95,70,.32,'sawtooth',.45,t,b);playSweep(480,240,.18,'square',.16,t,b);playNoise(.3,.5,'bandpass',1200,400,t,b);playSweep(160,40,.35,'sine',.7,t+.02,b);}
-  else if(kind==='form'){const lv=+heavy||1,k=1+lv*.12;playSweep(95/k,70/k,.32+lv*.05,'sawtooth',.45,t,b);playSweep(480/k,240/k,.18,'square',.16,t,b);playNoise(.3+lv*.06,.5+lv*.05,'bandpass',1200/k,400/k,t,b);playSweep(160/k,40/k,.35+lv*.08,'sine',.7,t+.02,b);if(lv>1)playNoise(.4+lv*.1,.35,'lowpass',300,60,t+.05,b);}  // Verwandlung: je Stufe tiefer und länger (17.12.)
-  else if(kind==='uiform'){playSweep(660,990,.6,'sine',.14,t,b);playTone(1320,.8,'sine',.07,t+.05,b);playTone(1980,.6,'sine',.04,t+.1,b);playNoise(.5,.25,'highpass',3000,9000,t,b);playSweep(120,50,.5,'sine',.45,t,b);}  // Ultra Instinct: ruhig, hell
-  else if(kind==='uidodge'){playNoise(.16,.45,'bandpass',2500,6000,t,b);playSweep(1800,900,.12,'sine',.12,t,b);}  // Ultra Instinct weicht aus: Wusch
-  else if(kind==='dash'){playNoise(.16,.45,'bandpass',3200,900,t,b);playSweep(680,300,.1,'sine',.25,t,b);}
-  else if(kind==='tele'){playNoise(.08,.5,'highpass',2000,8000,t,b);playSweep(300,1800,.07,'sine',.22,t,b);}  // Teleport: Wegzischen
-  else if(kind==='telepop'){playSweep(1400,500,.06,'triangle',.2,t,b);playNoise(.04,.35,'bandpass',4000,1500,t,b);}  // Auftauchen
-  else if(kind==='tpfull'){playSweep(1100,1500,.05,'sine',.13,t,b);}  // Teleport voll geladen (16.12.)
-  // Eigene Klänge der Spezialangriffe (v2026-11-26o)
-  else if(kind==='fire'){playNoise(.55,.8,'lowpass',1800,300,t,b);playNoise(.4,.45,'bandpass',900,2600,t,b);playSweep(70,140,.45,'sawtooth',.3,t,b);playSweep(140,45,.4,'sine',.7,t+.05,getDrive());}  // BLAZE: Feuer faucht
-  else if(kind==='shing'){[1320,2480,3710].forEach((f,i)=>playSweep(f,f*.97,.5-i*.1,'sine',.18-i*.04,t,b));playNoise(.18,.6,'highpass',4000,9000,t,b);playNoise(.12,.4,'bandpass',2200,800,t,b);}  // RAZOR: Klinge singt
-  else if(kind==='zap'){const n=heavy?7:3;for(let i=0;i<n;i++)playNoise(.018+Math.random()*.02,heavy?.7:.45,'highpass',2500+Math.random()*3000,0,t+i*(heavy?.035:.025)+Math.random()*.01,b);
-    playSweep(heavy?900:1500,heavy?120:400,heavy?.3:.08,'square',heavy?.16:.08,t,b);if(heavy)playSweep(110,50,.3,'sine',.6,t,b);}  // VOLT: Elektro-Knistern
-  else if(kind==='whir'){for(let i=0;i<6;i++)playNoise(.07,.35+(i%2)*.1,'bandpass',1400+i*120,900,t+i*.06,b);playSweep(380,520,.4,'sawtooth',.08,t,b);}  // VEXA: Scheibe surrt
-  else if(kind==='fcharge'){playSweep(200,900,.38,'sine',.2,t,b);playSweep(203,905,.38,'triangle',.12,t,b);playNoise(.38,.2,'bandpass',800,3000,t,b);}  // NOVA: Laden steigt
-  else if(kind==='fusion'){playSweep(55,85,.7,'sawtooth',.35,t,b);playSweep(57,88,.7,'sawtooth',.3,t,b);playSweep(220,660,.5,'triangle',.18,t,b);playNoise(.7,.45,'lowpass',1200,400,t,b);}  // NOVA: Strahl brummt
-  else if(kind==='blink'){playNoise(.14,.6,'highpass',1500,9000,t,b);playSweep(400,2400,.1,'sine',.22,t,b);}  // ZAP: Zisch
-  else if(kind==='fist'){const d=getDrive(),k=heavy?1.2:1;playNoise(.015,1,'highpass',3000,0,t,b);playSweep(95,30,.38*k,'sine',1,t,d);playSweep(62,26,.5*k,'sine',.9,t+.02,d);playNoise(.4*k,.95,'lowpass',1300,140,t,b);playNoise(.13,.75,'bandpass',900,380,t,b);[640,1510].forEach((f,i)=>playSweep(f,f*.99,.35-i*.1,'sine',.14-i*.05,t,b));}  // Faust gegen Faust: dumpfer Knall + kurzes Nachklingen
-  else if(kind==='wumms'){const d=getDrive(),k=heavy?1.35:1;playNoise(.02,1,'highpass',2500,0,t,b);playSweep(80,22,.65*k,'sine',1.1,t,d);playSweep(150,38,.22*k,'square',.3,t,d);playNoise(.7*k,.95,'lowpass',900,45,t+.01,b);playNoise(.16,.6,'bandpass',1400,350,t,b);}  // Wucht-Stufen: tiefer Schlag + Knacken + Grollen
-  else if(kind==='clang'){playNoise(.01,.8,'highpass',3000,0,t,b);[520,1370,2210,3150].forEach((f,i)=>playSweep(f,f*.995,.7-i*.12,'sine',.22-i*.04,t,b));playSweep(180,90,.1,'triangle',.4,t,b);}  // SAGE: Konter klirrt
-  else if(kind==='dome'){playSweep(60,30,.7,'sine',1,t,getDrive());playNoise(.5,.6,'lowpass',600,100,t,b);playSweep(300,900,.35,'triangle',.18,t,b);playNoise(.35,.35,'bandpass',2000,4000,t+.03,b);}  // KRYX: Kuppel-Wumms
-  else if(kind==='boing'){const v=.9+Math.random()*.25;playSweep(140*v,520*v,.13,'sine',.5,t,b);playSweep(520*v,260*v,.18,'sine',.4,t+.13,b);playSweep(70,40,.12,'sine',.5,t,getDrive());}  // BLOBB: Boing
-  else if(kind==='stomp'){playSweep(70,25,.7,'sine',1,t,getDrive());playNoise(.7,.9,'lowpass',500,60,t,b);playNoise(.2,.5,'bandpass',1000,300,t,b);}  // TORAK: Stampfen
-  else playSweep(heavy?140:200,heavy?50:80,heavy?.24:.12,'sine',heavy?.8:.6,t,b);
 }
 function startMusic() {
   if(!audioEnabled||settings.music<=0)return;
@@ -2563,7 +2588,7 @@ function updateClash(dt) {
   for(let i=0;i<2;i++)if(clash.pb[i]>=0){const p=projectiles[clash.pb[i]],o=clash.ball===2?fighters[i].face*p.r*.75:0;p.x=p.px=clash.x-o;p.y=p.py=clash.y;}  // Kugel sitzt am Treffpunkt (Kugel gegen Kugel: beide drücken aneinander)
   clash.fx-=dt;
   if(clash.fx<=0){clash.fx=.06;const a=fighters[0],b=fighters[1];burst(clash.x,clash.y,a.beamC[1],3,260);burst(clash.x,clash.y,b.beamC[1],3,260);screenShake=Math.max(screenShake,3);}
-  if(clash.t-clash.snd>.22){clash.snd=clash.t;playSfx('shot');}
+  if(clash.t-clash.snd>.22){clash.snd=clash.t;playSfx('spark');}
   updateEffects(dt);
   if(Math.abs(clash.pos)>=1)endClash(clash.pos>0?0:1);
   else if(clash.t>=CLASH_T)endClash(Math.abs(clash.pos)<CLASH_EDGE?-1:clash.pos>0?0:1,true);  // Zeit um: wer vorne liegt, gewinnt (weniger Schaden)
@@ -2913,7 +2938,7 @@ const KIAI_TAP=.24,KIAI_LATE=.9;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam
 const BEAM_MIN_T=.6,BEAM_FULL_T=1.1,BEAM_MAX_T=2,BEAM_OVER=.25,BEAM_REST=1;
 function kiai(f,index,enemy,fb) {
   if(f.ki<KIAI_COST||f.kiaiCooldown>0||f.heldT>0) {  // heldT: von einem Spezialangriff festgehalten (NOVA-Combo, SAGE-Arm, TORAK-Griff) → keine Befreiung  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
-    if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);if(audioEnabled&&audioContext)playSweep(260,140,.12,'triangle',.07,audioContext.currentTime,sfxBus);}
+    if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);playSfx('fizz');}
     return;
   }
   f.ki-=KIAI_COST;f.kiaiCooldown=2.5;
@@ -5033,6 +5058,7 @@ function startPunch(f,step,type=0) {
   f.queuedAttack=0;f.queuedAttackType=0;
   f.comboWindow=0;
   f.punchCooldown=heavy?.62:type===4?.5:.12;
+  playSfx('swing',heavy||type===4||step===3);
   if(heavy)f.glint=GLINT_SHOW;  // Warn-Blitz (ohne Ton, 18.12.): jetzt Perfekt-Block möglich
   if(f.superTime>0&&f.stSpd>1){f.attackDuration/=f.stSpd;f.punch=f.attackDuration;f.punchCooldown/=f.stSpd;}  // höhere Verwandlungs-Stufe schlägt schneller (FORMS spd)
   if(type===4) {
