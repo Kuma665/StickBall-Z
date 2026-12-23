@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-26i</p>
+      <p class="version">v2026-12-26j</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -375,7 +375,7 @@ CHARS.forEach(deriveLook);
 const FC_STD={bw:1,h:1,iris:'',jw:.3,cr:0,lash:'',ring:'',hd:0,ey:0};  // hd Kopfform (headP), ey eigene Augen/Nase/Mund (vilEyes/vilMouth): 1 VEXA, 2 KRYX, 3 BLOBB, 4 TORAK
 [{bw:1.05,h:1.08,jw:.35},{bw:.95,h:.86,jw:.3,cr:2},{bw:1,h:.94,jw:.55},{bw:.8,h:1,iris:'#2f6bd0',jw:.1},{bw:0,h:.8,jw:.75,cr:2,hd:6},{bw:0,iris:'#d0142a',hd:1,ey:1},{bw:0,iris:'#d63aa0',lash:'#6a2a80',hd:2,ey:2},{bw:0,iris:'#ff2a3a',hd:3,ey:3},{bw:1.1,h:.8,cr:2,ring:'#ffd34d',hd:7,ey:4,cold:true},{bw:.9,h:.95,jw:.35,ring:'#ffd23a'}]
   .forEach((t,i)=>CHARS[i].fc=Object.assign({},FC_STD,t));
-// TORAK (26.12.f, Vorbild Z-Film): Grundform und Gebändigt groß, aber schlank mit schmalem Gesicht, Gesicht steigert sich (26.12.h): Grundform kaltes schiefes Grinsen (fc.cold), Gebändigt böser Blick + Zähne an einer Seite, Legendär irres breites Grinsen; erst Legendär (supLv 2) Muskelberg mit breitem Kiefer. big = [mus, broad, Kopfgröße], fcB = Gesicht dazu
+// TORAK (26.12.f, Vorbild Z-Film): Grundform und Gebändigt groß, aber schlank mit schmalem Gesicht, Gesicht steigert sich (26.12.h): Grundform still und ernst (fc.cold), Gebändigt wütend mit zusammengebissenen Zähnen, erst Legendär irres breites Grinsen; erst Legendär (supLv 2) Muskelberg mit breitem Kiefer. big = [mus, broad, Kopfgröße], fcB = Gesicht dazu
 CHARS[8].big=[1.52,3.4,.95];CHARS[8].fcB=Object.assign({},FC_STD,{bw:1.2,jw:1,cr:2,hd:4,ey:4});
 // KRYX-Flecken auf dem Oberkörper: [x, y relativ zur Rumpfmitte, Radius]
 const TAIL_PTS=new Float32Array(92);  // Freezer-Schwanz: Randpunkte (wiederverwendet, nichts pro Frame anlegen)
@@ -6528,11 +6528,11 @@ function vilEyes(hx,hy,shut,iris,ink,T,skin,brow,act){const k=T.ey,dk=shd(shd(sk
     if(!act||shut){S(ink,1.15,()=>{P(-1.2,.8,1.6,-1.5,4.2,.9);P(5.9,.8,7.2,-1,8.5,.6);});S(dk,.6,()=>{P(-.2,2.2,1.6,1.4,3.2,2.1);P(-.6,-3,1.2,-4,3,-3.1);P(6.8,-3.2,7.6,-3.8,8.2,-3);});}
     else{eye('#160812',()=>{P(-1.2,-1.6,2,-1.2,4.4,1.2,3.4,3,1.6,2.7,-.8,2,-1.2,-1.6);P(8.9,-1.4,7.4,-1,6,1.2,6.6,2.8,7.6,2.4,9,1.4,8.9,-1.4);},()=>{F(iris||'#fff',()=>{dotP(hx+2,hy+.9,.85);dotP(hx+7.4,hy+.8,.65);});F('#fff',()=>{dotP(hx+1.7,hy+.6,.28);dotP(hx+7.2,hy+.55,.2);});});
       F(dk,()=>{L(4.9,.8,4.6,-.8,-.8,-3.4,-2.4,-2.2,1.6,-1.4);L(5.7,.8,6,-.8,8.4,-3.2,9.2,-2,7.4,-1.2);});}}
-  else if(T.cold&&!act){  // TORAK Grundform: zugekniffene Augen, schwere Braue, sonst glatt – ruhig und überheblich
-    F(shd(skin),()=>L(-2.2,-1,4.8,.7,4.3,3,1,3.3,-1.3,2));
-    if(!shut)eye('#fff',()=>{L(-1.3,-.3,4.3,1.3,3.9,2.4,1.2,2.5,-.6,1.5);L(8.5,-.2,6,1.3,6.3,2.4,7.6,2.2,8.4,1.2);},()=>F('#07080d',()=>{dotP(hx+2.6,hy+1.3,.85);dotP(hx+6.9,hy+1.3,.65);}));
-    F(ink,()=>{L(4.7,1.7,4.8,.7,-1.9,-1.2,-1.8,-.1);L(5.8,1.7,5.7,.7,8.9,-1,8.7,0);});S(ink,.5,()=>P(-.3,2,1.4,3,3.7,2.6));
-    F(brow||dk,()=>{L(5,.3,4.9,-1.4,-.4,-3.4,-3.1,-1.9,-.8,-1.8);L(5.6,.3,5.8,-1.3,8.1,-3.5,9.1,-2,8.1,-1.9);});
+  else if(T.cold&&!act){  // TORAK Grundform (26.12.j): still und ernst, offener Blick leicht von unten, tiefe Brauen, sonst glatt
+    F(shd(skin),()=>L(-2,-1.2,4.8,.4,4.3,3.1,1,3.4,-1.2,2.2));
+    if(!shut)eye('#fff',()=>{L(-1.3,-.8,4.3,.8,4,2.3,1.2,2.8,-.6,1.7);L(8.5,-.6,6,.8,6.3,2.3,7.6,2.4,8.4,1.4);},()=>F('#07080d',()=>{dotP(hx+2.4,hy+1.1,1.1);dotP(hx+6.9,hy+1.1,.85);}));
+    F(ink,()=>{L(4.7,1.3,4.8,.3,-1.9,-1.5,-1.8,-.5);L(5.8,1.3,5.7,.3,8.9,-1.2,8.7,-.3);});
+    F(brow||dk,()=>{L(4.9,-.3,4.8,-1.8,-.5,-3.5,-3,-2.2,-.8,-2.2);L(5.7,-.3,5.9,-1.7,8.1,-3.4,9,-2.2,8.1,-2.1);});
     F(shd(skin),()=>L(6.2,2.2,7.8,4.4,5.6,5));S(ink,.7,()=>L(6.5,2.4,7.8,4.4,6.2,5));}
   else{  // TORAK: kleine irre Augen tief unter einer schweren Braue, breite Nase, Furchen
     F(shd(skin),()=>L(-2.6,-1.6,4.9,.8,4.4,3.2,1,3.7,-1.6,2.2));
@@ -6546,8 +6546,8 @@ function vilMouth(hx,hy,k,ink,skin){const s=(c,w,g)=>{ctx.strokeStyle=c;ctx.line
   if(k===1){ctx.fillStyle='#2c1440';ctx.beginPath();m(1.7,6.1);q(4,6.4,4.6,6.2);q(5.8,6,6.8,4.9);q(6.4,7.3,4.4,7.5);q(2.8,7.3,1.7,6.1);ctx.fill();s('#8a5aa8',.4,()=>{m(2.6,6.6);q(4.6,7.1,6.2,5.9);});}  // dunkle Lippen, spöttisch
   else if(k===2){s(ink,.9,()=>{m(1.6,7.4);l(4.8,7.9);q(6.4,7.8,6.8,6.5);});s(d,.6,()=>{m(1.1,6.7);l(1.6,7.9);m(3.6,9.4);l(5.4,9.4);});}  // schmaler überheblicher Mund, Kinnfurche
   else if(k===3){s(ink,1,()=>{m(1.4,5.6);q(4.8,8,8.3,5.2);});s(d,.7,()=>{m(.9,5);q(.6,5.7,1.2,6.2);m(3.6,8.7);q(5,9.1,6.2,8.5);});}  // zufriedenes Lächeln mit Doppelkinn
-  else if(k===5){s(ink,1,()=>{m(7.3,7.7);l(4.6,7.9);q(2.2,7.8,1.1,5.7);});s(d,.65,()=>{m(.6,4.9);q(-.1,5.8,.5,6.8);m(3.9,9.4);l(5.7,9.3);});}  // schiefes Grinsen, Mund zu: nur ein Mundwinkel hoch
-  else if(k===6){const g=()=>{m(.9,5.5);q(2.6,7.2,5.9,7.3);q(4.6,8.6,3.2,8.4);q(1.6,7.9,.9,5.5);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(2.5,6.8);l(2.4,8);m(3.9,7.2);l(3.8,8.4);});s(ink,.9,()=>{g();m(5.7,7.3);l(7.5,7.2);});s(d,.7,()=>{m(.3,4.6);q(-.3,5.6,.4,6.7);m(3.8,9.8);l(5.6,9.7);});}  // schiefes Grinsen, Zähne an einer Seite
+  else if(k===5){s(ink,1,()=>{m(2.5,7.5);l(4.4,7.2);l(7.1,7.2);});s(d,.65,()=>{m(3.9,8.8);l(5.8,8.7);});}  // TORAK Grundform: Mund zu, gerade, ernst (Grinsen wirkte albern)
+  else if(k===6){const g=()=>{m(2.1,7);l(4.6,6.5);l(7.3,6.6);l(7.5,8.1);l(4.8,8.3);l(2.3,8.8);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(2.3,7.9);l(4.8,7.4);l(7.3,7.4);for(const x of [3.4,4.7,6]){m(x,6.8);l(x,8.4);}});s(ink,.9,g);s(d,.7,()=>{m(1.3,5.6);q(.6,6.8,1.2,8.3);m(3.9,10);l(5.7,9.9);});}  // TORAK Gebändigt: Zähne zusammengebissen, angespannt
   else{const g=()=>{m(1,6);q(4.4,7.5,7.9,5.7);q(7.2,8.7,4.6,8.9);q(2.2,8.7,1,6);ctx.closePath();};ctx.fillStyle='#fff';ctx.beginPath();g();ctx.fill();s('#7d8496',.4,()=>{m(1.9,7.5);q(4.6,8.4,7.3,7.2);for(const x of [2.9,4.5,6.1]){m(x,6.7);l(x,8.6);}});s(ink,.9,g);s(d,.7,()=>{m(.3,5);q(-.1,6,.7,6.9);m(3.8,10.2);l(5.6,10.1);});}}  // böses Grinsen mit Zähnen, Wangenfalte
 let SPB=0;  // Rückenbiegung: Rumpfmitte seitlich verschoben (px, minus = Rücken rund), je Figur in drawFighter gesetzt
 const spB=u=>SPB*2*u*(1-u);
