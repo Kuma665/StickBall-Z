@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28i</p>
+      <p class="version">v2026-12-28j</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -378,7 +378,7 @@ const TXT={
   edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE','SCHEITEL','MIX'],
   edHairC:'Haarfarbe',edHairSup:'Haare bei Super',edHairSups:['LEUCHTEN','BLEIBEN'],edAcc:'Stoff',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Stofffarbe',
   edExtra:'Extra',edExtras:['NICHTS','SCHWERT','SCHWANZ','STACHEL','HÖRNER','ANTENNE','HORN+SCHW.','FLÜGEL','SPITZOHREN','STIRNREIF','KETTE'],edSup:'Super-Farbe',edSups:['GOLD','GRÜN','BLAU','ROT','PINK','SILBER'],
-  edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edWin:'Siegerpose',edWins:['FAUST','ARME','POWER','VERLEGEN','STOLZ','JUBEL','SCHWERT','FOKUS','SCHWEBEN','PERFEKT','TANZ','WUT','GRUSS'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
+  edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edWin:'Siegerpose',edWins:['VERLEGEN','STOLZ','JUBEL','SCHWERT','FOKUS','SCHWEBEN','PERFEKT','TANZ','WUT','GRUSS'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
   botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
@@ -450,8 +450,8 @@ const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'},{wings:true},{ears:true},{circlet:true},{necklace:true}];
 // Felder: Anzahl Werte und Standard (b Körper, g Gürtel, f Form, e Augen, k Haltung, h Frisur 0 = keine, hc Haarfarbe, hf Super-Haare bleiben,
 // a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), w Siegerpose 0–2, sk Haut, o Outfit 0 = einfarbiger Ganzkörper-Anzug, ho Hose/Ärmel; neue Felder brauchen Standard = altes Aussehen)
-const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,fi:BUILTIN_N,bm:BUILTIN_N,w:13,sk:SKINS.length,o:6,ho:PAL.length};
-const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,fi:0,bm:0,w:0,sk:0,o:0,ho:19};
+const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,fi:BUILTIN_N,bm:BUILTIN_N,wp:10,sk:SKINS.length,o:6,ho:PAL.length};
+const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,fi:0,bm:0,wp:2,sk:0,o:0,ho:19};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,NAME_MAX);
@@ -461,6 +461,7 @@ function cleanCustom(d,i) {
   const o={n:typeof d.n==='string'?cleanName(d.n).trim():''};
   for(const k in ED_N)o[k]=Number.isInteger(d[k])&&d[k]>=0&&d[k]<ED_N[k]?d[k]:ED_DEF[k];
   if(!Number.isInteger(d.fi))o.fi=o.sp;  // ältere Kämpfer: Finisher gehörte fest zum Spezialangriff
+  if(!Number.isInteger(d.wp)&&d.w>=0&&d.w<13)o.wp=d.w>2?d.w-3:[2,1,8][d.w];  // bis v2026-12-28i Feld w: 0–2 feste Posen (FAUST, ARME, POWER, entfernt) -> JUBEL, STOLZ, WUT
   if(!o.n)o.n=TXT.edDefName+' '+(i+1);
   return o;
 }
@@ -2209,22 +2210,17 @@ function selSideInfo() {
     S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
     if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
 }
-// Vorschau in der Auswahl (v2026-12-28c, Wunsch): dauernd die bewegte Siegpose wie im Sieger-Bildschirm (VIC_A); eigene Kämpfer mit alter fester Pose zeigen sie nur kurz nach dem Antippen
-const SEL_T=1.4,SEL_FADE=.18;  // Dauer, weiches Überblenden am Anfang und Ende (s)
-function selShow(f,t) {
-  const p=WIN_POSE[f.style]||1;f.winPose=p>10||t>0?p:0;f.charging=winAura(f.winPose);
-}
+// Vorschau in der Auswahl (v2026-12-28c, Wunsch): dauernd die bewegte Siegpose wie im Sieger-Bildschirm (VIC_A)
+const SEL_T=1.4;  // so lange zeigt die Vorschau nach dem Antippen die gewählte Figur statt der unter dem Cursor (s)
 // Beide Vorschau-Figuren jeden Frame (statt der Spielszene, die unter der Auswahl nicht gezeichnet wird)
 function drawSelectPics(dt) {
   selSideInfo();
-  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height,on=S.winT>dt&&(WIN_POSE[f.style]||1)<11;
-    if(on!==S.on){S.on=on;S.fade=SEL_FADE;S.old=S.old||document.createElement('canvas');S.old.width=cv.width;S.old.height=h;S.old.getContext('2d').drawImage(cv,0,0);}  // letztes Bild merken
+  for(const S of selSides){if(S.el.hidden)continue;const cv=S.pic,pc=cv.getContext('2d'),f=S.f,h=cv.height;
     pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,cv.width,h);
     if(S.c<0){pc.font='italic 900 '+Math.round(h*.62)+'px system-ui';pc.textAlign='center';pc.lineJoin='round';pc.lineWidth=h*.05;pc.strokeStyle='#000';pc.strokeText('?',cv.width/2,h*.74);pc.fillStyle='#ffd84a';pc.fillText('?',cv.width/2,h*.74);continue;}
-    const w0=S.winT>0;S.winT=Math.max(0,S.winT-dt);f.t+=Math.min(dt,.05);selShow(f,S.winT);if(w0&&S.winT<=0)S.key='';
+    const w0=S.winT>0;S.winT=Math.max(0,S.winT-dt);f.t+=Math.min(dt,.05);f.winPose=WIN_POSE[f.style];f.charging=winAura(f.winPose);if(w0&&S.winT<=0)S.key='';
     const sc=Math.min(h/126,cv.width/96),keep=ctx;ctx=pc;
     try{ctx.setTransform(sc,0,0,sc,cv.width/2,h-9*sc-f.y*sc);ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,f.y+1,30,4.5,0,0,6.2832);ctx.fill();ctx.globalAlpha=1;drawFighter(f,1);}finally{ctx=keep;}
-    if(S.fade>0){pc.setTransform(1,0,0,1,0,0);pc.globalAlpha=S.fade/SEL_FADE;pc.drawImage(S.old,0,0,cv.width,h);pc.globalAlpha=1;S.fade-=dt;}
   }
 }
 function pickTile(T,mouse) {
@@ -2343,7 +2339,7 @@ const ED_TABS=[
   [['o','edOutfit','tile','edOutfits',6],['b','edBody','sw',null,11],['ho','edPants','sw',null,11,d=>d.o>0],['g','edBelt','sw',null,11]],
   [['x','edExtra','tile','edExtras',6],['a','edAcc','tile','edAccs',6],['ac','edAccC','sw',null,11,d=>d.a>0]],
   [['sp','edSpec','txt','specNames',5],['fi','edFin','txt','finNames',5],['bm','edBeam','txt','beamNames',5],['s','edSup','txt','edSups',6]],
-  [['w','edWin','tile','edWins',5]]
+  [['wp','edWin','tile','edWins',5]]
 ],ED_POSE=5;  // Reiter POSE: die große Figur macht die Siegerpose dauernd vor
 let editorOpen=false,edSlot=0,edDraft=null,edSaved=false,edSuper=false,edTab=0,edFocusEl=null,edDelT=0,edFromSel=false,edBeamT=0,edHist=[];
 const edF=Object.assign({},fighters[0]),edT=Object.assign({},fighters[0]);  // große Vorschau / Kacheln (eigene Kopien, nie im Spiel)
@@ -2368,7 +2364,7 @@ function randomCustom() {
   const alien=Math.random()<.25,far=(c,m)=>{let v;do v=rndInt(PAL.length);while(PAL[v]===PAL[c]||Math.abs(lumOf(PAL[v])-lumOf(PAL[c]))<m);return v;};
   d.o=Math.random()<.12?0:1+rndInt(ED_N.o-1);d.sk=alien?6+rndInt(SKINS.length-6):1+rndInt(5);if(!d.o&&!alien)d.sk=0;
   d.ho=Math.random()<.45?d.b:far(d.b,.12);d.g=far(d.b,.15);d.ac=far(d.b,.1);
-  d.e=Math.random()<.6?0:1+rndInt(2);d.f=Math.random()<.5?0:rndInt(ED_N.f);d.k=0;d.w=3+rndInt(ED_N.w-3);
+  d.e=Math.random()<.6?0:1+rndInt(2);d.f=Math.random()<.5?0:rndInt(ED_N.f);d.k=0;
   d.h=alien&&Math.random()<.4?0:1+rndInt(ED_N.h-1);d.hc=Math.random()<.6?rndInt(7):rndInt(HAIR_PAL.length);d.hf=Math.random()<.15?1:0;
   d.a=Math.random()<.5?0:1+rndInt(3);d.x=alien?rndOf([2,3,4,5,6,7,8]):Math.random()<.65?0:rndOf([1,2,8,9,10]);
   return d;
@@ -2382,13 +2378,13 @@ function edUpdateF(){const t=edF.t||0;edPose(edF,edDraft);edF.t=t;}
 // Wert setzen: Strahl kurz an der großen Figur vorführen
 function edSet(k,v) {
   if(edDraft[k]!==v||!edSaved){edPush();edDraft[k]=v;edCommit();}
-  edBeamT=k==='bm'?1.3:0;if(k==='s'||k==='hf'||k==='e'&&v===2)edSuper=true;else if(k!=='bm'&&k!=='w')edSuper=false;
+  edBeamT=k==='bm'?1.3:0;if(k==='s'||k==='hf'||k==='e'&&v===2)edSuper=true;else if(k!=='bm'&&k!=='wp')edSuper=false;
   playSfx('ui');renderEditor();
 }
 // Vorschau jeden Frame (eine Figur, nur bei offenem Editor): atmet, blinzelt; Ansicht SUPER zeigt die Super-Farben
 function drawEditorPic(dt) {
   const f=edF;f.t+=Math.min(dt,.05);clock+=Math.min(dt,.05);f.superTime=edSuper?5:0;fitSelPic(edPic);
-  edBeamT=Math.max(0,edBeamT-dt);f.winPose=edTab===ED_POSE?edWinPose(edDraft.w):0;f.charging=winAura(f.winPose);f.beamCharge=edBeamT>0?(1.3-edBeamT)/1.3*BEAM_FULL_T:0;
+  edBeamT=Math.max(0,edBeamT-dt);f.winPose=edTab===ED_POSE?11+edDraft.wp:0;f.charging=winAura(f.winPose);f.beamCharge=edBeamT>0?(1.3-edBeamT)/1.3*BEAM_FULL_T:0;
   const pc=edPic.getContext('2d'),w=edPic.width,h=edPic.height;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,w,h);
   const sc=Math.min(h/118,w/84),keep=ctx;ctx=pc;
   try{ctx.setTransform(sc,0,0,sc,w/2,h-10*sc-f.y*sc);ctx.globalAlpha=.4;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,f.y+1,32,5,0,0,6.2832);ctx.fill();ctx.globalAlpha=1;drawFighter(f,1);}finally{ctx=keep;}
@@ -2397,7 +2393,7 @@ const ED_WIN_T=[.8,1.6,1.75,.9,1.95,.8,2.6,.2,.6,.85];  // Zeitpunkt der bewegte
 // Kachel: Entwurf mit einem geänderten Feld, ganzer Körper oder nur Kopf
 function edTile(cv,k,v,head) {
   fitSelPic(cv);const f=edT,pc=cv.getContext('2d'),w=cv.width,h=cv.height;pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,w,h);
-  edPose(f,v==null?edDraft:Object.assign({},edDraft,{[k]:v}));f.t=.4;f.superTime=0;f.winPose=k==='w'?edWinPose(v):0;const ck=clock;if(f.winPose>10)clock=ED_WIN_T[v-3];f.eyeShow=k==='e'&&v===2;  // WILD: weiße Augen gibt es im Kampf erst als Super, die Kachel zeigt sie gleich
+  edPose(f,v==null?edDraft:Object.assign({},edDraft,{[k]:v}));f.t=.4;f.superTime=0;f.winPose=k==='wp'?11+v:0;const ck=clock;if(f.winPose)clock=ED_WIN_T[v];f.eyeShow=k==='e'&&v===2;  // WILD: weiße Augen gibt es im Kampf erst als Super, die Kachel zeigt sie gleich
 
   const crop=k==='x'||k==='a',sc=head?Math.min(h/50,w/44):crop?Math.min(h/66,w/58)/fSize(f):Math.min(h/100,w/66),keep=ctx;ctx=pc;  // Extras: ohne Unterschenkel, dafür größer
   try{if(head){const fs=fSize(f);ctx.setTransform(sc,0,0,sc,w/2-3*sc,h*.62-(f.y-55*fs)*sc);}else ctx.setTransform(sc,0,0,sc,w/2,h+(crop?22*fSize(f):-6)*sc-f.y*sc);drawFighter(f,1);}finally{ctx=keep;clock=ck;}
@@ -2627,10 +2623,9 @@ const overBar=document.getElementById('overBar'),overBtns=[...overBar.children],
 function setOverFocus(i){overFocus=(i+overBtns.length)%overBtns.length;overBtns.forEach((b,k)=>b.classList.toggle('pad-focus',k===overFocus));}
 function updateOverBar(){const show=state==='over'&&overT>=PANEL_T;if(overBar.hidden===!show)return;overBar.hidden=!show;if(show)setOverFocus(0);}
 overBtns.forEach((b,i)=>b.addEventListener('click',()=>OVER_ACT[i]()));
-// ---- Siegerpose am Matchende: 1 Faust hoch, 2 Arme verschränkt, 3 Power-up mit Aura (Lade-Pose). Spruch aus TXT.winQuotes ----
-// v2026-12-16c je Figur eigene Pose: 4 Jubeln (hüpft, lacht), 5 böses Lachen (Hände in der Hüfte), 6 Zeigen, 7 „Komm doch“-Wink, 8 Bauch-Lachen, 9 Brüllen mit Aura, 10 Zwei-Finger-Gruß
-// 11 und höher = bewegte Pose VIC_A[winPose-11]: Figuren ihre eigene, eigene Kämpfer die im Editor gewählte (Feld w: 0–2 alte feste Posen, ab 3 bewegt)
-const WIN_POSE=Array.from({length:BUILTIN_N},(_,i)=>11+i),edWinPose=w=>w<3?w+1:w+8,winAura=p=>p>10?!!VIC_AURA[p-11]:p===3||p===9;
+// ---- Siegerpose am Matchende, Spruch aus TXT.winQuotes ----
+// winPose 11 und höher = bewegte Pose VIC_A[winPose-11]: Figuren ihre eigene, eigene Kämpfer die im Editor gewählte (Feld wp)
+const WIN_POSE=Array.from({length:BUILTIN_N},(_,i)=>11+i),winAura=p=>p>10&&!!VIC_AURA[p-11];
 // Bewegte Siegposen (v2026-12-28b), Index winPose - 11, nur Optik. Jede Funktion füllt VP je Bild; vpP(v,l) = Puls 0→1→0 (v je Sekunde, l Verzögerung: erst Hüfte, dann Brust, Kopf, Hände), vpS = Sinus 0–1
 // VP: hip/nx/ny Hüfte und Hals, sp Rücken, hx/hy/hr Kopf, fx/fy + bx/by vordere/hintere Hand ab Schulter, ef/eb Ellbogenseite (1 unten/hinten, -1 andere), o offene Hände (1 vorn, 2 hinten), m Mund (1 Schrei, 2 Lachen, 3 Zähne), pt zwei Finger gestreckt (2 hinten; nie nur einer: wirkte wie Mittelfinger), cw Umhang weht, lift Abheben, air schwebt, sw Schwert, bl Augen zu
 const VP={},VIC_AURA=[0,0,0,0,0,0,1,0,1,0];
@@ -2659,7 +2654,7 @@ function winPose(f) {
   if(f.spec)endSpecial(f);
   f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
   f.guarding=false;f.shotAnim=0;f.stun=0;f.hitFlash=0;f.boosting=false;
-  f.winPose=WIN_POSE[f.style]||1;f.charging=winAura(f.winPose);if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
+  f.winPose=WIN_POSE[f.style];f.charging=winAura(f.winPose);if(f.charging)f.ki=Math.max(f.ki,99);  // große Aura, aber kein „SUPER BEREIT“ im HUD
   const q=TXT.winQuotes[f.style]||[''];const l=fighters[f===fighters[0]?1:0],vs=TXT.winVs[f.style+'-'+l.style],Q=vs&&Math.random()<WIN_VS_P?vs:q;winQuote=fmt(Q[Math.floor(Math.random()*Q.length)],{x:f.name,y:l.name});
 }
 function endMatch(w) {
@@ -7486,7 +7481,7 @@ function drawFighter(f,alpha) {
   const x=f.px+(f.x-f.px)*alpha+(f.hitSh||0),y=f.py+(f.y-f.py)*alpha;
   if(f.candy>0){drawCandyBody(f,x,y);return;}  // Finisher BLOBB: Gegner ist eine Süßigkeit
   const speed=Math.hypot(f.vx,f.vy),walking=clamp(Math.abs(f.vx)/300,0,1);
-  const floor=terrainY(x),airK=clamp((floor-y)/28,0,1),bob=Math.sin(f.t*3)*1.8*airK-(f.winPose===4?Math.abs(Math.sin(clock*5.5))*9:0)+(f.winPose===5||f.winPose===8?Math.sin(clock*30)*.8:0);
+  const floor=terrainY(x),airK=clamp((floor-y)/28,0,1),bob=Math.sin(f.t*3)*1.8*airK;
   const attackTime=f.punch>0&&f.attackDuration>0?1-f.punch/f.attackDuration:0;
   const attack=f.punch>0?(attackTime<.18?attackTime/.18*.08:attackTime<.55?.08+.92*(attackTime-.18)/.37:clamp(1-(attackTime-.55)/.45,0,1)):0;
   const shot=clamp(f.shotAnim/.18,0,1);
@@ -7760,22 +7755,7 @@ function drawFighter(f,alpha) {
     bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
     if(finP==='up'){feX=sx-10;feY=sy-14;beX=sx+12;beY=sy-14;}  // Genkidama: Ellbogen seitlich raus
   }
-  else if(f.winPose===1){beX=-12;beY=-38;bhX=-4;bhY=-29;feX=sx+15;feY=sy-3;fhX=sx+22;fhY=sy-15+Math.sin(clock*7)*2.5;}  // Sieg: Faust hoch, andere Hand an der Hüfte
-  else if(f.winPose===2){beX=sx+1.5;beY=sy+10;bhX=sx+2;bhY=sy+9.6;feX=sx+5.5;feY=sy+11.5+breathe*.3;fhX=feX;fhY=feY;crossP=true;}  // Sieg: Arme verschränkt
-  else if(f.winPose>=4){const w=Math.sin(clock*11)*2,P=f.winPose;  // weitere Sieg-Posen (Hände relativ zur Schulter)
-    if(P===4){fhX=sx+21;fhY=sy-18+w;bhX=sx-17;bhY=sy-18-w;}
-    else if(P===5){fhX=sx+5;fhY=sy+15;bhX=sx-6;bhY=sy+15;}
-    else if(P===6){fhX=sx+25;fhY=sy-5;bhX=sx-6;bhY=sy+15;}
-    else if(P===7){fhX=sx+17;fhY=sy+1+Math.sin(clock*9)*3;bhX=sx+8;bhY=sy-3;}
-    else if(P===8){fhX=sx+12;fhY=sy+16+w*.5;bhX=sx+8;bhY=sy+18-w*.5;}
-    else if(vp){fhX=sx+vp.fx;fhY=sy+vp.fy;bhX=sx+vp.bx;bhY=sy+vp.by;openH=vp.o;hvF=vp.ef;hvB=vp.eb;}
-    else if(P===9){const q=Math.sin(clock*40);fhX=sx+13+q;fhY=sy+19;bhX=sx-11-q;bhY=sy+19;}
-    else {fhX=sx+19;fhY=sy-11;bhX=sx-6;bhY=sy+15;}
-    bendJoint(sx,sy,bhX,bhY,13.5);beX=jointX;beY=jointY;bendJoint(sx,sy,fhX,fhY,13.5);feX=jointX;feY=jointY;
-    if(vp){bendSide(sx,sy,bhX,bhY,13.5,vp.eb);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,vp.ef);feX=jointX;feY=jointY;}
-    if(P===5||P===6||P===10){beX=sx-13;beY=sy+7;}  // Ellbogen nach außen (Hand in der Hüfte)
-    if(P===5){feX=sx+12;feY=sy+7;}
-    }
+  else if(vp){fhX=sx+vp.fx;fhY=sy+vp.fy;bhX=sx+vp.bx;bhY=sy+vp.by;openH=vp.o;hvF=vp.ef;hvB=vp.eb;bendSide(sx,sy,bhX,bhY,13.5,vp.eb);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,vp.ef);feX=jointX;feY=jointY;}  // Siegpose (Hände relativ zur Schulter)
   else if(f.guarding){beX=4;beY=-36;bhX=13;bhY=-55;feX=11;feY=-36;fhX=5;fhY=-56;}
   else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);kiP=true;fhX=sx+7;fhY=sy+14+sh;bhX=sx+17;bhY=sy+14+sh;feX=sx-14;feY=sy+9;beX=sx-4;beY=sy+9;}  // Ki laden: beide Arme genau gleich angewinkelt (gleicher Weg Schulter-Hand, Ellbogen hinten)
   else if(shot>0||ready) {
@@ -7892,7 +7872,7 @@ function drawFighter(f,alpha) {
   const fierce=!!SC||f.punch>0||pwr||ready||smashing;
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
   const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0||f.winPose===9);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=bigK>.4?L.fcB:L.fc||FC_STD;JAW_W=FT.jw;HEAD_T=FT.hd===3&&ssj&&L.supSlim?5:FT.hd;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=1-Math.max(id,std),ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
@@ -8011,7 +7991,7 @@ function drawFighter(f,alpha) {
   else if(L.cheek){ctx.fillStyle=L.cheek;ctx.beginPath();ctx.moveTo(hx-.4,hy+2.2);ctx.lineTo(hx+1.3,hy+2.7);ctx.quadraticCurveTo(hx+1.2,hy+5,hx-.6,hy+7.6);ctx.quadraticCurveTo(hx-.6,hy+4.6,hx-.4,hy+2.2);ctx.fill();}  // Streifen unter dem Auge (KRYX, VEXA)
   if(L.belly){ctx.fillStyle=shd(shd(FACEC));ctx.beginPath();dotP(hx-4.6,hy-1.4,.95);dotP(hx-5.4,hy+1.8,.85);dotP(hx-2.4,hy-5.2,.85);ctx.fill();}  // Dampflöcher (BLOBB)
   // Gesicht: großes Auge mit Glanzpunkt, dicke Braue, Mund je Lage (schreit bei Kamehameha/Ki-Laden/ULTRA/Schlag, Zähne + Schweiß bei wenig Leben)
-  const laugh=!shout&&(f.winPose===4||f.winPose===5||f.winPose===8||!!vp&&vp.m===2);  // Sieg-Lachen: offener Mund
+  const laugh=!shout&&!!vp&&vp.m===2;  // Sieg-Lachen: offener Mund
   const grit=!shout&&!stunned&&!smirk&&(f.beamHeld||fskL>0||!!vp&&vp.m===3);  // Strahl aufladen: Zähne zusammengebissen, Mund geht erst beim Abfeuern auf
   const low=!shout&&!laugh&&f.hp>0&&(knee||f.hp<MAX_HP*FACE_LOW);
   if(spId==='candy'&&f.specPh===3){const c=Math.sin(f.specT*23),r=4.5+c*.8;ctx.fillStyle=FACEC;ctx.strokeStyle='#060a14';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(hx+5,hy+5.6+c*.4,r,r*.9,0,-.7,2.7);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(hx+6.8,hy+3.8,1.6,1,.5,0,6.2832);ctx.fill();ctx.globalAlpha=1;}  // BLOBB kaut: dicke Backe
@@ -9079,7 +9059,7 @@ document.getElementById('pauseSel').addEventListener('click',backToSelect);
 // Eigene Kämpfer: Spezialangriff, Strahl, Namen, Siegerpose und Sprüche zeigen auf die gewählten Einträge (Kampf-Code liest alles über f.style)
 function linkCustom(i) {
   const k=BUILTIN_N+i,d=customs[i];
-  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=d?edWinPose(d.w):1;
+  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=11+(d||ED_DEF).wp;
   TXT.specNames[k]=d?TXT.specNames[d.sp]:'';TXT.finNames[k]=d?TXT.finNames[d.fi]:'';TXT.beamNames[k]=d?TXT.beamNames[d.bm]:'';TXT.winQuotes[k]=TXT.customQuotes;
 }
 customLinked=true;for(let i=0;i<CUSTOM_MAX;i++)linkCustom(i);
