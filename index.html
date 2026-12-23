@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-25f</p>
+      <p class="version">v2026-12-25g</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -983,7 +983,7 @@ const STANCES=[
 ];
 const RUN_LEAN=4,RUN_SWING=9;  // Laufen: Vorneigung, Armschwung (alt: 0 und 4) – gilt nur noch in der Luft und beim Gleiten
 // Lockere Bewegung (v2026-12-25f, nur Optik): Stand und Laufen mit biegsamem Rücken, Hüfte gegen Schulter, Kopf und Arme schwingen nach
-const LOOSE=true,SHIFT_X=3.2,BOUNCE_K=1.6,RUN_HOP=3.4,RUN_TW=.75,HIP_TW=2.4,LAG_V=2400;  // Gewicht verlagern (px), Federn im Stand (× ST.a), Flugphase (px), Schulter-/Hüftdrehung, Feder-Tempo für vollen Nachschwung
+const LOOSE=true,SHIFT_X=3.2,BOUNCE_K=1,RUN_HOP=2.2,RUN_TW=.75,HIP_TW=2.4,LAG_V=2400;  // Gewicht verlagern (px), Federn im Stand (× ST.a), Flugphase (px), Schulter-/Hüftdrehung, Feder-Tempo für vollen Nachschwung
 const FLY_TILT=.6;  // Superhelden-Flug: Vorkippen in rad (0 = aus)
 const LAND_T=.3,LAND_VMIN=120;  // Landepose: Dauer, ab Fallgeschwindigkeit
 const KO_BODY=true,KO_FALL_T=.6,KO_LIE_T=.55,KO_FADE_T=.9;  // K.o.-Hülle: fällt, liegt, löst sich auf (false = aus)
@@ -7094,7 +7094,7 @@ function drawFighter(f,alpha) {
       shX=ws*SHIFT_X*id;neckX-=shX*.55;spine=-1.6*id-ws*2*id;hfX=1.4*id;hbX=-1.4*id;hipT=ws*.7*id;twL=Math.sin(f.t*ST.v*.45+f.style-.6)*.32*id;
       hdX=-Math.sin(f.t*ST.v*.45+f.style-.9)*.7*id;hdY=(fd(1.4)-fd(.7))*ST.a*BOUNCE_K*id;hdR=Math.sin(f.t*ST.v*.45+f.style-1.2)*.03*id;
       if(rw>0){  // Laufen: Abdruck hebt den Körper, Aufsetzen drückt ihn zusammen, Brust und Kopf folgen verzögert; Hüfte dreht mit dem Bein, Schultern dagegen
-        const u=l=>.5-.5*Math.cos(2*(ph-.35)-l),sn=Math.sin(ph);hop=u(0)*RUN_HOP*rw;hipY+=rw*(1.6+(1-u(0))*2);neckY+=rw*(2+(1-u(.6))*2.6);neckX+=rw*(6+(1-u(.6))*1.2);hdY+=rw*(u(.6)-u(1.3))*2;
+        const u=l=>.5-.5*Math.cos(2*(ph-.35)-l),sn=Math.sin(ph);hop=u(0)*RUN_HOP*rw;hipY+=rw*(1.9+(1-u(0))*1.4);neckY+=rw*(2.4+(1-u(.6))*1.8);neckX+=rw*(6+(1-u(.6))*1.2);hdY+=rw*(u(.6)-u(1.3))*2;
         spine+=rw*(-2.2+(1-u(.3))*-1.4);hfX+=sn*HIP_TW*rw;hbX-=sn*HIP_TW*rw;hipT+=Math.cos(ph)*-.8*rw;twL+=-Math.sin(ph-.3)*RUN_TW*rw;hdR-=.07*rw;}
       neckX+=ac*3.5;spine-=ac*1.8;hdX-=ac*2;hdR-=ac*.07;ffX-=Math.min(0,ac)*3*(1-w);ffX-=shX;bfX-=shX;}
     if(f.landT>0){const p=1-f.landT/LAND_T,lk=f.landK*(p<.15?p/.15:p<.45?1:1-ease((p-.45)/.55));hipY+=lk*13;neckY+=lk*15;neckX+=lk*5;ffX+=lk*6;bfX-=lk*6;}  // Landepose: in die Knie
