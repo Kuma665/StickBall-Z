@@ -195,7 +195,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-27l</p>
+      <p class="version">v2026-12-27m</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1918,7 +1918,7 @@ function pollPads() {
   const list=navigator.getGamepads?navigator.getGamepads():null;
   // Eingaben nur werten, wenn das Spielfenster den Fokus hat; Controller gilt trotzdem als verbunden
   const padFocus=document.hasFocus()&&!document.hidden;
-  let count=0;
+  let count=0,anyPress=false;
   for(let s=0;s<PAD_MAX;s++){
     const gi=padSlots[s],g=list&&gi>=0?list[gi]:null;
     if(!g||!g.connected)padSlots[s]=-1;
@@ -1934,7 +1934,7 @@ function pollPads() {
     const g=list[gi],b=g.buttons;
     st.connected=true;count++;
     if(g.id!==st.id){st.id=g.id;st.kind=PS_RE.test(g.id)&&!XBOX_RE.test(g.id)?'ps':'xbox';}
-    for(let k=0;k<PAD_BUTTONS;k++){const bt=b[k];st.prev[k]=st.btn[k];st.btn[k]=padFocus&&bt&&(bt.pressed||bt.value>.35)?1:0;if(st.btn[k]&&!st.prev[k])st.latch[k]=1;}
+    for(let k=0;k<PAD_BUTTONS;k++){const bt=b[k];st.prev[k]=st.btn[k];st.btn[k]=padFocus&&bt&&(bt.pressed||bt.value>.35)?1:0;if(st.btn[k]&&!st.prev[k]){st.latch[k]=1;anyPress=true;}}
     st.ax=padFocus?g.axes[0]||0:0;st.ay=padFocus?g.axes[1]||0:0;st.rx=padFocus?g.axes[2]||0:0;st.ry=padFocus?g.axes[3]||0:0;
     // Rechter Stick zielt; kurz nach dem Zielen zählt R3 nicht (sonst Wechsel aus Versehen beim festen Drücken)
     if(st.rx*st.rx+st.ry*st.ry>.2)st.rCool=15;else if(st.rCool>0)st.rCool--;
@@ -1946,6 +1946,7 @@ function pollPads() {
     padKind=kind;padCount=count;
     refreshInputTexts();updateTouch();
   }
+  if(anyPress){ensureAudio();resumeAudioContext();if(audioContext)startMusic();}  // Controller-Knopf gibt den Ton frei wie Tippen oder Taste (sonst bleibt das Menü stumm)
   handlePadUI();
 }
 // Touch-Buttons: nur auf Touch-Geräten, nur im laufenden Spiel und nur ohne Controller für Spieler 1
