@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24f</p>
+      <p class="version">v2026-12-24g</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -644,17 +644,6 @@ function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(set
 // Grafik: 0 niedrig · 1 mittel · 2 hoch; Auto startet hoch und stuft bei Ruckeln herunter
 let gfxAuto=2,fxLevel=2,fxSkip=0,frameEma=1/60,autoTimer=0,rockGradient=null;
 function applyGfx(){fxLevel=settings.gfx===0?gfxAuto:settings.gfx-1;resize();}
-// Menü auf langsamen Geräten (unter ~52 Bildern/s): Hintergrund einmal malen und nur noch kopieren, damit die Auswahl flott reagiert; bleibt bis zum Verlassen des Menüs
-let menuEma=1/60,menuSlow=0,menuLite=false,menuBg=null,menuBgKey='';
-function menuSpeed(dt) {
-  if(state!=='menu'){menuEma=1/60;menuSlow=0;menuLite=false;menuBgKey='';return;}
-  if(!menuLite&&dt<.25&&!selectOpen&&!editorOpen){menuEma+=(dt-menuEma)*.08;menuSlow=menuEma>1/52?menuSlow+dt:0;if(menuSlow>.5)menuLite=true;}
-}
-function drawMenuBg() {
-  const k=arenaIdx+'|'+W+'|'+canvas.width+'x'+canvas.height+'|'+zoom;
-  if(k!==menuBgKey){drawBackground();if(!menuBg)menuBg=document.createElement('canvas');menuBg.width=canvas.width;menuBg.height=canvas.height;menuBg.getContext('2d',{alpha:false}).drawImage(canvas,0,0);menuBgKey=k;return;}
-  ctx.globalAlpha=1;ctx.drawImage(menuBg,0,0,W,H);
-}
 function autoGfx(dt) {
   if(settings.gfx!==0||state!=='playing'||gfxAuto===0||dt>.25)return;
   frameEma+=(dt-frameEma)*.05;
@@ -5707,8 +5696,9 @@ function update(dt) {
 // par = Anteil der Kamerabewegung (klein = weit weg), y0/h = Ausschnitt, zk = wie stark die Ebene beim Herauszoomen mitschrumpft.
 const BG_P=1600,BG_RES=[1,1.25,2],BG_AY=335,BG_Z=.42,BG_ZMIN=.58;let farZ=1,bgKey='',bgOY=0;
 const BG_L=[{par:.03,y0:0,h:300,zk:.35},{par:.09,y0:90,h:370,zk:.7},{par:.22,y0:40,h:420,zk:.9},{par:.45,y0:200,h:260,zk:1}];
-// Leere/deckende Zeilen je Arena und Ebene [erste bemalte, ab hier durchgehend deckend]: gezeichnet wird nur, was man sieht. Nach Änderungen an BG_ART neu messen: JS=bgcut.js mess.sh
-const BG_CUT=[[[81,300],[30,182],[77,420],[13,168]],[[75,300],[103,178],[122,306],[107,166]],[[54,300],[99,370],[87,420],[75,146]],[[72,300],[52,208],[126,286],[45,164]],[[15,300],[73,182],[24,420],[12,165]]];
+// Leere Zeilen oben je Arena und Ebene: werden gar nicht erst angelegt (weniger Fläche). Nach Änderungen an BG_ART neu messen: JS=bgcut.js mess.sh
+// Beim Zeichnen immer das GANZE Ebenen-Bild nehmen: drawImage mit wechselndem Ausschnitt oder Kopien vom Spielbild lassen Firefox (Grafikkarte) stocken (24.12.)
+const BG_CUT=[[81,30,77,13],[75,103,122,107],[54,99,87,75],[72,52,126,45],[15,73,24,12]];
 let bgRes=2;
 for(const L of BG_L){L.cv=document.createElement('canvas');L.g=L.cv.getContext('2d');L.x=L.y=0;L.s=1;L.res=1;}
 const ambH=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
@@ -5934,20 +5924,19 @@ function bgBuild(){
   bgKey=arenaIdx+'|'+W;const R=bgRes=bgNeed(),A=arena;
   skyCanvas.width=Math.round(W*R);skyCanvas.height=Math.round(H*R);skyCtx.setTransform(skyCanvas.width/W,0,0,R,0,0);
   skyCtx.fillStyle=bgGrad(skyCtx,0,H*.62,...A.sky);skyCtx.fillRect(0,0,W,H);BG_SKY[arenaIdx](skyCtx,W);skyCtx.globalAlpha=1;
-  BG_L.forEach((L,i)=>{const g=L.g;L.cv.width=BG_P*R;L.cv.height=Math.round(L.h*R);g.setTransform(R,0,0,R,0,-L.y0*R);BG_ART[arenaIdx][i](g);g.globalAlpha=1;});
+  BG_L.forEach((L,i)=>{const g=L.g;L.top=BG_CUT[arenaIdx][i];L.cv.width=BG_P*R;L.cv.height=Math.round((L.h-L.top)*R);g.setTransform(R,0,0,R,0,-(L.y0+L.top)*R);BG_ART[arenaIdx][i](g);g.globalAlpha=1;});
 }
 function drawBackground() {
   if(bgKey!==arenaIdx+'|'+W||bgNeed()>bgRes+.2)bgBuild();
   const amb=AMBIENT&&fxLevel>0,z=renderZoom-1;bgOY=clamp((GROUND-65-renderCameraY)*.1,-14,46);
-  const CUT=BG_CUT[arenaIdx];let lim=H;  // lim: ab dieser Bildhöhe verdeckt eine nähere Ebene alles dahinter
-  for(let i=3;i>=0;i--){const L=BG_L[i],s=L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1);L.y=(L.y0-BG_AY)*s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);L.end=Math.min(L.h,(lim-L.y)/s+1);if(CUT[i][1]<L.h)lim=Math.min(lim,L.y+(CUT[i][1]+1)*s);}
-  {const h=Math.min(H,Math.ceil(lim)+2),k=skyCanvas.height/H;ctx.globalAlpha=1;ctx.drawImage(skyCanvas,0,0,skyCanvas.width,h*k,0,0,W,h);}
+  ctx.globalAlpha=1;ctx.drawImage(skyCanvas,0,0,W,H);
+  for(let i=0;i<4;i++){const L=BG_L[i];L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1);L.y=(L.y0-BG_AY)*L.s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);}
   if(amb&&arena.amb===3)drawAurora();
   for(let i=0;i<4;i++){const L=BG_L[i],s=L.s,p=BG_P*s,y=L.y;
     let x=W/2-ambW(renderCameraX*L.par+(i?0:clock*2.4)+BG_P/2,BG_P)*s;while(x>0)x-=p;L.x=x;
     if(i===3)drawAmbient(0);
     if(amb&&arena.amb===4){if(i===1)drawStorm();if(i===2)drawVolcanoSmoke();if(i===3)drawDebris();}
-    {const q=L.cv.height/L.h,a=Math.floor(CUT[i][0]*q),b=Math.min(L.cv.height,Math.ceil(L.end*q));if(b>a)for(;x<W;x+=p)ctx.drawImage(L.cv,0,a,L.cv.width,b-a,x,y+a/q*s,p+.7,(b-a)/q*s);}
+    for(;x<W;x+=p)ctx.drawImage(L.cv,x,y+L.top*s,p+.7,(L.h-L.top)*s);
     if(i===3&&y+L.h*s<H){ctx.fillStyle=arena.deep;ctx.fillRect(0,y+L.h*s-1,W,H-y-L.h*s+1);}  // tiefe Krater: unter der Nähe geht es dunkel weiter
     if(amb&&i===3&&arena.amb===4)drawGeysers();
     if(amb&&i===1&&arena.amb===0)drawSeaGlint(L);
@@ -8041,7 +8030,7 @@ function render(alpha) {
   renderCameraX=previousCameraX+(cameraX-previousCameraX)*alpha;
   renderCameraY=previousCameraY+(cameraY-previousCameraY)*alpha;
   renderZoom=previousZoom+(zoom-previousZoom)*alpha;
-  if(menuLite)drawMenuBg();else drawBackground();
+  drawBackground();
   ctx.save();
   if(settings.shake&&(state==='playing'||state==='over')){const s=Math.min(SHAKE_MAX,screenShake);  // nur im Spiel/Ergebnis (Menü: Wackeln baut sich nicht ab)
     ctx.translate((Math.random()-.5)*s+shakeKX,(Math.random()-.5)*s+shakeKY);}
@@ -8299,7 +8288,7 @@ function frame(now) {
   updateOverBar();const selFull=editorOpen||selectOpen&&!selStep;if(selFull&&!editorOpen)drawSelectPics(rawDt);
   while(accumulator>=DT){update(DT);accumulator-=DT;}
   updateChargeSounds();
-  menuSpeed(rawDt);if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
+  if(!selFull)render(accumulator/DT);requestAnimationFrame(frame);  // Kämpfer-Auswahl deckt alles ab: Szene sparen
 }
 window.addEventListener('keydown',e=>{
   if(nameEdOpen) {
