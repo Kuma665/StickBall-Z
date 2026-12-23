@@ -109,10 +109,10 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .menu h1{margin:0;font-size:50px;line-height:1;font-weight:950;font-style:italic;letter-spacing:-.045em;white-space:nowrap;color:#fff;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px #2b6cff66)}
 .menu h1 span{display:inline-block;margin-left:7px;font-size:84px;line-height:.7;letter-spacing:0;padding-right:8px;background:linear-gradient(#fff3a8,#ffc52e 38%,#ff5a1a 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .modes{display:flex;flex-direction:column;gap:7px;width:270px}
-.mode{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:0 20px 0 18px;border:2px solid #000;border-radius:7px;color:var(--white);background:linear-gradient(90deg,#22304f,#141d33);box-shadow:inset 4px 0 0 #4ce1e8,inset 0 1px 0 #ffffff24,0 3px 0 #0007;transform:skewX(-9deg);cursor:pointer;text-align:left;transition:margin .12s}
+.mode{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:43px;padding:0 20px 0 18px;border:2px solid #000;border-radius:7px;color:var(--white);background:linear-gradient(90deg,#22304f,#141d33);box-shadow:inset 4px 0 0 #4ce1e8,inset 0 1px 0 #ffffff24,0 3px 0 #0007;transform:skewX(-9deg);cursor:pointer;text-align:left}
 .mode>*{transform:skewX(9deg)}.mode b{font-size:17px;font-weight:950;font-style:italic;letter-spacing:.02em}.mode small{color:#a9b8d6;font-size:9.5px;font-weight:700;text-align:right}
 .mode.primary{color:#231003;background:linear-gradient(#ffd84a,#ff8a24 75%,#f06a14);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #0007}.mode.primary small{color:#5a2a08}
-.mode.pad-focus,.mode:hover{margin-left:9px;margin-right:-9px}.mode:active{transform:skewX(-9deg) translateY(2px)}
+.mode.pad-focus,.mode:hover{transform:translateX(9px) skewX(-9deg)}.mode:active{transform:translate(9px,2px) skewX(-9deg)}
 .version{left:12px;bottom:4px}
 .pad-hint{bottom:4px;right:12px;z-index:8}
 /* Einrast-Auswahl: alle Werte sichtbar, gewählter gelb */
@@ -194,7 +194,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-24g</p>
+      <p class="version">v2026-12-24h</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode primary" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2354,7 +2354,7 @@ function handlePadUI() {
       continue;
     }
     if(state==='menu') {
-      if(nav||navY)setMenuFocus(menuFocus+(navY||nav));
+      if(nav||navY){setMenuFocus(menuFocus+(navY||nav));playSfx('ui');}
       else if(padPressed(st,0)||padPressed(st,9)){activateMenuButton(modeButtons[menuFocus]);return;}
     } else if(state==='playing') {
       if(padPressed(st,9)){pauseGame();return;}
@@ -8341,7 +8341,7 @@ window.addEventListener('keydown',e=>{
   // Hauptmenue und Pause per Tastatur: Pfeile waehlen, Enter/Leertaste bestaetigt
   if(state==='menu'||state==='paused'){
     const d=e.code==='ArrowRight'||e.code==='ArrowDown'?1:e.code==='ArrowLeft'||e.code==='ArrowUp'?-1:0;
-    if(d){if(state==='menu')setMenuFocus(menuFocus+d);else if(e.code==='ArrowUp'||e.code==='ArrowDown')pauseMoveY(d);else pauseMoveX(d);return;}
+    if(d){if(state==='menu'){setMenuFocus(menuFocus+d);playSfx('ui');}else if(e.code==='ArrowUp'||e.code==='ArrowDown')pauseMoveY(d);else pauseMoveX(d);return;}
     if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(state==='menu')activateMenuButton(modeButtons[menuFocus]);else activatePauseButton(pauseFocus);return;}
   }
   keys[e.code]=true;
