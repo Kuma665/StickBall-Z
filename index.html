@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29e</p>
+      <p class="version">v2026-12-29f</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5788,7 +5788,6 @@ const EGO_K=.8,EGO_MAX=.4,EGO_GUARD=1.6;  // Ultra Ego: Schaden +EGO_K × (einge
 const HAIR_T2=[7,-4, 12,-12, 6,-13, 9,-27, 1,-17, -2,-36, -7,-18, -15,-33, -12,-12, -26,-22, -15,-4, -30,-4, -16,4, -29,14, -15,12, -24,26, -11,18, -12,30, -6,14, -5,6];  // TORAK Legendär: hohe lange Mähne
 // Aussehen nur in einer Stufe (Feld lk in FORMS): Funktion bekommt den Look und liefert die geänderten Felder; nur Optik
 const LK_POWER=()=>({mus:1.32,broad:2.6});  // KRYX volle Kraft: kräftiger und breitere Schultern, Kopf normal (1.62 war zu viel)
-const LK_UI=L=>({torso:L.limb,bareT:true,mark:false,under:null,sleeve:false,kit:8});  // BLAZE ULTRA INSTINCT: Oberteil zerfetzt, nackter Oberkörper (Kampf gegen Jiren)
 const LK_BEAST=()=>({eyeC:'#e8142c'}),LK_ORANGE=()=>({eyeC:'#d0142a',lidC:'#0e0a10'}),LK_EGO=()=>({noBrow:true});  // ZAP BEAST: ganz rote Augen; SAGE ORANGE: rote Pupillen, schwarze Augenränder; VOLT ULTRA EGO: keine Brauen
 const LK_FULL=L=>({mus:1.26,broad:2.2,limb:L.color});
 const LK_KID=L=>{const c=mixHex(L.color,'#ffd9cf',.3),d=mixHex(L.dark,'#e08a94',.3);return {kid:1,color:c,dark:d,face:c,limb:c,mid:mixHex(c,d,.12),hands:null,handsD:null,belt:'#262230',sash:null,mus:1.12,broad:1};};  // BLOBB Klein (Kid Buu): schwarze Stulpen und Gürtel mit Gold, bloße Hände, braune Schuhe
@@ -5799,7 +5798,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.16,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
   {pw:1.24,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
   {pw:1.15,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
-  {pw:1.06,spd:1.15,dodge:.2,lk:LK_UI,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
+  {pw:1.06,spd:1.15,dodge:.2,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
   1:[{beam:FB_GOLD},
   {pw:1.11,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
   {pw:1.35,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
