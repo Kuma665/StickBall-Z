@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28u</p>
+      <p class="version">v2026-12-28v</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -4610,7 +4610,7 @@ function drawOrbBoom() {
 }
 // Schweif der fliegenden Kugel: weiche Bänder entgegen der Flugrichtung
 function drawOrbTail(p,x,y) {
-  const v=Math.hypot(p.vx,p.vy)||1,c=BIG_ORB[p.look],g=Math.min(1,(p.t||0)/.25);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.globalCompositeOperation=beamMix();
+  const v=Math.hypot(p.vx,p.vy)||1,c=BIG_ORB[p.look]||orbPal(p.color),g=Math.min(1,(p.t||0)/.25);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.globalCompositeOperation=beamMix();
   for(let q=0;q<3;q++){const w=p.r*[1.02,.8,.5][q],l=p.r*[2.5,2.1,1.6][q]*g,o=Math.sin(clock*(17+q*5)+q*2)*p.r*.1;ctx.globalAlpha=[.22,.26,.3][q];ctx.fillStyle=c[2+q];ctx.beginPath();ctx.moveTo(0,-w);ctx.bezierCurveTo(-l*.4,-w,-l*.6,-w*.62+o,-l*.86,-w*.4+o);ctx.bezierCurveTo(-l*1.04,-w*.26+o,-l*1.04,w*.26+o,-l*.86,w*.4+o);ctx.bezierCurveTo(-l*.6,w*.62+o,-l*.4,w,0,w);ctx.closePath();ctx.fill();}
   ctx.restore();ctx.globalAlpha=1;
 }
@@ -8413,6 +8413,14 @@ function drawFighter(f,alpha) {
   ctx.restore();
 }
 // Strahl zeichnen: Form je Figur (BEAMS[].st), Farben f.beamC = [Schein, Strahl, Kern]
+// Körper der dicken Strahlen (28v): Ränder wogen und laufen mit dem Strahl nach vorn (vorher glatte Balken mit doppelter Sinuswelle, sah aus wie eine DNA-Spirale)
+// h halbe Breite, am Ausschlag, s Versatz der beiden Ränder, R = [sx,sy,ux,uy,len]
+const beamEdge=(t,s)=>Math.sin(t*.021-clock*17+s)*.5+Math.sin(t*.049-clock*33+s*2.7)*.32+Math.sin(t*.113-clock*58+s*4.1)*.18;
+function beamRibbon(R,h,am,s){const [x,y,ux,uy,len]=R,n=Math.max(8,Math.min(fxLevel>0?110:60,Math.ceil(len/11))),st=len/n,o=(t,q)=>h*(1+am*beamEdge(t,s+q*2.3))*Math.min(1,.5+t/90);ctx.beginPath();
+  for(let i=0;i<=n;i++){const t=i*st,v=o(t,0);i?ctx.lineTo(x+ux*t-uy*v,y+uy*t+ux*v):ctx.moveTo(x-uy*v,y+ux*v);}for(let i=n;i>=0;i--){const t=i*st,v=-o(t,1);ctx.lineTo(x+ux*t-uy*v,y+uy*t+ux*v);}ctx.closePath();}
+// Energie-Striche schießen im Strahl nach vorn (spitze Spindeln), w = Bereich um die Mitte
+function beamFlow(R,w,n,col){const [x,y,ux,uy,len]=R;ctx.fillStyle=col;ctx.beginPath();for(let i=0;i<n;i++){const g=fxH(i*3.7+1),L=60+110*fxH(i*5.3),t=(i*len/n+clock*(1300+700*g))%(len+L)-L*.5,a=Math.max(0,t),b=Math.min(len,t+L);if(b-a<12)continue;const o=(fxH(i*7.9+2)*2-1)*w,q=1.4+1.8*g,m=a+(b-a)*.7;
+    ctx.moveTo(x+ux*a-uy*o,y+uy*a+ux*o);ctx.lineTo(x+ux*m-uy*(o+q),y+uy*m+ux*(o+q));ctx.lineTo(x+ux*b-uy*o,y+uy*b+ux*o);ctx.lineTo(x+ux*m-uy*(o-q),y+uy*m+ux*(o-q));ctx.closePath();}ctx.fill();}
 function beamLine(sx,sy,ex,ey){ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();}
 function drawKamehameha(f) {
   if(f.beam<=0)return;
@@ -8432,6 +8440,12 @@ function drawKamehameha(f) {
     ctx.globalAlpha=.92;ctx.strokeStyle=bc[2];ctx.lineWidth=15*pulse;ctx.stroke();
     ctx.globalCompositeOperation='source-over';for(let s=0;s<2;s++){ctx.beginPath();let on=false;for(let t=0;t<len;t+=stp){const w=t*.06-clock*22+s*Math.PI,q=Math.cos(w)>-.1,o=wp(t)+Math.sin(w)*22*pulse*Math.min(1,.3+t/50);if(!q){on=false;continue;}on?ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o):ctx.moveTo(sx+ux*t+nx*o,sy+uy*t+ny*o);on=true;}ctx.globalAlpha=.85;ctx.lineWidth=5*pulse;ctx.strokeStyle=s?'#ffe27a':'#ffffff';ctx.stroke();}ctx.globalCompositeOperation='lighter';
     drawMuzzle(f,sx,sy,ux,uy,.8*pulse,7,bc,2);drawBeamHead(ex,ey,ux,uy,(27+4*Math.sin(clock*21))*pulse,bc);
+  } else if(st!=='laser'&&st!=='blade'&&st!=='drill'&&st!=='spiral') {
+    const R=[sx,sy,ux,uy,len],hw=22*pulse*sc;
+    ctx.globalAlpha=.2;ctx.fillStyle=bc[0];beamRibbon(R,hw*1.75,.22,0);ctx.fill();
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.9;ctx.fillStyle=bc[1];beamRibbon(R,hw,.2,1);ctx.fill();if(fxLevel>0){ctx.strokeStyle=bc[0];ctx.lineWidth=3;ctx.stroke();}ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=.5;ctx.fillStyle=bc[2];beamRibbon(R,hw*.68,.26,3);ctx.fill();ctx.globalAlpha=.95;ctx.fillStyle='#ffffff';beamRibbon(R,hw*.4,.3,5);ctx.fill();
+    if(fxLevel>0){ctx.globalAlpha=.8;beamFlow(R,hw*.85,Math.min(22,Math.ceil(len/42)),'#ffffff');ctx.globalAlpha=.7;beamFlow(R,hw*1.7,Math.min(12,Math.ceil(len/80)),bc[2]);}
   } else {
     ctx.globalAlpha=.23;ctx.strokeStyle=bc[0];ctx.lineWidth=68*pulse*sc;beamLine(sx,sy,ex,ey);
     ctx.globalAlpha=.82;ctx.strokeStyle=bc[1];ctx.lineWidth=38*pulse*sc;beamLine(sx,sy,ex,ey);
@@ -8439,10 +8453,9 @@ function drawKamehameha(f) {
   }
   // Extras je Form
   if(st==='flame') {
-    // Masenko (v2026-12-22o): flackernder Flammensaum, zwei Energiewellen, Abschuss-Ringe, Druckkopf am Ziel
+    // Masenko (v2026-12-22o): flackernder Flammensaum, Abschuss-Ringe, Druckkopf am Ziel
     {const d=Math.max(34,len/36),v=clock*620/d,i0=Math.floor(v);ctx.fillStyle=bc[1];for(let p=fxLevel>0?0:1;p<2;p++){ctx.globalAlpha=p?.6:.3;ctx.beginPath();for(let s=-1;s<2;s+=2)for(let i=0;i*d<len+d;i++){const t=(i-1+v-i0+(s>0?.5:0))*d;if(t<4||t>len-d*.5)continue;  // Flammen laufen mit dem Strahl nach vorn, Spitzen wehen nach hinten
         const g=fxH((i-i0)*3.7+s),h=(p?1:1.45)*(9+12*g+3*Math.sin(clock*33+i))*pulse*Math.min(1,.3+t/90),b=17*pulse,w=d*.62;ctx.moveTo(sx+ux*(t+w)+nx*s*b,sy+uy*(t+w)+ny*s*b);ctx.quadraticCurveTo(sx+ux*(t+w*.1)+nx*s*(b+h*.9),sy+uy*(t+w*.1)+ny*s*(b+h*.9),sx+ux*(t-w*1.1)+nx*s*(b+h),sy+uy*(t-w*1.1)+ny*s*(b+h));ctx.quadraticCurveTo(sx+ux*(t-w*.3)+nx*s*(b+h*.35),sy+uy*(t-w*.3)+ny*s*(b+h*.35),sx+ux*(t-w*.7)+nx*s*b,sy+uy*(t-w*.7)+ny*s*b);ctx.closePath();}ctx.fill();}}
-    ctx.lineWidth=3;for(let s=fxLevel>0?0:1;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=10){const o=Math.sin(t*.05-clock*28+s*Math.PI)*24*pulse*Math.min(1,t/50);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
     drawMuzzle(f,sx,sy,ux,uy,.85*pulse,8,bc,2);drawBeamHead(ex,ey,ux,uy,(26+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='bolt') {
     // zwei zuckende Blitze um den Strahl
@@ -8450,8 +8463,6 @@ function drawKamehameha(f) {
     for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);
       for(let t=18;t<len;t+=18){const o=(crackRnd(seed+s*13,t)-.5)*44;ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}
       ctx.lineTo(ex,ey);ctx.globalAlpha=.9;ctx.strokeStyle=s?'#ffffff':bc[2];ctx.stroke();}
-    // gewundene Energiebänder um den Strahl (v2026-12-22m)
-    ctx.lineWidth=3.2;for(let s=0;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);for(let t=8;t<len;t+=8){const o=Math.sin(t*.045-clock*26+s*Math.PI)*36*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
     // Abschuss: Druckring + Strahlenkranz an den Händen
     {const e=clock-(f.beamT0||-9),u=e<0?1:clamp(e/.28,0,1);if(u<1){ctx.strokeStyle='#ffffff';ctx.globalAlpha=1-u;ctx.lineWidth=7*(1-u)+1;ctx.beginPath();ctx.ellipse(sx,sy,14+u*34,30+u*90,Math.atan2(uy,ux),0,Math.PI*2);ctx.stroke();}
       ctx.fillStyle=bc[2];ctx.globalAlpha=.55;ctx.beginPath();for(let i=0;i<9;i++){const a=i*.698+clock*1.5,l=(50+22*Math.sin(clock*37+i*2.3))*pulse*(1+.7*(1-u))*(Math.cos(a)*ux+Math.sin(a)*uy<0?.55:1),c=Math.cos(a),s=Math.sin(a);ctx.moveTo(sx+c*l,sy+s*l);ctx.lineTo(sx-s*5,sy+c*5);ctx.lineTo(sx+s*5,sy-c*5);ctx.closePath();}ctx.fill();}
@@ -8495,8 +8506,7 @@ function drawKamehameha(f) {
     ctx.stroke();
   } else if(st==='kame') {
     // Kamehameha: runder, pulsierender Kopf am Strahlende + Glanz an der Hand
-    // v2026-12-22w: Druckringe und Strahlenkranz an den Händen, zwei Energiewellen, Stoßwellen laufen nach vorn, spritzender Kopf
-    ctx.lineWidth=3.2;for(let s=fxLevel>0?0:1;s<2;s++){ctx.beginPath();ctx.moveTo(sx,sy);const stp=Math.max(8,len/120);for(let t=stp;t<len;t+=stp){const o=Math.sin(t*.042-clock*27+s*Math.PI)*25*pulse*Math.min(1,t/60);ctx.lineTo(sx+ux*t+nx*o,sy+uy*t+ny*o);}ctx.globalAlpha=.7;ctx.strokeStyle=s?bc[2]:'#ffffff';ctx.stroke();}
+    // v2026-12-22w: Druckringe und Strahlenkranz an den Händen, Stoßwellen laufen nach vorn, spritzender Kopf
     {const n=Math.min(6,Math.ceil(len/150));ctx.fillStyle=bc[2];ctx.globalAlpha=.5;ctx.beginPath();for(let i=0;i<n;i++){const t=(i*len/n+clock*850)%len,h=19*pulse*Math.min(1,.3+t/80),X=sx+ux*t,Y=sy+uy*t;ctx.moveTo(X+nx*h,Y+ny*h);ctx.quadraticCurveTo(X+ux*30,Y+uy*30,X-nx*h,Y-ny*h);ctx.quadraticCurveTo(X+ux*12,Y+uy*12,X+nx*h,Y+ny*h);}ctx.fill();}
     drawMuzzle(f,sx,sy,ux,uy,.9*pulse,9,bc,2);drawBeamHead(ex,ey,ux,uy,(27+4*Math.sin(clock*38))*pulse,bc);
   } else if(st==='laser') {
@@ -8593,6 +8603,7 @@ function drawProjectile(p,alpha) {
     for(let j=0;j<2;j++){const s=(Math.cos(a)>0)===(j===1)?1:-1;T.color=s>0?p.color:p.col2||p.color;drawKiOrb(T,x+nx*o*s+ux*q*s,y+ny*o*s+uy*q*s,ux,uy);}
     return;
   }
+  if(p.big&&p.kind===0&&p.active&&p.owner>=0&&p.color[0]==='#'&&p.color.length===7){drawOrbTail(p,x,y);drawBigOrb(x,y,p.r,clock,orbPal(p.color));return;}
   if(KI_ORB){drawKiOrb(p,x,y,ux,uy);return;}
   const tk=p.r/8;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
@@ -8610,6 +8621,8 @@ function drawProjectile(p,alpha) {
 // (nach hinten gezogen), weißer Kern, kreisende Energiebögen. Nur Optik, Trefferzone = p.r. Takt über p.t (Spielzeit, steht in der Pause).
 // Große Finisher-Kugeln (Todesball orange-rot, Genkidama blau): deckende Sonne, flackernder Rand, heller Kern; deckend statt additiv
 const BIG_ORB={dball:['#ff4a14','#c42a12','#ff5a1e','#ff8a2e','#ffc05a','#fff0b0'],fexp:['#3f8dff','#2f6fe0','#4f9dff','#8cc8ff','#cfeaff','#ffffff'],genki:['#5cc0ff','#3a8ee8','#62bcff','#9edcff','#d4f3ff','#ffffff']};  // Schein, Rand, Körper, Mitte, innen, Kern
+// Farben wie BIG_ORB aus einer Grundfarbe (BROLYs R2-Kugel, 28v): satter Körper, heller Kern; additiv war sie auf hellem Grund nur eine weiße Scheibe
+const ORB_PAL={};function orbPal(c){return ORB_PAL[c]||(ORB_PAL[c]=[c,mixHex(c,'#04140a',.45),mixHex(c,'#04140a',.08),mixHex(c,'#ffffff',.35),mixHex(c,'#ffffff',.72),'#ffffff']);}
 function drawBigOrb(x,y,r,t,c) {  // v2026-12-18v: leuchtet (weiter Schein, Lichtring, glatter Rand, Energiewirbel, Bodenlicht), Körper bleibt deckend
   const TAU=Math.PI*2,add=!arena._br,pul=1+.025*Math.sin(t*9);r*=pul;
   orbGroundLight(x,y,r*1.5,c[0],1);
