@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28s</p>
+      <p class="version">v2026-12-28t</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -347,7 +347,7 @@ const TXT={
   },
   winTag:'SIEGER',winTagTeam:'SIEGERTEAM',loseTag:'BESIEGT',
   selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
-  ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',teamWins:'TEAM {x} GEWINNT',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
+  ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
   on:'AN',off:'AUS',gfxNames:['AUTO','NIEDRIG','MITTEL','HOCH'],goreNames:['AUS','WENIG','BRUTAL'],
@@ -381,7 +381,7 @@ const TXT={
   edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edWin:'Siegerpose',edWins:['VERLEGEN','STOLZ','JUBEL','SCHWERT','FOKUS','SCHWEBEN','PERFEKT','TANZ','WUT','GRUSS'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
-  botTag:' · CPU',winBotTag:' (CPU)',wins:' GEWINNT',fight:'FIGHT!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
+  botTag:' · CPU',fight:'FIGHT!',ko:'K.O.!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
   rematch:'REVANCHE',
   // Steuerung (Anleitung)
   guideKeyTitle:'Steuerung · Spieler 1',guidePadTitle:'Steuerung · Controller',guideTouchTitle:'Steuerung · Touch',
@@ -664,12 +664,11 @@ const ULTRA_T=.36,ULTRA_HITS=[.06,.17,.28],ULTRA_SPEED=.22,ULTRA_ZOOM=1.75;
 const ULTRA_COST=75;  // ULTRA-SCHLAG: Treffer kostet 75 Ki (v2026-12-06l, vorher volle Leiste), Fehlschlag/Block die Hälfte
 const ULTRA_DMG=.34;  // ULTRA-SCHLAG: Gesamtschaden in Anteilen von MAX_HP (v2026-12-07zh, vorher .26 – schwächer als ein voller Kamehameha), im Super ×1,3
 // K.o.-Finale (nur letzter K.o.): Standbild KO_FREEZE s (echt), dann KO_SLOW_REAL s echte Zeit in Zeitlupe KO_SLOW_SPD, Kamera zoomt auf den Treffer (bis KO_ZOOM_MAX), dann endMatch
-const KO_FREEZE=.25,KO_SLOW_REAL=1,KO_SLOW_SPD=.2,KO_ZOOM_MAX=1.3;
+const KO_FREEZE=.25,KO_SLOW_REAL=1,KO_SLOW_SPD=.2,KO_ZOOM_MAX=1.9;
 const koFx={on:false,ph:0,t:0,w:0,cam:0};
 // Finisher-Kino (14.12.): Kampf steht, Welt dunkel, Kamera fährt auf den Angreifer; erst Auftritt (CINE_IN), dann läuft nur seine Aufladung (Phase 0) bis zum Abschuss (höchstens CINE_MAX)
 const CINE_IN=.7,CINE_MAX=2.4,CINE_DARK=.72,CINE_FADE=.35,CINE_ZOOM=2.2,CINE_ZOOM_ORB=1.15,CINE_BAR=.1;
 const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem Abschuss in CINE_FADE ab)
-let overBan=0;  // Ergebnis-Banner: 1 unten, -1 oben (mit Hysterese, damit er bei fahrender Kamera nicht springt)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
@@ -2713,7 +2712,7 @@ function winPose(f) {
   const q=TXT.winQuotes[f.style]||[''];const l=fighters[f===fighters[0]?1:0],vs=TXT.winVs[f.style+'-'+l.style],Q=vs&&Math.random()<WIN_VS_P?vs:q;winQuote=fmt(Q[Math.floor(Math.random()*Q.length)],{x:f.name,y:l.name});
 }
 function endMatch(w) {
-  state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.on=false;overBan=0;vicShot=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
+  state='over';winner=w;updateTouch();koFx.cam=koFx.on?1.6:0;koFx.e0=koFx.on?KO_SLOW_REAL:0;koFx.on=false;vicShot=0;  // nach dem Finale fährt die Kamera noch 1,6 s mit (Verlierer fällt)
   winPose(fighters[w]);
   ultra.on=false;gameSpeed=1;slowT=0;slowMo=0;clash.on=false;
 }
@@ -2755,7 +2754,7 @@ function updateKoFinal(dt) {
 function koCam(rdt) {
   const a=fighters[koFx.w],l=fighters[1-koFx.w],lx=l.x,ly=l.y-44,ax=a.x,ay=a.y-44;
   const fx=lx*.6+ax*.4,fy=Math.min(ly*.6+ay*.4,terrainY(fx)-60);
-  const tz=clamp(Math.min(W/(Math.abs(lx-ax)+420),H/(Math.abs(ly-ay)+300)),.035,KO_ZOOM_MAX);
+  const tz=clamp(Math.min(W/(Math.abs(lx-ax)+330),H/(Math.abs(ly-ay)+250)),.035,KO_ZOOM_MAX);
   const k=Math.min(1,rdt*(koFx.ph?4:9));
   zoom+=(tz-zoom)*k;cameraX+=(fx-cameraX)*k;cameraY+=(fy-cameraY)*k;
 }
@@ -7173,33 +7172,44 @@ function wearPatch(ax,ay,bx,by,u,rx,ry,s,c,ink){ctx.beginPath();tearP(ax+(bx-ax)
 function wearMark(ax,ay,bx,by,u,c){const x=ax+(bx-ax)*u,y=ay+(by-ay)*u;ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-2,y-1.8);ctx.lineTo(x+2,y);ctx.moveTo(x-2.2,y+.8);ctx.lineTo(x+1,y+2.3);ctx.stroke();}  // Schramme/Riss auf Haut und Panzer
 function wearHead(lv,hx,hy,c){const d=shd(shd(c)),ga=ctx.globalAlpha;if(lv>1){ctx.fillStyle='#1c140e';ctx.globalAlpha=ga*.2;ctx.beginPath();ctx.ellipse(hx-2.6,hy+4.4,3,1.7,.5,0,6.2832);ctx.fill();ctx.globalAlpha=ga;}
   ctx.strokeStyle=d;ctx.lineWidth=.95;ctx.beginPath();ctx.moveTo(hx-3,hy+2.6);ctx.lineTo(hx-.4,hy+4.6);if(lv>1){ctx.moveTo(hx-3.6,hy+4);ctx.lineTo(hx-1.2,hy+5.8);}if(lv>2){ctx.moveTo(hx+6.6,hy-5);ctx.lineTo(hx+4.2,hy-3.4);}ctx.stroke();}  // Kratzer im Gesicht
-// Wunden (lokal, Blick nach rechts): Rumpf entlang der Wirbelsäule, Kopf am Rand. BRUTAL: größer + Blutspuren nach unten
-// Kopf-Wunden nur am Hinterkopf (Winkel 1,9–3,5 rad), Gesicht bleibt frei
+// Wunden (lokal, Blick nach rechts): schmale, spitz zulaufende Schnitte und dünne Rinnsale (28t; vorher dicke rote Klumpen am Ohr). BRUTAL: größer + Blutspuren nach unten
+// Rumpf entlang der Wirbelsäule; Kopf an festen Stellen (Wange, Stirn an der Schläfe vorbei, zweite Schramme), Augen und Mund bleiben frei; Gliedmaßen über woundLimb
+const BLOOD_D='#74060f',BLOOD_M='#a30d1b',BLOOD_H='#e8404f';
+function cutP(x,y,a,l,w){const c=Math.cos(a)*l*.5,s=Math.sin(a)*l*.5,nx=-Math.sin(a)*w,ny=Math.cos(a)*w;ctx.moveTo(x-c,y-s);ctx.quadraticCurveTo(x+nx,y+ny,x+c,y+s);ctx.quadraticCurveTo(x-nx,y-ny,x-c,y-s);}
+function runP(x,y,mx,my,ex,ey,w){ctx.moveTo(x-w,y);ctx.quadraticCurveTo(mx-w*.7,my,ex-w*.6,ey);ctx.arc(ex,ey,w*.85,Math.PI,0,true);ctx.quadraticCurveTo(mx+w*.7,my,x+w,y);}  // Rinnsal mit Tropfen am Ende
+const FACE_CUTS=[[-1.4,4.1,.35,4.2],[-1.5,-3.9,-.5,3.6],[-3.4,2.1,.75,3]];
 function drawWounds(f,head,hipY,neckX,neckY,hx,hy,max,gore) {
-  const hurtT=1-f.hp/MAX_HP,big=gore===2?1.15:1;
-  // Durchgänge: 0 blauer Fleck · 1 Blutspur (BRUTAL) · 2 Schnitt · 3 helle Mittellinie
-  for(let pass=0;pass<4;pass++) {
-    if(pass===1&&(gore!==2||hurtT<=.3))continue;
-    ctx.beginPath();let shown=0;
-    for(let i=0;i<MAX_WOUNDS&&shown<max;i++) {
-      const w=f.wounds[i];if(!w.active)continue;shown++;
-      if(w.head!==head)continue;
-      let x,y;
-      if(head){const a=1.9+(w.a+2.6)/3.4*1.6;x=hx+Math.cos(a)*5.6;y=hy+Math.sin(a)*5.6;}
-      else {x=neckX*w.s+Math.sin(w.s*3)*1.2;y=hipY+(neckY-hipY)*w.s;}
-      const l=w.len*big*(head?.82:1.08),c=Math.cos(w.ang)*l*.5,s=Math.sin(w.ang)*l*.5;
-      if(pass===0){const r=l*.55+1;ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.7,w.ang,0,Math.PI*2);continue;}
-      if(pass===1){const d=(2.5+w.drip*(head?9:8))*hurtT,wd=.85;ctx.moveTo(x-wd,y);ctx.quadraticCurveTo(x-.4,y+d*.6,x-.9,y+d);ctx.arc(x,y+d,1.1,Math.PI,0,true);ctx.quadraticCurveTo(x+.4,y+d*.6,x+wd,y);continue;}
-      if(pass===2){const k=(head?.75:1)*big,nx=-s/l*2.2*k,ny=c/l*2.2*k;ctx.moveTo(x-c,y-s);ctx.quadraticCurveTo(x+nx,y+ny,x+c,y+s);ctx.quadraticCurveTo(x-nx,y-ny,x-c,y-s);continue;}
-      ctx.moveTo(x-c*.55,y-s*.55);ctx.lineTo(x+c*.55,y+s*.55);
-    }
-    if(pass===0){const ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.12+hurtT*.16);ctx.fillStyle='#3c0a2d';ctx.fill();ctx.globalAlpha=ga;}
-    else if(pass===1){ctx.fillStyle='#8e0a17';ctx.fill();}
-    else if(pass===2){ctx.fillStyle='#74060f';ctx.fill();ctx.strokeStyle='rgba(40,0,6,.5)';ctx.lineWidth=.5;ctx.stroke();}
-    else {const lc=ctx.lineCap;ctx.strokeStyle='#ff4f5e';ctx.lineWidth=.8;ctx.lineCap='round';ctx.stroke();ctx.lineCap=lc;}
+  const hurtT=1-f.hp/MAX_HP,big=gore===2?1.15:1,ga=ctx.globalAlpha,run=gore===2&&hurtT>.3;let n=0,shown=0;
+  if(head){
+    for(let i=0;i<MAX_WOUNDS;i++)if(f.wounds[i].active&&f.wounds[i].head)n++;
+    n=Math.min(n,hurtT>.6?3:hurtT>.3?2:1);
+    if(run&&n>1){const k=clamp((hurtT-.3)/.5,0,1);ctx.fillStyle=BLOOD_M;ctx.beginPath();runP(hx-2,hy-3.6,hx-3.7,hy-1,hx-3+k*.5,hy-.5+k*7,.55);ctx.fill();}  // Stirn, an der Schläfe vorbei zum Kiefer
+    if(n){ctx.fillStyle=BLOOD_D;ctx.beginPath();for(let i=0;i<n;i++){const q=FACE_CUTS[i];cutP(hx+q[0],hy+q[1],q[2],q[3]*big,.95);}ctx.fill();
+      ctx.fillStyle=BLOOD_H;ctx.beginPath();for(let i=0;i<n;i++){const q=FACE_CUTS[i];cutP(hx+q[0],hy+q[1],q[2],q[3]*big*.6,.4);}ctx.fill();}
+    if(gore===2&&hurtT>.45){const d=1.6+(hurtT-.45)*5;ctx.fillStyle=BLOOD_M;ctx.beginPath();runP(hx+2.4,hy+5.8,hx+2.3,hy+5.8+d*.5,hx+2.1,hy+5.8+d,.5);ctx.fill();}  // Mundwinkel
+    return;
   }
-  // BRUTAL: Blut aus dem Mund bei wenig Leben
-  if(head&&gore===2&&hurtT>.45){const d=2.5+(hurtT-.45)*8+Math.sin(clock*3)*.5,x=hx+2.6,y=hy+5.6;ctx.fillStyle='#8e0a17';ctx.beginPath();ctx.moveTo(x-.6,y);ctx.quadraticCurveTo(x-.3,y+d*.6,x-.75,y+d);ctx.arc(x,y+d,.8,Math.PI,0,true);ctx.quadraticCurveTo(x+.3,y+d*.6,x+.6,y);ctx.fill();}
+  // Durchgänge: 0 blauer Fleck · 1 Blutspur (BRUTAL) · 2 Schnitt · 3 helle Mitte
+  for(let pass=0;pass<4;pass++) {
+    if(pass===1&&!run)continue;
+    ctx.beginPath();shown=0;
+    for(let i=0;i<MAX_WOUNDS&&shown<max;i++) {
+      const w=f.wounds[i];if(!w.active||w.head)continue;shown++;
+      const u=.3+(w.s-.15)*.7,x=neckX*u+Math.sin(u*3)*1.2+spB(u)+Math.sin(w.a*5)*2.6,y=hipY+(neckY-hipY)*u,l=w.len*big*1.25;
+      if(pass===0){const r=l*.5+1;ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,r*.6,w.ang,0,6.2832);}
+      else if(pass===1){const d=(2+w.drip*6)*hurtT;runP(x,y,x-.3,y+d*.6,x-.2,y+d,.6);}
+      else cutP(x,y,w.ang,pass===2?l:l*.6,pass===2?1.5*big:.6);
+    }
+    if(pass===0){ctx.globalAlpha=ga*(.12+hurtT*.16);ctx.fillStyle='#3c0a2d';ctx.fill();ctx.globalAlpha=ga;}
+    else{ctx.fillStyle=pass===1?BLOOD_M:pass===2?BLOOD_D:BLOOD_H;ctx.fill();}
+  }
+}
+// Schnitt quer über Arm oder Bein mit blauem Fleck; Stelle u (Anteil Gelenk a → b), e = seitlicher Versatz
+function woundLimb(ax,ay,bx,by,u,e,l,gore){
+  const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,x=ax+dx*u-dy/d*e,y=ay+dy*u+dx/d*e,a=Math.atan2(dy,dx)+1.05,ga=ctx.globalAlpha;
+  ctx.globalAlpha=ga*.2;ctx.fillStyle='#3c0a2d';ctx.beginPath();ctx.ellipse(x,y,l*.55,l*.38,a,0,6.2832);ctx.fill();ctx.globalAlpha=ga;
+  if(gore===2){ctx.fillStyle=BLOOD_M;ctx.beginPath();runP(x,y,x+dx/d*1.2,y+1.3,x+dx/d*2,y+2.6,.5);ctx.fill();}
+  ctx.fillStyle=BLOOD_D;ctx.beginPath();cutP(x,y,a,l,1.15);ctx.fill();ctx.fillStyle=BLOOD_H;ctx.beginPath();cutP(x,y,a,l*.6,.45);ctx.fill();
 }
 // Tempo-Striche hinter einem Kämpfer beim Ausweichen/Turbo (in der Welt, damit bei 2+ Spielern klar ist, wer gemeint ist). Nur Zeichnung, Takt über clock
 // Ki-Schweif beim Fliegen (v2026-12-13zz): leuchtendes Band in Figurenfarbe hinter der Brust, Punkte im Spieltakt (fester Ring je Kämpfer), verblasst nach KTR_LIFE
@@ -8096,7 +8106,7 @@ function drawFighter(f,alpha) {
   const legUp=fkY<hipY-2&&fkX<7,legFront=()=>{
   ctx.strokeStyle=RIM;ctx.lineWidth=1.4;ctx.beginPath();legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);ctx.stroke();
   fillLeg(legC,hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);
-  if(WR){const lk=WK===3?wearInk(legC):shd(shd(legC));if(WC){if(WR>2)wearLimb(fkX,fkY,ffX,ffY,(HERO?3.7:wide?4.6:4)*MU,legC,WS,lk);if(WR>1)wearPatch(hfX,hfY,fkX,fkY,WR>2?.55:.9,3.2,2.4,2,WS,lk);else wearPatch(hfX,hfY,fkX,fkY,.6,2.4,1,5,WS,lk);}else{wearMark(hfX,hfY,fkX,fkY,.62,lk);if(WR>1)wearMark(fkX,fkY,ffX,ffY,.45,lk);}}
+  if(WR){const lk=WK===3?wearInk(legC):shd(shd(legC));if(WC){if(WR>2)wearLimb(fkX,fkY,ffX,ffY,(HERO?3.7:wide?4.6:4)*MU,legC,WS,lk);if(WR>1)wearPatch(hfX,hfY,fkX,fkY,WR>2?.55:.9,3.2,2.4,2,WS,lk);else wearPatch(hfX,hfY,fkX,fkY,.6,2.4,1,5,WS,lk);}else{wearMark(hfX,hfY,fkX,fkY,.62,lk);if(WR>1)wearMark(fkX,fkY,ffX,ffY,.45,lk);}}if(WR>1&&f.wounds&&settings.gore){woundLimb(hfX,hfY,fkX,fkY,.68,-.6,4.6,settings.gore);if(WR>2)woundLimb(fkX,fkY,ffX,ffY,.3,.8,3.8,settings.gore);}
   fillBoot(ssjB?'#fff2b0':f.belt,trimB,ffX,ffY,fkX,fkY,ftx,fty,BW,RIM);
   };
   const hipL=()=>{ctx.moveTo(-HIPW-3,hipY-.6);ctx.quadraticCurveTo(1.5,hipY+1.6,HIPW+2.5,hipY-6);};  // Hüftlinie ohne Gürtel: Bein liegt VOR dem Rumpf und läuft hier in ihn ein (26.12.g)
@@ -8239,7 +8249,7 @@ function drawFighter(f,alpha) {
   const armFront=(ax0,ex,ey,hX,hY)=>{
   ctx.strokeStyle=RIM;ctx.lineWidth=1.7;ctx.beginPath();armP(ax0,sy,ex,ey,hX,hY,MU);ctx.stroke();
   fillArm(lineColor,ax0,sy,ex,ey,hX,hY,MU,bare&&!L.sleeve);
-  if(WR){const ak=WK===3?wearInk(lineColor):shd(shd(lineColor));if(WA){if(WR>1)wearLimb(ex,ey,hX,hY,3.6*MU,lineColor,WS,ak);else wearPatch(ax0,sy,ex,ey,.7,2.2,1.1,3,WS,ak);if(WR>2)wearPatch(ax0,sy,ex,ey,.45,2.6,1.9,6,WS,ak);}else{if(WR>1)wearMark(ex,ey,hX,hY,.45,ak);if(WR>2)wearMark(ax0,sy,ex,ey,.8,ak);}}
+  if(WR){const ak=WK===3?wearInk(lineColor):shd(shd(lineColor));if(WA){if(WR>1)wearLimb(ex,ey,hX,hY,3.6*MU,lineColor,WS,ak);else wearPatch(ax0,sy,ex,ey,.7,2.2,1.1,3,WS,ak);if(WR>2)wearPatch(ax0,sy,ex,ey,.45,2.6,1.9,6,WS,ak);}else{if(WR>1)wearMark(ex,ey,hX,hY,.45,ak);if(WR>2)wearMark(ax0,sy,ex,ey,.8,ak);}if(WR>1&&f.wounds&&settings.gore){woundLimb(ax0,sy,ex,ey,.5,-.5,4.4,settings.gore);if(WR>2)woundLimb(ex,ey,hX,hY,.38,.4,3.8,settings.gore);}}
   if(HERO&&WR<2)sleeveH(L.torso,L.under,ax0,sy,ex,ey,MU,RIM);else if(L.sleeve&&!ssjB&&WR<2){const dx=ex-ax0,dy=ey-sy,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,ax=ax0,w=3.9*MU;ctx.fillStyle=L.torso;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();  // kurzer, ausgefranster Gi-Ärmel
     ctx.moveTo(ax+uy*w,sy-ux*w);ctx.lineTo(ax+ux*6.6+uy*w,sy+uy*6.6-ux*w);ctx.lineTo(ax+ux*4.8+uy*w*.4,sy+uy*4.8-ux*w*.4);ctx.lineTo(ax+ux*7.2,sy+uy*7.2);ctx.lineTo(ax+ux*4.9-uy*w*.4,sy+uy*4.9+ux*w*.4);ctx.lineTo(ax+ux*6.4-uy*w,sy+uy*6.4+ux*w);ctx.lineTo(ax-uy*w,sy+ux*w);ctx.arc(ax,sy,w,Math.atan2(ux,-uy),Math.atan2(ux,-uy)+Math.PI);ctx.closePath();ctx.fill();ctx.stroke();}
   };
@@ -9052,15 +9062,18 @@ function render(alpha) {
   }
   if(cine.a>0)drawCine();
   if((state==='playing'||state==='over')&&cine.a<.35&&vicShot!==1)drawHud();  // im Finisher-Kino ohne HUD
-  if(state==='over'&&winner>=0&&vicShot!==1) {
-    const wf=fighters[winner];
-    const wy=(wf.py+(wf.y-wf.py)*alpha-50-renderCameraY)*renderZoom+H/2;
-    if(overBan===0||(overBan===1&&wy>H*.62)||(overBan===-1&&wy<H*.42))overBan=wy<H*.52?1:-1;
-    const by=overBan===1?H*.76:H*.34;  // Banner weicht dem Sieger aus
-    ctx.fillStyle='#050914c0';ctx.fillRect(0,by-22,W,48);
-    ctx.textAlign='center';ctx.font='900 28px system-ui';ctx.fillStyle=wf.color;
-    ctx.fillText(teams[winner].size>1?fmt(TXT.teamWins,{x:wf.name}):wf.name+(wf.bot?TXT.winBotTag:'')+TXT.wins,W/2,by+10);
-  }
+  if(vicShot!==1&&(koFx.on?koFx.ph===1:state==='over'&&winner>=0))drawKoWord(koFx.on?koFx.t:koFx.e0+overT);
+}
+// K.O.!: Wort schlägt groß ein, steht leicht schräg auf dunklem Band am unteren Rand (Figuren bleiben frei), Glanz läuft einmal durch. Der Name kommt im Sieger-Bildschirm
+function drawKoWord(e) {
+  const k=Math.min(1,e/.13),hit=clamp(1-(e-.13)/.22,0,1),y=H*.855,hw=W*.5*ease(k);ctx.save();ctx.globalAlpha=.78*k;ctx.fillStyle='#050914';ctx.beginPath();ctx.moveTo(W/2-hw,y-26);ctx.lineTo(W/2+hw,y-52);ctx.lineTo(W/2+hw,y+8);ctx.lineTo(W/2-hw,y+34);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=k;ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.moveTo(W/2-hw,y-31);ctx.lineTo(W/2+hw,y-57);ctx.lineTo(W/2+hw,y-53);ctx.lineTo(W/2-hw,y-27);ctx.moveTo(W/2-hw,y+35);ctx.lineTo(W/2+hw,y+9);ctx.lineTo(W/2+hw,y+13);ctx.lineTo(W/2-hw,y+39);ctx.fill();
+  const s=1+(1-k)*2.2+(e>.13?hit*.12*Math.cos((e-.13)*34):0);ctx.translate(W/2,y-9);ctx.rotate(-.03);ctx.scale(s,s);ctx.textAlign='center';ctx.lineJoin='round';ctx.font='italic 900 128px system-ui';const ty=43;
+  ctx.strokeStyle='#050914';ctx.lineWidth=22;ctx.strokeText(TXT.ko,0,ty);ctx.strokeStyle='#ffffff';ctx.lineWidth=10;ctx.strokeText(TXT.ko,0,ty);
+  const g=ctx.createLinearGradient(0,ty-92,0,ty),x=clamp((e-.3)/.5,0,1);g.addColorStop(0,'#ffe45c');g.addColorStop(.52,'#ff9a1f');g.addColorStop(.54,'#ff5a1c');g.addColorStop(1,'#d9151f');ctx.fillStyle=g;ctx.fillText(TXT.ko,0,ty);
+  if(x>0&&x<1){const X=-260+520*x,h=ctx.createLinearGradient(X-40,0,X+40,18);h.addColorStop(0,'rgba(255,255,255,0)');h.addColorStop(.5,'rgba(255,255,255,.9)');h.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=h;ctx.fillText(TXT.ko,0,ty);}
+  if(hit>0){ctx.globalAlpha=hit*k*.9;ctx.fillStyle='#ffffff';ctx.fillText(TXT.ko,0,ty);}
+  ctx.restore();ctx.globalAlpha=1;
 }
 // ---- Sieger-Bildschirm (nach PANEL_T): letzte Kampfszene grau und dunkel als Standbild, Sieger groß auf Farbfläche, daneben Name, Spruch, Besiegte. Nur Optik ----
 // VIC_SC Figurgröße, VIC_K Breite der Farbfläche (Anteil), VIC_SL Schräge, VIC_CPS Buchstaben je Sekunde
