@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zr</p>
+      <p class="version">v2026-12-28zs</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5752,8 +5752,9 @@ const EGO_K=.8,EGO_MAX=.4,EGO_GUARD=1.6;  // Ultra Ego: Schaden +EGO_K × (einge
 const HAIR_T2=[7,-4, 12,-12, 6,-13, 9,-27, 1,-17, -2,-36, -7,-18, -15,-33, -12,-12, -26,-22, -15,-4, -30,-4, -16,4, -29,14, -15,12, -24,26, -11,18, -12,30, -6,14, -5,6];  // TORAK Legendär: hohe lange Mähne
 // Aussehen nur in einer Stufe (Feld lk in FORMS): Funktion bekommt den Look und liefert die geänderten Felder; nur Optik
 const LK_POWER=()=>({mus:1.32,broad:2.6});  // KRYX volle Kraft: kräftiger und breitere Schultern, Kopf normal (1.62 war zu viel)
-const LK_KID=L=>{const c=mixHex(L.color,'#ffd9cf',.3),d=mixHex(L.dark,'#e08a94',.3);return {kid:true,color:c,dark:d,face:c,limb:c,mid:mixHex(c,d,.12),hands:null,handsD:null,belt:'#262230',sash:null,mus:1.12,broad:1};};  // BLOBB Klein (Kid Buu): schwarze Stulpen und Gürtel mit Gold, bloße Hände, braune Schuhe
-function lookIn(f){const L=f.look,k=f.superTime>0&&f.stLk;if(!k)return L;if(L._lkF!==k||L._lkC!==L.color){const o=k(L),q=Object.assign({},L,o,{limbD:null,pantsD:L.pantsD});deriveLook(q);if(o.mid)q.mid=o.mid;if(o.kid)q.limbD=mixHex(o.color,'#7a2038',.42);if(!q.limb)q.limbD=L.limbD;L._lkF=k;L._lkC=L.color;L._lkL=q;}return L._lkL;}
+const LK_KID=L=>{const c=mixHex(L.color,'#ffd9cf',.3),d=mixHex(L.dark,'#e08a94',.3);return {kid:1,color:c,dark:d,face:c,limb:c,mid:mixHex(c,d,.12),hands:null,handsD:null,belt:'#262230',sash:null,mus:1.12,broad:1};};  // BLOBB Klein (Kid Buu): schwarze Stulpen und Gürtel mit Gold, bloße Hände, braune Schuhe
+const LK_SBUU=L=>({kid:2,mid:mixHex(L.color,L.dark,.14),hands:null,handsD:null,belt:'#262230',sash:null,limb:L.color,mus:1.26,broad:2.2});  // Super-Buu: gleiche Kleidung wie Klein, groß und muskulös, langer Zipfel nach hinten unten
+function lookIn(f){const L=f.look,k=f.superTime>0&&f.stLk;if(!k)return L;if(L._lkF!==k||L._lkC!==L.color){const o=k(L),q=Object.assign({},L,o,{limbD:null,pantsD:L.pantsD});deriveLook(q);if(o.mid)q.mid=o.mid;if(o.kid)q.limbD=mixHex(o.limb,'#7a2038',.42);if(!q.limb)q.limbD=L.limbD;L._lkF=k;L._lkC=L.color;L._lkL=q;}return L._lkL;}
 const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
   {pw:1.2,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
@@ -5778,7 +5779,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.42,spd:1.15,bolts:true,zap:'#4aa8ff',auraK:1.25}],
   5:[{pw:.9},
   {pw:1.15,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
-  7:[{pw:1.3},
+  7:[{pw:1.3,lk:LK_SBUU},
   {pw:1.62,spd:1.25,grow:.82,aura:'#ff7ad0',lk:LK_KID}],
   8:[{pw:1.06,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
   {pw:1.44,spd:1.12,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
@@ -5786,7 +5787,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.38,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
 const FORM_HAIR={
-  t2:HAIR_T2,
+  t2:HAIR_T2,m2:HAIR_T2.slice(),  // m2: SSJ2 für die Mähne eigener Kämpfer
   s1:[4,-6, 10,0, 7,-7, 13,-16, 5,-14, 7,-30, 0,-16, -4,-33, -6,-15, -14,-29, -10,-11, -21,-21, -12,-5, -20,-4, -11,1, -16,6, -8,3],  // v2026-12-17q: aufrecht mit einer Strähne vorn (vorher flach)
   s2:[7,-3, 11,3, 9.5,-4, 15,-15, 5,-14, 8,-32, -1,-17, -6,-38, -9,-16, -22,-31, -13,-9, -28,-11, -12,0, -22,8, -8,3],
   s3:[7,-3, 13,-10, 6,-11, 7,-22, 0,-14, -4,-27, -8,-13, -16,-22, -13,-8, -24,-6, -15,2, -26,12, -16,15, -27,28, -16,30, -24,45, -14,44, -18,60, -9,46, -10,32, -6,18, -5,8],  // v2026-12-17o: kräftiger (höher, breitere und längere Mähne)
@@ -7071,7 +7072,7 @@ function figLight(f,x,y){  // stärkste Lichtquelle für Kämpfer f (Weltpositio
 // Figuren-Optik (v2026-12-22): Muskel-Glieder, Gi-Hosen, Stiefel, Fäuste, kantiger Kopf, zwei Augen, geschwungene Haarsträhnen; alle Teilformen laufen im Uhrzeigersinn (sonst löscht sich die Füllung)
 const SHD_M=new Map();  // Schattenfarbe je Farbe (zwischengespeichert)
 function shd(c){let s=SHD_M.get(c);if(!s){const r=parseInt(c.slice(1,3),16),b=parseInt(c.slice(5,7),16);const g=parseInt(c.slice(3,5),16);s=r>90&&g>r*1.05&&g>b*1.25?mixHex(c,'#0e4a26',.42):r>b*1.25&&r>90?mixHex(c,'#a03410',.42):mixHex(c,'#2a2470',.36);if(SHD_M.size<400)SHD_M.set(c,s);}return s;}
-let KID=false,KIT=0,KITC='#fff',KDIM=false;  // Kleidungs-Details je Figur (CHARS[].kit: 1 Gi, 2 Rüstung, 3 Jacke, 4 Umhang/Turban, 5 glatter Panzer, 6 Insektenpanzer, 7 Weste, 8 Goldschmuck), in drawFighter gesetzt; KITC = Bauchpanzer-Farbe, KDIM = hinterer Stiefel
+let KID=0,KIT=0,KITC='#fff',KDIM=false;  // Kleidungs-Details je Figur (CHARS[].kit: 1 Gi, 2 Rüstung, 3 Jacke, 4 Umhang/Turban, 5 glatter Panzer, 6 Insektenpanzer, 7 Weste, 8 Goldschmuck), in drawFighter gesetzt; KITC = Bauchpanzer-Farbe, KDIM = hinterer Stiefel
 let LDX=.7;  // Lichtversatz x (Licht im Bild immer von rechts oben)
 const HAIR_P=new Float32Array(96);
 function muscle(ax,ay,bx,by,wa,wm,wb){const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,mx=ax+dx*.42,my=ay+dy*.42;
@@ -7256,7 +7257,7 @@ const s3={b:[[-13,2,-17,49,8.5,.1],[-12,20,-9,42,4.6,-.06],[-16,20,-27,44,5.6,.1
 const ku=up(za,.85,.75);ku.f=[];
 for(const [i,a,b] of [[0,bl,mid],[1,vo,v1],[2,ku,zz],[4,to,up(to,1.08,1.4)],[12,ts,up(ts,1.05,1.3)],[8,za,mid],[11,ad,mid],[10,no,up(no,1.1,1.12)]]){LOCKS.set(HAIR[i][0],a);LOCKS.set(HAIR[i][1],b);}
 LOCKS.set(HAIR[9][0],{bowl:true,dome:1.6,b:[],f:[[-8.5,-7,-12.5,10,3,.14],[-7.6,-7,-10.5,15,3,.1],[-5.6,-7,-6.5,14,2.8,.08],[-1.5,-9.5,-4.5,7.5,2.8,.2],[4,-10,14,-1,2.6,-.3],[1.5,-10.5,11,4,3,-.32]]});LOCKS.set(HAIR[3][1],s1);LOCKS.set(HAIR[9][1],s1);
-for(const [k,l] of [['s1',s1],['s2',up(s2,.95,.84)],['s3',s3],['v2',up(v2,1,.82)],['z1',zz],['z2',up(s2,.95,.84)],['zb',up(mid,1.05,1.42)],['r2',up(s2,.95,.84)],['t2',up(to,1.08,1.4)]])LOCKS.set(FORM_HAIR[k],l);}
+for(const [k,l] of [['s1',s1],['s2',up(s2,.95,.84)],['s3',s3],['v2',up(v2,1,.82)],['z1',zz],['z2',up(s2,.95,.84)],['zb',up(mid,1.05,1.42)],['r2',up(s2,.95,.84)],['t2',up(to,1.08,1.4)],['m2',up({b:[...to.b.slice(0,3),...s2.b.slice(2)],f:to.f},.98,.88)]])LOCKS.set(FORM_HAIR[k],l);}
 function lockP(bx,by,tx,ty,w,k,open,rt=0){  // rt = Rundung der Spitze
   const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
   ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo(cx+nx*w*1.05,cy+ny*w*1.05,tx+nx*rt,ty+ny*rt);if(rt)ctx.quadraticCurveTo(tx+dx/l*rt*1.6,ty+dy/l*rt*1.6,tx-nx*rt,ty-ny*rt);ctx.quadraticCurveTo(cx-nx*w*.75,cy-ny*w*.75,bx-nx*w,by-ny*w);if(!open)ctx.closePath();}
@@ -7318,8 +7319,8 @@ function heroMouth(hx,hy,k,ink,skin){const M=(x,y)=>ctx.moveTo(hx+x,hy+y),l=(x,y
   ctx.strokeStyle=ink;ctx.lineWidth=.95;ctx.beginPath();if(k===1){M(2.3,8);l(3.3,7.1);q(4.8,6.7,6.5,7);}else if(k===2){M(1.7,6);q(2.6,7.5,4.6,7.3);q(5.8,7.1,6.5,6.4);}else if(k===3){M(3.2,7.1);l(6,6.8);}else if(k===4){M(2.4,7.2);l(6.4,6.8);}else{M(2.7,7.2);q(4.2,6.85,6.2,6.75);}ctx.stroke();
   ctx.strokeStyle=shd(shd(skin));ctx.lineWidth=.6;ctx.beginPath();if(k===2){M(1.1,5.4);q(.8,6,1.2,6.7);}M(3.8,8.6);l(5.3,8.4);ctx.stroke();ctx.lineCap='butt';}
 // Kid Buu: dicker Kopfzipfel wächst breit aus der Stirn, biegt sich nach hinten, Spitze eingerollt; af = zielt nach vorn (Süßigkeiten-Strahl). Gibt die Spitze zurück
-const KID_H=[[1,-5],[4.6,-13.5],[1.6,-21],[-5.6,-19.6],[-9,-18.9],[-10.6,-15.8],[-8.4,-14.6]],KID_HA=[[0,-5],[-2.4,-14],[-.6,-22],[6,-20.8],[9,-20.2],[10.8,-18],[10.4,-15.8]],KID_N=26;
-function kidHorn(hx,hy,af,sw,c,rim){const K=af?KID_HA:KID_H,A=[],B=[],bz=(a,b,d,e,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*d+t*t*t*e;};let tx=0,ty=0;
+const KID_H=[[1,-5],[4.6,-13.5],[1.6,-21],[-5.6,-19.6],[-9,-18.9],[-10.6,-15.8],[-8.4,-14.6]],KID_HA=[[0,-5],[-2.4,-14],[-.6,-22],[6,-20.8],[9,-20.2],[10.8,-18],[10.4,-15.8]],KID_HS=[[1,-5],[5,-14],[3.4,-22],[-5,-21.6],[-12.5,-21.2],[-17.5,-17],[-19.5,-8.5]],KID_N=26;
+function kidHorn(hx,hy,af,sw,c,rim){const K=af?KID_HA:KID===2?KID_HS:KID_H,A=[],B=[],bz=(a,b,d,e,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*d+t*t*t*e;};let tx=0,ty=0;
   const at=v=>{const o=v<.7?0:3,t=v<.7?v/.7:(v-.7)/.3,q=i=>bz(K[o][i],K[o+1][i],K[o+2][i],K[o+3][i],t);return [hx+q(0)+(af?0:sw*v*v),hy+q(1)];};
   for(let i=0;i<=KID_N;i++){const v=i/KID_N,p=at(v),a=at(Math.max(0,v-.02)),b=at(Math.min(1,v+.02)),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,w=1.05+4.5*Math.pow(1-v,1.25);A.push([p[0]+dy/l*w,p[1]-dx/l*w]);B.push([p[0]-dy/l*w,p[1]+dx/l*w]);tx=p[0];ty=p[1];}
   const p=()=>{ctx.beginPath();ctx.moveTo(A[0][0],A[0][1]);for(let i=1;i<=KID_N;i++)ctx.lineTo(A[i][0],A[i][1]);ctx.arc(tx,ty,1.05,Math.atan2(A[KID_N][1]-ty,A[KID_N][0]-tx),Math.atan2(B[KID_N][1]-ty,B[KID_N][0]-tx),false);for(let i=KID_N;i>=0;i--)ctx.lineTo(B[i][0],B[i][1]);};
@@ -8465,7 +8466,7 @@ function drawFighterIn(f,alpha) {
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=1-Math.max(id,std),ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
   dl=Math.hypot(bfX-bkX,bfY-bkY)||1;const btK=1-std*(1-walking),btx=1+((bfY-bkY)/dl-1)*btK,bty=STAND_HEEL+(-(bfX-bkX)/dl-STAND_HEEL)*btK;
-  KID=!!L.kid;KIT=ssjB?0:L.kit|0;KITC=L.abs||'#fff';LDX=f.face*.7;TORSO_B=BRO+(.5-fd(.35))*.9*id;const MU=((L.mus||1)+(bigK?(L.big[0]-L.mus)*bigK:0))*(ssj?f.stGod?.93:1.05:1),wide=!!L.pants,BW=(wide?4:4.3)*MU;HIPW=HERO?4.8+(MU-1)*2:5+(MU-1)*3.2;HIPV=L.noBelt?(L.abs||L.pants?1.6:2.6):1;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
+  KID=L.kid|0;KIT=ssjB?0:L.kit|0;KITC=L.abs||'#fff';LDX=f.face*.7;TORSO_B=BRO+(.5-fd(.35))*.9*id;const MU=((L.mus||1)+(bigK?(L.big[0]-L.mus)*bigK:0))*(ssj?f.stGod?.93:1.05:1),wide=!!L.pants,BW=(wide?4:4.3)*MU;HIPW=HERO?4.8+(MU-1)*2:5+(MU-1)*3.2;HIPV=L.noBelt?(L.abs||L.pants?1.6:2.6):1;  // MU = Muskeln, BW = halbe Stiefelschaft-Breite
   const hfY=hipY+2+hipT,hbY=hipY+2-hipT;  // Hüftpunkte
   const sil=()=>{armP(sx+sB,sy,beX,beY,bhX,bhY,MU);armP(sx+sF,sy,feX,feY,fhX,fhY,MU);legP(hbX,hbY,bkX,bkY,bfX,bfY,MU,wide);legP(hfX,hfY,fkX,fkY,ffX,ffY,MU,wide);bootP(bfX,bfY,bkX,bkY,btx,bty,BW);bootP(ffX,ffY,fkX,fkY,ftx,fty,BW);torsoPath(hipY,neckX,neckY);};
   ctx.strokeStyle=RIM;ctx.lineWidth=HERO?1.9:2.1;ctx.beginPath();sil();ctx.stroke();
@@ -8572,7 +8573,7 @@ function drawFighterIn(f,alpha) {
   if(ssj&&L.supBare){ctx.strokeStyle=lineColor;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+1,hy-7);ctx.quadraticCurveTo(hx+3,hy-14,hx+7,hy-17);ctx.moveTo(hx-3,hy-7.5);ctx.quadraticCurveTo(hx-2,hy-15,hx+1,hy-19);ctx.stroke();ctx.fillStyle=lineColor;ctx.beginPath();ctx.arc(hx+7,hy-17,1.6,0,Math.PI*2);ctx.arc(hx+1,hy-19,1.6,0,Math.PI*2);ctx.fill();}  // Orange-Piccolo ohne Turban: Fühler
   if(L.antenna) {
     const aw=Math.sin(f.t*8)*2,af=finP==='antenna',ax=af?hx+13:hx-9+aw,ay=af?hy-22:hy-20-(ssj&&L.supSlim?9:0);  // Süßigkeiten-Strahl: Antenne zielt nach vorn
-    if(KID){const w=clamp(airX(f)/700,-1.2,1.2)*3.5,[tx,ty]=kidHorn(hx,hy,af,aw-w,FACEC,RIM);f.anX=tx;f.anY=ty;}else{
+    if(KID){const w=clamp(airX(f)/700,-1.2,1.2)*3.5,[tx,ty]=kidHorn(hx,hy,af,aw-w,FACEC,RIM);f.anX=tx;f.anY=ty;ctx.save();ctx.beginPath();headP(hx,hy,true,JAW);ctx.clip();ctx.fillStyle=FACEC;ctx.beginPath();ctx.ellipse(hx+1.4,hy-5,6.4,3.6,.12,0,6.2832);ctx.fill();ctx.restore();}else{  // Ansatz ohne Kante in die Stirn
     f.anX=ax;f.anY=ay;
     const tp=(g)=>{const by=g?hy-9:hy-7;const qx=af?hx+3:hx-2,qy=hy-20,dx=ax-qx,dy=ay-qy,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;ctx.beginPath();ctx.moveTo(hx-2.6-g,by);ctx.quadraticCurveTo(qx-1.6-g+nx*.2,qy-g*.5,ax-nx*(1+g),ay-ny*(1+g));ctx.lineTo(ax+nx*(1+g),ay+ny*(1+g));ctx.quadraticCurveTo(qx+1.4+g,qy+1.5+g*.5,hx+2.6+g,by);ctx.closePath();};  // wächst breit aus dem Kopf, läuft schmal zu (26.12.e)
     ctx.fillStyle=RIM;ctx.beginPath();ctx.arc(ax,ay,(af?3.6:2.6)+1,0,6.2832);ctx.fill();tp(1);ctx.fill();ctx.fillStyle=FACEC;tp(0);ctx.fill();ctx.fillStyle=af?'#ff7ad0':FACEC;ctx.beginPath();ctx.arc(ax,ay,af?3.6:2.6,0,Math.PI*2);ctx.fill();}
@@ -8612,7 +8613,7 @@ function drawFighterIn(f,alpha) {
     (FT.ey?(a,b,o,x,ir,ik,T,sk,bw,sh)=>vilEyes(a,b,o<=.1,ir,ik,T,sk,bw,HEAD_T===5||fierce||shout||low||ssj&&!!FT.cold):HERO?eyesH:dbEyes)(hx,hy,blink?0:wh?2.3:shout?2.1:fr?2.3:L.eyeO&&L.eyeO<2.6?2.4:2.7,fr,wh?'':ssj&&!f.stKeep&&L.supHair?(f.stGod?'#e01838':f.supC==='#ffe66d'?'#12b5a0':mixHex(f.supC,'#10306a',.35)):FT.iris||(L.evil&&!L.fc?'#d0142a':'#14161f'),INK,FT,FACEC,ssj&&f.stHair==='s3'?'':ssj&&L.supHair&&!f.stKeep&&!L.fixHair?mixHex(f.hairC?f.hairC[0]:f.supC,'#7a4a10',.12):L.hairColor&&lumOf(L.hairColor)<.2?INK:L.supHair?mixHex(L.hairColor,'#1a1030',.45):INK,WR>2);  // Super-Saiyajin: türkise Augen, Brauen in Haarfarbe
     if(L.evil){
     if(low||grit){if(tiredK>.2&&!(f.punch>0)){const o=.5+.5*Math.sin(f.t*7);ctx.fillStyle='#5a0c18';ctx.strokeStyle=INK;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(hx+3.7,hy+4.9,1.7,.8+o*1.1,-.25,0,Math.PI*2);ctx.fill();ctx.stroke();}else drawTeeth(hx,hy,INK);}  // erschöpft: keucht mit offenem Mund
-    else if(FT.ey&&!shout&&!laugh)vilMouth(hx,hy,KID?7:FT.cold?(ssj||hmK?6:5):FT.ey,INK,FACEC);
+    else if(FT.ey&&!shout&&!laugh)vilMouth(hx,hy,KID?KID===2?4:7:FT.cold?(ssj||hmK?6:5):FT.ey,INK,FACEC);
     else if(smirk){ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.lineWidth=1;ctx.moveTo(hx+1.4,hy+7);ctx.quadraticCurveTo(hx+4.6,hy+8.2,hx+6.5,hy+5.8);ctx.stroke();ctx.lineCap='butt';}
     else if(!shout&&!laugh){ctx.strokeStyle=INK;ctx.lineWidth=.95;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(hx+1.8,hy+7.3);ctx.lineTo(hx+4.2,hy+7.2);ctx.quadraticCurveTo(hx+5.7,hy+7,hx+6.3,hy+6);ctx.stroke();ctx.lineCap='butt';}
     }
@@ -9747,7 +9748,7 @@ function linkCustom(i) {
   FORMS[k]=d?customForms(d):null;TXT.formNames[k]=TXT.customForms;
 }
 // Verwandlungs-Stufen eigener Kämpfer (28zd, Wunsch: gleiche Möglichkeiten): eigene Super-Farbe und Frisur, Stufe 2 mit Blitzen, Endstufe heller mit größerer Aura; Werte wie die Endstufen der anderen
-function customForms(d){const P=SUP_SETS[d.s]||SUP_GOLD,zap=mixHex(P[0],'#ffffff',.55);return [{},{pw:1.25,spd:1.15,zap,bolts:true,auraK:1.2}];}  // zwei Stufen wie SSJ1/SSJ2 (Wunsch, 28zr); SUPER 2 ist die Endform
+function customForms(d){const P=SUP_SETS[d.s]||SUP_GOLD,zap=mixHex(P[0],'#ffffff',.55);const hair=d.h>0&&!d.hf&&d.h!==6&&d.h!==7&&d.h!==8?{2:'v2',5:'m2'}[d.h]||'s2':null;return [{},{pw:1.25,spd:1.15,zap,bolts:true,auraK:1.2,hair}];}  // zwei Stufen wie SSJ1/SSJ2 (Wunsch, 28zr); SUPER 2 ist die Endform mit SSJ2-Haaren (nicht bei Kamm, Kappe, Kopftuch oder „Haare bleiben“)
 customLinked=true;for(let i=0;i<CUSTOM_MAX;i++)linkCustom(i);
 // Start: gespeicherte Einstellungen anwenden, Schnellstart-Fokus auf zuletzt gespielten Modus
 applyGfx();applyArena(settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);stageMenu();
