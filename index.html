@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28o</p>
+      <p class="version">v2026-12-28p</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -512,7 +512,9 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const keys = Object.create(null);
 let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime = 0;
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
-const CAM_NEAR=1.35;  // größter Zoom im Nahkampf (v2026-12-25, vorher 1): Figuren größer im Bild
+// Kamera (v2026-12-28p): Kämpfer groß im Bild. CAM_NEAR = größter Zoom im Nahkampf (vorher 1,35), CAM_SIDE = freier Rand links+rechts zusammen (vorher 560),
+// CAM_FLOOR = Höhe der Füße im Bild bei weitem/nahem Zoom, CAM_HEAD = Platz über den Füßen des Oberen, CAM_AIR = so viel unter dem Unteren bleibt zu sehen (hoch in der Luft muss der Boden nicht ins Bild).
+const CAM_NEAR=1.9,CAM_SIDE=340,CAM_FLOOR=[.62,.735],CAM_HEAD=104,CAM_AIR=95,CAM_IN=1.5,CAM_OUT=2.6,CAM_REF=7,CAM_LAG=48;let camRef=NaN,camZT=1;
 const CAM_LOW=H*.8,CAM_VY=3;  // Kamera: tiefste Fußlage im Bild, Tempo der Höhe
 let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, maxDistance = 0, screenShake = 0, hitStop = 0;
 // Kampfgefühl (18.12.x): Getroffener zittert im Hitstop (f.hitSh, HIT_SH_MAX px), Super-Freeze beim Spezial (SF_T s alles steht, Bild dunkel, Angreifer hell),
@@ -6135,20 +6137,24 @@ function update(dt) {
   highY=Math.min(highY,orbTopY());  // Genkidama/Todesball (oben nach dem Hochteleportieren) mit ins Bild
   // Kamera-Boden: nur die sanften Bodenwellen ohne Krater, kein Umschalten Boden/Luft (sonst sprang die Kamera hoch)
   const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
-  const horizontalZoom=secondActive?W/(Math.abs(cx0-cx1)+560):1;
-  const floorScreen=H*.62,topMargin=86;
+  const horizontalZoom=secondActive?W/(Math.abs(cx0-cx1)+CAM_SIDE):1;
+  const floorScreen=H*(CAM_FLOOR[0]+(CAM_FLOOR[1]-CAM_FLOOR[0])*clamp((zoom-.8)/.9,0,1)),topMargin=86;
   const lowY=intro?floorY:secondActive?Math.max(fighters[0].y,fighters[1].y):fighters[0].y;  // unterste Figur (Krater): bleibt immer über CAM_LOW im Bild
-  const flightZoom=Math.min((floorScreen-topMargin)/Math.max(1,floorY-highY+50),(CAM_LOW-topMargin)/Math.max(1,lowY-highY+50));
+  const refY=Math.min(floorY,lowY+CAM_AIR);  // unterster gezeigter Punkt: Boden, bei hohem Luftkampf stetig nur noch CAM_AIR unter dem Unteren (kein Umschalten)
+  const ref0=Math.abs(camRef-refY)<900?camRef:refY;  // Bodenlage im Bild mit dem alten Bezugspunkt messen, sonst hinkt die Kamera doppelt nach
+  camRef=Math.abs(camRef-refY)<900?camRef+(refY-camRef)*Math.min(1,dt*CAM_REF):refY;camRef=clamp(camRef,refY-CAM_LAG,refY+CAM_LAG);
+  const flightZoom=Math.min((floorScreen-topMargin)/Math.max(1,refY-highY+CAM_HEAD),(CAM_LOW-topMargin)/Math.max(1,lowY-highY+CAM_HEAD));
   previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
   if(koFx.on)koCam(dt/gameSpeed);  // K.o.-Finale: eigene Kamera (echte Zeit)
   else {
     const targetZoom=clamp(Math.min(horizontalZoom,flightZoom),.035,secondActive?CAM_NEAR:1);
     const cr=cine.a>0?4:1;  // nach dem Finisher-Kino schneller zurück
-    let fs=(floorY-cameraY)*zoom;  // Boden-Lage im Bild (ab Bildmitte): beim Zoomen festhalten, sonst hing die Kamera nach der Landung zu hoch
-    zoom+=(targetZoom-zoom)*Math.min(1,dt*1.8*cr);
+    camZT+=(targetZoom-camZT)*Math.min(1,dt*9);  // Ziel geglättet: kleine Sprünge pumpen den Zoom nicht
+    let fs=(ref0-cameraY)*zoom;  // Boden-Lage im Bild (ab Bildmitte): beim Zoomen festhalten, sonst hing die Kamera nach der Landung zu hoch
+    zoom+=(camZT-zoom)*Math.min(1,dt*(camZT<zoom?CAM_OUT:CAM_IN)*cr);
     cameraX+=(focus-cameraX)*Math.min(1,dt*4*cr);
-    fs+=(Math.min(floorScreen,CAM_LOW-(lowY-floorY)*zoom)-H/2-fs)*Math.min(1,dt*CAM_VY*cr);
-    cameraY=floorY-fs/zoom;
+    fs+=(Math.min(floorScreen,CAM_LOW-Math.max(0,lowY-floorY)*zoom)-H/2-fs)*Math.min(1,dt*CAM_VY*cr);
+    cameraY=camRef-fs/zoom;
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
   if(maxDistance>worldRadius-700)worldRadius+=1800;
@@ -6389,7 +6395,8 @@ function bgBuild(){
 }
 function drawBackground() {
   if(bgKey!==arenaIdx+'|'+W||bgNeed()>bgRes+.2)bgBuild();
-  const amb=AMBIENT&&fxLevel>0,z=renderZoom-1;bgOY=clamp((GROUND-65-renderCameraY)*.1,-14,46);
+  const amb=AMBIENT&&fxLevel>0,z=renderZoom-1;bgOY=clamp(H/2+(GROUND-renderCameraY)*renderZoom-BG_AY,-14,135);  // Kulisse sitzt auf dem Boden im Bild auf (sonst leerer Streifen dazwischen), in der Luft sinkt sie mit ab
+ 
   ctx.globalAlpha=1;ctx.drawImage(skyCanvas,0,0,W,H);
   for(let i=0;i<4;i++){const L=BG_L[i];L.s=clamp(1+z*BG_Z*L.zk,BG_ZMIN,1.1);L.y=(L.y0-BG_AY)*L.s+BG_AY+bgOY*(.4+.2*i)-(i===3?14:0);}
   if(amb&&arena.amb===3)drawAurora();
