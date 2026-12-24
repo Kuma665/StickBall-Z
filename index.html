@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zt</p>
+      <p class="version">v2026-12-28zu</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -8538,11 +8538,12 @@ function drawFighterIn(f,alpha) {
     ctx.fill();ctx.restore();ctx.strokeStyle=lineColor;}
   if(WR&&WK===3){ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();wearTorso(WR,3,hipY,neckX,neckY,WS,WS,ssjB?f.supMid:L.torso||L.mid);ctx.restore();}
   if(L.necklace){ctx.lineCap='round';ctx.strokeStyle='#060a14';ctx.lineWidth=4.4;ctx.beginPath();ctx.ellipse(neckX+.5,neckY+2.6,6.4,3.4,-.15,.15,Math.PI-.15);ctx.stroke();ctx.strokeStyle=BELT;ctx.lineWidth=2.6;ctx.stroke();if(KIT===8){ctx.strokeStyle=shd(shd(BELT));ctx.lineWidth=.7;ctx.beginPath();for(const a of [.6,1.05,2.05,2.5]){const c=Math.cos(a),q=Math.sin(a);ctx.moveTo(neckX+.5+c*5.2,neckY+2.6+q*2.3-c*.8);ctx.lineTo(neckX+.5+c*7.5,neckY+2.6+q*4.5-c*1);}ctx.stroke();ctx.strokeStyle=hiC(BELT);ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(neckX+.5,neckY+2.1,6.4,3.4,-.15,.4,1.1);ctx.stroke();}ctx.fillStyle=BELT;ctx.beginPath();ctx.arc(neckX+1.5,neckY+6,1.9,0,6.283);ctx.fill();ctx.fillStyle='#2f7bff';ctx.beginPath();dotP(neckX+1.5,neckY+6,1.15);ctx.fill();}  // goldene Halskette (TORAK)
-  if(L.belly&&!(ssj&&L.supSlim)){const bx=neckX*.5+3.5+SPB*.5,by=(hipY+neckY)*.5+3.5,bc=L.bellyC||'#0b1120';if(KIT===7){ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();ctx.strokeStyle=shd(shd(L.belt));ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(bx,by,10.4,12,-.12,0,6.2832);ctx.stroke();ctx.strokeStyle=L.belt;ctx.lineWidth=2;ctx.stroke();ctx.restore();}  // dicker Bauch (BLOBB) hinter dem vorderen Arm, mit Schatten, Glanz und Nabel (v2026-12-17u)
-    ctx.fillStyle=bc;ctx.strokeStyle=RIM;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(bx,by,8.6,10.2,-.12,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.save();ctx.clip();ctx.fillStyle=mixHex(bc,'#7a2050',.4);ctx.beginPath();ctx.rect(bx-20,by-20,40,40);ctx.ellipse(bx+2.2,by-2.6,8.6,10.2,-.12,0,Math.PI*2);ctx.fill('evenodd');
-    ctx.globalAlpha=.45;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(bx+3.2,by-4.6,2.4,3.6,-.45,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle=mixHex(bc,'#5a1040',.6);ctx.lineWidth=1.1;ctx.lineCap='round';ctx.beginPath();ctx.arc(bx+5.4,by+2.2,1.2,1.2,4.4);ctx.stroke();
+  if(L.belly&&!(ssj&&L.supSlim)){const bc=L.bellyC||'#0b1120',Y=u=>hipY+(neckY-hipY)*u,X=u=>neckX*u+spB(u),bx=X(.4)+3,by=Y(.36);  // dicker Bauch (28zu): wächst aus dem Rumpf, sitzt über die ganze Breite auf dem Gürtel, wölbt sich nur nach vorn; Weste liegt offen darüber
+    const p=()=>{ctx.beginPath();ctx.moveTo(X(.84)+2.6,Y(.84));ctx.bezierCurveTo(X(.62)-2.4,Y(.66),-HIPW-.6,Y(.44),-HIPW-.8,hipY+.4);ctx.quadraticCurveTo(1.5,hipY+4,HIPW+1.6,hipY+.2);ctx.bezierCurveTo(HIPW+8.4,Y(.12),X(.5)+HIPW+10.4,Y(.5),X(.8)+8.6,Y(.8));ctx.quadraticCurveTo(X(.86)+5.4,Y(.88),X(.84)+2.6,Y(.84));ctx.closePath();};
+    ctx.lineJoin='round';if(KIT===7){ctx.save();ctx.beginPath();torsoPath(hipY,neckX,neckY);ctx.clip();ctx.strokeStyle=shd(shd(L.belt));ctx.lineWidth=4.8;p();ctx.stroke();ctx.strokeStyle=L.belt;ctx.lineWidth=3.2;ctx.stroke();ctx.restore();}
+    ctx.strokeStyle=RIM;ctx.lineWidth=1.7;p();ctx.stroke();ctx.save();ctx.fillStyle=mixHex(bc,'#7a2050',.4);ctx.fill();ctx.clip();ctx.translate(LDX*3,-2.2);ctx.fillStyle=bc;p();ctx.fill();ctx.translate(-LDX*3,2.2);
+    ctx.globalAlpha=.45;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(X(.56)+HIPW+2.6,Y(.56),1.7,3.2,-.35,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=mixHex(bc,'#5a1040',.6);ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();ctx.arc(HIPW+3.4,Y(.26),1.1,1.2,4.4);ctx.moveTo(X(.72)+2.6,Y(.72));ctx.quadraticCurveTo(X(.67)+4.6,Y(.66),X(.7)+7,Y(.7));ctx.stroke();
     if(WR){ctx.strokeStyle=shd(shd(bc));ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<WR+1;i++){const X=bx+[1,-3,3,-1][i],Y=by+[-4,1,6,-7][i];ctx.moveTo(X-2.2,Y-1.4);ctx.lineTo(X+2,Y+1.2);}ctx.stroke();
       if(WR>1){ctx.translate(bx-.5,by+3.4);ctx.rotate(-.5);for(let i=0;i<2;i++){ctx.fillStyle='#f0d2a0';ctx.strokeStyle='#8a6238';ctx.lineWidth=.8;ctx.beginPath();ctx.rect(-4.4,-1.5,8.8,3);ctx.fill();ctx.stroke();ctx.rotate(1.35);}}}ctx.restore();}  // BLOBB: Schrammen und Pflaster
   if(L.mbelt&&!KID&&!lie)buuScarf(L.accColor,neckX,neckY,wave,RIM);
