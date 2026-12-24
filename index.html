@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28q</p>
+      <p class="version">v2026-12-28r</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6413,11 +6413,13 @@ const VOLC=[[60,380,196],[840,460,232],[1420,300,140]];  // Vulkane in der mittl
 function bgTufts(g,f,c0,c1,st,sd,p=.8){for(const [c,k,o] of [[c1,1,0],[c0,.7,3]]){g.fillStyle=c;g.beginPath();for(let x=0;x<BG_P-st;x+=st){const i=Math.round(x/st);if(ambH(i,sd)>p)continue;const X=x+o,y=f(X)+3,h=(5+8*ambH(i,sd+1))*k;for(const d of [-3,0,3]){g.moveTo(X+d-1.7,y);g.lineTo(X+d*1.9,y-h+Math.abs(d));g.lineTo(X+d+1.7,y);}}g.fill();}}
 // Neu malen, wenn Arena oder Bildbreite wechselt (Grafikstufe gilt ab dem nächsten Malen)
 function bgNeed(){return Math.min(BG_RES[fxLevel]||2,Math.max(1,Math.ceil(canvas.height/H*1.1*8)/8));}  // nie feiner als der Bildschirm zeigt
+// Tiefe (v2026-12-28r): Kulisse liegt hinter den Kämpfern zurück. BG_SOFT = Auflösung je Ebene (kleiner als der Bildschirm = weich wie unscharfe Ferne, spart zugleich Fläche), BG_MIST = Dunst je Ebene, BG_MISTC = seine Farbe je Arena
+const BG_SOFT=[1,.8,.95,1.25],BG_MIST=[.16,.36,.3,.18],BG_MISTC=['#e6f6c0','#f6e2ba','#8d4a8e','#dff5fc','#5c1a18'];  // Stadt lila, Lava dunkelrot: Orange wäre wie Gokus Anzug
 function bgBuild(){
   bgKey=arenaIdx+'|'+W;const R=bgRes=bgNeed(),A=arena;
   skyCanvas.width=Math.round(W*R);skyCanvas.height=Math.round(H*R);skyCtx.setTransform(skyCanvas.width/W,0,0,R,0,0);
   skyCtx.fillStyle=bgGrad(skyCtx,0,H*.62,...A.sky);skyCtx.fillRect(0,0,W,H);BG_SKY[arenaIdx](skyCtx,W);skyCtx.globalAlpha=1;
-  BG_L.forEach((L,i)=>{const g=L.g;L.top=BG_CUT[arenaIdx][i];L.cv.width=BG_P*R;L.cv.height=Math.round((L.h-L.top)*R);g.setTransform(R,0,0,R,0,-(L.y0+L.top)*R);BG_ART[arenaIdx][i](g);g.globalAlpha=1;});
+  BG_L.forEach((L,i)=>{const g=L.g;L.top=BG_CUT[arenaIdx][i];const q=Math.min(R,BG_SOFT[i]);L.cv.width=BG_P*q;L.cv.height=Math.round((L.h-L.top)*q);g.setTransform(q,0,0,q,0,-(L.y0+L.top)*q);BG_ART[arenaIdx][i](g);g.globalAlpha=1;bgHaze(g,0,600,BG_MISTC[arenaIdx],BG_MIST[i],BG_MIST[i]);});
 }
 function drawBackground() {
   if(bgKey!==arenaIdx+'|'+W||bgNeed()>bgRes+.2)bgBuild();
