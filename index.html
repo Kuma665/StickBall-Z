@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29h</p>
+      <p class="version">v2026-12-29i</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -7058,7 +7058,7 @@ function aniFlame(rx,h,c,core,seed,k,sp){const E=edgeC(c),K=Math.min(1,k),w=rx*1
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(E),-w*2.4,-H*1.1,w*4.8,H*1.38);
   aniFlameLay(w,H,p,w*.36,w*.42,3,E,.78*K,.4);aniFlameLay(w*.78,H*.84,p*1.13+.41,w*.26,w*.36,3,c,.82*K,.35);aniFlameLay(w*.54,H*.6,p*1.27+.77,w*.17,w*.24,2,core,.72*K,.1);
   ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(c),-w*2.6,-7,w*5.2,19);ctx.restore();}
-const AURA_A=.66;  // Deckkraft der Aura (29c, Wunsch: durchsichtiger, vorher 1); Verwandlungs-Flammen (trFlame) bleiben voll
+const AURA_A=.58;  // Deckkraft der Aura (29c, Wunsch: durchsichtiger, vorher 1); Verwandlungs-Flammen (trFlame) bleiben voll
 function drawFlame(rx,h,c,core,seed,k,sp){if(ANI){aniFlame(rx,h,c,core,seed,Math.min(1,k)*AURA_A,sp);return;}const E=edgeC(c),p=clock*(8+sp*6)+Math.abs(seed)*3.7,K=Math.min(1,k),w=rx*4.7,H=h*(1.5+.05*Math.sin(clock*13+seed));
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.3*K;ctx.drawImage(lightImg(E),-w*.72,-H*.98,w*1.44,H*1.25);
   fireLayer('fire',E,p,w*1.06,H*1.04,false,K);fireLayer('fire',c,p*1.23+7,w*.88,H*.92,true,.85*K);ctx.globalCompositeOperation='lighter';fireLayer('glow',core,p*1.1+3,w*.9,H*.98,false,.7*K);
