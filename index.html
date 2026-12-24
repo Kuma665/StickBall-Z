@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zh</p>
+      <p class="version">v2026-12-28zi</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6906,7 +6906,7 @@ function drawBolt(x0,y0,x1,y1,seed,col,w,fork){
   ctx.beginPath();zapPath(x0,y0,x1,y1,seed,n,l*.13);
   if(fork){const mx=ZP.x,my=ZP.y,a=Math.atan2(y1-y0,x1-x0)+(fxH(seed+3.3)>.5?.8:-.8),fl=l*(.35+fxH(seed+5.1)*.25);zapPath(mx,my,mx+Math.cos(a)*fl,my+Math.sin(a)*fl,seed+11,4,fl*.25);}
   ctx.lineJoin='round';ctx.lineCap='round';
-  if(fxLevel>0){ctx.strokeStyle=col;ctx.globalAlpha=.1;ctx.lineWidth=w*7;ctx.stroke();ctx.globalAlpha=.2;ctx.lineWidth=w*3.6;ctx.stroke();}
+  if(fxLevel>0&&!ANI){ctx.strokeStyle=col;ctx.globalAlpha=.1;ctx.lineWidth=w*7;ctx.stroke();ctx.globalAlpha=.2;ctx.lineWidth=w*3.6;ctx.stroke();}
   ctx.globalAlpha=.6;ctx.strokeStyle=col;ctx.lineWidth=w*1.6;ctx.stroke();
   ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.55;ctx.stroke();
 }
@@ -6922,7 +6922,25 @@ function bodyBolts(n,rate,col,w,seed,big){
 // Aura (28z, Wunsch: heftiger und realistischer): lodernde Flammen aus der Textur EN.fire/EN.glow, zwei gegeneinander versetzte Lagen, weiche Überblendung zwischen den Bildern; Fuß bei y=0
 function fireLayer(n,col,p,w,h,flip,a){const im=enTint(n,col),i=Math.floor(p),f=p-i;ctx.save();if(flip)ctx.scale(-1,1);if(fxLevel>0){ctx.globalAlpha=a*(1-f);ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);ctx.globalAlpha=a*f;ctx.drawImage(im,((i+1)%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}else{ctx.globalAlpha=a;ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}ctx.restore();}
 const EDGE={};function edgeC(c){return EDGE[c]||(EDGE[c]=/^#[0-9a-f]{6}$/i.test(c)?'#'+[1,3,5].map(i=>Math.round(Math.pow(parseInt(c.substr(i,2),16)/255,2.6)*255).toString(16).padStart(2,'0')).join(''):c);}  // sattere Fassung für den Flammenrand (Weiß -> Hellblau, Gelb -> Gold)
-function drawFlame(rx,h,c,core,seed,k,sp){const E=edgeC(c),p=clock*(8+sp*6)+Math.abs(seed)*3.7,K=Math.min(1,k),w=rx*4.7,H=h*(1.5+.05*Math.sin(clock*13+seed));
+// Anime-Stil (28zi, Muster nur GOKU): glatte leuchtende Flächen in wenigen Farbstufen statt Rausch-Texturen; ANI gilt, solange die Figur bzw. ihr Strahl gezeichnet wird
+let ANI=false;const aniOn=f=>f.style===0;
+// Flammen-Umriss: Zungen wandern an beiden Seiten nach oben und gehen in die Spitze über. w = halbe Breite, h = Höhe, p = Lauf der Zungen, am = Ausschlag
+const AFL=[new Float32Array(48),new Float32Array(48)];
+function aniFlamePath(w,h,p,am,sw,N){const prof=v=>w*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(.12+.88*v,.62))),.9),gg=v=>v<=0||v>=.9?0:Math.pow(Math.sin(Math.PI*v/.9),.8),X=v=>Math.sin(v*4.2-clock*6+p*.3)*v*v*sw,n=[0,0];
+  for(let s=0;s<2;s++){const A=AFL[s],d=s?-1:1,fr=fxFr(p+s*.53),set=(cx,cy,x,y)=>{const j=n[s]*4;A[j]=d*cx+X(cy);A[j+1]=-cy*h;A[j+2]=d*x+X(y);A[j+3]=-y*h;n[s]++;};
+    set(0,0,prof(0),0);let v=0;for(let i=0;i<=N;i++){const v1=Math.min(.9,(i+fr)/N);if(v1-v<.004)continue;const g=gg(v1),l=v1-v,tx=prof(v1)+am*g*.75,vt=v1+.1*g;
+      set(Math.max(prof(v+l*.45),prof(v1))+am*g*1.05,v+l*.5,tx,vt);set(tx-am*g*.5,v1-.02*g,prof(v1)-am*g*.3,v1+.012*g);v=v1;if(v>=.9)break;}  // Bauch nach außen, Spitze zeigt nach oben, weiche Kehle
+    set(prof(.93)*.5,.97,0,1.06);}
+  const A=AFL[0],B=AFL[1];ctx.beginPath();ctx.moveTo(A[2],A[3]);for(let i=1;i<n[0];i++)ctx.quadraticCurveTo(A[i*4],A[i*4+1],A[i*4+2],A[i*4+3]);
+  for(let i=n[1]-1;i>0;i--)ctx.quadraticCurveTo(B[i*4],B[i*4+1],B[i*4-2],B[i*4-1]);ctx.quadraticCurveTo(0,w*.16,A[2],A[3]);ctx.closePath();}
+// eine Farbstufe: unten satt, zur Spitze hin durchsichtiger; gestaffelte Striche in derselben Farbe machen den Rand weich (kein Umriss)
+function aniFlameLay(w,H,p,am,sw,N,col,a,top){const g=ctx.createLinearGradient(0,0,0,-H);g.addColorStop(0,rgbA(col,1));g.addColorStop(.45,rgbA(col,.92));g.addColorStop(1,rgbA(col,top));aniFlamePath(w,H,p,am,sw,N);
+  ctx.fillStyle=ctx.strokeStyle=g;ctx.lineJoin='round';for(let i=fxLevel>0?3:1;i>0;i--){ctx.globalAlpha=a*.12;ctx.lineWidth=w*.06*i;ctx.stroke();}ctx.globalAlpha=a;ctx.fill();}
+function aniFlame(rx,h,c,core,seed,k,sp){const E=edgeC(c),K=Math.min(1,k),w=rx*1.22,H=h*(1.5+.05*Math.sin(clock*13+seed)),p=clock*(1.6+sp*.75)+Math.abs(seed)*.31;ctx.save();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(E),-w*2.4,-H*1.1,w*4.8,H*1.38);
+  aniFlameLay(w,H,p,w*.36,w*.42,3,E,.78*K,.4);aniFlameLay(w*.78,H*.84,p*1.13+.41,w*.26,w*.36,3,c,.82*K,.35);aniFlameLay(w*.54,H*.6,p*1.27+.77,w*.17,w*.24,2,core,.72*K,.1);
+  ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(c),-w*2.6,-7,w*5.2,19);ctx.restore();}
+function drawFlame(rx,h,c,core,seed,k,sp){if(ANI){aniFlame(rx,h,c,core,seed,k,sp);return;}const E=edgeC(c),p=clock*(8+sp*6)+Math.abs(seed)*3.7,K=Math.min(1,k),w=rx*4.7,H=h*(1.5+.05*Math.sin(clock*13+seed));
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.3*K;ctx.drawImage(lightImg(E),-w*.72,-H*.98,w*1.44,H*1.25);
   fireLayer('fire',E,p,w*1.06,H*1.04,false,K);fireLayer('fire',c,p*1.23+7,w*.88,H*.92,true,.85*K);ctx.globalCompositeOperation='lighter';fireLayer('glow',core,p*1.1+3,w*.9,H*.98,false,.7*K);
   ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(c),-w*.8,-7,w*1.6,19);ctx.globalCompositeOperation='source-over';}
@@ -6947,7 +6965,7 @@ function drawSuperAura(c,core,seed,K=1) {  // K = Größe (TORAK Legendär 1,4)
   const t=clock,lo=fxLevel===0,pulse=1+.04*Math.sin(t*9+seed);
   ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,1,32*K,5*K,0,0,6.283);ctx.fill();
   drawFlame(30*pulse*K,112*pulse*K,c,core,seed,1,2.1);
-  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?6:18;i<m;i+=2){const ph=fxFr(t*1.9+i/m+seed*.07),x=(fxH(i*1.61+seed+Math.floor(t*1.9+i/m))-.5)*58*K*(1-ph*.35);ember(x*1.25,-4-ph*150*K,(q?1.1:1.7)*Math.sin(ph*Math.PI)+.2,9+ph*13,q?core:c,Math.sin(ph*Math.PI));}}
+  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?6:18;i<m;i+=ANI?6:2){const ph=fxFr(t*1.9+i/m+seed*.07),x=(fxH(i*1.61+seed+Math.floor(t*1.9+i/m))-.5)*58*K*(1-ph*.35);ember(x*1.25,-4-ph*150*K,(q?1.1:1.7)*Math.sin(ph*Math.PI)+.2,9+ph*13,q?core:c,Math.sin(ph*Math.PI));}}
   ctx.restore();ctx.globalAlpha=1;
 }
 // v2026-12-17k: additiv, drei Schichten mit hochschlagenden Zungen, Schein-Rand, mehr Energiestreifen, wächst mit Ki
@@ -6955,7 +6973,7 @@ function drawChargeAura(t,color,core,seed) {
   const lo=fxLevel===0;ctx.save();
   ctx.globalAlpha=.16+.14*t;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,1,30+t*14,5+t*2,0,0,Math.PI*2);ctx.fill();
   drawFlame(25+t*9,96+t*32,color,core,seed,.85+.15*t,2.3+t*.9);
-  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?8:20;i<m;i+=2){const ph=fxFr(clock*(1.6+t)+i/m+seed*.1),x=(i%4<2?1:-1)*(6+(i*7%6)*(4+t*1.4));ember(x*1.2,-2-ph*150,(q?1.2:1.9)*Math.sin(ph*Math.PI)+.2,12+t*18,q?core:color,Math.sin(ph*Math.PI));}}
+  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?8:20;i<m;i+=ANI?6:2){const ph=fxFr(clock*(1.6+t)+i/m+seed*.1),x=(i%4<2?1:-1)*(6+(i*7%6)*(4+t*1.4));ember(x*1.2,-2-ph*150,(q?1.2:1.9)*Math.sin(ph*Math.PI)+.2,12+t*18,q?core:color,Math.sin(ph*Math.PI));}}
   ctx.restore();ctx.globalAlpha=1;
 }
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
@@ -7508,7 +7526,10 @@ function lightImg(col,orb){const k=col+(orb?1:0);let c=LIGHTS[k];if(!c){c=LIGHTS
   if(orb){q.addColorStop(0,'#fff');q.addColorStop(.34,'#fff');q.addColorStop(.52,rgbA(mixHex(/^#[0-9a-f]{6}$/i.test(col)?col:'#ffffff','#ffffff',.55),1));q.addColorStop(.68,rgbA(col,.92));q.addColorStop(.84,rgbA(col,.38));q.addColorStop(1,rgbA(col,0));}
   else for(let i=0;i<LGT_G.length;i+=2)q.addColorStop(LGT_G[i],rgbA(col,LGT_G[i+1]));g.fillStyle=q;g.fillRect(0,0,128,128);}return c;}
 function light(x,y,r,col,orb){ctx.drawImage(lightImg(col,orb),x-r,y-r,r*2,r*2);}
-function flashOrb(x,y,r,col,sd){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.55;light(x,y,r*(3.2+.2*Math.sin(clock*9+sd)),col);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2,col,.85,2.6);ctx.globalAlpha=1;light(x,y,r*1.35,col,true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.45,'#ffffff',.4,-4);ctx.globalCompositeOperation=m;}
+// Lichtkugel in klaren Stufen: weißer Kern, heller Ring, Farbe, kurzer weicher Rand
+const BANDS={};function bandImg(c1){let c=BANDS[c1];if(!c){c=BANDS[c1]=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d'),q=g.createRadialGradient(96,96,0,96,96,96),p=paleC(c1);[[0,'#ffffff',1],[.5,'#ffffff',1],[.55,p,1],[.66,p,1],[.71,c1,1],[.83,c1,1],[.88,c1,.45],[1,c1,0]].forEach(a=>q.addColorStop(a[0],rgbA(a[1],a[2])));g.fillStyle=q;g.fillRect(0,0,192,192);}return c;}
+function aniOrb(x,y,r,col,a=1){const m=ctx.globalCompositeOperation;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.55*a;light(x,y,r*2.7,col);ctx.globalAlpha=a;ctx.drawImage(bandImg(col),x-r,y-r,r*2,r*2);ctx.globalCompositeOperation=m;}
+function flashOrb(x,y,r,col,sd){if(ANI){aniOrb(x,y,r*1.4,col);return;}const m=ctx.globalCompositeOperation;ctx.globalAlpha=.55;light(x,y,r*(3.2+.2*Math.sin(clock*9+sd)),col);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2,col,.85,2.6);ctx.globalAlpha=1;light(x,y,r*1.35,col,true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.45,'#ffffff',.4,-4);ctx.globalCompositeOperation=m;}
 function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
   ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
   const n=fxLevel>0?7:4,q=Math.floor(clock*15);
@@ -7537,10 +7558,10 @@ function fxSparks(x,y,r,n,col,w,am=0,aw=6.2832){const q=Math.floor(clock*15);if(
 // Abschuss an den Händen: Druckringe, Strahlenkranz, Lichtscheibe (k = Größe, n = Zahl der Lichtstrahlen)
 function drawMuzzle(f,x,y,ux,uy,k,n,bc,rings){rings=Math.min(rings,1);const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
   for(let i=0;i<rings;i++){const u=e<0?1:clamp((e-i*.07)/.28,0,1);if(u>=1||e<i*.07)continue;ctx.globalAlpha=.4*(1-u);ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(enTint('ring',bc[1]),-(10+u*24)*k,-(26+u*70)*k,(20+u*48)*k,(52+u*140)*k);ctx.restore();}
-  const b=e<0?0:1-clamp(e/.28,0,1),r=26*k*(.95+.05*Math.sin(clock*40));ctx.globalAlpha=.75;light(x,y,r*(2.8+1.8*b),bc[1]);plasma(x,y,r*(1.7+.9*b),bc[1],.8,5);ctx.globalAlpha=.95;light(x,y,r*(1.2+.7*b),'#ffffff');
+  const b=e<0?0:1-clamp(e/.28,0,1),r=26*k*(.95+.05*Math.sin(clock*40));if(ANI){aniOrb(x,y,r*(1.15+.7*b),bc[1]);return;}ctx.globalAlpha=.75;light(x,y,r*(2.8+1.8*b),bc[1]);plasma(x,y,r*(1.7+.9*b),bc[1],.8,5);ctx.globalAlpha=.95;light(x,y,r*(1.2+.7*b),'#ffffff');
   ctx.globalAlpha=.35+.5*b;ctx.drawImage(lightImg(paleC(bc[1])),x-r*(4+4*b),y-r*.16,r*(8+8*b),r*.32);}  // Lichtstreif wie in einer Kamera
 // Kopf des Strahls am Ziel: runder Druckkopf mit nach hinten wegspritzender Energie
-function drawBeamHead(x,y,ux,uy,r,bc){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.7;light(x,y,r*3.2,bc[1]);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2.1,bc[1],.95,4);ctx.globalAlpha=1;light(x,y,r*1.35,bc[1],true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.6,'#ffffff',.5,-6);ctx.globalCompositeOperation=m;}
+function drawBeamHead(x,y,ux,uy,r,bc){if(ANI){aniOrb(x,y,r*1.85,bc[1]);return;}const m=ctx.globalCompositeOperation;ctx.globalAlpha=.7;light(x,y,r*3.2,bc[1]);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2.1,bc[1],.95,4);ctx.globalAlpha=1;light(x,y,r*1.35,bc[1],true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.6,'#ffffff',.5,-6);ctx.globalCompositeOperation=m;}
 // Leuchtspur der Hände beim Schwung: Bogen um die Schulter von Winkel a0 nach a1, Deckkraft k
 function armTrail(sx,sy,R,a0,a1,k,col){if(k<=0)return;const cc=a1<a0;ctx.strokeStyle=col;for(let i=0;i<2;i++){ctx.globalAlpha=(i?.6:.28)*k;ctx.lineWidth=i?6:15;ctx.beginPath();ctx.arc(sx,sy,R,a0,a1,cc);ctx.stroke();}}
 // ZAP Masenko laden: Blitze laufen die Arme hoch, Kugel über der Stirn, bei .7 Lichtblitz und große Kugel
@@ -7944,7 +7965,8 @@ function drawPads(col,x,y,wr,rim,lx) {
   ctx.save();ctx.clip();ctx.translate(lx*.6,-1.4);ctx.fillStyle=col;ctx.beginPath();padRoll(x,y);ctx.fill();ctx.restore();
   ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-3.8,y-2.6);ctx.quadraticCurveTo(x-2,y-.2,x+1.4,y+.2);ctx.stroke();
 }
-function drawFighter(f,alpha) {
+function drawFighter(f,alpha) {const k=ANI;ANI=aniOn(f);drawFighterIn(f,alpha);ANI=k;}
+function drawFighterIn(f,alpha) {
   if(!f.active||f.tpVan>0)return;  // Teleport: kurz ganz weg
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
   if(f.heldT>0&&!f._scn){const o=f===fighters[0]?fighters[1]:f===fighters[1]?fighters[0]:null,s=o&&o.active&&o.spec?curSpec(o):null,v=s&&s.vic?s.vic(o):null;if(v){const dx=f.face*v[2],dy=v[3],X=f.x,Y=f.y,PX=f.px,PY=f.py;f.x+=dx;f.px+=dx;f.y+=dy;f.py+=dy;f._scn=v;try{drawFighter(f,alpha);}finally{f._scn=null;f.x=X;f.y=Y;f.px=PX;f.py=PY;}return;}}  // festgehalten: Haltung bestimmt der Angreifer
@@ -8638,7 +8660,7 @@ function drawFighter(f,alpha) {
       const cx=orbX,cy=orbY,full=charge>=1;
       ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
       if(charge>0&&f.beam<=0)kiStream(cx,cy,orb,charge,oc);
-      flashOrb(cx,cy,orb*(1.1+(full?.07*Math.sin(clock*30):0)),oc,0);  // weiche Lichtkugel (28x)
+      if(!ANI||f.beam<=0)flashOrb(cx,cy,orb*(1.1+(full?.07*Math.sin(clock*30):0)),oc,0);  // weiche Lichtkugel (28x)
       if(full){ctx.strokeStyle='#fff';ctx.globalAlpha=.8;
         if(isBall){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}}  // TORAK voll: zweiter, schneller Ring (bricht den Schild)
       ctx.restore();
@@ -8687,7 +8709,14 @@ function drawFighter(f,alpha) {
 }
 // Strahl zeichnen: Form je Figur (BEAMS[].st), Farben f.beamC = [Schein, Strahl, Kern]
 // Strahl (28z, Wunsch: realistischer): Lichtschein, zwei ausgefranste Plasmaströme in der Strahlfarbe, glühender weißer Kern und helle Fäden, alles strömt verschieden schnell nach vorn
-function beamLight(R,hw,bc,k=1){const [x,y,ux,uy,len]=R,H=hw*3,q=ctx.createLinearGradient(0,-H,0,H),Q=(p,a,c)=>{q.addColorStop(p,rgbA(c,a));q.addColorStop(1-p,rgbA(c,a));},c0=bc[0],c1=bc[1],pale=paleC(c1),L=hw*17,lo=fxLevel===0;
+// Anime-Strahl: vier glatte Farbbänder, deren Rand in langen Wellen nach vorn läuft, dazu wenige lange Lichtstreifen
+function aniBeam(R,hw,bc,k){const [x,y,ux,uy,len]=R,c0=bc[0],c1=bc[1],pale=paleC(c1),stp=Math.max(14,len/90),lay=(h,wv,p)=>{const e=(t,s)=>s*h*Math.min(1,.42+.58*Math.sin(Math.min(1,t/80)*1.5708))*(1+.12*Math.pow(clamp(1-(len-t)/110,0,1),2))*(1+wv*Math.sin(t*.021-clock*19+p+s)+wv*.5*Math.sin(t*.047-clock*31+p*2-s));ctx.beginPath();ctx.moveTo(0,e(0,-1));for(let t=stp;t<len;t+=stp)ctx.lineTo(t,e(t,-1));ctx.lineTo(len,e(len,-1));ctx.lineTo(len,e(len,1));for(let t=len-stp;t>0;t-=stp)ctx.lineTo(t,e(t,1));ctx.lineTo(0,e(0,1));ctx.closePath();ctx.fill();};
+  ctx.save();ctx.translate(x,y);ctx.transform(ux,uy,-uy,ux,0,0);ctx.globalCompositeOperation='source-over';
+  const H=hw*3.1,st=Math.min(len,84),q=ctx.createLinearGradient(0,-H,0,H),q2=ctx.createRadialGradient(0,0,0,0,0,H);for(const a of [[0,0],[.14,.08],[.3,.42]]){q.addColorStop(a[0],rgbA(c0,a[1]));q.addColorStop(1-a[0],rgbA(c0,a[1]));q2.addColorStop(1-2*a[0],rgbA(c0,a[1]));}ctx.globalAlpha=k;ctx.fillStyle=q2;ctx.save();ctx.translate(st,0);ctx.scale(st/H,1);ctx.fillRect(-H,-H,H,H*2);ctx.restore();ctx.fillStyle=q;if(len>st)ctx.fillRect(st,-H,len-st,H*2);
+  ctx.globalAlpha=.75*k;ctx.fillStyle=c0;lay(hw*1.5,.1,0);ctx.globalAlpha=k;ctx.fillStyle=c1;lay(hw*1.14,.08,1.7);ctx.fillStyle=pale;lay(hw*.8,.07,3.1);ctx.fillStyle='#ffffff';lay(hw*.56,.06,4.4);
+  const n=Math.min(fxLevel>0?14:6,Math.ceil(len/110));ctx.globalAlpha=.85*k;ctx.fillStyle=pale;ctx.beginPath();for(let i=0;i<n;i++){const L=70+fxH(i*3.1)*70,sp=len+L,t=(fxFr(clock*1500/sp+i/n+fxH(i*1.7)*.4))*sp-L,o=(i&1?1:-1)*hw*(.93+.38*fxH(i*5.3)),a=Math.max(8,t),b=Math.min(len,t+L),w=hw*.075;if(b-a<8)continue;ctx.moveTo(a,o);ctx.quadraticCurveTo((a+b)/2,o-w*2,b,o);ctx.quadraticCurveTo((a+b)/2,o+w*2,a,o);}ctx.fill();
+  ctx.restore();}
+function beamLight(R,hw,bc,k=1){if(ANI){aniBeam(R,hw,bc,k);return;}const [x,y,ux,uy,len]=R,H=hw*3,q=ctx.createLinearGradient(0,-H,0,H),Q=(p,a,c)=>{q.addColorStop(p,rgbA(c,a));q.addColorStop(1-p,rgbA(c,a));},c0=bc[0],c1=bc[1],pale=paleC(c1),L=hw*17,lo=fxLevel===0;
   Q(0,0,c0);Q(.16,.07,c0);Q(.3,.3,c0);Q(.38,.72,c1);Q(.45,.95,c1);
   ctx.save();ctx.translate(x,y);ctx.transform(ux,uy,-uy,ux,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;ctx.fillStyle=q;const st=Math.min(len,70);for(let i=0;i<14;i++){const a=i*st/14,s=.3+.7*Math.sin((i+.5)/14*1.5708);ctx.save();ctx.scale(1,s);ctx.fillRect(a,-H,st/14+.35,H*2);ctx.restore();}if(len>st)ctx.fillRect(st,-H,len-st,H*2);
   ctx.globalAlpha=.85*k;enStream(enTint('wisp',c0),len,hw*2.15,L*1.3,950,0);if(!lo)enStream(enTint('wisp',c1),len,hw*1.65,L,1500,L*.4);
@@ -8702,7 +8731,8 @@ function formPillar(hw,bc,k){if(!pilCv){pilCv=document.createElement('canvas');p
   const q=g.createLinearGradient(0,0,0,PIL_F);for(let i=0;i<=6;i++){const u=i/6;q.addColorStop(u,'rgba(0,0,0,'+u*u*(3-2*u)+')');}
   g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.fillStyle=q;g.fillRect(0,0,PIL_W,PIL_H);
   ctx.globalAlpha=k;ctx.drawImage(pilCv,-PIL_W/2,6-PIL_H);}
-function drawKamehameha(f) {
+function drawKamehameha(f) {const k=ANI;ANI=aniOn(f);drawKameIn(f);ANI=k;}
+function drawKameIn(f) {
   if(f.beam<=0)return;
   if(clash.on){f.beamEndX=clash.x;f.beamEndY=clash.y;}
   const B=beamOf(f),st=B.st,bc=f.beamC||[f.color,f.color,'#fff'];
