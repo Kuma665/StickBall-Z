@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28t</p>
+      <p class="version">v2026-12-28u</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -514,7 +514,8 @@ let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
 // Kamera (v2026-12-28p): Kämpfer groß im Bild. CAM_NEAR = größter Zoom im Nahkampf (vorher 1,35), CAM_SIDE = freier Rand links+rechts zusammen (vorher 560),
 // CAM_FLOOR = Höhe der Füße im Bild bei weitem/nahem Zoom, CAM_HEAD = Platz über den Füßen des Oberen, CAM_AIR = so viel unter dem Unteren bleibt zu sehen (hoch in der Luft muss der Boden nicht ins Bild).
-const CAM_NEAR=1.9,CAM_SIDE=340,CAM_FLOOR=[.62,.735],CAM_HEAD=104,CAM_AIR=95,CAM_IN=1.5,CAM_OUT=2.6,CAM_REF=7,CAM_LAG=48,CAM_LOOK=.24;let camRef=NaN,camZT=1;
+// CAM_SKY (28u): dieser unterste Punkt rutscht hoch in der Luft an den unteren Bildrand, sonst blieb unter den Kämpfern ein Viertel des Bildes leer und der Zoom bei 1,0 statt bis 1,9.
+const CAM_NEAR=1.9,CAM_SIDE=340,CAM_FLOOR=[.62,.735],CAM_HEAD=104,CAM_AIR=95,CAM_IN=1.5,CAM_OUT=3.2,CAM_REF=7,CAM_LAG=48,CAM_LOOK=.24,CAM_SKY=.97;let camRef=NaN,camZT=1;
 const CAM_LOW=H*.8,CAM_VY=3;  // Kamera: tiefste Fußlage im Bild, Tempo der Höhe
 let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, maxDistance = 0, screenShake = 0, hitStop = 0;
 // Kampfgefühl (18.12.x): Getroffener zittert im Hitstop (f.hitSh, HIT_SH_MAX px), Super-Freeze beim Spezial (SF_T s alles steht, Bild dunkel, Angreifer hell),
@@ -667,7 +668,7 @@ const ULTRA_DMG=.34;  // ULTRA-SCHLAG: Gesamtschaden in Anteilen von MAX_HP (v20
 const KO_FREEZE=.25,KO_SLOW_REAL=1,KO_SLOW_SPD=.2,KO_ZOOM_MAX=1.9;
 const koFx={on:false,ph:0,t:0,w:0,cam:0};
 // Finisher-Kino (14.12.): Kampf steht, Welt dunkel, Kamera fährt auf den Angreifer; erst Auftritt (CINE_IN), dann läuft nur seine Aufladung (Phase 0) bis zum Abschuss (höchstens CINE_MAX)
-const CINE_IN=.7,CINE_MAX=2.4,CINE_DARK=.72,CINE_FADE=.35,CINE_ZOOM=2.2,CINE_ZOOM_ORB=1.15,CINE_BAR=.1;
+const CINE_IN=.7,CINE_MAX=2.4,CINE_DARK=.72,CINE_FADE=.35,CINE_ZOOM=2.9,CINE_ZOOM_ORB=1.15,CINE_BAR=.1;
 const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem Abschuss in CINE_FADE ab)
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
@@ -1621,15 +1622,15 @@ const booms=Array.from({length:MAX_BOOMS},()=>({t:9,x:0,y:0,r:0,c:'#fff',sm:fals
 function addBoom(x,y,r,c,smoke){const b=booms[boomCur];boomCur=(boomCur+1)%MAX_BOOMS;b.t=0;b.x=x;b.y=y;b.r=r;b.c=c;b.sm=!!smoke;b.seed=Math.random()*100;b.T=BOOM_T*(.7+Math.min(1,r/70)*.6);}
 const PALE={};function paleC(c){let v=PALE[c];if(!v){const m=/^#([0-9a-f]{6})$/i.exec(c),q=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):(c.match(/\d+/g)||[255,255,255]).slice(0,3).map(Number);v=PALE[c]='rgb('+q.map(x=>Math.round(x+(255-x)*.62)).join(',')+')';}return v;}  // helle Fassung einer Farbe (gemerkt)
 function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))continue;const n=b.r<16?5:fxLevel===0?6:9,u=b.t/b.T;
-    if(b.sm&&u>.45&&fxLevel>0){const k=clamp((b.t-b.T*.45)/(BOOM_SMOKE+b.T*.55),0,1);  // Rauch steigt auf und zerfließt
-      ctx.globalAlpha=.42*(1-k);for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i+20),d=b.r*(.45+.5*k+.2*h),R=b.r*(.26+.2*h)*(1-k*.35);fxDisc(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d*.8-b.r*.7*k,R,R,'#5b6072');}}
+    if(b.sm&&u>.45&&fxLevel>0){const k=clamp((b.t-b.T*.45)/(BOOM_SMOKE+b.T*.55),0,1),sa=Math.min(1,k*6);  // Rauch steigt auf und zerfließt
+      ctx.globalAlpha=.4*(1-k)*sa;ctx.fillStyle='#6a6f82';ctx.beginPath();for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i+20),d=b.r*(.45+.5*k+.2*h),R=b.r*(.36+.2*h)*(1-k*.3);const X=b.x+Math.cos(a)*d,Y=b.y+Math.sin(a)*d*.8-b.r*.7*k;ctx.moveTo(X+R,Y);ctx.arc(X,Y,R,0,6.2832);}ctx.fill();}
     if(u>=1)continue;
-    const g=1-Math.pow(1-Math.min(1,u*2.6),3),z=u<.38?1:Math.max(0,1-(u-.38)/.62);  // wächst schnell, schrumpft dann in einzelne Ballen
+    const g=1-Math.pow(1-Math.min(1,u*2.6),3),z=u<.38?1:Math.max(0,1-(u-.38)/.62),q=Math.pow(z,.55),lift=b.r*.35*(1-z);  // wächst schnell, brennt dann als Ganzes aus (Ballen bleiben zusammen, der helle Kern zuerst) und steigt auf
     for(let ps=0;ps<4;ps++) {
       if(ps===3&&u>.5)break;
-      ctx.globalAlpha=1;const col=ps===0?'#0b1020':ps===1?b.c:ps===2?paleC(b.c):'#ffffff',f=ps===0?1:ps===1?1:ps===2?.68:.42,ink=ps===0?Math.min(3,b.r*.09):0;
-      for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i),d=b.r*(.3+.34*h)*(.5+.5*g)*(1+(1-z)*.4),R=b.r*(.34+.24*h)*g*z*f+ink;if(R>ink+.4)fxDisc(b.x+Math.cos(a)*d*(ps>1?.86:1),b.y+Math.sin(a)*d*(ps>1?.86:1),R,R,col);}
-      const R=b.r*.62*g*z*f+ink;if(R>ink+.4)fxDisc(b.x,b.y,R,R,col);
+      ctx.globalAlpha=1;const col=ps===0?'#0b1020':ps===1?b.c:ps===2?paleC(b.c):'#ffffff',f=ps<2?1:ps===2?.68*z:.42*z,ink=ps===0?Math.min(3,b.r*.09):0;
+      for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i),d=b.r*(.3+.34*h)*(.5+.5*g)*q,R=b.r*(.34+.24*h)*g*z*f+ink;if(R>ink+.4)fxDisc(b.x+Math.cos(a)*d*(ps>1?.86:1),b.y-lift+Math.sin(a)*d*(ps>1?.86:1),R,R,col);}
+      const R=b.r*.62*g*z*f+ink;if(R>ink+.4)fxDisc(b.x,b.y-lift,R,R,col);
     }}
   ctx.globalAlpha=1;}
 // Szene abdunkeln, solange Strahl, Verwandlung oder Aufladen läuft: Licht leuchtet nur vor dunklerem Grund (sonst weiß auf hellem Himmel). Weich über fxDim
@@ -6188,10 +6189,11 @@ function update(dt) {
   highY=Math.min(highY,orbTopY());  // Genkidama/Todesball (oben nach dem Hochteleportieren) mit ins Bild
   // Kamera-Boden: nur die sanften Bodenwellen ohne Krater, kein Umschalten Boden/Luft (sonst sprang die Kamera hoch)
   const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
-  const horizontalZoom=secondActive?W/(Math.abs(cx0-cx1)+CAM_SIDE):1;
-  const floorScreen=H*(CAM_FLOOR[0]+(CAM_FLOOR[1]-CAM_FLOOR[0])*clamp((zoom-.8)/.9,0,1)),topMargin=86;
+  const horizontalZoom=secondActive?W/(Math.max(Math.abs(cx0-cx1),intro?0:Math.abs(cx0-cx1+(fighters[0].vx-fighters[1].vx)*CAM_LOOK))+CAM_SIDE):1;  // vorausschauen wie bei highY
   const lowY=intro?floorY:secondActive?Math.max(fighters[0].y,fighters[1].y):fighters[0].y;  // unterste Figur (Krater): bleibt immer über CAM_LOW im Bild
   const refY=Math.min(floorY,lowY+CAM_AIR);  // unterster gezeigter Punkt: Boden, bei hohem Luftkampf stetig nur noch CAM_AIR unter dem Unteren (kein Umschalten)
+  const sky=intro?0:clamp((floorY-lowY-CAM_AIR*.6)/200,0,1),mixS=v=>v+(H*CAM_SKY-v)*sky,topMargin=86,lowS=mixS(CAM_LOW);
+  const floorScreen=mixS(H*(CAM_FLOOR[0]+(CAM_FLOOR[1]-CAM_FLOOR[0])*clamp((zoom-.8)/.9,0,1)));
   const ref0=Math.abs(camRef-refY)<900?camRef:refY;  // Bodenlage im Bild mit dem alten Bezugspunkt messen, sonst hinkt die Kamera doppelt nach
   camRef=Math.abs(camRef-refY)<900?camRef+(refY-camRef)*Math.min(1,dt*CAM_REF):refY;camRef=clamp(camRef,refY-CAM_LAG,refY+CAM_LAG);
   const flightZoom=Math.min((floorScreen-topMargin)/Math.max(1,refY-highY+CAM_HEAD),(CAM_LOW-topMargin)/Math.max(1,lowY-highY+CAM_HEAD));
@@ -6204,7 +6206,7 @@ function update(dt) {
     let fs=(ref0-cameraY)*zoom;  // Boden-Lage im Bild (ab Bildmitte): beim Zoomen festhalten, sonst hing die Kamera nach der Landung zu hoch
     zoom+=(camZT-zoom)*Math.min(1,dt*(camZT<zoom?CAM_OUT:CAM_IN)*cr);
     cameraX+=(focus-cameraX)*Math.min(1,dt*4*cr);
-    fs+=(Math.min(floorScreen,CAM_LOW-Math.max(0,lowY-floorY)*zoom)-H/2-fs)*Math.min(1,dt*CAM_VY*cr);
+    fs+=(Math.min(floorScreen,lowS-Math.max(0,lowY-floorY)*zoom)-H/2-fs)*Math.min(1,dt*CAM_VY*cr);
     cameraY=camRef-fs/zoom;
   }
   maxDistance=Math.max(maxDistance,Math.abs(fighters[0].x),Math.abs(fighters[1].active?fighters[1].x:0));
@@ -7225,14 +7227,15 @@ function updateKiTrail(dt){
 }
 function drawKiTrail(f,alpha){
   const T=f.kiTrail;if(!T||!f.active)return;const col=f.superTime>0?f.supC:f.color,sz=fSize(f);
+  let len=0;for(let j=0;j<KTR_N-1;j++){const a=T[(f.ktrI+j)%KTR_N],b=T[(f.ktrI+j+1)%KTR_N];if(a.a<KTR_LIFE&&b.a<KTR_LIFE)len+=Math.hypot(b.x-a.x,b.y-a.y);}const lk=clamp((len-40)/90,0,1);if(lk<=0)return;  // kurzer Schweif = runde Kapsel hinter dem Kopf (28u): erst ab 40 px einblenden
   ctx.save();ctx.lineCap="round";
-  for(let pass=0;pass<2;pass++){if(pass===0&&fxLevel===0)continue;
+  for(let pass=0;pass<2;pass++){if(pass===0&&fxLevel===0)continue;const pa=(pass?.75:.4)*lk;
     ctx.strokeStyle=pass?"#fff":col;
     for(let j=0;j<KTR_N-1;j++){const a=T[(f.ktrI+j)%KTR_N],b=T[(f.ktrI+j+1)%KTR_N];if(a.a>=KTR_LIFE||b.a>=KTR_LIFE)continue;
-      const k=1-b.a/KTR_LIFE;ctx.globalAlpha=(pass?.75:.4)*k;ctx.lineWidth=(pass?6:22)*k*sz;
+      const k=1-b.a/KTR_LIFE;ctx.globalAlpha=pa*k;ctx.lineWidth=(pass?5:18)*k*sz;
       ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
     const n=T[(f.ktrI+KTR_N-1)%KTR_N];if(n.a<KTR_LIFE){const x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha-44*sz;  // bis zur aktuellen Position (flüssig)
-      if(Math.abs(n.x-x)+Math.abs(n.y-y)<KTR_JUMP){ctx.globalAlpha=pass?.75:.4;ctx.lineWidth=(pass?6:22)*sz;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(x,y);ctx.stroke();}}}
+      if(Math.abs(n.x-x)+Math.abs(n.y-y)<KTR_JUMP){ctx.globalAlpha=pa;ctx.lineWidth=(pass?5:18)*sz;ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(x,y);ctx.stroke();}}}
   ctx.restore();ctx.globalAlpha=1;
 }
 function drawSpeedLines(f,alpha){
