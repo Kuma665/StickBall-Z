@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28ze</p>
+      <p class="version">v2026-12-28zf</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -380,7 +380,7 @@ const TXT={
   edStance:'Haltung',edStances:['KAMPF','COOL'],edHair:'Frisur',edHairs:['KEINE','STACHELIG','HOCH','KURZ','GLATT','MÄHNE','KAMM','KAPPE','KOPFTUCH','STRÄHNE','SCHEITEL','MIX'],
   edHairC:'Haarfarbe',edHairSup:'Haare bei Super',edHairSups:['LEUCHTEN','BLEIBEN'],edAcc:'Stoff',edAccs:['NICHTS','STIRNBAND','SCHAL','UMHANG'],edAccC:'Stofffarbe',
   edExtra:'Extra',edExtras:['NICHTS','SCHWERT','SCHWANZ','STACHEL','HÖRNER','ANTENNE','HORN+SCHW.','FLÜGEL','SPITZOHREN','STIRNREIF','KETTE'],edSup:'Super-Farbe',edSups:['GOLD','GRÜN','BLAU','ROT','PINK','SILBER'],
-  edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edWin:'Siegerpose',edWins:['VERLEGEN','STOLZ','JUBEL','SCHWERT','FOKUS','SCHWEBEN','PERFEKT','TANZ','WUT','GRUSS'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
+  edSpec:'Spezial',edFin:'Finisher',edBeam:'Strahl',edShot:'Schuss',edShots:['NORMAL','BIG BANG','NADEL','GUMMI','WUCHT','DOPPEL'],edWin:'Siegerpose',edWins:['VERLEGEN','STOLZ','JUBEL','SCHWERT','FOKUS','SCHWEBEN','PERFEKT','TANZ','WUT','GRUSS'],edRandom:'🎲 ZUFALL',edUndo:'↶ RÜCKGÄNGIG',edTry:'AUSPROBIEREN',edDelete:'LÖSCHEN',edSure:'WIRKLICH?',edDone:'FERTIG',
   edSyl:['KA','ZO','RI','VO','DRA','GO','NE','XA','TU','BRO','KI','ZE','MO','RA','JI','TA','LU','VE','GRA','NO','SHI','KRO'],edEnd:['','','N','X','K','R','S','Z'],
   customQuotes:['Mein eigener Stil schlägt alles!','Niemand ist stärker als ich!','Komm wieder, wenn du mehr Power hast!','Ich habe mich selbst erfunden – und gewonnen!'],
   botTag:' · CPU',fight:'FIGHT!',ko:'K.O.!',vs:'VS',ultra:'ULTRA-SCHLAG!',clash:'STRAHL-DUELL!',clashMash:'SCHNELL DRÜCKEN!',clashKey:'{k}  SCHNELL DRÜCKEN!',clashWin:'{x} GEWINNT DAS DUELL!',clashDraw:'UNENTSCHIEDEN!',clashTouch:'✊ SCHNELL TIPPEN!',quote:'„{x}“',keyTouchSuper:'SSJ',keySuper1:'R',keySuper2:'O',keySpec1:'E',keySpec2:'N',specIcon:'★',
@@ -451,9 +451,9 @@ const SKINS=[null,['#e8b07c','#f6cfa2'],['#f0c49a','#fbdcbc'],['#c98552','#e3a87
 const SUP_SETS=[null,['#d4f55a','#f4ffd0','#7fa02a','#aacb42','#6f8c25'],['#6fd0ff','#e0f6ff','#2a78c0','#4aa6e6','#2a6aa0'],['#ff6a5a','#ffe0d8','#b02a2a','#e04a40','#a02a24'],['#ff8ad8','#ffe6f6','#b03a8a','#e060b8','#9a3478'],['#e8eef8','#ffffff','#8a96aa','#c0cad8','#7c8698']];
 const ED_EXTRAS=[{},{sword:true},{tail:'tail'},{tail:'sting'},{horns:true},{antenna:true},{horns:true,tail:'tail'},{wings:true},{ears:true},{circlet:true},{necklace:true}];
 // Felder: Anzahl Werte und Standard (b Körper, g Gürtel, f Form, e Augen, k Haltung, h Frisur 0 = keine, hc Haarfarbe, hf Super-Haare bleiben,
-// a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), w Siegerpose 0–2, sk Haut, o Outfit 0 = einfarbiger Ganzkörper-Anzug, ho Hose/Ärmel; neue Felder brauchen Standard = altes Aussehen)
-const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,fi:BUILTIN_N,bm:BUILTIN_N,wp:10,sk:SKINS.length,o:6,ho:PAL.length};
-const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,fi:0,bm:0,wp:2,sk:0,o:0,ho:19};
+// a Kleidung, ac deren Farbe, x Extra, s Super-Farbe, sp Spezialangriff, bm Strahl (je Index wie CHARS), sh Schuss R1 (ED_SHOT), w Siegerpose 0–2, sk Haut, o Outfit 0 = einfarbiger Ganzkörper-Anzug, ho Hose/Ärmel; neue Felder brauchen Standard = altes Aussehen)
+const ED_N={b:PAL.length,g:PAL.length,f:6,e:3,k:2,h:12,hc:HAIR_PAL.length,hf:2,a:4,ac:PAL.length,x:ED_EXTRAS.length,s:SUP_SETS.length,sp:BUILTIN_N,fi:BUILTIN_N,bm:BUILTIN_N,sh:6,wp:10,sk:SKINS.length,o:6,ho:PAL.length};
+const ED_DEF={b:0,g:2,f:0,e:0,k:0,h:1,hc:0,hf:0,a:1,ac:2,x:0,s:0,sp:0,fi:0,bm:0,sh:0,wp:2,sk:0,o:0,ho:19};
 const customs=new Array(CUSTOM_MAX).fill(null);
 const NAME_MAX=9;  // Namenslänge (v2026-12-07d, vorher 8)
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g,'').replace(/^ +/,'').slice(0,NAME_MAX);
@@ -2432,7 +2432,7 @@ const ED_TABS=[
   [['h','edHair','head','edHairs',6],['hc','edHairC','sw',null,13],['hf','edHairSup','txt','edHairSups',2]],
   [['o','edOutfit','tile','edOutfits',6],['b','edBody','sw',null,11],['ho','edPants','sw',null,11,d=>d.o>0],['g','edBelt','sw',null,11]],
   [['x','edExtra','tile','edExtras',6],['a','edAcc','tile','edAccs',6],['ac','edAccC','sw',null,11,d=>d.a>0]],
-  [['sp','edSpec','txt','specNames',5],['fi','edFin','txt','finNames',5],['bm','edBeam','txt','beamNames',5],['s','edSup','txt','edSups',6]],
+  [['sp','edSpec','txt','specNames',5],['fi','edFin','txt','finNames',5],['bm','edBeam','txt','beamNames',5],['sh','edShot','txt','edShots',6],['s','edSup','txt','edSups',6]],
   [['wp','edWin','tile','edWins',5]]
 ],ED_POSE=5;  // Reiter POSE: die große Figur macht die Siegerpose dauernd vor
 let editorOpen=false,edSlot=0,edDraft=null,edSaved=false,edSuper=false,edTab=0,edFocusEl=null,edDelT=0,edFromSel=false,edBeamT=0,edHist=[];
@@ -3296,6 +3296,9 @@ const SHOTS=[
   {st:'eraser',r:17,spd:340,ki:9,dmg:24,push:2,col:'#7cff3a',vr:9,vspd:520,vki:4,vdmg:7.2,vgap:.16,keepC:true},  // TORAK grüne Wucht-Kugeln, in jeder Stufe grün (keepC, wie im Film)
   {st:'twin',col:'#9fe8ff',col2:'#3aa8ff',vspd:720}           // NOVA zwei Kugeln hellblau/blau
 ];
+// Schussart eigener Kämpfer (28zf, Editor-Feld sh): Werte der Vorbild-Figur, aber in der eigenen Farbe (Super: Super-Farbe)
+const ED_SHOT=[-1,1,5,7,8,9];
+function customShot(d){const k=ED_SHOT[d.sh],c=PAL[d.b];return k<0?null:Object.assign({},SHOTS[k],{keepC:false,col:k===9?mixHex(c,'#ffffff',.5):'',col2:k===9?c:''});}
 const SHOT0={},shotOf=f=>SHOTS[f.style]||SHOT0;
 function spawnShot(f,index,input) {
   const s=shotOf(f),ki=s.ki||SHOT_KI;
@@ -9495,7 +9498,7 @@ document.getElementById('pauseSel').addEventListener('click',backToSelect);
 // Eigene Kämpfer: Spezialangriff, Strahl, Namen, Siegerpose und Sprüche zeigen auf die gewählten Einträge (Kampf-Code liest alles über f.style)
 function linkCustom(i) {
   const k=BUILTIN_N+i,d=customs[i];
-  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=11+(d||ED_DEF).wp;
+  SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];SHOTS[k]=d?customShot(d):null;WIN_POSE[k]=11+(d||ED_DEF).wp;
   TXT.specNames[k]=d?TXT.specNames[d.sp]:'';TXT.finNames[k]=d?TXT.finNames[d.fi]:'';TXT.beamNames[k]=d?TXT.beamNames[d.bm]:'';TXT.winQuotes[k]=TXT.customQuotes;
   FORMS[k]=d?customForms(d):null;TXT.formNames[k]=TXT.customForms;
 }
