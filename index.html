@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zc</p>
+      <p class="version">v2026-12-28zd</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -370,6 +370,7 @@ const TXT={
   // Finisher (L2 + R2 bei 100 Ki), Index wie CHARS
   fskSolo:'ULTIMATIVES KAMEHAMEHA',  // ZAP-Finisher ohne BLAZE im Team
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','CELL-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
+  customForms:['SUPER!','SUPER 2!','SUPER 3!'],
   formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],5:['GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
@@ -469,6 +470,7 @@ function cleanCustom(d,i) {
 // Kleidung wie bei den eingebauten Figuren: b = Oberteil, ho = Hose (Rüstung: Unteranzug), g = Gürtel/Stiefel. Mit Haut färbt Super nur die Haare (supHair), außer die Haare bleiben oder fehlen
 function outfit(L,d) {
   const sk=SKINS[d.sk],skin=sk?sk[0]:L.color,pants=PAL[d.ho];if(sk)L.face=sk[1];
+  L.kit=[5,1,2,3,8,1][d.o];  // Kleidungs-Details wie bei den eingebauten Figuren (28zd)
   if(!d.o)return;
   L.supHair=d.h>0&&d.h!==7&&d.h!==8&&!d.hf;L.torso=L.color;L.sash=L.belt;L.limb=skin;
   if(d.o===1||d.o===5){L.pants=pants;L.under=mixHex(L.belt,'#05080f',.25);L.sleeve=true;if(d.o===5)L.pads=mixHex(L.belt,'#ffffff',.35);}
@@ -8349,7 +8351,7 @@ function drawFighter(f,alpha) {
   const WR=wearLv(f),WK=WR?wearKind(L,ssjB):0,WS=WR?wearSkin(f,L):'',WC=WR>0&&!ssjB&&(!!L.pants||WK===2),WA=WR>0&&!ssjB&&!!L.limb&&!L.sleeve&&WK!==4&&WK!==3,GL=WR>1&&!ssjB&&!!L.hands&&L.hands!==WS;  // Kleiderschäden: Stufe, Art, Haut, Hose/Ärmel aus Stoff, vorderer Handschuh weg
   const HK=.6+.4*MU;  // Handgröße wächst mit den Muskeln
   const litB=kind===1&&k>.25,armB=litB?lineColor:backColor;  // schlagender hinterer Arm kommt nach vorn ins Licht
-  if(!twist)fillArm(armB,sx+sB,sy,beX,beY,bhX,bhY,MU,litB&&bare&&!L.sleeve,!litB);if(KIT===1&&!twist&&!WR)sleeveKit(litB?L.torso:L.pantsD,L.under===L.limb?'':litB?L.under:shd(mixHex(L.under,'#05080f',.25)),sx+sB,sy,beX,beY,MU,RIM,armB);if(HERO&&!twist&&WR<2)sleeveH(litB?L.torso:shd(L.torso),litB?L.under:shd(L.under),sx+sB,sy,beX,beY,MU,RIM);if(WA&&WR>2&&!twist)wearLimb(beX,beY,bhX,bhY,3.6*MU,backColor,shd(WS),shd(shd(backColor)));fillLeg(legD,hbX,hbY,bkX,bkY,bfX,bfY,MU,wide,true);if(WC&&WR>1)wearPatch(bkX,bkY,bfX,bfY,WR>2?.1:.35,3,2.6,4,shd(WS),shd(shd(legD)));
+  if(!twist)fillArm(armB,sx+sB,sy,beX,beY,bhX,bhY,MU,litB&&bare&&!L.sleeve,!litB);if(KIT===1&&!twist&&!WR)sleeveKit(litB?L.torso:L.pants===L.torso?L.pantsD:mixHex(L.torso,'#05080f',.25),L.under===L.limb?'':litB?L.under:shd(mixHex(L.under,'#05080f',.25)),sx+sB,sy,beX,beY,MU,RIM,armB);if(HERO&&!twist&&WR<2)sleeveH(litB?L.torso:shd(L.torso),litB?L.under:shd(L.under),sx+sB,sy,beX,beY,MU,RIM);if(WA&&WR>2&&!twist)wearLimb(beX,beY,bhX,bhY,3.6*MU,backColor,shd(WS),shd(shd(backColor)));fillLeg(legD,hbX,hbY,bkX,bkY,bfX,bfY,MU,wide,true);if(WC&&WR>1)wearPatch(bkX,bkY,bfX,bfY,WR>2?.1:.35,3,2.6,4,shd(WS),shd(shd(legD)));
   KDIM=true;fillBoot(ssjB?f.supBoot:L.bootDark,shd(trimB),bfX,bfY,bkX,bkY,btx,bty,BW,RIM);KDIM=false;
   if(lie)openH=0;
   if(!crossP&&!twist)(openH&2?fillHand:fillFist)(litB?(!ssjB&&L.hands||lineColor):!ssjB&&L.handsD?L.handsD:backColor,bhX,bhY,beX,beY,4*HK*(kind===1?1+.42*k:1),MU,RIM,true);
@@ -9487,7 +9489,10 @@ function linkCustom(i) {
   const k=BUILTIN_N+i,d=customs[i];
   SPECIALS[k]=d?SPECIALS[d.sp]:null;FINISHERS[k]=d?FINISHERS[d.fi]:null;BEAMS[k]=d?BEAMS[d.bm]:BEAMS[0];WIN_POSE[k]=11+(d||ED_DEF).wp;
   TXT.specNames[k]=d?TXT.specNames[d.sp]:'';TXT.finNames[k]=d?TXT.finNames[d.fi]:'';TXT.beamNames[k]=d?TXT.beamNames[d.bm]:'';TXT.winQuotes[k]=TXT.customQuotes;
+  FORMS[k]=d?customForms(d):null;TXT.formNames[k]=TXT.customForms;
 }
+// Verwandlungs-Stufen eigener Kämpfer (28zd, Wunsch: gleiche Möglichkeiten): eigene Super-Farbe und Frisur, Stufe 2 mit Blitzen, Endstufe heller mit größerer Aura; Werte wie die Endstufen der anderen
+function customForms(d){const P=SUP_SETS[d.s]||SUP_GOLD,zap=mixHex(P[0],'#ffffff',.55);return [{},{pw:1.1,spd:1.08,zap,bolts:true},{pw:1.25,spd:1.15,zap,bolts:true,auraK:1.2,aura:P[0],sup:[mixHex(P[0],'#ffffff',.6),'#ffffff',P[2],mixHex(P[3],'#ffffff',.45),P[4]]}];}
 customLinked=true;for(let i=0;i<CUSTOM_MAX;i++)linkCustom(i);
 // Start: gespeicherte Einstellungen anwenden, Schnellstart-Fokus auf zuletzt gespielten Modus
 applyGfx();applyArena(settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);stageMenu();
