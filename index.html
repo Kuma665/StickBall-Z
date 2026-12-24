@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29g</p>
+      <p class="version">v2026-12-29h</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2422,7 +2422,7 @@ for(let i=0;i<ARENAS.length+1;i++) {
   b.addEventListener('click',()=>{if(settings.arena===id)startFromSelect();else setArena(id);});  // zweiter Tipp auf dieselbe Karte = LOS
   arBtns.push({id,el:b,cv,done:false});
 }
-function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');for(let t=0;t<2;t++)warm(()=>{const f=fighters[t];if(selStep&&f.active)hudPortrait(t,f.style);});}  // Köpfe der Lebensanzeige schon hier malen, nicht im ersten Kampfbild
+function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');for(let t=0;t<2;t++)warm(()=>{const f=fighters[t];if(!selStep||!f.active)return;hudPortrait(t,f.style);if(!introPics)introPics=[0,1].map(()=>hudCanvas(160));hudHead(introPics[t],f.style,false,f.alt);if(t)warmDraw(drawHud);});}  // Köpfe der Lebensanzeige schon hier malen, nicht im ersten Kampfbild
 function arenaBack(){clearTimeout(arTimer);selStep=0;arenaLayer.hidden=true;selectLayer.hidden=false;setAct(0,0);for(const S of selSides)S.key='';selFocus=selAlt.f=selGo;selAlt.s=0;renderSelect();}
 function renderArena(){
   for(const b of arBtns)b.el.classList.toggle('on',b.id===settings.arena);
@@ -7706,6 +7706,13 @@ for(const S of selSides)for(const b of S.forms)if(b.v>=0)warm(()=>{const cfg=sel
 // Auswahl und Arena-Wahl je zwei Bilder lang unsichtbar anzeigen: Schrift, Anordnung und erstes Zeichnen kosten sonst beim Öffnen über 100 ms; danach die Arena-Vorschaubilder
 function warmLayer(L,fill){if(state!=='menu'||selectOpen||editorOpen)return;L.style.opacity=.001;L.style.pointerEvents='none';L.hidden=false;fill();requestAnimationFrame(()=>requestAnimationFrame(()=>{L.style.opacity=L.style.pointerEvents='';if(!selectOpen)L.hidden=true;}));}
 warm(()=>warmLayer(selectLayer,renderSelect));warm(()=>warmLayer(arenaLayer,renderArena));warm(queueThumbs);
+// Probezeichnen auf eine Nebenleinwand (nie zu sehen): die Grafikkarte übersetzt ihre Programme beim ersten Mal, sonst steht das Bild bei der ersten Verwandlung (Lichtsäule) bis 90 ms.
+// Der eine Bildpunkt am Ende zwingt den Browser, wirklich zu zeichnen; das nächste Bild übermalt ihn.
+let warmG=null;
+function warmDraw(fn){if(!warmG){const c=document.createElement('canvas');c.width=960;c.height=540;warmG=c.getContext('2d');}
+  const keep=ctx,k=ANI;ctx=warmG;ANI=true;ctx.save();try{fn();}finally{ctx.restore();ctx=keep;ANI=k;}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.004;ctx.globalCompositeOperation='source-over';ctx.drawImage(warmG.canvas,0,0,1,1);ctx.restore();}
+warm(()=>{if(state==='menu')warmDraw(()=>{ctx.translate(480,520);formPillar(30,['#ffe66d','#ffe66d','#fff6c4'],1);});});
 // Strahl-Kacheln aller Kämpfer und Stufen während des Einflugs vorbereiten (sonst Ruckler beim ersten Strahl)
 function warmBeams(){
   if(state!=='playing')return;
