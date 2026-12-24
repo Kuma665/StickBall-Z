@@ -142,6 +142,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .sel-name{display:flex;justify-content:center;align-items:center;gap:5px;height:23px}.sel-name b{font-size:18px;font-weight:950;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 3px #000}
 .sel-ren{position:static;width:24px;height:22px;padding:0;border:0;background:none;color:#c7d3ea;font-size:13px;cursor:pointer;opacity:1;pointer-events:auto}
 .sel-atk{display:flex;flex-direction:column;margin:0 0 4px;color:#c7d3ea;font-size:8.5px;line-height:12px;font-weight:700;text-align:center}.sel-atk span{height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-cols{display:flex;justify-content:center;gap:6px;height:20px;margin:1px 0 5px;flex-shrink:0}.sel-cols button{flex:0 1 36px;min-width:0;height:20px;padding:0;border:2px solid #000;border-radius:6px;cursor:pointer}.sel-cols .on{box-shadow:0 0 0 2px #fff}.sel-cols .taken{opacity:.25;cursor:default}
 .sel-slots{display:flex;flex-direction:column;gap:3px}
 .sel-slot{display:flex;gap:4px;margin:0;padding:0}.sel-slot button{height:29px;border:1px solid #3c4964;border-radius:6px;background:#131b2e;color:#dfe8fb;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden}
 .sel-slot .sel-char{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;padding:0 4px 0 2px;font-style:italic;font-weight:900}.sel-char canvas{width:25px;height:25px;flex-shrink:0}
@@ -197,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28x</p>
+      <p class="version">v2026-12-28y</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -346,7 +347,7 @@ const TXT={
     '9-7':['Selbst als Bonbon war ich stärker als du, {y}!']
   },
   winTag:'SIEGER',winTagTeam:'SIEGERTEAM',loseTag:'BESIEGT',
-  selTitle:'KÄMPFER WÄHLEN',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selCol:'Farbe {n}',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -667,9 +668,9 @@ const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem A
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
-// Teams je Modus: size 1–4, p = Figuren [Team][Platz], c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
+// Teams je Modus: size 1–4, p = Figuren [Team][Platz], k = Farbe 0–3 (COLS), c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
-function defaultTeams(m){return {size:1,r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
+function defaultTeams(m){return {size:1,k:[[0,0,0,0],[0,0,0,0]],r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
 function readTeams(d,m){
   const t=defaultTeams(m);if(!d||typeof d!=='object')return t;
   if(Number.isInteger(d.size)&&d.size>=1&&d.size<=4)t.size=d.size;
@@ -677,6 +678,7 @@ function readTeams(d,m){
     const p=d.p&&d.p[k]&&d.p[k][s],c=d.c&&d.c[k]&&d.c[k][s];
     const pr=fromStable(p);if(pr>=0)t.p[k][s]=pr;  // gespeichert stabil (eigene Kämpfer = CUSTOM_ID + Platz)
     if(Number.isInteger(c)&&c>=(m==='free'?0:-1)&&c<=3)t.c[k][s]=c;
+    const fa=d.k&&d.k[k]&&d.k[k][s];if(Number.isInteger(fa)&&fa>0&&fa<COL_N)t.k[k][s]=fa;
     if(d.r&&d.r[k]&&d.r[k][s]===1)t.r[k][s]=1;  // Zufalls-Platz „?“
   }
   fixTeams(t,m);
@@ -692,7 +694,7 @@ function fixTeams(cfg,m){
   for(let t=0;t<2;t++)for(let s=0;s<cfg.size;s++){  // auch Platz 0: gelöschter eigener Kämpfer -> nächster gültiger
     let c=cfg.p[t][s];
     for(let n=0;n<CHARS.length;n++){let dup=!charOk(c);for(let q=0;q<s;q++)if(cfg.p[t][q]===c)dup=true;if(!dup)break;c=(c+1)%CHARS.length;}
-    if(c!==cfg.p[t][s]){cfg.p[t][s]=c;ch=true;}
+    if(c!==cfg.p[t][s]){cfg.p[t][s]=c;cfg.k[t][s]=0;ch=true;}
   }
   if(m==='free')return ch;
   for(let s=0;s<cfg.size;s++){
@@ -1039,14 +1041,32 @@ const tagReq=new Uint8Array(4);  // Wechsel-Wunsch je Spieler 1–4 (Tastendruck
 let ctrlTags=false;  // Name im HUD mit „· S2“, wenn mehrere Spieler mitspielen
 // Aussehen setzen (auch für die Editor-Vorschau mit ungespeichertem Entwurf)
 function applyLook(f,L){f.look=L;f.stGrow=L.supGrow||null;f.stWhite=!!L.whiteEyes;f.stBolts=false;f.stAuraK=1;f.stRocks=false;f.stKeep=!!L.supKeep;f.auraC=null;f.hairC=null;f.stEgo=false;f.beamC=L.beam||[L.color,L.color,'#fff'];f.supC=L.sup?L.sup[0]:'#ffe66d';f.supCore=L.sup?L.sup[1]:'#fff6c4';f.supDark=L.sup?L.sup[2]:'#c9a640';f.supMid=L.sup?L.sup[3]:'#e0bd4f';f.supBoot=L.sup?L.sup[4]:'#a8892f';f.supL=L.supKeep?L.color:f.supC;f.color=L.color;f.dark=L.dark;f.belt=L.belt;}
-// Zweites Outfit (28x, Wunsch): steht dieselbe Figur in beiden Teams, trägt die von Team 2 andere Farben (nur Aussehen); eigene Kämpfer: dunkle Fassung ihres Outfits
-const ALT_C=[{color:'#8f9bff',dark:'#2c3166',torso:'#33384c',pants:'#33384c',sash:'#c8202e',under:'#15151c',belt:'#e0a92e'},{color:'#ff6b5a',dark:'#8e1f2c',limb:'#9a2130',collar:'#9a2130',abs:'#3a3f52',belt:'#3a3f52',hands:'#3a3f52'},{color:'#5fdc8a',dark:'#1c6b40',torso:'#1f7a4a',pants:'#1f7a4a',sash:'#f2c23a',belt:'#7a4a24'},{color:'#ff7a88',dark:'#7a2434',limb:'#8a2638',torso:'#8a2638',pants:'#2b3044',belt:'#e8e4da'},{torso:'#c23a34',pants:'#c23a34',sash:'#f2c23a',pads:'#3a2f52',accColor:'#3a2f52',belt:'#2b3044'},{color:'#a7a2c8',dark:'#5a5284',hairColor:'#ff7a2a',belt:'#ff7a2a',cheek:'#c8401a',sash:'#8d87b2'},{color:'#58c4dc',dark:'#1f6a8f',hairColor:'#124a6a',cheek:'#2a5ac0'},{color:'#a58cff',dark:'#5f45b8',face:'#a58cff',bellyC:'#c6b4ff',accColor:'#a8242e',pants:'#3a3550',sash:'#f2c23a'},{color:'#ff9a4a',dark:'#8a4214',pants:'#3a3150',pantsD:'#251f36',sash:'#e6b23a'},{color:'#ff9aa8',dark:'#b02a3a',torso:'#eeeae0',pants:'#eeeae0',under:'#2743b0',sash:'#c8202e',belt:'#c8202e',hands:'#2a2e40'}];
-const altLooks=[];
-function altLook(c){const B=CHARS[c],a=altLooks[c];if(a&&a._b===B&&a._v===(B.v||0))return a;const L=Object.assign({},B,ALT_C[c]);if(!ALT_C[c])for(const k of ['torso','pants','limb','sash'])if(B[k]&&B[k]!==B.face&&B[k]!==SKIN_C)L[k]=mixHex(B[k],lumOf(B[k])<.3?'#f2f0e6':'#0e1226',.6);
-  if(ALT_C[c]&&ALT_C[c].pants&&!ALT_C[c].pantsD)L.pantsD=null;deriveLook(L);L._b=B;L._v=B.v||0;return altLooks[c]=L;}
-const lookOf=m=>m.alt?altLook(m.c):CHARS[m.c];
+// Vier Farben je Figur (28y, Wunsch), in der Auswahl wählbar: 0 = Original, 1–3 = COLS[c] (nur Aussehen). GOKU nie dunkel/grau (sah aus wie Goku Black, Wunsch).
+// Eigene Kämpfer: drei andere Grundfarben aus PAL. SW = Farbfelder in der Auswahl [Hauptfarbe, Zweitfarbe] aus dem Aussehen
+const COL_N=4,COLS=[
+  [{color:'#5a9bff',dark:'#1f3f9a',torso:'#2c62d8',pants:'#2c62d8',sash:'#ff8a1e',under:'#ff8a1e',belt:'#e8701a'},{color:'#ff5a4a',dark:'#8e1a22',torso:'#cf2430',pants:'#cf2430',sash:'#f2c23a',under:'#f4f1e8',belt:'#e0a92e'},{color:'#f4e6b8',dark:'#8a7440',torso:'#f1ece0',pants:'#f1ece0',sash:'#2453c8',under:'#2453c8',belt:'#2453c8'}],
+  [{color:'#ff6b5a',dark:'#8e1f2c',limb:'#9a2130',collar:'#9a2130',abs:'#3a3f52',belt:'#3a3f52',hands:'#3a3f52'},{color:'#5fdc8a',dark:'#1c6b40',limb:'#1f7a4a',collar:'#1f7a4a'},{color:'#c08cff',dark:'#4a2a8a',limb:'#5b35a8',collar:'#5b35a8',abs:'#d8d4c6'}],
+  [{color:'#5fdc8a',dark:'#1c6b40',torso:'#1f7a4a',pants:'#1f7a4a',sash:'#f2c23a',belt:'#7a4a24'},{color:'#6aa8ff',dark:'#1f3f8a',torso:'#2a5fc4',pants:'#2a5fc4',sash:'#f2f0e6',belt:'#c8302a'},{color:'#ff6a5a',dark:'#8a1f1f',torso:'#b8322e',pants:'#b8322e',sash:'#2a3a8a',belt:'#2a3a8a'}],
+  [{color:'#ff7a88',dark:'#7a2434',limb:'#8a2638',torso:'#8a2638',pants:'#2b3044',belt:'#e8e4da'},{color:'#6fd89a',dark:'#1f5a3a',limb:'#2f6e4a',torso:'#2f6e4a',pants:'#b9a888',belt:'#7a4a24'},{color:'#f0e2b8',dark:'#8a7a50',limb:'#e6e0d0',torso:'#e6e0d0',pants:'#34508e',belt:'#8a3a2a'}],
+  [{torso:'#c23a34',pants:'#c23a34',sash:'#f2c23a',pads:'#3a2f52',accColor:'#3a2f52',belt:'#2b3044'},{torso:'#e8e4d8',pants:'#e8e4d8',sash:'#c8302a',pads:'#2f4fa8',accColor:'#2f4fa8',belt:'#5b3aa0'},{torso:'#2a62b8',pants:'#2a62b8',sash:'#f2f0e6',pads:'#f2c23a',accColor:'#f2c23a',belt:'#e0a92e'}],
+  [{color:'#a7a2c8',dark:'#5a5284',hairColor:'#ff7a2a',belt:'#ff7a2a',cheek:'#c8401a',sash:'#8d87b2'},{color:'#cfe8fa',dark:'#6a94c4',hairColor:'#1f7aff',belt:'#1f7aff',cheek:'#1a4fc0',sash:'#b4d2ea'},{color:'#f8c4d4',dark:'#b8708c',hairColor:'#c4204e',belt:'#c4204e',cheek:'#a01a44',sash:'#e6a8bc'}],
+  [{color:'#58c4dc',dark:'#1f6a8f',hairColor:'#124a6a',cheek:'#2a5ac0'},{color:'#f08a5a',dark:'#9a3a1a',hairColor:'#7a2412',cheek:'#8a1f2a'},{color:'#b98af0',dark:'#6a3aa8',hairColor:'#43206a',cheek:'#c83a8a'}],
+  [{color:'#a58cff',dark:'#5f45b8',face:'#a58cff',bellyC:'#c6b4ff',accColor:'#a8242e',pants:'#3a3550',sash:'#f2c23a'},{color:'#7fd890',dark:'#2f8a4a',face:'#7fd890',bellyC:'#aaf0b4',accColor:'#e0701a'},{color:'#74c0ff',dark:'#2f6fb8',face:'#74c0ff',bellyC:'#a8dcff',accColor:'#22408a',pants:'#f2d27a'}],
+  [{color:'#ff9a4a',dark:'#8a4214',pants:'#3a3150',sash:'#e6b23a'},{color:'#ff6a5a',dark:'#8a1f1f',pants:'#b8322e',sash:'#efebe0'},{color:'#5aa8ff',dark:'#1f4a9a',pants:'#2a55b8',sash:'#f2c23a'}],
+  [{color:'#ff9aa8',dark:'#b02a3a',torso:'#eeeae0',pants:'#eeeae0',under:'#2743b0',sash:'#c8202e',belt:'#c8202e',hands:'#2a2e40'},{color:'#ff6a5a',dark:'#8a1f1f',torso:'#b8242e',pants:'#b8242e',under:'#f4f1e8',sash:'#f2c23a'},{color:'#5fdc8a',dark:'#1c6b40',torso:'#1f7a4a',pants:'#1f7a4a',under:'#f2c23a',sash:'#f2c23a'}]];
+const SW=[['torso','sash'],['limb','abs'],['torso','sash'],['torso','pants'],['torso','accColor'],['color','hairColor'],['color','hairColor'],['color','pants'],['pants','sash'],['torso','under']],altLooks={};
+const rgbDist=(a,b)=>{const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16);return Math.abs((p>>16)-(q>>16))+Math.abs((p>>8&255)-(q>>8&255))+Math.abs((p&255)-(q&255));};
+function altLook(c,k){const B=CHARS[c],K=c*COL_N+k,a=altLooks[K];if(a&&a._b===B)return a;let L;
+  if(COLS[c]){const q=COLS[c][k-1];L=Object.assign({},B,q);if(q.pants)L.pantsD=null;deriveLook(L);}
+  else{const d=customs[c-BUILTIN_N];if(!d)return B;const main=d.o===2||d.o===4?'ho':'b',n=[7,0,4,2,9,12].filter(i=>rgbDist(PAL[i],PAL[d[main]])>190)[k-1],e=Object.assign({},d);e[main]=n;if(d.ho===d.b)e.b=e.ho=n;L=customLook(e);L.v=B.v;}
+  L._b=B;return altLooks[K]=L;}
+const lookOf=m=>m.alt?altLook(m.c,m.alt):CHARS[m.c];
+const swatch=(c,k)=>{const L=lookOf({c,alt:k}),q=SW[c]||(L.bareT?['pants','belt']:L.abs?['limb','abs']:['torso','pants']);return [L[q[0]]||L.color,L[q[1]]||L.belt];};
+// Farbe k der Figur c für Team t; steht dieselbe Figur in derselben Farbe schon in Team 1, bekommt Team 2 die nächste (rnd: Zufalls-Plätze zählen mit, erst beim Start ausgelost)
+function colTaken(cfg,t,c,k,rnd){if(t)for(let q=0;q<cfg.size;q++)if(cfg.p[0][q]===c&&(rnd||!cfg.r[0][q])&&cfg.k[0][q]===k)return true;return false;}
+const colFree=(cfg,t,c,k,rnd)=>colTaken(cfg,t,c,k,rnd)?(k+1)%COL_N:k;
 function applyMember(f,m){
-  f.alt=!!m.alt;applyLook(f,lookOf(m));f.style=m.c;f.name=TXT.charNames[m.c];
+  f.alt=m.alt|0;applyLook(f,lookOf(m));f.style=m.c;f.name=TXT.charNames[m.c];
   f.ctrl=m.ctrl;f.bot=m.ctrl<0;f.hp=m.hp;f.ki=m.ki;
 }
 const MAX_PROJECTILES = 48, MAX_PARTICLES = 260, MAX_CRATERS = 64;
@@ -1913,7 +1933,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   fixTeams(cfg,mode);
   for(let t=0;t<2;t++) {
     const tm=teams[t];tm.size=t===1&&mode==='free'?1:cfg.size;tm.cur=0;tm.cd=0;tm.alock=0;
-    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.alt=t===1&&cfg.p[0].slice(0,cfg.size).includes(m.c)&&mode!=='free';m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
+    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.alt=colFree(cfg,t,m.c,cfg.k[t][s],true);m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
     applyMember(fighters[t],tm.m[0]);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
   }
   ctrlTags=humans.size>1;
@@ -2179,6 +2199,7 @@ for(let t=0;t<2;t++) {
   const el=document.getElementById('selT'+t),f=Object.assign({},fighters[t]);f.wounds=null;f._gp=null;
   const S={t,el,h:mkEl('h3','',el),pic:mkEl('canvas','sel-big',el),f,c:-2,winT:0};
   const row=mkEl('div','sel-name',el);S.name=mkEl('b','',row);S.ren=mkEl('button','sel-ren',row);S.ren.textContent='✎';S.ren.setAttribute('aria-label',TXT.neTitle);
+  S.cols=[];const cb=mkEl('div','sel-cols',el);for(let k=0;k<COL_N;k++){const b=mkEl('button','',cb);b.setAttribute('aria-label',fmt(TXT.selCol,{n:k+1}));b.addEventListener('click',()=>{if(selDual)takeSide(t);setSelFocus(b);pickCol(t,k);});S.cols.push(b);}
   S.atk=mkEl('p','sel-atk',el);const box=mkEl('div','sel-slots',el);
   S.ren.addEventListener('click',()=>{const c=sideChar(t);if(c>=0)renameChar(c,false);});
   selSides.push(S);
@@ -2225,6 +2246,7 @@ function selEls(side=-1) {  // side: nur was dieser Cursor bei zwei Spielern err
   if(selStep)return arBtns.map(b=>b.el);
   const o=side===1?[]:[selBack,...selSizeBtns];
   for(const sl of selSlots)if(!sl.el.hidden){if(side<0||side===sl.t)o.push(sl.charBtn);if(side!==1||sl.t===1)o.push(sl.ctrlBtn);}
+  for(const S of selSides)if(!S.el.hidden&&(side<0||side===S.t)&&sideChar(S.t)>=0)o.push(...S.cols);
   for(const T of selTiles)if(!T.el.hidden)o.push(T.el);
   o.push(selGo);return o;
 }
@@ -2244,7 +2266,7 @@ function renderSelect() {
     const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s],rnd=cfg.r[sl.t][sl.s];
     sl.el.classList.toggle('act',(selDual||sl.t===selAct.t)&&sl.s===sideSlot(sl.t));
     sl.lab.textContent=rnd?TXT.arenaRandom:TXT.charNames[c];sl.lab.style.color=rnd?'#ffd84a':uiCol(CHARS[c].color);
-    sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c);
+    sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c,false,colFree(cfg,sl.t,c,cfg.k[sl.t][sl.s]));
     sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:shellEl.classList.contains('narrow')?TXT.ctrlShort[k]:TXT.ctrlNames[k];sl.ctrlBtn.classList.toggle('cpu',k<0);
   }
   for(const T of selTiles) {
@@ -2261,10 +2283,16 @@ function renderSelect() {
   if(selDual&&!selEls(1-selAct.t).includes(selAlt.f))selAlt.f=slotTile(1-selAct.t,selAlt.s);
   selSideInfo();setSelFocus(selEls().includes(selFocus)?selFocus:selGo);
 }
+// Farbe, die Figur c in Team t trägt (steht sie auf keinem Platz: Original)
+function ownCol(cfg,t,c){for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s]&&cfg.p[t][s]===c)return cfg.k[t][s];return 0;}
+// Farbfeld k gedrückt: gilt für den Platz, den die Vorschau dieser Seite zeigt; schon von Team 1 getragene Farbe geht nicht
+function pickCol(t,k){const cfg=selCfg(),s=sideSlot(t);if(cfg.r[t][s]||colTaken(cfg,t,cfg.p[t][s],k))return;cfg.k[t][s]=k;saveSettings();playSfx('uiok');renderSelect();}
+function stepCol(d){if(selStep)return;const t=selAct.t,cfg=selCfg(),s=selAct.s,c=cfg.p[t][s];if(cfg.r[t][s])return;let k=colFree(cfg,t,c,cfg.k[t][s]);do k=(k+d+COL_N)%COL_N;while(colTaken(cfg,t,c,k));pickCol(t,k);}
 function selSideInfo() {
-  for(const S of selSides){if(S.el.hidden)continue;const c=sideChar(S.t),alt=S.t===1&&c>=0&&(p=>p.p[0].slice(0,p.size).includes(c))(settings.teams[selMode]);fitSelPic(S.pic);
-    const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c]+alt;if(key===S.key)continue;S.key=key;S.c=c;
+  for(const S of selSides){if(S.el.hidden)continue;const cfg=selCfg(),c=sideChar(S.t),alt=c<0?0:colFree(cfg,S.t,c,ownCol(cfg,S.t,c)),tk=S.cols.findIndex((b,k)=>c>=0&&colTaken(cfg,S.t,c,k));fitSelPic(S.pic);
+    const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c]+alt+','+tk;if(key===S.key)continue;S.key=key;S.c=c;
     S.name.textContent=c<0?TXT.arenaRandom:TXT.charNames[c];S.name.style.color=c<0?'#ffd84a':uiCol(CHARS[c].color);S.ren.style.visibility=c<BUILTIN_N?'hidden':'';
+    S.cols.forEach((b,k)=>{b.style.visibility=c<0?'hidden':'';if(c<0)return;const w=swatch(c,k);b.style.background='linear-gradient(115deg,'+w[0]+' 58%,'+w[1]+' 60%)';b.classList.toggle('on',k===alt);b.classList.toggle('taken',k===tk);});
     S.el.style.setProperty('--c',c<0?'#ffd84a':CHARS[c].color);
     S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
     if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,alt,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
@@ -2284,9 +2312,9 @@ function drawSelectPics(dt) {
 }
 function pickTile(T,mouse) {
   if(T.id===-2){edSlot=Math.max(0,customs.findIndex(d=>!d));openEditor();return;}
-  const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t];
+  const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t],fa=cfg.k[t];
   if(T.id<0)r[s]=1;
-  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];}p[s]=T.id;r[s]=0;}
+  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];const z=fa[q];fa[q]=fa[s];fa[s]=z;p[s]=T.id;}if(p[s]!==T.id||r[s])fa[s]=0;p[s]=T.id;r[s]=0;}
   saveSettings();playSfx('uiok');
   const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=SEL_T;
   // weiter: erst Team 1 durch, dann Team 2, danach WEITER
@@ -2309,7 +2337,7 @@ function rollRandom(cfg){
     const used=[];for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s])used.push(cfg.p[t][s]);
     for(let s=0;s<cfg.size;s++){if(!cfg.r[t][s])continue;
       const ok=[];for(let c=0;c<CHARS.length;c++)if(charOk(c)&&used.indexOf(c)<0)ok.push(c);
-      if(ok.length){cfg.p[t][s]=ok[Math.floor(Math.random()*ok.length)];used.push(cfg.p[t][s]);}
+      cfg.k[t][s]=Math.floor(Math.random()*COL_N);if(ok.length){cfg.p[t][s]=ok[Math.floor(Math.random()*ok.length)];used.push(cfg.p[t][s]);}
     }
   }
 }
@@ -2352,7 +2380,7 @@ const STAGE=[{dx:62,z:2.1,sx:.74,sy:.86},{dx:105,z:1.35,sx:.5,sy:.655}],STAGE_S=
 function stageMenu() {
   const cfg=settings.teams[selectOpen?selMode:settings.lastMode],ar=settings.arena<0?arenaIdx:settings.arena,S=stageOf();
   clearField();if(ar!==arenaIdx)applyArena(ar);fixTeams(cfg,selectOpen?selMode:settings.lastMode);
-  for(let t=0;t<2;t++){const f=fighters[t];resetFighter(f,t);applyMember(f,{c:cfg.p[t][0],alt:t===1&&cfg.p[0].slice(0,cfg.size).includes(cfg.p[1][0]),ctrl:0,hp:MAX_HP,ki:60});
+  for(let t=0;t<2;t++){const f=fighters[t];resetFighter(f,t);applyMember(f,{c:cfg.p[t][0],alt:colFree(cfg,t,cfg.p[t][0],cfg.k[t][0]),ctrl:0,hp:MAX_HP,ki:60});
     f.active=!(selStep&&cfg.r[t][0]);f.x=f.px=t?S.dx:-S.dx;f.y=f.py=terrainY(f.x);f.face=t?-1:1;
     if(!selStep&&!selectOpen){f.superTime=9;f.supLv=1;applyForm(f);}}  // Hauptmenü: beide verwandelt mit Aura
   stageCam();previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
@@ -2496,7 +2524,7 @@ function edButton(k) {
   else if(k==='edDone') {  // aus der Auswahl geöffnet: neuer Kämpfer besetzt gleich den aktiven Platz
     if(!edSaved)edCommit();const pick=edFromSel&&selectOpen;closeEditor();if(pick)pickTile(selTiles[BUILTIN_N+edSlot]);return;}
   else if(k==='edTry') {  // sofort ins Training mit diesem Kämpfer
-    if(!edSaved)edCommit();const cfg=settings.teams.train,me=BUILTIN_N+edSlot,at=cfg.p[0].indexOf(me);if(at>0)cfg.p[0][at]=cfg.p[0][0];cfg.size=1;cfg.p[0][0]=me;cfg.r[0][0]=0;if(cfg.c[0][0]<0)cfg.c[0][0]=0;closeEditor();selMode='train';startFromSelect();return;}
+    if(!edSaved)edCommit();const cfg=settings.teams.train,me=BUILTIN_N+edSlot,at=cfg.p[0].indexOf(me);if(at>0)cfg.p[0][at]=cfg.p[0][0];cfg.size=1;cfg.p[0][0]=me;cfg.k[0][0]=0;cfg.r[0][0]=0;if(cfg.c[0][0]<0)cfg.c[0][0]=0;closeEditor();selMode='train';startFromSelect();return;}
   else if(k==='edNameBtn'){edRename(false);return;}
   else if(k==='edDice'){edPush();edDraft.n=rndName();edCommit();playSfx('ui');}
   else if(k==='edView0'||k==='edView1')edSuper=k==='edView1';
@@ -2617,11 +2645,11 @@ function handlePadUI() {
       continue;
     }
     if(selectOpen) {
-      // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Name, L1/R1 anderer Platz, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
+      // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Name, L1/R1 anderer Platz, L2/R2 Farbe, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
       if(!selStep&&canJoin(s)){if(padPressed(st,0))joinSide(s);continue;}
       const side=selSideOf(s);
       if(selStep){if(side&&(padPressed(st,0)||padPressed(st,9)))continue;}  // Arena bestätigt Spieler links (sonst startet ein zu spätes ✕ den Kampf)
-      else if(selDual&&(nav||navY||[0,1,2,3,4,5,9].some(k=>padPressed(st,k))))takeSide(side);
+      else if(selDual&&(nav||navY||[0,1,2,3,4,5,6,7,9].some(k=>padPressed(st,k))))takeSide(side);
       if(navY)moveSelFocus(0,navY);
       else if(nav)moveSelFocus(nav,0);
       else if(padPressed(st,0)){selActivate();if(selDual&&selectOpen&&!selStep&&!editorOpen)continue;return;}
@@ -2629,6 +2657,8 @@ function handlePadUI() {
       else if(padPressed(st,3)){selRename(true);return;}
       else if(padPressed(st,4))selStepSlot(-1);
       else if(padPressed(st,5))selStepSlot(1);
+      else if(padPressed(st,6))stepCol(-1);
+      else if(padPressed(st,7))stepCol(1);
       else if(padPressed(st,1)){selCancel(s);return;}
       else if(padPressed(st,9)){selNext();return;}
       continue;
@@ -8690,7 +8720,7 @@ function hudBar(x,y,w,h,sl,k,lag,c,n,fr,bg) {
 const hudCanvas=s=>{const c=document.createElement('canvas');c.width=c.height=s;return c;};
 const hudPics=[0,1].map(()=>hudCanvas(96)),hudMinis=[0,1].map(()=>[0,1,2,3].map(()=>hudCanvas(40)));  // groß je Seite, klein je Team-Platz
 function hudHead(pic,c,sq,alt) {
-  const key=c+':'+!!alt+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||''),S=pic.width;
+  const key=c+':'+(alt|0)+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||''),S=pic.width;
   if(pic.dataset.c===key)return pic;
   pic.dataset.c=key;
   const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,S,S);
