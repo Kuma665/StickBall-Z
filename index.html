@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29m</p>
+      <p class="version">v2026-12-29n</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -379,7 +379,7 @@ const TXT={
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','CELL-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   customForms:['SUPER!','SUPER 2!'],
   formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER GOD!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER GOD!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],4:['POTENZIAL!','ORANGE!'],6:['VOLLE KRAFT!','SUPER-PERFEKT!'],5:['VOLLE KRAFT!','GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER VEGITO!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
-  atkNames:{superKame:'SUPER KAMEHAMEHA',hell:'HÖLLENSPIRALE',beastKick:'BEAST-TRITT'},  // eigene Attacken je Stufe (Feld nm in FORMS bm/sp)
+  atkNames:{hell:'HÖLLENSPIRALE',beastKick:'BEAST-TRITT'},  // eigene Attacken je Stufe (Feld nm in FORMS bm/sp)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
@@ -3477,8 +3477,7 @@ const BEAMS=[
   {st:'ball',ball:true},                 // TORAK Riesen-Ki-Kugel: langsam, groß, Krater
   {st:'star',dur:1.35}                   // NOVA Sternenstrahl: hält länger
 ];
-// Strahlen und Schüsse einzelner Stufen (FORMS bm/sh, 29l). ZAP ULTIMATIV: dicker blauer Strahl. ZAP BEAST Höllenspirale (Film Super Hero, Xenoverse 2): dünn, schnell geladen, bohrt halb durch den Block
-const SUPER_KAME={st:'kame',nm:'superKame',w:56,vis:1.22,chg:.9};
+// Strahlen und Schüsse einzelner Stufen (FORMS bm/sh, 29l). ZAP ULTIMATIV behält das Masenko (wie FighterZ), Kamehameha ist sein Finisher. ZAP BEAST Höllenspirale (Film Super Hero, Xenoverse 2): dünn, schnell geladen, bohrt halb durch den Block
 const HELL_BEAM={st:'hell',nm:'hell',w:34,dmg:.95,blk:.5,chg:1.2,tick:.13};
 HELL_BEAM.hot=Object.assign({},HELL_BEAM,{w:44,dmg:1.08,vis:1.35});
 // ZAP BEAST R1 (Vorbild Demon Ray, Xenoverse 2: lila Ki-Strahl aus den Fingern): schmal und schnell, dreht sich
@@ -5915,7 +5914,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.1,spd:1.15,ego:true,lk:LK_EGO,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
   2:[{pw:.83,keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:.98,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:.98,spd:1.1,keep:true,beam:['#1a9cff','#5fd4ff','#eafcff'],bm:SUPER_KAME},
+  {pw:.98,spd:1.1,keep:true},
   {pw:1.09,spd:1.15,keep:false,sense:true,rage:true,bm:HELL_BEAM,sh:HELL_SHOT,sp:BEAST_KICK,zap:'#f0d8ff',lk:LK_BEAST,hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
   3:[{pw:1.09,beam:FB_GOLD},
   {pw:1.2,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
