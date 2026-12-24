@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zm</p>
+      <p class="version">v2026-12-28zn</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -7301,7 +7301,7 @@ function vilEyes(hx,hy,shut,iris,ink,T,skin,brow,act){const k=T.ey,dk=shd(shd(sk
     if(!shut)eye('#fff',()=>{L(-1.3,-.8,4.4,1.3,4,2.4,1.2,2.6,-.6,1.4);L(8.5,-.6,6,1.3,6.3,2.4,7.6,2.3,8.4,1.2);},()=>{if(iris)F('#07080d',()=>{dotP(hx+2.7,hy+1.2,.72);dotP(hx+6.9,hy+1.2,.55);});});
     F(ink,()=>{L(4.8,1.6,4.9,.4,-1.8,-1.9,-1.7,-.6);L(5.7,1.6,5.6,.4,8.9,-1.6,8.7,-.4);});
     F(brow||dk,()=>{L(5.1,.7,5,-1.7,-.8,-4.3,-3.6,-2.3,-1,-2.1);L(5.5,.7,5.7,-1.6,8.3,-3.8,9.3,-2,8.2,-1.8);});
-    S(dk,.65,()=>{L(5.2,-4.4,5.3,-2.4);P(-.2,4,1.4,5,1.2,7);});
+    S(dk,.65,()=>{L(5.2,-4.4,5.3,-2.4);P(.2,4.2,-.7,5.7,-.3,7.3);});
     F(shd(skin),()=>L(6.1,2.2,7.9,4.3,7.2,5.3,5,5.2));S(ink,.75,()=>{L(6.6,2.6,7.9,4.3,7.2,5.1,5.6,5);});}
   ctx.lineCap='butt';}
 function vilMouth(hx,hy,k,ink,skin){const s=(c,w,g)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();g();ctx.stroke();ctx.lineCap='butt';},d=shd(shd(skin)),m=(a,b)=>ctx.moveTo(hx+a,hy+b),l=(a,b)=>ctx.lineTo(hx+a,hy+b),q=(a,b,c,e)=>ctx.quadraticCurveTo(hx+a,hy+b,hx+c,hy+e);
