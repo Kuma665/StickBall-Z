@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zi</p>
+      <p class="version">v2026-12-28zj</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -6922,8 +6922,8 @@ function bodyBolts(n,rate,col,w,seed,big){
 // Aura (28z, Wunsch: heftiger und realistischer): lodernde Flammen aus der Textur EN.fire/EN.glow, zwei gegeneinander versetzte Lagen, weiche Überblendung zwischen den Bildern; Fuß bei y=0
 function fireLayer(n,col,p,w,h,flip,a){const im=enTint(n,col),i=Math.floor(p),f=p-i;ctx.save();if(flip)ctx.scale(-1,1);if(fxLevel>0){ctx.globalAlpha=a*(1-f);ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);ctx.globalAlpha=a*f;ctx.drawImage(im,((i+1)%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}else{ctx.globalAlpha=a;ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}ctx.restore();}
 const EDGE={};function edgeC(c){return EDGE[c]||(EDGE[c]=/^#[0-9a-f]{6}$/i.test(c)?'#'+[1,3,5].map(i=>Math.round(Math.pow(parseInt(c.substr(i,2),16)/255,2.6)*255).toString(16).padStart(2,'0')).join(''):c);}  // sattere Fassung für den Flammenrand (Weiß -> Hellblau, Gelb -> Gold)
-// Anime-Stil (28zi, Muster nur GOKU): glatte leuchtende Flächen in wenigen Farbstufen statt Rausch-Texturen; ANI gilt, solange die Figur bzw. ihr Strahl gezeichnet wird
-let ANI=false;const aniOn=f=>f.style===0;
+// Anime-Stil (28zi, seit 28zj alle Figuren): glatte leuchtende Flächen in wenigen Farbstufen statt Rausch-Texturen; ANI gilt, solange die Figur bzw. ihr Strahl gezeichnet wird
+let ANI=false;const aniOn=f=>true;
 // Flammen-Umriss: Zungen wandern an beiden Seiten nach oben und gehen in die Spitze über. w = halbe Breite, h = Höhe, p = Lauf der Zungen, am = Ausschlag
 const AFL=[new Float32Array(48),new Float32Array(48)];
 function aniFlamePath(w,h,p,am,sw,N){const prof=v=>w*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(.12+.88*v,.62))),.9),gg=v=>v<=0||v>=.9?0:Math.pow(Math.sin(Math.PI*v/.9),.8),X=v=>Math.sin(v*4.2-clock*6+p*.3)*v*v*sw,n=[0,0];
@@ -7519,7 +7519,7 @@ function bakeEnergy(){
 function enTint(n,col){const k=n+col;let c=EN_TINT[k];if(!c){if(!EN.fire)bakeEnergy();const s=EN[n];c=EN_TINT[k]=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);}return c;}
 setTimeout(bakeEnergy,30);  // gleich nach dem Start, noch im Menü
 // Energiestrom entlang der x-Achse (Aufrufer dreht): Länge len, halbe Höhe h, Kachel L, Fließtempo v; läuft auf den ersten 70 px aus der Hand auf
-function enStream(im,len,h,L,v,off){if(!(L>1))return;const sc=clock*v+off;let t=0;while(t<len-.5){const p=(((t-sc)%L)+L)%L,n=Math.min(len-t,Math.max(1,Math.min(L-p,t<70?7:1e9))),m=Math.min(1,.3+.7*Math.sin(Math.min(1,(t+3)/70)*1.5708)),y=h*m;ctx.drawImage(im,Math.min(EN_W-1,p/L*EN_W),0,Math.max(.5,Math.min(n,L-p)/L*EN_W),EN_H,t,-y,n+.35,y*2);t+=n;}}
+function enStream(im,len,h,L,v,off,t0=0){if(!(L>1))return;const sc=clock*v+off;let t=t0;while(t<len-.5){const p=(((t-sc)%L)+L)%L,n=Math.min(len-t,Math.max(1,Math.min(L-p,t<70?7:1e9))),m=Math.min(1,.3+.7*Math.sin(Math.min(1,(t+3)/70)*1.5708)),y=h*m;ctx.drawImage(im,Math.min(EN_W-1,p/L*EN_W),0,Math.max(.5,Math.min(n,L-p)/L*EN_W),EN_H,t,-y,n+.35,y*2);t+=n;}}
 function plasma(x,y,r,col,a,sp){ctx.globalAlpha=a;const im=enTint('orb',col);for(let i=0;i<2;i++){ctx.save();ctx.translate(x,y);ctx.rotate(clock*sp*(i?-1.3:1)+i*2);const q=r*(i?.9:1)*(1+.05*Math.sin(clock*23+i*2));ctx.drawImage(im,-q,-q,q*2,q*2);ctx.restore();}}
 const LGT_G=[0,1,.25,.62,.55,.22,.8,.05,1,0],LIGHTS={};
 function lightImg(col,orb){const k=col+(orb?1:0);let c=LIGHTS[k];if(!c){c=LIGHTS[k]=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);
@@ -7527,7 +7527,7 @@ function lightImg(col,orb){const k=col+(orb?1:0);let c=LIGHTS[k];if(!c){c=LIGHTS
   else for(let i=0;i<LGT_G.length;i+=2)q.addColorStop(LGT_G[i],rgbA(col,LGT_G[i+1]));g.fillStyle=q;g.fillRect(0,0,128,128);}return c;}
 function light(x,y,r,col,orb){ctx.drawImage(lightImg(col,orb),x-r,y-r,r*2,r*2);}
 // Lichtkugel in klaren Stufen: weißer Kern, heller Ring, Farbe, kurzer weicher Rand
-const BANDS={};function bandImg(c1){let c=BANDS[c1];if(!c){c=BANDS[c1]=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d'),q=g.createRadialGradient(96,96,0,96,96,96),p=paleC(c1);[[0,'#ffffff',1],[.5,'#ffffff',1],[.55,p,1],[.66,p,1],[.71,c1,1],[.83,c1,1],[.88,c1,.45],[1,c1,0]].forEach(a=>q.addColorStop(a[0],rgbA(a[1],a[2])));g.fillStyle=q;g.fillRect(0,0,192,192);}return c;}
+const BANDS={};function bandImg(c1){let c=BANDS[c1];if(!c){c=BANDS[c1]=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d'),q=g.createRadialGradient(96,96,0,96,96,96),p=paleC(c1);[[0,'#ffffff',1],[.42,'#ffffff',1],[.6,p,1],[.74,c1,.95],[.86,c1,.45],[1,c1,0]].forEach(a=>q.addColorStop(a[0],rgbA(a[1],a[2])));g.fillStyle=q;g.fillRect(0,0,192,192);}return c;}
 function aniOrb(x,y,r,col,a=1){const m=ctx.globalCompositeOperation;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.55*a;light(x,y,r*2.7,col);ctx.globalAlpha=a;ctx.drawImage(bandImg(col),x-r,y-r,r*2,r*2);ctx.globalCompositeOperation=m;}
 function flashOrb(x,y,r,col,sd){if(ANI){aniOrb(x,y,r*1.4,col);return;}const m=ctx.globalCompositeOperation;ctx.globalAlpha=.55;light(x,y,r*(3.2+.2*Math.sin(clock*9+sd)),col);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2,col,.85,2.6);ctx.globalAlpha=1;light(x,y,r*1.35,col,true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.45,'#ffffff',.4,-4);ctx.globalCompositeOperation=m;}
 function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
@@ -8709,12 +8709,27 @@ function drawFighterIn(f,alpha) {
 }
 // Strahl zeichnen: Form je Figur (BEAMS[].st), Farben f.beamC = [Schein, Strahl, Kern]
 // Strahl (28z, Wunsch: realistischer): Lichtschein, zwei ausgefranste Plasmaströme in der Strahlfarbe, glühender weißer Kern und helle Fäden, alles strömt verschieden schnell nach vorn
-// Anime-Strahl: vier glatte Farbbänder, deren Rand in langen Wellen nach vorn läuft, dazu wenige lange Lichtstreifen
-function aniBeam(R,hw,bc,k){const [x,y,ux,uy,len]=R,c0=bc[0],c1=bc[1],pale=paleC(c1),stp=Math.max(14,len/90),lay=(h,wv,p)=>{const e=(t,s)=>s*h*Math.min(1,.42+.58*Math.sin(Math.min(1,t/80)*1.5708))*(1+.12*Math.pow(clamp(1-(len-t)/110,0,1),2))*(1+wv*Math.sin(t*.021-clock*19+p+s)+wv*.5*Math.sin(t*.047-clock*31+p*2-s));ctx.beginPath();ctx.moveTo(0,e(0,-1));for(let t=stp;t<len;t+=stp)ctx.lineTo(t,e(t,-1));ctx.lineTo(len,e(len,-1));ctx.lineTo(len,e(len,1));for(let t=len-stp;t>0;t-=stp)ctx.lineTo(t,e(t,1));ctx.lineTo(0,e(0,1));ctx.closePath();ctx.fill();};
+// Anime-Strahl (28zj): glatter Farbverlauf außen -> Kern mit langem welligem Rand, je Farbe einmal als Kachel gebacken, strömt über enStream; darüber weißer Kern in anderem Tempo
+const ANI_T={};
+function aniTile(c0,c1,core){const key=core?'kern':c0+c1;let c=ANI_T[key];if(c)return c;c=ANI_T[key]=document.createElement('canvas');c.width=EN_W;c.height=EN_H;
+  const g=c.getContext('2d'),I=g.createImageData(EN_W,EN_H),d=I.data,rgb=q=>(rgbA(q,1).match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(Number),C=[rgb(c0),rgb(c1),rgb(paleC(c1)),[255,255,255]],sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},w=6.2832/EN_W,wave=(p,m)=>{const A=new Float32Array(EN_W*2);for(let i=0;i<EN_W*2;i++){const x=i%EN_W,s=i<EN_W?0:2.1;A[i]=1+m*Math.sin(x*w*2+p+s)+m*.6*Math.sin(x*w*5+p*2-s);}return A;},W0=wave(0,core?.1:.06),W1=wave(1.7,.07),W2=wave(3.1,.07),W3=wave(4.4,.08);
+  for(let y=0,k=0;y<EN_H;y++)for(let x=0;x<EN_W;x++,k+=4){const v=y/(EN_H-1)*2-1,a=Math.abs(v),i=v<0?x:x+EN_W;
+    if(core){d[k]=d[k+1]=d[k+2]=255;d[k+3]=255*(1-sm(.35,.95,a*W0[i]));continue;}
+    const m1=1-sm(.5,.82,a*W1[i]),m2=1-sm(.34,.62,a*W2[i]),m3=1-sm(.18,.46,a*W3[i]);
+    for(let q=0;q<3;q++){let z=C[0][q];z+=(C[1][q]-z)*m1;z+=(C[2][q]-z)*m2;z+=(C[3][q]-z)*m3;d[k+q]=z;}d[k+3]=255*(1-sm(.68,.93,a*W0[i]));}
+  g.putImageData(I,0,0);return c;}
+// Strahlanfang (84 px, läuft aus der Hand auf) auf ganzen Bildpunkten in ein Hilfsbild: keine Nähte zwischen den Scheiben
+const CAP_L=84,CAP_H=192;let capCv=null;
+function aniStream(im,len,h,L,v,off){if(!(L>1))return;if(!capCv){capCv=document.createElement('canvas');capCv.width=CAP_L*2;capCv.height=CAP_H;}
+  const g=capCv.getContext('2d'),sc=clock*v+off,W=EN_W*2/L;g.clearRect(0,0,CAP_L*2,CAP_H);
+  for(let x=0;x<CAP_L*2;x+=2){const t=x/2,p=(((t-sc)%L)+L)%L,q=CAP_H*Math.min(1,.42+.58*Math.sin(Math.min(1,(t+1)/CAP_L)*1.5708));g.drawImage(im,Math.min(EN_W-W,p/L*EN_W),0,W,EN_H,x,(CAP_H-q)/2,2,q);}
+  const n=Math.min(CAP_L,len);ctx.drawImage(capCv,0,0,n*2,CAP_H,0,-h,n+.35,h*2);if(len>CAP_L)enStream(im,len,h,L,v,off,CAP_L);}
+function aniBeam(R,hw,bc,k){const [x,y,ux,uy,len]=R,c0=bc[0],c1=bc[1],H=hw*3.1,st=Math.min(len,84),L=hw*24;
   ctx.save();ctx.translate(x,y);ctx.transform(ux,uy,-uy,ux,0,0);ctx.globalCompositeOperation='source-over';
-  const H=hw*3.1,st=Math.min(len,84),q=ctx.createLinearGradient(0,-H,0,H),q2=ctx.createRadialGradient(0,0,0,0,0,H);for(const a of [[0,0],[.14,.08],[.3,.42]]){q.addColorStop(a[0],rgbA(c0,a[1]));q.addColorStop(1-a[0],rgbA(c0,a[1]));q2.addColorStop(1-2*a[0],rgbA(c0,a[1]));}ctx.globalAlpha=k;ctx.fillStyle=q2;ctx.save();ctx.translate(st,0);ctx.scale(st/H,1);ctx.fillRect(-H,-H,H,H*2);ctx.restore();ctx.fillStyle=q;if(len>st)ctx.fillRect(st,-H,len-st,H*2);
-  ctx.globalAlpha=.75*k;ctx.fillStyle=c0;lay(hw*1.5,.1,0);ctx.globalAlpha=k;ctx.fillStyle=c1;lay(hw*1.14,.08,1.7);ctx.fillStyle=pale;lay(hw*.8,.07,3.1);ctx.fillStyle='#ffffff';lay(hw*.56,.06,4.4);
-  const n=Math.min(fxLevel>0?14:6,Math.ceil(len/110));ctx.globalAlpha=.85*k;ctx.fillStyle=pale;ctx.beginPath();for(let i=0;i<n;i++){const L=70+fxH(i*3.1)*70,sp=len+L,t=(fxFr(clock*1500/sp+i/n+fxH(i*1.7)*.4))*sp-L,o=(i&1?1:-1)*hw*(.93+.38*fxH(i*5.3)),a=Math.max(8,t),b=Math.min(len,t+L),w=hw*.075;if(b-a<8)continue;ctx.moveTo(a,o);ctx.quadraticCurveTo((a+b)/2,o-w*2,b,o);ctx.quadraticCurveTo((a+b)/2,o+w*2,a,o);}ctx.fill();
+  const q=ctx.createLinearGradient(0,-H,0,H),q2=ctx.createRadialGradient(0,0,0,0,0,H);for(const a of [[0,0],[.14,.08],[.3,.42]]){q.addColorStop(a[0],rgbA(c0,a[1]));q.addColorStop(1-a[0],rgbA(c0,a[1]));q2.addColorStop(1-2*a[0],rgbA(c0,a[1]));}
+  ctx.globalAlpha=k;ctx.fillStyle=q2;for(let i=0;i<2;i++){ctx.save();ctx.translate(i?len:st,0);ctx.scale(st/H,1);ctx.fillRect(i?0:-H,-H,H,H*2);ctx.restore();}ctx.fillStyle=q;if(len>st)ctx.fillRect(st,-H,len-st,H*2);  // weicher Schein, vorn und hinten rund
+  aniStream(aniTile(c0,c1),len,hw*1.75,L,1150,0);ctx.globalAlpha=.8*k;aniStream(aniTile(c0,c1,true),len,hw*.72,L*.7,1900,L*.3);
+  const n=Math.min(fxLevel>0?14:6,Math.ceil(len/110)),im=lightImg(paleC(c1));ctx.globalAlpha=.8*k;for(let i=0;i<n;i++){const l=70+fxH(i*3.1)*70,sp=len+l,t=fxFr(clock*1500/sp+i/n+fxH(i*1.7)*.4)*sp-l,o=(i&1?1:-1)*hw*(.93+.3*fxH(i*5.3)),a=Math.max(8,t),b=Math.min(len,t+l);if(b-a<8)continue;ctx.drawImage(im,a,o-hw*.2,b-a,hw*.4);}  // lange Lichtstreifen
   ctx.restore();}
 function beamLight(R,hw,bc,k=1){if(ANI){aniBeam(R,hw,bc,k);return;}const [x,y,ux,uy,len]=R,H=hw*3,q=ctx.createLinearGradient(0,-H,0,H),Q=(p,a,c)=>{q.addColorStop(p,rgbA(c,a));q.addColorStop(1-p,rgbA(c,a));},c0=bc[0],c1=bc[1],pale=paleC(c1),L=hw*17,lo=fxLevel===0;
   Q(0,0,c0);Q(.16,.07,c0);Q(.3,.3,c0);Q(.38,.72,c1);Q(.45,.95,c1);
