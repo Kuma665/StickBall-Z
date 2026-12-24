@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29n</p>
+      <p class="version">v2026-12-29o</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -942,7 +942,7 @@ const chargeSnd=[null,null],beamSnd=[null,null];
 function updateChargeSounds() {
   const live=!!(audioEnabled&&audioContext&&settings.sfx>0&&state==='playing'&&!document.hidden);
   for(let i=0;i<2;i++) {
-    const f=fighters[i],on=live&&f.active&&(f.charging||f.smashHolding||f.beamHeld),beam=live&&f.active&&f.beam>0;
+    const f=fighters[i],on=live&&f.active&&(f.charging||f.smashHolding||f.beamHeld&&!(f.r2Time<TAP_SHOW)),beam=live&&f.active&&f.beam>0;
     let s=chargeSnd[i];
     if(on&&!s){s=chargeSnd[i]=startLoop('auraL');if(s)s.full=!!f.charging&&f.ki>=100;}
     if(s&&on) {
@@ -1945,7 +1945,7 @@ function resetFighter(f,index) {
   f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asCtl=false;f.tpCd=0;f.tpBuf=0;f.tpBx=0;f.tpBy=0;f.tpNo=0;f.tpPop=0;f.tpWas=true;f.tpLock=false;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
-  clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.wvT=9;f.r2Held=false;f.r2Time=0;f.comboCount=0;
+  clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.wvT=9;f.wvCd=0;f.kiBuf=0;f.kiH=false;f.kiHt=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.formCine=0;f.uiCd=0;f.curBm=f.curSp=f.beamN=null;f.rageT=0;f.beamNm='';if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;f.csWin=0;f.csBuf=0;f.csUsed=false;f.cbT=0;f.homeP=false;f.burstCd=0;f.burstHeld=false;
@@ -3546,24 +3546,25 @@ function fireKamehameha(f,input) {
 // R2 antippen: Ki-Druckwelle – stößt Gegner weg, wehrt Ki-Schüsse ab, befreit aus Combos (auch im Taumeln)
 const KIAI_COST = 20, KIAI_RADIUS = 135;
 // R2 kürzer als KIAI_TAP = immer Druckwelle (kein Kamehameha, auch bei schnell ladendem VOLT); losgelassen ohne Kamehameha (zu kurz, zu wenig Ki, Abklingzeit) bis KIAI_LATE = auch Druckwelle (v2026-12-07zj, vorher passierte dann gar nichts)
-const KIAI_TAP=.24,KIAI_LATE=.9;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam ladenden Figuren (VOLT chg .7) ab
+const KIAI_TAP=.24,KIAI_LATE=.9,TAP_SHOW=.13;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam ladenden Figuren (VOLT chg .7) ab
 // R2-Laden gegen Dauerfeuer (13.12.): Strahl erst ab BEAM_MIN_T (sonst Druckwelle), Schaden 60 % -> 100 % bei BEAM_FULL_T, Überladung bis BEAM_MAX_T (+BEAM_OVER Größe/Schaden), danach BEAM_REST s Pause
 const BEAM_MIN_T=.6,BEAM_FULL_T=1.1,BEAM_MAX_T=2,BEAM_OVER=.25,BEAM_REST=1;
 // Farbe der Druckwellen (29m, Wunsch): Grundform wie der Strahl, verwandelt wie die Aura; TORAK bleibt in jeder Stufe grün (keepC). Vorher Kleidungsfarbe
 const waveCol=f=>f.superTime>0&&!shotOf(f).keepC?f.auraC||f.supC:(f.beamC||[f.color,f.color])[1];
 // Explosionswelle (29m, Wunsch): R2 antippen außerhalb einer Combo. Energiekugel wächst in WAVE_GROW s um den Körper, trifft einmal, blockbar, löst kleine Schüsse auf. In einer Combo bleibt es die normale Druckwelle (Befreiung).
-// WAVES[c] (Index wie CHARS): r Radius, d Schaden; ohne Eintrag = vorerst normale Druckwelle (BLAZE, VEXA, KRYX, BLOBB bekommen Eigenes). Eigene Kämpfer: WAVE_STD
-const WAVE_STD={r:150,d:14},WAVES={1:WAVE_STD,2:WAVE_STD,3:WAVE_STD,4:WAVE_STD,8:{r:185,d:14},9:WAVE_STD},WAVE_GROW=.17,WAVE_T=.52,WAVE_POSE=.4,BOT_WAVE=[.25,.7,1.3];
-const waveOf=f=>f.style>=BUILTIN_N?WAVE_STD:WAVES[f.style],waveK=t=>1-Math.pow(1-Math.min(1,t/WAVE_GROW),2.4);
+// WAVES[c] (Index wie CHARS): r Radius, d Schaden; ohne Eintrag WAVE_STD (alle Figuren und eigene Kämpfer). Pause WAVE_CD, die Befreiung aus Combos hat ihre eigene (kiaiCooldown)
+const WAVE_STD={r:150,d:14},WAVES={8:{r:185,d:14}},WAVE_CD=1,WAVE_HOLD=.22,WAVE_GROW=.17,WAVE_T=.52,WAVE_POSE=.4,BOT_WAVE=[.25,.7,1.3];
+const waveOf=f=>WAVES[f.style]||WAVE_STD,waveK=t=>1-Math.pow(1-Math.min(1,t/WAVE_GROW),2.4);
 function waveStart(f,index){
   const w=waveOf(f),gy=terrainY(f.x);
   f.wvT=0;f.wvHit=false;f.wvX=f.x;f.wvY=f.y-40;f.wvR=w.r;f.wvD=w.d;f.wvC=waveCol(f);
-  f.vx*=.2;f.vy*=.2;f.punch=0;f.attackDuration=0;f.attackStep=0;f.comboQueued=false;f.punchCooldown=Math.max(f.punchCooldown,.3);
+  f.vx*=.2;f.vy*=.2;f.dashTime=0;f.boosting=false;f.punch=0;f.attackDuration=0;f.attackStep=0;f.comboQueued=false;f.punchCooldown=Math.max(f.punchCooldown,.3);
   spawnRing(f.wvX,f.wvY,w.r*1.7,f.wvC,5,.5);burst(f.wvX,f.wvY,f.wvC,16,330);if(gy-f.y<50)dustPuff(f.x,gy-2,12,w.r*1.7);
   screenShake=Math.max(screenShake,8);zoomKick=Math.max(zoomKick,.035);playSfx('kiai');rumble(index,.7,.8,170);
 }
 function waveStep(f,index,enemy,dt){
   if(f.wvT>=WAVE_T)return;f.wvT+=dt;
+  if(f.wvT<WAVE_HOLD&&f.stun<=0){f.vx*=.75;f.vy*=.75;}
   if(f.wvT>WAVE_GROW+dt||f.stun>0)return;
   const R=f.wvR*waveK(f.wvT);smashShots(index,f.wvX,f.wvY,R);
   if(f.wvHit||!enemy.active||enemy.brkImm>0||enemy.heldT>0)return;
@@ -3586,13 +3587,14 @@ function drawWave(f,alpha){
   if(ball>0){ctx.globalAlpha=ball;const q=R*1.04;ctx.drawImage(bandImg(c),x-q,y-q,q*2,q*2);}
   ctx.restore();ctx.restore();
 }
+const kiaiRest=f=>f.stun>0?f.kiaiCooldown:f.wvCd;
 function kiai(f,index,enemy,fb) {
-  if(f.ki<KIAI_COST||f.kiaiCooldown>0||f.heldT>0) {  // heldT: von einem Spezialangriff festgehalten (NOVA-Combo, SAGE-Arm, TORAK-Griff) → keine Befreiung  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
+  if(f.ki<KIAI_COST||kiaiRest(f)>0||f.heldT>0) {  // heldT: von einem Spezialangriff festgehalten (NOVA-Combo, SAGE-Arm, TORAK-Griff) → keine Befreiung  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
     if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);playSfx('fizz');}
     return;
   }
-  f.ki-=KIAI_COST;f.kiaiCooldown=2.5;
-  if(f.stun<=0&&waveOf(f)){f.smashHolding=false;f.cannonHolding=false;f.dashInvuln=Math.max(f.dashInvuln,.15);waveStart(f,index);return;}
+  f.ki-=KIAI_COST;f.kiaiCooldown=2.5;f.wvCd=WAVE_CD;
+  if(f.stun<=0){f.smashHolding=false;f.cannonHolding=false;f.dashInvuln=Math.max(f.dashInvuln,.15);waveStart(f,index);return;}
   f.stun=0;f.hitFlash=0;f.dashInvuln=Math.max(f.dashInvuln,.2);f.smashHolding=false;f.cannonHolding=false;
   const cx=f.x,cy=f.y-40,c=waveCol(f);
   spawnRing(cx,cy,KIAI_RADIUS,'#fff',7,.32);spawnRing(cx,cy,KIAI_RADIUS*1.5,c,4,.5);
@@ -4351,7 +4353,7 @@ function beamDeflect(f,index,v) {
   const c=f.beamC||[f.color,f.color,'#fff'],x=v.x+v.face*14,y=v.y-50;
   f.beam=0;f.beamHeld=false;f.beamCharge=0;f.vx-=f.face*160;
   v.ki-=BDEF_KI;v.pbT=0;v.perfShow=1.1;v.vx+=f.face*60;v.bdT=BDEF_SHOW;v.bdX=x;v.bdY=y;v.bdDir=f.face;v.bdC=c[1];
-  v.punchCooldown=Math.max(v.punchCooldown,BDEF_TIRED);v.specCd=Math.max(v.specCd,BDEF_TIRED);v.fire=Math.max(v.fire,BDEF_TIRED);v.kiaiCooldown=Math.max(v.kiaiCooldown||0,BDEF_TIRED);
+  v.punchCooldown=Math.max(v.punchCooldown,BDEF_TIRED);v.specCd=Math.max(v.specCd,BDEF_TIRED);v.fire=Math.max(v.fire,BDEF_TIRED);v.kiaiCooldown=Math.max(v.kiaiCooldown||0,BDEF_TIRED);v.wvCd=Math.max(v.wvCd||0,BDEF_TIRED);
   for(let i=0;i<16;i++)addParticle(x,y,f.face*(60+Math.random()*120),-260-Math.random()*380,i%3?c[1]:'#ffffff',2+Math.random()*3,.6);
   spawnRing(x,y,110,'#ffffff',5,.3);impactLines(x,y,'#ffffff',true);flash(.18,'#fff');hitStop=Math.max(hitStop,.08);screenShake=Math.max(screenShake,8);slowHit(.3);
   playSfx('clang');rumble(1-index,.6,.8,120);rumble(index,.3,.4,80);
@@ -5578,7 +5580,7 @@ function burnBoom(f,enemy) {
   hurt(enemy,f.face,dmg*scale,true);hitStop=Math.max(hitStop,.06);
 }
 function updateKamehameha(f,index,enemy,input,dt) {
-  f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);waveStep(f,index,enemy,dt);
+  f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);f.wvCd=Math.max(0,f.wvCd-dt);waveStep(f,index,enemy,dt);
   // Eigener Knopf für den Spezialangriff: Controller L1, Tastatur E/N, Touch SPEZ (nur beim Drücken, Halten löst nicht erneut aus)
   if(input.spec&&!f.specBtn){f.specBuf=INPUT_BUF;f.punchBuffer=0;f.heavyBuffer=0;}
   if(f.specBuf>0&&!(f.gsA<GRAB_WIN&&!f.bot)&&startSpecial(f,index,enemy))f.specBuf=0;  // ✕ wartet GRAB_WIN auf □ (Packen)
@@ -5586,7 +5588,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
   // R2: kurzer Druck (< KIAI_TAP) = Druckwelle, länger = Kamehameha laden; ohne Kamehameha losgelassen (< KIAI_LATE) ebenfalls Druckwelle (unten)
   if(input.beam){if(!f.r2Held)f.r2Time=0;f.r2Time+=dt;}else f.beamLock=false;  // beamLock: nach Abbruch durch Treffer erst R2 loslassen (r2Time 99 = keine Druckwelle beim Loslassen)
   // Finisher: R2 neu gedrückt, während L2 gehalten wird (CPU: input.fin), bei 100 Ki. R2 danach gesperrt (kein Strahl, keine Druckwelle beim Loslassen)
-  if(((input.beam&&!f.r2Held&&input.charge)||input.fin)&&startFinisher(f,index,enemy)){f.r2Held=input.beam;f.beamLock=true;f.r2Time=99;return;}
+  if(((input.beam&&!f.r2Held&&input.charge)||input.fin)&&startFinisher(f,index,enemy)){f.r2Held=input.beam;f.beamLock=true;f.r2Time=99;f.kiHt=99;f.kiBuf=0;return;}
   const r2Rel=f.r2Held&&!input.beam,r2T=f.r2Time;let fired=false;
   f.r2Held=input.beam;
   f.beamCooldown=Math.max(0,f.beamCooldown-dt);
@@ -5598,7 +5600,8 @@ function updateKamehameha(f,index,enemy,input,dt) {
   } else if(f.beamHeld) {
     f.beamHeld=false;if(r2Rel&&r2T<KIAI_TAP)f.beamCharge=0;else fired=!!fireKamehameha(f,input);  // kurz getippt: nur Druckwelle
   }
-  if(r2Rel&&(r2T<KIAI_TAP||(!fired&&!f.bot&&r2T<KIAI_LATE)))kiai(f,index,enemy,!f.bot);
+  if(f.kiBuf>0&&f.stun<=0&&(f.ki<KIAI_COST||!(kiaiRest(f)>0||f.heldT>0)||f.kiBuf<=dt)){f.kiBuf=0;kiai(f,index,enemy,true);}  // geht es gerade nicht (Pause, Spezial, betäubt), bis zu INPUT_BUF s warten; im Taumeln befreit R2 den Spieler nicht, dafür ist breakOut da
+  if(r2Rel&&(f.bot?r2T<KIAI_TAP:!fired&&r2T>=KIAI_TAP&&r2T<KIAI_LATE))kiai(f,index,enemy,!f.bot);
   if(f.beam>0) {
     {const a0=f.beamA0==null?f.beamAngle:f.beamA0,lo=Math.max(-1.2,a0-BEAM_STEER),hi=Math.min(1.2,a0+BEAM_STEER),mx=BEAM_TURN*dt;  // nur minimal nachlenken (kein Herumschleudern)
       const ta=input.rAim?clamp(rAimAng(f,input),lo,hi):clamp(f.beamAngle+((aimDown(input)?1:0)-(aimUp(input)?1:0))*mx,lo,hi),d=ta-f.beamAngle;
@@ -5788,7 +5791,7 @@ function updateBot(f,target,input,index) {
   // KI befreit sich manchmal aus langen Combos mit der Druckwelle
   if(f.stun>0&&f.comboCount>=3&&!f.beamHeld&&Math.random()<lv.kiai)kiai(f,index,target);
   // Explosionswelle: Gegner steht nah und ist nicht betäubt (BOT_WAVE je Sekunde)
-  if(waveOf(f)&&target.active&&f.stun<=0&&target.stun<=0&&f.punch<=0&&!f.spec&&!f.beamHeld&&!(f.beam>0)&&!(f.kiaiCooldown>0)&&f.ki>=KIAI_COST+20&&Math.hypot(target.x-f.x,target.y-f.y)<120&&Math.random()<(BOT_WAVE[settings.bot]||0)*DT)kiai(f,index,target);
+  if(target.active&&f.stun<=0&&target.stun<=0&&f.punch<=0&&!f.spec&&!f.beamHeld&&!(f.beam>0)&&!(f.wvCd>0)&&f.ki>=KIAI_COST+20&&Math.hypot(target.x-f.x,target.y-f.y)<120&&Math.random()<(BOT_WAVE[settings.bot]||0)*DT)kiai(f,index,target);
   // Befreiungsschlag: je Combo beim 4. Treffer einmal würfeln (BOT_BURST)
   if(f.stun>0&&f.comboCount>=4){if(!mem.bR){mem.bR=true;if(f.ki>=BURST_KI&&!(f.burstCd>0)&&Math.random()<(BOT_BURST[settings.bot]||0)){input.burst=true;f.burstHeld=false;}}}else mem.bR=false;
   // Partner-Hilfe: ab und zu (BOT_ASSIST je Sekunde) einen zufälligen Partner rufen
@@ -6058,6 +6061,8 @@ function updateFighter(f,index,dt) {
   if(koFx.on||fightT>0)for(const k in input)if(input[k]===true)input[k]=false;  // K.o.-Finale: keine neuen Aktionen, laufende spielen in Zeitlupe aus
   // Befreiungsschlag: nur aus einer Combo heraus (2. Treffer), sonst passiert nichts
   f.burstCd=Math.max(0,(f.burstCd||0)-dt);
+  // R2 antippen hier merken (kiBuf), denn Turbo, Ausweichen und Spezialangriffe brechen das Strahl-Laden ab und verschluckten den Druck; ausgelöst in updateKamehameha
+  f.kiBuf=Math.max(0,(f.kiBuf||0)-dt);if(input.beam)f.kiHt=f.kiH?f.kiHt+dt:0;else if(f.kiH&&!f.bot&&f.kiHt<KIAI_TAP)f.kiBuf=INPUT_BUF;f.kiH=!!input.beam;
   if(input.burst&&!f.burstHeld&&f.stun>0&&f.comboCount>=2&&enemy.active&&!koFx.on)breakOut(f,index,enemy);
   f.burstHeld=!!input.burst;
   // Packen: ✕ + □ zusammen (Abstand höchstens GRAB_WIN); dieselbe Eingabe befreit, wenn man gepackt wird (gTech)
@@ -6194,7 +6199,7 @@ function updateFighter(f,index,dt) {
   if(f.boostKey&&!(f.boostKey<0?input.left:input.right))f.boostKey=0;
   const bAx=(input.right?1:0)-(input.left?1:0),bAy=(input.down?1:0)-(input.up?1:0);
   const wasBoosting=f.boosting;
-  f.boosting=(input.dash&&!f.tpLock||f.boostKey!==0)&&(bAx!==0||bAy!==0)&&!stunned&&!f.charging&&!f.guarding&&!f.smashHolding&&!f.spec&&(!noDash(f)||wasBoosting&&!(f.beam>0));
+  f.boosting=(input.dash&&!f.tpLock||f.boostKey!==0)&&(bAx!==0||bAy!==0)&&!stunned&&!f.charging&&!f.guarding&&!f.smashHolding&&!f.spec&&!(f.wvT<WAVE_HOLD)&&(!noDash(f)||wasBoosting&&!(f.beam>0));
   if(f.boosting&&f.beamHeld)dashCancel(f);  // Turbo bricht nur R2-Laden ab, R1 schießt im Flug weiter (Budokai Tenkaichi 3)
   if(f.boosting&&!wasBoosting&&f.dashTime<=0){spawnRing(f.x,f.y-40,70,f.superTime>0?f.supC:f.color,3,.25);playSfx('dash');}
   if(f.spec)updateSpecial(f,index,enemy,dt);  // Spezialangriff steuert die Bewegung selbst
@@ -7237,7 +7242,7 @@ function figLight(f,x,y){  // stärkste Lichtquelle für Kämpfer f (Weltpositio
   FLT.a=0;const cy=y-38;
   for(const g of fighters){if(!g||!g.active)continue;let px,py,pw=0,R=170,c;
     if(g.beam>0){px=g.x+g.face*22;py=g.y-38;c=g.beamC[1];pw=1;R=150;if((f.x-g.x)*g.face>8){px=f.x;R=120;}}
-    else if(g.beamHeld&&g.beamCharge>.05){px=g.x+g.face*16;py=g.y-34;c=g.beamC[1];pw=.45+.45*clamp(g.beamCharge/BEAM_FULL_T,0,1);}
+    else if(g.beamHeld&&g.beamCharge>.05&&!(g.r2Time<TAP_SHOW)){px=g.x+g.face*16;py=g.y-34;c=g.beamC[1];pw=.45+.45*clamp(g.beamCharge/BEAM_FULL_T,0,1);}
     else if(g.charging){px=g.x;py=g.y-30;c=g.superTime>0?g.supC:g.color;pw=.4;R=140;}
     if(!pw)continue;
     const dx=px-x,dy=py-cy,d=Math.hypot(dx,dy),a=pw*clamp(1-d/R,0,1)*(g===f?.6:1);
@@ -8309,7 +8314,8 @@ function drawPads(col,x,y,wr,rim,lx) {
 }
 // Im Aufbau flackert die Figur dreimal zwischen alter und neuer Form (nur Bild: Werte werden danach zurückgesetzt)
 const FORM_KEYS=['beamC','beamN','stBm','stSh','stSp','stSense','stRage','rageT','stLk','stKeep','stGrow','stWhite','auraC','egoDmg','egoHp','stEgo','stGod','stPw','stSpd','stDodge','stZap','stBolts','stAuraK','stRocks','stHair','hairC','supC','supCore','supDark','supMid','supBoot','supL','supLv','superTime'];
-function drawFighter(f,alpha) {const k=ANI;ANI=aniOn(f);const u=f.trOn&&f.transT>0&&f.supLv===f.trLv?trU(f,alpha)/TR_B:9,q=Math.pow(Math.min(u,1),1.4)*3.2,old=u<1&&(f.trK==='ui'?u<.8:q%1<.66);
+function drawFighter(f,alpha) {if(f.beamHeld&&f.r2Time<TAP_SHOW&&fighters.includes(f)){const c=f.beamCharge;f.beamHeld=false;f.beamCharge=0;try{drawFighter(f,alpha);}finally{f.beamHeld=true;f.beamCharge=c;}return;}  // R2 gerade erst gedrückt: noch keine Strahl-Haltung, sonst zuckt er vor der Welle
+  const k=ANI;ANI=aniOn(f);const u=f.trOn&&f.transT>0&&f.supLv===f.trLv?trU(f,alpha)/TR_B:9,q=Math.pow(Math.min(u,1),1.4)*3.2,old=u<1&&(f.trK==='ui'?u<.8:q%1<.66);
   if(!old)drawFighterIn(f,alpha);else{const K=FORM_KEYS.map(n=>f[n]);f.supLv--;if(!f.supLv)f.superTime=0;applyForm(f);try{drawFighterIn(f,alpha);}finally{FORM_KEYS.forEach((n,i)=>{f[n]=K[i];});}}ANI=k;}
 function drawFighterIn(f,alpha) {
   if(!f.active||f.tpVan>0)return;  // Teleport: kurz ganz weg
