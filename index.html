@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29a</p>
+      <p class="version">v2026-12-29b</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5519,7 +5519,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
         const blocked=enemy.guarding&&enemy.face===-f.face;
         if(!f.finBeam&&enemy.ki>=BDEF_KI&&((blocked&&enemy.pbT>0)||(enemy.bot&&!f.bdefR&&(f.bdefR=true)&&Math.random()<(BOT_BDEF[settings.bot]||0)))){beamDeflect(f,index,enemy);return;}  // Strahl abwehren
         const scale=blocked?1:registerCombo(f,enemy);
-        let bd=(f.superTime>0?23*stK(f):16)*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;if(f.finBeam&&!blocked)formDrop(enemy,f.finAt);
+        let bd=(f.superTime>0?23*stK(f):16*basePw(f))*(B.dmg||1)*(f.beamDmg||1)*(blocked?(B.blk||.2):scale);if(B.full&&!blocked)f.beamHits++;if(f.finBeam&&!blocked)formDrop(enemy,f.finAt);
         enemy.hp=Math.max(0,enemy.hp-bd);
         if(blocked) {
           enemy.hitFlash=.08;enemy.vx+=f.face*110;  // geblockter Strahl schiebt (Füße ziehen eine Furche)
@@ -5531,7 +5531,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
         } else {
           enemy.stun=comboStun(enemy,.22);enemy.hitFlash=.18;enemy.vx+=f.face*(B.pull?-140:115);enemy.vy-=65;if(B.slow)enemy.slow=B.slow;
           addBoom(enemy.x-f.face*10,enemy.y-45+(Math.random()-.5)*26,24,(f.beamC||[f.color,f.color])[1]);impactBurst(enemy.x,enemy.y-45,f.color,false,f.face);screenShake=Math.max(screenShake,3.5);
-          hurt(enemy,f.face,(f.superTime>0?23*stK(f):16)*(B.dmg||1)*scale,false);
+          hurt(enemy,f.face,(f.superTime>0?23*stK(f):16*basePw(f))*(B.dmg||1)*scale,false);
           hitStop=Math.max(hitStop,.035);
           playSfx('hit');rumble(1-index,.4,.3,60);
         }
@@ -5785,35 +5785,35 @@ const LK_KID=L=>{const c=mixHex(L.color,'#ffd9cf',.3),d=mixHex(L.dark,'#e08a94',
 const LK_SBUU=L=>({kid:2,mid:mixHex(L.color,L.dark,.14),hands:null,handsD:null,belt:'#262230',sash:null,limb:L.color,mus:1.26,broad:2.2});  // Super-Buu: gleiche Kleidung wie Klein, groß und muskulös, langer Zipfel nach hinten unten
 function lookIn(f){const L=f.look,k=f.superTime>0&&f.stLk;if(!k)return L;if(L._lkF!==k||L._lkC!==L.color){const o=k(L),q=Object.assign({},L,o,{limbD:null,pantsD:L.pantsD});deriveLook(q);if(o.mid)q.mid=o.mid;if(o.kid)q.limbD=mixHex(o.limb,'#7a2038',.42);if(!q.limb)q.limbD=L.limbD;L._lkF=k;L._lkC=L.color;L._lkL=q;}return L._lkL;}
 const FORMS={0:[{hair:'s1',beam:FB_GOLD},
-  {pw:1.04,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
-  {pw:1.13,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
-  {pw:1.27,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
+  {pw:1.12,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
+  {pw:1.16,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
+  {pw:1.24,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
   {pw:1.15,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.06,spd:1.15,dodge:.2,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
   1:[{beam:FB_GOLD},
-  {pw:1.14,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
-  {pw:1.32,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
+  {pw:1.11,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
+  {pw:1.35,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
   {pw:1.19,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.1,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
   2:[{pw:.83,keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:.98,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:1,spd:1.1,keep:true},
+  {pw:1.05,spd:1.1,keep:true},
   {pw:1.16,spd:1.15,keep:false,zap:'#f0d8ff',hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
   3:[{pw:1.09,beam:FB_GOLD},
-  {pw:1.28,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
+  {pw:1.2,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
   {pw:1.35,spd:1.15,zap:'#7fd0ff',hair:'r2',bolts:true,sup:['#f2f6c8','#ffffff','#9aa670','#d0d8a0','#6a7048'],aura:'#8fd8ff',beam:['#4ab8ff','#a0e4ff','#f0fbff']}],
-  4:[{pw:1,keep:true,grow:1,sup:['#1f9e5c','#f0ffe0','#0e5c36','#187c48','#0a4024'],aura:'#c8ff7a'},  // SAGE (28zp): Stufe 1 bleibt grün mit heller Aura, erst Stufe 2 ist ORANGE (vorher schon Stufe 1), damit alle Endformen gleich stark sind
-  {pw:1.11,spd:1.12,bolts:true,zap:'#ffd9a0'}],
+  4:[{pw:1.1,keep:true,grow:1,sup:['#1f9e5c','#f0ffe0','#0e5c36','#187c48','#0a4024'],aura:'#c8ff7a'},  // SAGE (28zp): Stufe 1 bleibt grün mit heller Aura, erst Stufe 2 ist ORANGE (vorher schon Stufe 1), damit alle Endformen gleich stark sind
+  {pw:1.17,spd:1.12,bolts:true,zap:'#ffd9a0'}],
   6:[{pw:1.1,zap:'',aura:'#8fdc3a',lk:LK_POWER},  // KRYX (28zp): volle Kraft, erst Stufe 2 = Super-Perfekt mit Blitzen
   {pw:1.32,spd:1.08,bolts:true,zap:'#4aa8ff',auraK:1.25}],
-  5:[{pw:.98,keep:true,zap:'#e6b8ff',aura:'#b04cff',sup:['#c46cff','#f4e4ff','#6a2aa8','#9a4ad8','#3a1a60'],lk:LK_FULL},  // VEXA volle Kraft (28zv, Wunsch): bleibt weiß, kräftiger, violette Aura
-  {pw:1.12,spd:1.15},
+  5:[{pw:1.07,keep:true,zap:'#e6b8ff',aura:'#b04cff',sup:['#c46cff','#f4e4ff','#6a2aa8','#9a4ad8','#3a1a60'],lk:LK_FULL},  // VEXA volle Kraft (28zv, Wunsch): bleibt weiß, kräftiger, violette Aura
+  {pw:1.16,spd:1.15},
   {pw:1.27,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
   7:[{pw:1.4,lk:LK_SBUU},
   {pw:1.5,spd:1.1,grow:.82,aura:'#ff7ad0',lk:LK_KID}],
-  8:[{pw:1.08,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
+  8:[{pw:1.05,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
   {pw:1.16,spd:1.1,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
-  9:[{pw:1.24,beam:FB_GOLD},
+  9:[{pw:1.26,beam:FB_GOLD},
   {pw:1.38,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
 const FORM_HAIR={
@@ -5849,7 +5849,9 @@ function startForms(cfg){
 const FORM_HP=1;
 function formHp(cfg,R){let a=0;for(let t=0;t<2;t++)for(let s=0;s<cfg.size;s++)a+=Math.pow(formDm(cfg.p[t][s],R[t][s]),FORM_HP);return Math.round(BASE_HP*a/(cfg.size*2)/10)*10;}
 function stK(f){return (f.stPw||1)*(f.stEgo?1+Math.min(EGO_MAX,(f.egoDmg||0)/MAX_HP*EGO_K):1);}  // Stufen-Faktor (Ultra Ego wächst mit eingestecktem Schaden)
-function supPw(f,m){return f.superTime>0?m*stK(f):1;}
+// Grundformen gleich stark machen (29b, Wunsch): Schadens-Faktor je Figur ohne Verwandlung, gemessen mit balance.sh (wie pw in FORMS); eigene Kämpfer 1
+const BASE_PW=[.97,.93,.91,1.03,.91,1.04,1.18,1.22,1.13,1.18],basePw=f=>BASE_PW[f.style]||1;
+function supPw(f,m){return f.superTime>0?m*stK(f):basePw(f);}
 const CREST_G=[-8.7,0,-11,-7,-10,-21.6,-6,-14,1.6,-9.4,6,-14.6,10.4,-18.6,9.8,-9,8.9,-3.4];  // KRYX-Kamm für Nachbilder (Umriss von drawCrest)
 function hairOf(f,gold){if(f.look.crest)return CREST_G;const h=f.stHair&&f.superTime>0?f.stHair:null;return h==='base'?HAIR[f.look.hair][0]:h?FORM_HAIR[h]:HAIR[f.look.hair][gold?1:0];}
 // Werte und Farben der aktuellen Stufe setzen (supLv 0/1 = normale Super-Farben aus dem Look)
