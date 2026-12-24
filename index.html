@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zj</p>
+      <p class="version">v2026-12-28zk</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1680,7 +1680,7 @@ function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))conti
   ctx.globalAlpha=1;}
 // Szene abdunkeln, solange Strahl, Verwandlung oder Aufladen läuft: Licht leuchtet nur vor dunklerem Grund (sonst weiß auf hellem Himmel). Weich über fxDim
 const DIM_BEAM=.4,DIM_LOAD=.2,DIM_FORM=.42,DIM_CHARGE=.16;let fxDim=0;
-function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);}
+function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,f.trOn?TR_DIM[f.trLv-1]||DIM_FORM:DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);}
   if(clash.on)w=Math.max(w,DIM_BEAM);for(const p of projectiles)if(p.active&&(p.big&&p.kind===0||p.kind===3||p.kind===4))w=Math.max(w,p.kind?.2:.3);return w;}
 function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K.o.); cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   terrainVer++;const huge=big===2;
@@ -1713,13 +1713,13 @@ const TRANS_T=.9;
 // Zeichengröße: look.size, mit supGrow (TORAK) im Super größer – wächst während der Verwandlung, schrumpft in den letzten .4 s (nur Optik, Trefferzonen gleich)
 function fSize(f){const L=f.look,s=(L&&L.size)||1,g=f.stGrow!==undefined?f.stGrow:L&&L.supGrow;if(!L||!g||!(f.superTime>0))return s;const k=Math.min(f.transT>0?1-f.transT/TRANS_T:1,f.superTime/.4,1);return s*(1+(g-1)*k);}  // stGrow: Größe je Verwandlungs-Stufe (TORAK gebändigt 1, BLOBB klein .82)
 // Steine schweben vom Boden unter x langsam hoch (nur wenn der Boden nah genug am Kämpfer ist), s = Stärke
-function floatRocks(x,n,s) {
+function floatRocks(x,n,s,z=1) {
   n=fxLevel===0?Math.ceil(n*.4):fxLevel===1?Math.ceil(n*.7):n;
   for(let k=0;k<n;k++) {
     const rx=x+(Math.random()-.5)*110,g=terrainY(rx);if(!(g<GROUND+200))continue;
     const r=rocks[rockCursor];rockCursor=(rockCursor+1)%MAX_ROCKS;
     r.active=true;r.x=rx;r.y=g-2;r.vx=(Math.random()-.5)*30;r.vy=-(70+Math.random()*90)*s;r.a=Math.random()*6.28;r.va=(Math.random()-.5)*4;
-    r.s=2.5+Math.random()*4.5;r.fl=.8+Math.random()*.6;r.life=r.fl+1.6;r.shape=k%4;r.heat=0;r.keep=false;
+    r.s=(2.5+Math.random()*4.5)*z;r.fl=.8+Math.random()*.6;r.life=r.fl+1.6;r.shape=k%4;r.heat=0;r.keep=false;
   }
 }
 function spawnRocks(x,y,n,power,heat) {
@@ -5768,7 +5768,22 @@ function applyForm(f){const F=formsOf(f),s=f.supLv>0&&F?F[f.supLv-1]:null,L=f.lo
   f.supC=P?P[0]:'#ffe66d';f.supCore=P?P[1]:'#fff6c4';f.supDark=P?P[2]:'#c9a640';f.supMid=P?P[3]:'#e0bd4f';f.supBoot=P?P[4]:'#a8892f';f.supL=f.stKeep?L.color:f.supC;}
 // Verwandeln/Hochstufen (17.12.): Druckwelle schubst nahe Gegner weg (kein Schaden), kurz unverwundbar; Ton je Stufe; Endstufe (ab 2 Stufen) = Mini-Kino (Zeitlupe, Blitz, großer Name)
 const FORM_PUSH_R=150,FORM_PUSH_V=650,FORM_CINE_T=1.2;
-function formFx(f,e){burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,14,1.6);if(terrainY(f.x)-f.y<30){dustPuff(f.x,terrainY(f.x)-2,16,300);const q=spawnRing(f.x,terrainY(f.x)-4,230,f.supCore,6,.5);if(q)q.fy=.2;}spawnRing(f.x,f.y-40,190,f.supC,6,.45);screenShake=Math.max(screenShake,11);
+// Große Verwandlung (28zk, Muster nur GOKU und VEGETA): Aufbau bis TR_B, Ausbruch, Ausklang bis TRANS_T. Schubsen, Unverwundbarkeit und Zeitlupe wie bei formFx am Start (Kampfwerte gleich), nur die Optik ist aufgeteilt.
+// trK: Art (goku Schrei + runde Welle, vegeta Stöße aus dem Boden, ui still und silbern, ego Flammen nach innen), trLv Stufe, trC [Farbe, Kern]
+const TR_B=.36,TR_DIM=[.3,.36,.5,.6,.62];
+function trKind(f){return f.style===0?(f.stDodge?'ui':'goku'):f.style===1?(f.stEgo?'ego':'vegeta'):'';}
+const trU=(f,a=1)=>clamp(1-(f.transT-(a-1)*DT)/TRANS_T,0,1);
+function formGrand(f,e){const F=formsOf(f),last=!!F&&F.length>=2&&f.supLv===F.length;f.transT=TRANS_T;f.trOn=true;f.trK=trKind(f);f.trLv=f.supLv;f.trC=[f.auraC||f.supC,f.supCore];f.trLast=last;f.trGr=terrainY(f.x)-f.y<60;f.trSd=(f.trSd||0)+7.3;
+  playSfx(f.stDodge?'uiform':'form',f.supLv);floatRocks(f.x,2+f.supLv,.8);screenShake=Math.max(screenShake,f.trK==='ui'?2:4);
+  f.dashInvuln=Math.max(f.dashInvuln,TRANS_T*.7);
+  if(e&&e.active&&!e.spec&&!(e.beam>0)&&Math.hypot(e.x-f.x,e.y-f.y)<FORM_PUSH_R){const d=e.x>=f.x?1:-1;e.vx=d*FORM_PUSH_V;e.vy=Math.min(e.vy,-220);e.stun=Math.max(e.stun,.25);if(e.charging){e.charging=false;e.chargeLock=true;}spawnRing(f.x,f.y-40,FORM_PUSH_R,'#ffffff',3,.3);}
+  if(last)slowHit(.7);}
+function formBurst(f){const ui=f.trK==='ui',n=f.trLv,c=f.trC[0],gr=terrainY(f.x)-f.y<30;  // Ausbruch: Teilchen, Wackeln, Blitz, Name
+  burst(f.x,f.y-52,c,ui?14:20+n*5,ui?120:190+n*25);gust(f.x,f.y-40,ui?90:170+n*25);floatRocks(f.x,ui?8:5+n*5,1.1+n*.18,ui?1:.9+n*.28);
+  if(gr&&!ui)dustPuff(f.x,terrainY(f.x)-2,10+n*4,240+n*45);
+  screenShake=Math.max(screenShake,ui?5:8+n*2.5);flash(ui?.3:.12+.06*n,ui?'#eef3ff':n>2?'#ffffff':f.trC[1]);rumble(fighters.indexOf(f),ui?.3:.35+.12*n,.6,ui?160:180+n*40);
+  if(f.trLast)f.formCine=FORM_CINE_T;else f.formShow=FORM_SHOW;}
+function formFx(f,e){if(trKind(f)){formGrand(f,e);return;}burst(f.x,f.y-52,f.supC,32,210);f.transT=TRANS_T;floatRocks(f.x,14,1.6);if(terrainY(f.x)-f.y<30){dustPuff(f.x,terrainY(f.x)-2,16,300);const q=spawnRing(f.x,terrainY(f.x)-4,230,f.supCore,6,.5);if(q)q.fy=.2;}spawnRing(f.x,f.y-40,190,f.supC,6,.45);screenShake=Math.max(screenShake,11);
   const F=formsOf(f),last=!!F&&F.length>=2&&f.supLv===F.length;
   playSfx(f.stDodge?'uiform':'form',f.supLv);if(F)f.formShow=last?0:FORM_SHOW;
   f.dashInvuln=Math.max(f.dashInvuln,TRANS_T*.7);spawnRing(f.x,f.y-40,FORM_PUSH_R,'#ffffff',3,.3);
@@ -5824,7 +5839,7 @@ function updateFighter(f,index,dt) {
   // Ki laden nur ohne laufende Aktion (Schlag/Combo, Aufladen, Ki-Salve, Strahl, Spezial, Ausweichen, betäubt)
   if(!input.charge)f.chargeLock=false;
   f.charging=input.charge&&!f.chargeLock&&!f.beamHeld&&f.beam<=0&&!f.spec&&f.punch<=0&&!f.comboQueued&&!f.smashHolding&&!f.cannonHolding&&f.dashTime<=0&&f.stun<=0;
-  f.transT=Math.max(0,(f.transT||0)-dt);
+  {const u0=trU(f);f.transT=Math.max(0,(f.transT||0)-dt);if(f.trOn){if(u0<TR_B&&trU(f)>=TR_B)formBurst(f);if(f.transT<=0)f.trOn=false;}}
   if(f.charging&&(f.rockT=(f.rockT||0)-dt)<=0){f.rockT=.32-.16*clamp(f.ki/100,0,1);floatRocks(f.x,1,.6+.6*clamp(f.ki/100,0,1));}  // Ki-Laden: Steine lösen sich und steigen auf
   f.formShow=Math.max(0,(f.formShow||0)-dt);if(f.stEgo&&f.superTime>0&&f.hp<f.egoHp)f.egoDmg+=f.egoHp-f.hp;f.egoHp=f.hp;f.formCine=Math.max(0,(f.formCine||0)-dt);f.uiCd=Math.max(0,(f.uiCd||0)-dt);
   // L3 kurz (beim Loslassen) = Super bzw. nächste Stufe (je volle Leiste, danach SUPER_KI übrig); L3 halten FORM_DOWN_T = eine Stufe zurück (bis normal)
@@ -7965,7 +7980,10 @@ function drawPads(col,x,y,wr,rim,lx) {
   ctx.save();ctx.clip();ctx.translate(lx*.6,-1.4);ctx.fillStyle=col;ctx.beginPath();padRoll(x,y);ctx.fill();ctx.restore();
   ctx.strokeStyle=ln;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-3.8,y-2.6);ctx.quadraticCurveTo(x-2,y-.2,x+1.4,y+.2);ctx.stroke();
 }
-function drawFighter(f,alpha) {const k=ANI;ANI=aniOn(f);drawFighterIn(f,alpha);ANI=k;}
+// Im Aufbau flackert die Figur dreimal zwischen alter und neuer Form (nur Bild: Werte werden danach zurückgesetzt)
+const FORM_KEYS=['beamC','stKeep','stGrow','stWhite','auraC','egoDmg','egoHp','stEgo','stPw','stSpd','stDodge','stZap','stBolts','stAuraK','stRocks','stHair','hairC','supC','supCore','supDark','supMid','supBoot','supL','supLv','superTime'];
+function drawFighter(f,alpha) {const k=ANI;ANI=aniOn(f);const u=f.trOn&&f.transT>0&&f.supLv===f.trLv?trU(f,alpha)/TR_B:9,q=Math.pow(Math.min(u,1),1.4)*3.2,old=u<1&&(f.trK==='ui'?u<.8:q%1<.66);
+  if(!old)drawFighterIn(f,alpha);else{const K=FORM_KEYS.map(n=>f[n]);f.supLv--;if(!f.supLv)f.superTime=0;applyForm(f);try{drawFighterIn(f,alpha);}finally{FORM_KEYS.forEach((n,i)=>{f[n]=K[i];});}}ANI=k;}
 function drawFighterIn(f,alpha) {
   if(!f.active||f.tpVan>0)return;  // Teleport: kurz ganz weg
   {const s=f.spec&&f.stun<=0?curSpec(f):null;if(s&&s.hide&&s.hide(f))return;}  // z. B. Blinkschlag: verschwunden
@@ -8064,7 +8082,7 @@ function drawFighterIn(f,alpha) {
       ctx.globalAlpha=1;
     }
   }
-  if(f.transT>0) {
+  if(f.transT>0&&!f.trOn) {
     // Verwandlung: Lichtsäule nach oben + heller Bodenschein, verblasst mit transT
     const t=f.transT/TRANS_T,u=1-t,w=46*Math.min(1,u*9)*Math.pow(t,.55),kr=Math.min(1,u*7)*t;
     ctx.save();ctx.globalAlpha=.6*kr;light(0,-44,190,f.supC);if(w>1)formPillar(w*.8,[f.supC,f.supC,f.supCore],Math.min(1,t*2));
@@ -8075,7 +8093,7 @@ function drawFighterIn(f,alpha) {
     // Super: zuckende Blitze an wechselnden Stellen
     const bt=Math.floor(clock*9);
     const ZC=f.stZap!==undefined?f.stZap:L.supZap;
-    if(!f.charging)drawSuperAura(f.auraC||f.supC,f.supCore,f.style*3.7,f.stAuraK||1);
+    if(!f.charging)drawSuperAura(f.auraC||f.supC,f.supCore,f.style*3.7,(f.stAuraK||1)*trAura(f,alpha));
     if(!f.stBolts&&Math.sin(bt*12.9898+f.style*7.1)>(ZC?-.7:.1))bodyBolts(ZC?2:1,10,ZC||'#e8fbff',ZC?.95:.8,f.style*3.7,1);  // Super 1: einzelne zuckende Blitze (v2026-12-17k: gezackt mit Leuchten)
     if(f.stBolts) {  // Super 2/3 (17.12., v2026-12-17k): ständig knisternde Blitze mit Abzweigungen, dazu ab und zu ein großer Blitz vom Kopf bis zu den Füßen
       const zc=ZC||'#bfe6ff',sd=f.style*3.7;bodyBolts(fxLevel===0?3:5,16,zc,1.15,sd,1.35);
@@ -8100,7 +8118,7 @@ function drawFighterIn(f,alpha) {
     f._shA=lt(ssjB?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssjB?'#fff2b0':f.belt,.5);f._shBt=lt(SILC?SIL_B:ssjB?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
   // Kraft-Pose: Ki-Laden oder Super-Verwandlung (nur wenn gerade nichts anderes läuft)
-  const pwr=f.charging||(f.transT>0&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
+  const stillF=f.trOn&&f.trK==='ui',pwr=f.charging||(f.transT>0&&!stillF&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
   // Angriffsphasen: Ausholen (ext<0) -> Zuschlagen (ext=1) -> Halten -> Zurück
   const smashing=f.smashHolding&&!stunned,smashC=smashing?Math.min(1,f.smashCharge):0;
   if(smashing)ctx.translate(Math.sin(clock*70)*smashC*1.3,0);
@@ -8361,8 +8379,8 @@ function drawFighterIn(f,alpha) {
   if(xr)ctx.globalAlpha=.3;
   const fierce=!!SC||f.punch>0||pwr||ready||smashing;
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
-  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
-  const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0||kind>0);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
+  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0&&!stillF||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0&&!stillF||kind>0);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=bigK>.4?L.fcB:L.fc||FC_STD;JAW_W=FT.jw;HEAD_T=FT.hd===3&&ssj&&L.supSlim?5:FT.hd;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
   // Umriss: alle Teilformen einmal dunkel umrandet (v2026-12-22)
   let dl=Math.hypot(ffX-fkX,ffY-fkY)||1;const ftK=1-Math.max(id,std),ftx=1+((ffY-fkY)/dl-1)*ftK,fty=-(ffX-fkX)/dl*ftK;  // im Stand liegt die vordere Sohle flach auf
@@ -8746,6 +8764,38 @@ function formPillar(hw,bc,k){if(!pilCv){pilCv=document.createElement('canvas');p
   const q=g.createLinearGradient(0,0,0,PIL_F);for(let i=0;i<=6;i++){const u=i/6;q.addColorStop(u,'rgba(0,0,0,'+u*u*(3-2*u)+')');}
   g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.fillStyle=q;g.fillRect(0,0,PIL_W,PIL_H);
   ctx.globalAlpha=k;ctx.drawImage(pilCv,-PIL_W/2,6-PIL_H);}
+// Große Verwandlung hinter der Figur (Weltkoordinaten): p = Aufbau 0..1, q = Ausbruch/Ausklang 0..1. Nur weiche Lichtbilder, Säule und Flammen aus dem Anime-Stil
+const trAura=(f,a)=>{if(!f.trOn||f.transT<=0)return 1;const u=trU(f,a);if(u<TR_B)return .75;const q=(u-TR_B)/(1-TR_B);return 1+(f.trK==='ui'?.18:.3+.08*f.trLv)*Math.pow(1-q,2)*Math.min(1,q*9)-.25*Math.max(0,1-q*9);};
+function trStreak(x,y,a,l,w,im){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(im,-l/2,-w/2,l,w);ctx.restore();}
+function trFlame(x,y,rx,h,c,core,sd,k){if(k<=0)return;ctx.save();ctx.translate(x,y);aniFlame(rx,h,c,core,sd,k,2);ctx.restore();ctx.globalAlpha=1;}
+// leuchtende Risse im Boden (nur gemalt): k = Länge 0..1, a = Deckkraft
+function trCracks(x,n,len,k,a,c,core,sd){if(k<=0||a<=0)return;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();for(let i=0;i<n;i++){const s=i&1?1:-1,L=len*(.6+.4*crackRnd(sd,i))*k,st=4+(i>>1)*9;let X=x+s*st,Y=terrainY(X)+1;ctx.moveTo(X,Y);for(let j=1;j<=6;j++){const w=j/6,dn=.35+.3*(i>>1);X=x+s*(st+L*w*(1-.45*Math.min(1,dn-.35))+(crackRnd(sd+i*5,j)-.5)*9);Y=terrainY(X)+2+L*w*dn*.8+(crackRnd(sd+i*3,j)-.5)*8;ctx.lineTo(X,Y);}}
+  ctx.strokeStyle=c;ctx.globalAlpha=.25*a;ctx.lineWidth=8;ctx.stroke();ctx.globalAlpha=.75*a;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=core;ctx.globalAlpha=a;ctx.lineWidth=1.2;ctx.stroke();}
+function drawFormWorld(f,alpha){const kA=ANI;ANI=true;const u=trU(f,alpha),x=f.px+(f.x-f.px)*alpha,y=f.py+(f.y-f.py)*alpha,gy=terrainY(x),gr=f.trGr,[c,core]=f.trC,n=f.trLv,K=f.trK,ui=K==='ui',veg=K==='vegeta'||K==='ego',lo=fxLevel===0,sd=f.trSd,im=lightImg(c),iw=lightImg(core),cy=y-44;
+  ctx.save();
+  if(u<TR_B){const p=u/TR_B,e=p*p;
+    ctx.globalAlpha=(ui?.35:.55)*p;light(x,cy,70+60*p+n*8,c);
+    if(gr&&n>1&&!ui)trCracks(x,lo?2:Math.min(8,2+n),40+n*22,p,.8*p,c,core,sd);
+    if(K==='goku'){const m=lo?8:14+n*2;for(let i=0;i<m;i++){const v=clamp((p*1.5-fxH(i*2.3+sd)*.5),0,1),a=i*2.4+sd,d=14+(1-v*v)*(110+n*12);ctx.globalAlpha=Math.sin(v*Math.PI)*.95;trStreak(x+Math.cos(a)*d,cy+Math.sin(a)*d*.85,Math.atan2(Math.sin(a)*.85,Math.cos(a)),18+26*v,5,i&1?im:iw);}}  // Licht strömt von allen Seiten ein
+    else if(ui){for(let i=0;i<(lo?5:10);i++){const v=fxFr(p*.9+fxH(i*3.7+sd)),X=x+(fxH(i*1.9+sd)-.5)*130*(1-p*.5);ctx.globalAlpha=Math.sin(v*Math.PI)*.8*Math.min(1,p*3);ctx.drawImage(iw,X-2.5,y-10-v*110,5,16);}  // Stille: Lichtpunkte steigen langsam, ein dünner Lichtfaden senkt sich herab
+      ctx.globalAlpha=.8*e;ctx.drawImage(iw,x-3-3*p,y-330,6+6*p,350);}
+    else if(gr){const m=lo?1:2;if(K==='ego')for(let i=0;i<m*2;i++){const s=i&1?1:-1,X=x+s*(18+(1-e)*(95+(i>>1)*45));trFlame(X,terrainY(X)+2,7+4*p,34+26*p,c,core,i*3+sd,Math.min(1,p*4)*(1-e*.5));}  // Flammen werden nach innen gezogen
+      else for(let w=0;w<3;w++){const v=clamp((p-w*.27)/.42,0,1),h=Math.sin(v*Math.PI);if(v<=0||v>=1)continue;for(let i=0;i<m*2;i++){const s=i&1?1:-1,X=x+s*(24+w*20+(i>>1)*26);trFlame(X,terrainY(X)+3,(5+n*.7)*(.4+.6*h),(30+w*12+n*7)*h,c,core,i*3+w*5+sd,h);}}}  // drei Stöße brechen aus dem Boden
+  }else{const q=(u-TR_B)/(1-TR_B),z=1-q,o=ease(Math.min(1,q*1.25));
+    ctx.globalAlpha=.75*z;light(x,cy,(ui?150:130+n*18)*(.7+.5*o),c);
+    if(gr&&n>1&&!ui)trCracks(x,lo?2:Math.min(8,2+n),40+n*22+30*o,1,Math.min(1,z*1.6),c,core,sd);
+    // Säule: schießt hoch, wird schmal und verglüht; VEGETA mit zwei kleineren Nebensäulen
+    const pw=Math.min(1,q*10)*Math.pow(z,.6),w=(ui?16:26+n*5)*pw,al=Math.min(1,z*2.2);ctx.save();ctx.translate(x,y);if(w>1)formPillar(w,[c,c,core],al);
+    if(veg&&gr)for(let i=0;i<2;i++){const v=clamp((q-.07-i*.09)/.6,0,1),w2=(10+n*1.5)*Math.sin(Math.sqrt(v)*Math.PI);if(w2>1&&w>1){ctx.save();ctx.translate((i?1:-1)*(46+n*4),gy-y);ctx.scale(w2/w,.5+.06*n);ctx.globalAlpha=.85;ctx.drawImage(pilCv,-PIL_W/2,6-PIL_H);ctx.restore();}}  // Bild der Hauptsäule wiederverwenden
+    ctx.restore();
+    // Druckwellen: flach am Boden, bei GOKU zusätzlich rund um den Körper (weiche Ringe, kein Strich)
+    const rg=enTint('ring',c),rw=enTint('ring',core),R=(ui?230:140+n*34)*o;if(gr){ctx.globalAlpha=z*z*(ui?.55:.95);ctx.drawImage(rg,x-R,gy-R*.15,R*2,R*.3);ctx.drawImage(rw,x-R*.72,gy-R*.108,R*1.44,R*.216);}
+    if(!veg){const r=(ui?150:80+n*22)*o;ctx.globalAlpha=z*z*(ui?.45:.7);ctx.drawImage(rg,x-r,cy-r,r*2,r*2);}
+    if(veg&&gr&&!lo)for(let i=0;i<4;i++){const s=i&1?1:-1,v=clamp((q-(i>>1)*.1)/.7,0,1),h=Math.sin(Math.sqrt(v)*Math.PI),X=x+s*(48+(i>>1)*34+v*26);if(h>.03)trFlame(X,terrainY(X)+3,(6+n)*(.4+.6*h),(34+n*9)*h,c,core,i*4+sd,h);}
+    const L=clamp(1-q*2.6,0,1);if(L>0){ctx.globalAlpha=L;light(x,cy,(ui?70:60+n*9)*(1+.8*q),core,true);}}
+  // Blitze ab Stufe 2 (VEGETA mehr), nicht bei Ultra Instinct
+  if(n>1&&!ui&&u>.15){const m=Math.min(lo?1:6,n-1+(veg?2:0)),t=Math.floor(clock*13);ctx.globalCompositeOperation='lighter';for(let i=0;i<m;i++){const h=t*1.7+i*7.1+sd;if(fxH(h)<.3)continue;const s=i&1?1:-1,X=x+s*(22+fxH(h+1)*(40+n*9)),Y=y-20-fxH(h+2)*90;drawBolt(X,Y,X+s*(6+fxH(h+3)*20),veg&&gr?terrainY(X):Y+34+fxH(h+4)*26,h,c,1.2+n*.12,n>2);}}
+  ctx.restore();ctx.globalAlpha=1;ANI=kA;}
 function drawKamehameha(f) {const k=ANI;ANI=aniOn(f);drawKameIn(f);ANI=k;}
 function drawKameIn(f) {
   if(f.beam<=0)return;
@@ -9175,6 +9225,7 @@ function render(alpha) {
     ctx.globalAlpha=1;
   }
   if(KI_ROCKS)drawKiRocks();
+  for(const f of fighters)if(f.active&&f.trOn&&f.transT>0)drawFormWorld(f,alpha);
   drawKamehameha(fighters[0]);drawKamehameha(fighters[1]);if(clash.on)drawClash();else for(const b of assistBodies)if(b.on)drawKamehameha(b);
   ctx.lineCap='round';
   for(let i=0;i<MAX_PARTICLES;i++) {
