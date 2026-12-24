@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zf</p>
+      <p class="version">v2026-12-28zg</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1485,7 +1485,24 @@ function addSplat(x,size) {
   const s=splats[splatCursor];splatCursor=(splatCursor+1)%MAX_SPLATS;
   s.active=true;s.x=x;placeSplat(s);s.w=size*(1.3+Math.random()*1.4)*(settings.gore===2?1.4:1);s.a=.7+Math.random()*.3;
 }
+// Wind auf Stoff und Haaren (28zg, nur Optik): eigene Feder wdX/wdY (Weltrichtung, px/s), getrennt von swX/swY, damit Haltung und Physik gleich bleiben.
+// Stöße: jeder größere Druckring und jede Explosion (gust, der stärkste zählt, klingt ab); Dauerwind: Ki-Laden, Strahl laden/feuern, vorbeiziehender Strahl (windStep)
+const GUST_MIN=60,GUST_V=7,GUST_MAX=1100,GUST_FADE=5,WIND_CHG=520,WIND_NEAR=170,WIND_BEAM=900,WIND_BEAM_R=110;
+function gust(x,y,max){if(max<GUST_MIN)return;const R=max*1.4;
+  for(const f of fighters){if(!f.active)continue;const dx=f.x-x,dy=f.y-40-y,d=Math.hypot(dx,dy);if(d>=R)continue;
+    const v=Math.min(GUST_MAX,max*GUST_V)*(1-d/R),own=d<20,gx=own?0:dx/d*v,gy=own?-v*.7:dy/d*v-v*.25;  // aus der eigenen Mitte: Stoff und Haare fliegen hoch
+    if(v>Math.hypot(f.gsX||0,f.gsY||0)){f.gsX=gx;f.gsY=gy;}}}
+function windStep(f,dt){const k=1-Math.min(1,GUST_FADE*dt);f.gsX=(f.gsX||0)*k;f.gsY=(f.gsY||0)*k;let tx=f.gsX,ty=f.gsY;const fl=1+.22*Math.sin(f.t*19+f.style)+.13*Math.sin(f.t*31);
+  for(const g of fighters){if(!g.active)continue;const own=g===f,dx=f.x-g.x,dy=f.y-g.y,ch=g.charging?1:g.beamHeld?clamp(g.beamCharge/BEAM_FULL_T,0,1.3):0;
+    if(ch>0){if(own)ty-=WIND_CHG*ch*fl;else{const d=Math.hypot(dx,dy);if(d<WIND_NEAR&&d>1){const v=WIND_CHG*ch*(1-d/WIND_NEAR)*fl;tx+=dx/d*v;ty-=v*.3;}}}
+    if(g.beam>0){if(own){tx-=f.face*WIND_CHG*fl;ty-=WIND_CHG*.3;}  // Rückstoß
+      else{const ax=beamSX(g),ay=beamSY(g),bx=g.beamEndX-ax,by=g.beamEndY-ay,l=Math.hypot(bx,by);if(l>1){const px=f.x-ax,py=f.y-42-ay,u=clamp((px*bx+py*by)/l,0,l+40),d=Math.hypot(px-bx/l*u,py-by/l*u);if(d<WIND_BEAM_R){const v=WIND_BEAM*(1-d/WIND_BEAM_R*.7)*fl;tx+=bx/l*v;ty+=by/l*v;}}}}}
+  f.wdVX=(f.wdVX||0)+(SWING_K*(tx-(f.wdX||0))-SWING_D*1.6*(f.wdVX||0))*dt;f.wdX=(f.wdX||0)+f.wdVX*dt;f.wdVY=(f.wdVY||0)+(SWING_K*(ty-(f.wdY||0))-SWING_D*1.6*(f.wdVY||0))*dt;f.wdY=(f.wdY||0)+f.wdVY*dt;}
+// Fahrtwind + Wind für Stoff und Haare (lokal, Blick nach rechts: + = weht nach hinten bzw. nach oben)
+function airX(f){return (SWING?f.swX||0:f.vx*f.face)-(f.wdX||0)*f.face;}
+function airY(f){return (SWING?f.swY||0:f.vy)-(f.wdY||0);}
 function spawnRing(x,y,max,color,width,life) {
+  gust(x,y,max);
   if(fxLevel===0&&max<90)return;
   const r=rings[ringCursor];ringCursor=(ringCursor+1)%MAX_RINGS;
   r.active=true;r.x=x;r.y=y;r.r=max;r.color=color;r.width=width;r.life=life;r.max=life;r.fy=1;return r;
@@ -1648,7 +1665,7 @@ function impactBurst(x,y,color,heavy,dir) {
 // Pool MAX_BOOMS, Lichtbilder (light). r = Radius, smoke = Rauch danach
 const MAX_BOOMS=16,BOOM_T=.34,BOOM_SMOKE=.5;
 const booms=Array.from({length:MAX_BOOMS},()=>({t:9,x:0,y:0,r:0,c:'#fff',sm:false,seed:0,T:BOOM_T}));let boomCur=0;
-function addBoom(x,y,r,c,smoke){const b=booms[boomCur];boomCur=(boomCur+1)%MAX_BOOMS;b.t=0;b.x=x;b.y=y;b.r=r*.72;b.c=c;b.sm=!!smoke;b.seed=Math.random()*100;b.T=BOOM_T*(.7+Math.min(1,r/70)*.6);}
+function addBoom(x,y,r,c,smoke){gust(x,y,r*2);const b=booms[boomCur];boomCur=(boomCur+1)%MAX_BOOMS;b.t=0;b.x=x;b.y=y;b.r=r*.72;b.c=c;b.sm=!!smoke;b.seed=Math.random()*100;b.T=BOOM_T*(.7+Math.min(1,r/70)*.6);}
 const PALE={};function paleC(c){let v=PALE[c];if(!v){const m=/^#([0-9a-f]{6})$/i.exec(c),q=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):(c.match(/\d+/g)||[255,255,255]).slice(0,3).map(Number);v=PALE[c]='rgb('+q.map(x=>Math.round(x+(255-x)*.62)).join(',')+')';}return v;}  // helle Fassung einer Farbe (gemerkt)
 function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))continue;const n=b.r<16?5:fxLevel===0?6:9,u=b.t/b.T;
     if(b.sm&&u>.45&&fxLevel>0){const k=clamp((b.t-b.T*.45)/(BOOM_SMOKE+b.T*.55),0,1),sa=Math.min(1,k*6);  // Rauch steigt auf und zerfließt
@@ -1905,7 +1922,7 @@ function resetFighter(f,index) {
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.formCine=0;f.uiCd=0;if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;f.csWin=0;f.csBuf=0;f.csUsed=false;f.cbT=0;f.homeP=false;f.burstCd=0;f.burstHeld=false;
-  f.tagShow=0;f.landT=0;f.landK=0;f.hitAge=9;f.hitPrev=0;f.hitVar=0;f.flyF=-1;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.hitSh=0;f.comboHp0=0;f.ctrT=0;f.ctrHit=false;f.bounce=0;f.endN=0;f.ender=0;f.endShow=0;f.endK=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
+  f.tagShow=0;f.landT=0;f.landK=0;f.hitAge=9;f.hitPrev=0;f.hitVar=0;f.flyF=-1;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.wdX=0;f.wdY=0;f.wdVX=0;f.wdVY=0;f.gsX=0;f.gsY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.hitSh=0;f.comboHp0=0;f.ctrT=0;f.ctrHit=false;f.bounce=0;f.endN=0;f.ender=0;f.endShow=0;f.endK=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 // Boden zurücksetzen: Krater, Steine, Spuren, zerstörte Objekte
 function clearField() {
@@ -6167,6 +6184,7 @@ function updateFighter(f,index,dt) {
   else if(KI_ROCKS&&f.stRocks&&f.superTime>0&&f.hp>0&&f.y>=floor-3){f.krT=(f.krT||0)-dt;if(f.krT<=0){f.krT=fxLevel===0?.7:.28;const rx=f.x+(Math.random()-.5)*110;spawnKiRock(rx,terrainY(rx)-2);}}  // TORAK Legendär: Felsbrocken steigen ständig auf
   f._chW=f.charging;
   if(DUST&&f.y>=floor-1&&f.stun<=0&&f.dashTime<=0){const s=Math.abs(f.vx);f.dustT=(f.dustT||0)-dt;if(s>240&&f.dustT<=0){f.dustT=s>480?.06:.12;const sg=Math.sign(f.vx);addParticle(f.x-sg*6,floor-2,-sg*(40+Math.random()*50),-30-Math.random()*50,arena.dust||'#8a93a8',1.6+Math.random()*1.8,.32);}}  // Laufstaub in Arenafarbe
+  windStep(f,dt);
   if(SWING){const k=SWING_K,c=SWING_D;f.swX=f.swX||0;f.swY=f.swY||0;f.swVX=(f.swVX||0)+(k*(f.vx*f.face-f.swX)-c*(f.swVX||0))*dt;f.swX+=f.swVX*dt;f.swVY=(f.swVY||0)+(k*(f.vy-f.swY)-c*(f.swVY||0))*dt;f.swY+=f.swVY*dt;}  // Nachschwingen von Haaren/Bändern/Umhang (nur Optik)
   // Schmetter-Furche: betäubt schnell über den Boden rutschen gräbt alle ~46 px eine flache Mulde
   if(f.y>=floor-1&&f.stun>0&&Math.abs(f.vx)>300){f.furrow=(f.furrow||0)+Math.abs(f.vx)*dt;if(f.furrow>=46){f.furrow=0;gouge(f.x,16+Math.min(24,Math.abs(f.vx)*.03),120);spawnRocks(f.x,floor,1,240,0);burst(f.x,floor-3,'rgb(160,180,200)',3,90);}}
@@ -7146,7 +7164,7 @@ function lockP(bx,by,tx,ty,w,k,open,rt=0){  // rt = Rundung der Spitze
   const dx=tx-bx,dy=ty-by,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,cx=bx+dx*.5+nx*l*k,cy=by+dy*.5+ny*l*k;
   ctx.moveTo(bx+nx*w,by+ny*w);ctx.quadraticCurveTo(cx+nx*w*1.05,cy+ny*w*1.05,tx+nx*rt,ty+ny*rt);if(rt)ctx.quadraticCurveTo(tx+dx/l*rt*1.6,ty+dy/l*rt*1.6,tx-nx*rt,ty-ny*rt);ctx.quadraticCurveTo(cx-nx*w*.75,cy-ny*w*.75,bx-nx*w,by-ny*w);if(!open)ctx.closePath();}
 function drawLocks(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){if(fxLevel)GL=mixHex(GL,ARL[arenaIdx],.4);
-  const fix=L.fixHair,s=1,hk=gold?.5:1,wx=fix?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
+  const fix=L.fixHair,s=1,hk=gold?.5:1,wx=fix?0:-clamp(airX(f)/700,-1.2,1.2)*5*hk,wy=fix?0:clamp(-airY(f)/900,-1.3,1.3)*3.5*hk,P=HAIR_P,nb=LK.b.length,n=nb+LK.f.length;
   for(let i=0;i<n;i++){const a=i<nb?LK.b[i]:LK.f[i-nb],h=a[3]<0?-a[3]/20:a[3]>12?.4:0,sw=fix?0:Math.sin(f.t*2.3+i*1.3)*.7,fl=gold&&a[3]<-8?(.5+.5*Math.sin(clock*10.8+i*1.9))*1.4:0;P[i*2]=hx+(a[0]+(a[2]-a[0])*HAIR_LEN)*s+(wx+sw)*h*HAIR_LEN;P[i*2+1]=hy+(a[1]+(a[3]-a[1])*HAIR_LEN)*s+wy*HAIR_LEN*(a[3]<0?h:0)-fl;}
   const one=(i,dx,dy,w,open)=>{const a=i<nb?LK.b[i]:LK.f[i-nb];lockP(hx+a[0]*s+dx,hy+a[1]*s+dy,P[i*2]+dx*.3,P[i*2+1]+dy*.3,a[4]*s*w,a[5],open,LK.soft?.75*w:0);};
   const nape=LK.nape===undefined?(LK.nape=!LK.b.some(a=>a[3]>5)):LK.nape,top=LK.dome||0,line=()=>{  // Haaransatz von vorn nach hinten: Stirnzacken bzw. Spitze (peak), Kotelette vor dem Ohr
@@ -7211,7 +7229,7 @@ function drawCrest(L,hx,hy,ink){const c=mixHex(L.color,L.dark,.42),d=shd(c),M=(x
   ctx.fillStyle=L.dark;ctx.beginPath();for(const [x,y,s] of [[-5.4,-8.6,.9],[-3,-6.6,.7],[-7,-3.6,.8],[-1,-8.2,.6]])dotP(hx+x,hy+y,s);ctx.fill();
   ctx.fillStyle='#1c1f16';ctx.strokeStyle=ink;ctx.lineWidth=.7;ctx.beginPath();ctx.ellipse(hx-5.4,hy+1.2,1.6,2.5,-.15,0,6.2832);ctx.fill();ctx.stroke();}
 // Glatte Frisur mit Mittelscheitel (26.12.g, RAZOR und Editor-Frisur 9): Hinterkopf, vordere Haarhälfte bis vors Ohr, ferne Strähne; Spitzen schwingen im Fahrtwind
-function drawBowl(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){const w=-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*3,v=clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*2,X=(x,y)=>hx+x+w*clamp((y+6)/12,0,1),Y=y=>hy+y+v*clamp((y+6)/12,0,1),M=(x,y)=>ctx.moveTo(X(x,y),Y(y)),C=(a,b,c,d,x,y)=>ctx.bezierCurveTo(X(a,b),Y(b),X(c,d),Y(d),X(x,y),Y(y)),Q=(a,b,x,y)=>ctx.quadraticCurveTo(X(a,b),Y(b),X(x,y),Y(y));
+function drawBowl(f,L,LK,hx,hy,gold,HL,HDK,GL,ink){const w=-clamp(airX(f)/700,-1.2,1.2)*3,v=clamp(-airY(f)/900,-1.3,1.3)*2,X=(x,y)=>hx+x+w*clamp((y+6)/12,0,1),Y=y=>hy+y+v*clamp((y+6)/12,0,1),M=(x,y)=>ctx.moveTo(X(x,y),Y(y)),C=(a,b,c,d,x,y)=>ctx.bezierCurveTo(X(a,b),Y(b),X(c,d),Y(d),X(x,y),Y(y)),Q=(a,b,x,y)=>ctx.quadraticCurveTo(X(a,b),Y(b),X(x,y),Y(y));
   const back=()=>{M(-3,-10.5);C(-10,-10.5,-12.6,-5,-12,.5);C(-11.8,3.4,-11.6,5.6,-12.4,8.8);Q(-10,7.8,-9,5.8);Q(-8.6,7.6,-9.2,9.8);Q(-6.6,7.8,-6,4.2);Q(-5.6,0,-3,-6);ctx.closePath();};
   const near=()=>{M(4.6,-9.6);C(3,-12.6,-3,-12.9,-6.6,-10.6);C(-10.6,-8,-11.4,-3.4,-10.4,1.6);Q(-8.6,.4,-7.6,-1.8);C(-7.4,1,-6.8,3.6,-5.2,6.4);C(-4.6,3.4,-4,.6,-3.2,-2);C(-2.8,-.6,-2.4,.8,-1.5,2);C(-1.2,-1.8,.8,-5.8,4.6,-9.6);ctx.closePath();};
   const far=()=>{M(4.2,-9.8);C(6.4,-11.8,10,-9.8,10.6,-5.4);C(11,-2.2,10.6,.8,9.4,4);C(9.4,.8,8.8,-1.8,7.6,-3.8);C(6.6,-5.6,5.4,-7.4,4.2,-9.8);ctx.closePath();};
@@ -8330,7 +8348,7 @@ function drawFighter(f,alpha) {
   ctx.strokeStyle=RIM;ctx.lineWidth=HERO?1.9:2.1;ctx.beginPath();sil();ctx.stroke();
   ctx.save();ctx.translate(hx,hyS);ctx.rotate(hdR);ctx.scale(HS,HS);ctx.beginPath();headP(0,0,L.belly,JAW);ctx.stroke();ctx.restore();
   // Wehendes Accessoire (hinter dem Kopf)
-  const idle=.16+.08*Math.sin(f.t*1.9+f.style),swx=f.swX||0,swy=f.swY||0,wind=(vp?vp.cw:0)+(SWING?idle+clamp(swx/520,-.4,1)*(1-idle):Math.max(clamp(speed/520,0,1),idle)),wave=Math.sin(f.t*15)*(1.5+Math.abs(wind)*3),lift=clamp(-(SWING?swy:f.vy)/420,-1.3,1.3)*5;
+  const idle=.16+.08*Math.sin(f.t*1.9+f.style),up=Math.max(0,-(f.wdY||0)),swx=airX(f)+up*.5,swy=airY(f),wind=(vp?vp.cw:0)+(SWING?idle+clamp(swx/520,-.4,1)*(1-idle):Math.max(clamp(speed/520,0,1),idle)),wave=Math.sin(f.t*15)*(1.5+Math.abs(wind)*3),lift=clamp(-(SWING?swy:f.vy)/420,-1.3,1.3)*5;
   for(let sp=0;sp<(SHADE&&L.acc?2:1);sp++){
   if(sp){ctx.save();ctx.translate(.8,-.8);ctx.globalAlpha=.85;}
   ctx.beginPath();
@@ -8489,7 +8507,7 @@ function drawFighter(f,alpha) {
     const fl=clock*18,hsX=L.fixHair?1:1.1,hsY=hsX;  // Super nicht mehr extra größer (v2026-12-07z, vorher 1.18: Super-Frisuren sind schon höher)
     // nur nach oben strecken (unterhalb der Kopfmitte normal, sonst rutscht das Haar übers Gesicht)
     // Fahrtwind: Spitzen über dem Kopf biegen sich entgegen der Bewegung (je höher, desto mehr; lokal Blick nach rechts)
-    const hk=gold?.5:1,hwx=L.fixHair?0:-clamp((SWING?f.swX||0:f.vx*f.face)/700,-1.2,1.2)*5*hk,hwy=L.fixHair?0:clamp(-(SWING?f.swY||0:f.vy)/900,-1.3,1.3)*3.5*hk;  // Super-Haare federn halb so stark (v2026-12-17m)
+    const hk=gold?.5:1,hwx=L.fixHair?0:-clamp(airX(f)/700,-1.2,1.2)*5*hk,hwy=L.fixHair?0:clamp(-airY(f)/900,-1.3,1.3)*3.5*hk;  // Super-Haare federn halb so stark (v2026-12-17m)
     const n=hair.length>>1,P=HAIR_P;
     for(let i=0;i<n;i++){const x0=hair[i*2],y0=hair[i*2+1],yy=y0+(gold&&y0<-8?-(.5+.5*Math.sin(fl*.6+i*.7))*1.3:0),h=yy<0?-yy/20:0;P[i*2]=hx+x0*hsX+hwx*h;P[i*2+1]=hy+yy*(yy<0?hsY:hsX)+hwy*h;}
     ctx.beginPath();hairCurve(n,hx,hy);
@@ -9324,7 +9342,7 @@ function vicBackdrop(alpha) {
   ctx.globalCompositeOperation='saturation';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#070b18';ctx.globalAlpha=.62;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
   if(!vicBg)vicBg=document.createElement('canvas');vicBg.width=canvas.width;vicBg.height=canvas.height;vicBg.getContext('2d').drawImage(canvas,0,0);
-  f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.swX=f.swY=f.swVX=f.swVY=0;f.landT=0;f.hitSh=0;f.koRot=0;f.face=winner?-1:1;vicKey='';
+  f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.swX=f.swY=f.swVX=f.swVY=f.wdX=f.wdY=f.wdVX=f.wdVY=f.gsX=f.gsY=0;f.landT=0;f.hitSh=0;f.koRot=0;f.face=winner?-1:1;vicKey='';
   f.dashTime=0;f.landK=0;f.transT=0;f.flyF=-1;f.ki=Math.min(f.ki,99);f.spec=null;f.specShow=0;f.formShow=0;
 }
 // Einmal je Kampf/Fenstergröße: Farbfläche malen, Spruch umbrechen, Köpfe vorbereiten
