@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28r</p>
+      <p class="version">v2026-12-28s</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -514,7 +514,7 @@ let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
 // Kamera (v2026-12-28p): Kämpfer groß im Bild. CAM_NEAR = größter Zoom im Nahkampf (vorher 1,35), CAM_SIDE = freier Rand links+rechts zusammen (vorher 560),
 // CAM_FLOOR = Höhe der Füße im Bild bei weitem/nahem Zoom, CAM_HEAD = Platz über den Füßen des Oberen, CAM_AIR = so viel unter dem Unteren bleibt zu sehen (hoch in der Luft muss der Boden nicht ins Bild).
-const CAM_NEAR=1.9,CAM_SIDE=340,CAM_FLOOR=[.62,.735],CAM_HEAD=104,CAM_AIR=95,CAM_IN=1.5,CAM_OUT=2.6,CAM_REF=7,CAM_LAG=48;let camRef=NaN,camZT=1;
+const CAM_NEAR=1.9,CAM_SIDE=340,CAM_FLOOR=[.62,.735],CAM_HEAD=104,CAM_AIR=95,CAM_IN=1.5,CAM_OUT=2.6,CAM_REF=7,CAM_LAG=48,CAM_LOOK=.24;let camRef=NaN,camZT=1;
 const CAM_LOW=H*.8,CAM_VY=3;  // Kamera: tiefste Fußlage im Bild, Tempo der Höhe
 let renderCameraX = 0, renderCameraY = 260, renderZoom = 1, worldRadius = 2400, maxDistance = 0, screenShake = 0, hitStop = 0;
 // Kampfgefühl (18.12.x): Getroffener zittert im Hitstop (f.hitSh, HIT_SH_MAX px), Super-Freeze beim Spezial (SF_T s alles steht, Bild dunkel, Angreifer hell),
@@ -1188,7 +1188,7 @@ function wallSlam(f,o,P,sp,i) {
   f.hp=Math.max(0,f.hp-dmg);
   f.vx=-f.vx*.4;f.vy=f.vy*.4-120;
   f.stun=Math.min(f.stun+.35,1.6);f.hitFlash=.2;f.wallShow=1.1;
-  hurt(f,-dir,dmg*.5,true);
+  hurt(f,-dir,dmg*.5,true);addBoom(f.x+dir*16,f.y-40,34,arena.dust||'#c9b08a',true);
   impactBurst(f.x,f.y-40,arena.pc[2],true);impactLines(f.x,f.y-40,arena.pc[2],true);
   camKick(dir*8,-4);screenShake=Math.max(screenShake,8);hitStop=Math.max(hitStop,.08);
   playSfx('hit',true);rumble(i,.9,.7,160);
@@ -1615,6 +1615,28 @@ function impactBurst(x,y,color,heavy,dir) {
   spawnRing(x,y,heavy?95:48,heavy?'#fff':color,heavy?5:3,heavy?.32:.2);
   if(heavy){spawnRing(x,y,150,color,3,.45);flash(.1,'#fff');}  // nur schwach aufhellen, sonst verschwindet der Einschlag im Weiß
 }
+// Explosionen (v2026-12-28s): gezeichnete Kugelwolke mit Umriss statt nur dünner Ringe. Erst heller Kern in Angriffsfarbe, dann reißt sie auf und löst sich als Rauch auf.
+// Pool MAX_BOOMS, fertige Scheiben (fxDisc). r = Radius, smoke = Rauch danach
+const MAX_BOOMS=16,BOOM_T=.34,BOOM_SMOKE=.5;
+const booms=Array.from({length:MAX_BOOMS},()=>({t:9,x:0,y:0,r:0,c:'#fff',sm:false,seed:0,T:BOOM_T}));let boomCur=0;
+function addBoom(x,y,r,c,smoke){const b=booms[boomCur];boomCur=(boomCur+1)%MAX_BOOMS;b.t=0;b.x=x;b.y=y;b.r=r;b.c=c;b.sm=!!smoke;b.seed=Math.random()*100;b.T=BOOM_T*(.7+Math.min(1,r/70)*.6);}
+const PALE={};function paleC(c){let v=PALE[c];if(!v){const m=/^#([0-9a-f]{6})$/i.exec(c),q=m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):(c.match(/\d+/g)||[255,255,255]).slice(0,3).map(Number);v=PALE[c]='rgb('+q.map(x=>Math.round(x+(255-x)*.62)).join(',')+')';}return v;}  // helle Fassung einer Farbe (gemerkt)
+function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))continue;const n=b.r<16?5:fxLevel===0?6:9,u=b.t/b.T;
+    if(b.sm&&u>.45&&fxLevel>0){const k=clamp((b.t-b.T*.45)/(BOOM_SMOKE+b.T*.55),0,1);  // Rauch steigt auf und zerfließt
+      ctx.globalAlpha=.42*(1-k);for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i+20),d=b.r*(.45+.5*k+.2*h),R=b.r*(.26+.2*h)*(1-k*.35);fxDisc(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d*.8-b.r*.7*k,R,R,'#5b6072');}}
+    if(u>=1)continue;
+    const g=1-Math.pow(1-Math.min(1,u*2.6),3),z=u<.38?1:Math.max(0,1-(u-.38)/.62);  // wächst schnell, schrumpft dann in einzelne Ballen
+    for(let ps=0;ps<4;ps++) {
+      if(ps===3&&u>.5)break;
+      ctx.globalAlpha=1;const col=ps===0?'#0b1020':ps===1?b.c:ps===2?paleC(b.c):'#ffffff',f=ps===0?1:ps===1?1:ps===2?.68:.42,ink=ps===0?Math.min(3,b.r*.09):0;
+      for(let i=0;i<n;i++){const a=i/n*6.2832+b.seed,h=crackRnd(b.seed,i),d=b.r*(.3+.34*h)*(.5+.5*g)*(1+(1-z)*.4),R=b.r*(.34+.24*h)*g*z*f+ink;if(R>ink+.4)fxDisc(b.x+Math.cos(a)*d*(ps>1?.86:1),b.y+Math.sin(a)*d*(ps>1?.86:1),R,R,col);}
+      const R=b.r*.62*g*z*f+ink;if(R>ink+.4)fxDisc(b.x,b.y,R,R,col);
+    }}
+  ctx.globalAlpha=1;}
+// Szene abdunkeln, solange Strahl, Verwandlung oder Aufladen läuft: Licht leuchtet nur vor dunklerem Grund (sonst weiß auf hellem Himmel). Weich über fxDim
+const DIM_BEAM=.4,DIM_LOAD=.2,DIM_FORM=.42,DIM_CHARGE=.16;let fxDim=0;
+function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);}
+  if(clash.on)w=Math.max(w,DIM_BEAM);for(const p of projectiles)if(p.active&&p.big&&p.kind===0)w=Math.max(w,.3);return w;}
 function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K.o.); cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   terrainVer++;const huge=big===2;
   let slot=-1, nearest=Infinity;
@@ -1628,7 +1650,7 @@ function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K
   if(c.active&&Math.abs(c.x-x)<(c.w+w)*.35) {
     c.x=(c.x+x)*.5;c.w=Math.min(huge?900:760,Math.max(c.w,w)+52);c.depth=Math.min(330,c.depth+(huge?130:big?82:46));
   } else {c.active=true;c.x=x;c.w=w;c.depth=huge?300:big?220:128;}
-  c.seed=c.seed||Math.random()*100;c.heat=1;c.col=cc?cc[0]:CRATER_COL;c.core=cc?cc[1]:CRATER_CORE;spawnRocks(x,terrainY(x),huge?14:big?9:5,huge?760:big?620:430,1);cratersBreakProps(x,c.w);
+  if(big)addBoom(x,terrainBase(x)-14,huge?125:88,cc?cc[0]:CRATER_COL,true);c.seed=c.seed||Math.random()*100;c.heat=1;c.col=cc?cc[0]:CRATER_COL;c.core=cc?cc[1]:CRATER_CORE;spawnRocks(x,terrainY(x),huge?14:big?9:5,huge?760:big?620:430,1);cratersBreakProps(x,c.w);
   for(let i=0;i<MAX_SPLATS;i++){const s=splats[i];if(s.active&&Math.abs(s.x-c.x)<c.w*.5)s.active=false;}
   clearRubble(c.x,c.w);if(big)spawnSlabs(c,huge?4:2+(Math.random()<.5?1:0));
   spawnRing(x,terrainY(x)-6,huge?290:big?190:110,'#ffd29a',big?6:4,big?.5:.35);
@@ -1872,7 +1894,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;sfT=0;tagReq.fill(0);for(const p of dmgPops)p.t=0;
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;hitDim=0;for(const s of hitStars)s.t=0;koFx.on=false;cine.on=false;cine.a=0;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;hitDim=fxDim=0;for(const s of hitStars)s.t=0;for(const b of booms)b.t=9;koFx.on=false;cine.on=false;cine.a=0;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   clearField();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
@@ -3132,6 +3154,7 @@ function spawnShot(f,index,input) {
 }
 // VOLT Big Bang: Explosion bei Treffer oder Bodenkontakt
 function bangFx(p) {
+  addBoom(p.x,p.y,p.boom*2.3,p.color,true);
   spawnRing(p.x,p.y,p.boom*3,'#ffffff',4,.26);spawnRing(p.x,p.y,p.boom*2,p.color,6,.2);
   burst(p.x,p.y,p.color,14,240);burst(p.x,p.y,'#fff',6,280);
   if(p.y+p.boom*2>=terrainY(p.x))dig(p.x,38,50,70,200,.7,.4,[p.color,'#fff4dc']);
@@ -5271,7 +5294,7 @@ function updateKamehameha(f,index,enemy,input,dt) {
           guardLoad(enemy,GUARD_LOAD_MAX*.24/(BEAM_BREAK*(f.beamTot||1))+.01,f.face);  // bricht nach BEAM_BREAK der Strahldauer (Tick .24)
         } else {
           enemy.stun=comboStun(enemy,.22);enemy.hitFlash=.18;enemy.vx+=f.face*(B.pull?-140:115);enemy.vy-=65;if(B.slow)enemy.slow=B.slow;
-          impactBurst(enemy.x,enemy.y-45,f.color,false,f.face);screenShake=Math.max(screenShake,3.5);
+          addBoom(enemy.x-f.face*10,enemy.y-45+(Math.random()-.5)*26,24,(f.beamC||[f.color,f.color])[1]);impactBurst(enemy.x,enemy.y-45,f.color,false,f.face);screenShake=Math.max(screenShake,3.5);
           hurt(enemy,f.face,(f.superTime>0?23*stK(f):16)*(B.dmg||1)*scale,false);
           hitStop=Math.max(hitStop,.035);
           playSfx('hit');rumble(1-index,.4,.3,60);
@@ -5301,7 +5324,7 @@ function damage(f,from,p) {
   if(unstopOn(f)&&(p.kind===5||(p.kind===0||p.kind===3)&&!p.big)){burst(p.x,p.y,'#7cff3a',4,90);if(Math.random()<.4)playSfx('clang');return;}  // TORAK Unaufhaltsam: kleine Ki-Schüsse prallen ab
   if(p.kind===5) {
     // Ki-Salve: kleiner Treffer ohne Betäubung/Combo, nur Schubs; geblockt rutscht der Blocker zurück
-    f.hp-=p.power*(blocked?.1:1);f.hitFlash=Math.max(f.hitFlash,.06);
+    f.hp-=p.power*(blocked?.1:1);f.hitFlash=Math.max(f.hitFlash,.06);if(!blocked)addBoom(p.x,p.y,13,p.color);
     burst(p.x,p.y,blocked?'rgb(145,220,255)':p.color,4,90);
     if(Math.random()<.35)addParticle(p.x+(Math.random()-.5)*16,p.y,(Math.random()-.5)*50,-90-Math.random()*60,'#9aa3b4',4+Math.random()*3,.5);  // Staubwolke
     if(blocked){f.vx+=dir*38;if(Math.random()<.3)playSfx('block');guardLoad(f,p.power*VOLLEY_LOAD,dir);}
@@ -5319,6 +5342,7 @@ function damage(f,from,p) {
     return;
   }
   if(p.kind===0&&!p.big&&kiArmor(f)){f.hitFlash=Math.max(f.hitFlash,.12);burst(p.x,p.y,p.color,6,100);hurt(f,Math.sign(p.vx)||1,p.power*scale,false);hitStop=Math.max(hitStop,.02);playSfx('hit',false);return;}  // Kraft-Rüstung: kein Abbruch
+  if(!p.boom&&!p.fin)addBoom(p.x+dir*8,p.y,p.big?74:p.cb?38:24+p.r*.6,p.color,p.big||p.cb);
   f.stun=comboStun(f,p.stn||.2);f.hitFlash=.18;f.smashHolding=false;f.comboWindow=0;f.comboQueued=false;f.comboDisplay=0;f.attackStep=0;f.punch=0;f.attackDuration=0;
   f.vx+=Math.sign(f.x-from.x||1)*(p.big?260:p.stn?200:150)*(p.push||1);f.vy=p.big?-250:-110;if(p.cb&&f.comboCount>1)comboShotHit(f,from,p,dir);
   if(!blocked)impactBurst(f.x,f.y-38,p.color,p.big,dir);else impactBurst(f.x,f.y-38,p.color,p.big);
@@ -6050,7 +6074,7 @@ function updateProjectiles(dt) {
     if(p.boom&&p.y+p.r>=terrainY(p.x)){bangFx(p);p.active=false;continue;}
     if(p.plow&&(p.plowing||p.y+p.r>=terrainY(p.x))){ballPlow(p,dt);continue;}  // TORAK-Kugel pflügt weiter statt zu explodieren
     if(p.y+p.r>=terrainY(p.x)) {
-      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
+      if(p.kind===5){burst(p.x,p.y,p.color,3,80);addParticle(p.x,p.y-4,(Math.random()-.5)*60,-80-Math.random()*70,"#8c96a8",3+Math.random()*3,.5);digShot(p.x);}else if(p.kind===3&&!p.big)burst(p.x,p.y,p.color,6,90);else if(p.kind===0&&!p.big){addBoom(p.x,p.y-6,30,p.color,true);dig(p.x,32,45,60,200,.7,.4,[p.color,'#fff4dc']);burst(p.x,p.y,p.color,9,150);burst(p.x,p.y,'#fff',4,190);spawnRing(p.x,p.y,34,p.color,2.5,.2);}else makeCrater(p.x,p.big);p.active=false;continue;  // normaler Ki-Schuss: Mulde statt Krater
     }
     if(Math.random()<(p.kind===5?.12:.35))addParticle(p.x-p.vx*.012+(Math.random()-.5)*p.r,p.y-p.vy*.012+(Math.random()-.5)*p.r,-p.vx*.08+(Math.random()-.5)*40,-p.vy*.08+(Math.random()-.5)*40,Math.random()<.35?'#fff':p.color,1.5+Math.random()*1.5,.25);  // Funken fallen hinten ab
   }
@@ -6080,7 +6104,8 @@ function updateEffects(dt) {
   for(let i=0;i<MAX_GHOSTS;i++){const g=ghosts[i];if(g.active&&(g.life-=dt)<=0)g.active=false;}
   screenFlash=Math.max(0,screenFlash-dt*2.6);
   screenShake=Math.max(0,screenShake-26*dt);
-  for(const s of hitStars)if(s.t>0)s.t-=dt;hitDim=Math.max(0,hitDim-dt*2.4);
+  for(const s of hitStars)if(s.t>0)s.t-=dt;hitDim=Math.max(0,hitDim-dt*2.4);for(const b of booms)if(b.t<9)b.t+=dt;
+  {const w=dimWant();fxDim+=(w-fxDim)*Math.min(1,dt*(w>fxDim?9:4));}
   const kd=Math.pow(.8,dt*60);shakeKX*=kd;shakeKY*=kd;zoomKick*=Math.pow(.86,dt*60);impactFx.t=Math.max(0,impactFx.t-dt);
   updateRocks(dt);updateFalls(dt);if(SMOKE)updateSmoke(dt);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(!c.active||c.heat<=0)continue;c.heat=Math.max(0,c.heat-dt/3.5);
@@ -6160,6 +6185,7 @@ function update(dt) {
   const focus=fighters[1].active?(cx0+cx1)*.5:cx0;
   const secondActive=fighters[1].active;
   let highY=intro?terrainY(cx0)-60:secondActive?Math.min(fighters[0].y,fighters[1].y):fighters[0].y;
+  if(!intro)for(const f of fighters)if(f.active)highY=Math.min(highY,f.y+Math.min(0,f.vy)*CAM_LOOK);  // vorausschauen: wer schnell steigt, bleibt im Bild
   highY=Math.min(highY,orbTopY());  // Genkidama/Todesball (oben nach dem Hochteleportieren) mit ins Bild
   // Kamera-Boden: nur die sanften Bodenwellen ohne Krater, kein Umschalten Boden/Luft (sonst sprang die Kamera hoch)
   const floorY=secondActive?Math.min(terrainBase(fighters[0].x),terrainBase(fighters[1].x)):terrainBase(fighters[0].x);
@@ -6442,7 +6468,7 @@ function drawBackground() {
 }
 // Runde Effekte als fertiges Bild (je Farbe einmal gemalt): Hunderte wechselnde Kreise je Bild brachten Firefox dazu, die Grafikkarte für das Spielbild abzuschalten (Zerstörtes Namek: 55 statt 10 ms)
 const DISC_CV={};
-function fxDisc(x,y,rx,ry,col){let c=DISC_CV[col];if(!c){c=DISC_CV[col]=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(32,32,31,0,6.2832);g.fill();}const a=rx*32/31,b=ry*32/31;ctx.drawImage(c,x-a,y-b,a*2,b*2);}
+function fxDisc(x,y,rx,ry,col){let c=DISC_CV[col];if(!c){c=DISC_CV[col]=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(48,48,47,0,6.2832);g.fill();}const a=rx*48/47,b=ry*48/47;ctx.drawImage(c,x-a,y-b,a*2,b*2);}
 function fxDome(x,y,r,col){const k='^'+col;let c=DISC_CV[k];if(!c){c=DISC_CV[k]=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle=col;g.beginPath();g.arc(128,128,127,3.1416,6.2832);g.fill();}ctx.drawImage(c,x-r,y-r,r*2,r);}
 // Namek: Glitzern auf dem Meer
 function drawSeaGlint(L){ctx.fillStyle='#f4ffe8';const n=fxLevel===1?14:30;for(let i=0;i<n;i++){const a=Math.sin(clock*(1+ambH(i,1))+i*2.1);if(a<.1)continue;const v=ambH(i,3),x=ambW(ambH(i,2)*(W+60)-renderCameraX*L.par*L.s,W+60)-30,y=L.y+(276+v*44-L.y0)*L.s,w=5+15*v;ctx.globalAlpha=a*.7;ctx.fillRect(x-w/2,y,w,1+v);}ctx.globalAlpha=1;}
@@ -8811,7 +8837,7 @@ function render(alpha) {
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
   const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),mangaM=mangaOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();if(MARKS)drawMarks();drawRubble();if(SMOKE)drawSmoke();drawRocks();drawFalls();
-  if(hitDim>0&&!ultra.on&&cine.a<=0){ctx.globalAlpha=Math.min(TIER_DIM[2],hitDim);ctx.fillStyle='#070a1c';ctx.fillRect(-1e6,-1e6,2e6,2e6);ctx.globalAlpha=1;}  // starker Treffer: Kulisse kurz dunkel, Figuren und Einschlag bleiben hell
+  if((hitDim>0||fxDim>.01)&&!ultra.on&&cine.a<=0){ctx.globalAlpha=Math.max(Math.min(TIER_DIM[2],hitDim),fxDim);ctx.fillStyle='#070a1c';ctx.fillRect(-1e6,-1e6,2e6,2e6);ctx.globalAlpha=1;}  // starker Treffer: Kulisse kurz dunkel, Figuren und Einschlag bleiben hell
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
@@ -8826,8 +8852,11 @@ function render(alpha) {
   for(let i=0;i<MAX_PARTICLES;i++) {
     const p=particles[i];if(!p.active)continue;
     if(p.blood){ctx.globalAlpha=clamp(p.life/p.max*3,0,1);ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.stroke();continue;}  // Tropfen als kurzer Strich in Flugrichtung, erst am Ende ausblenden
-    ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;
-    ctx.fillRect(p.x,p.y,p.size,p.size);
+    // schnelle Teilchen als Lichtstrich in Flugrichtung, langsame rund (vorher Quadrate)
+    const k=clamp(p.life/p.max,0,1);ctx.globalAlpha=k;
+    if(fxLevel>0&&p.vx*p.vx+p.vy*p.vy>8100){ctx.strokeStyle=p.color;ctx.lineWidth=p.size*(.35+.55*k);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.034,p.y-p.vy*.034);ctx.stroke();}
+    else if(fxLevel===0){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);}
+    else fxDisc(p.x,p.y,p.size*.62,p.size*.62,p.color);
   }
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=0;i<MAX_SPARKS;i++){const s=sparks[i];if(!s.on)continue;const k=s.life/s.max;  // Treffer-Funken als Lichtstriche entlang der Flugrichtung
@@ -8836,8 +8865,9 @@ function render(alpha) {
   for(let i=0;i<MAX_RINGS;i++) {
     const r=rings[i];if(!r.active)continue;
     const t=1-r.life/r.max,e=1-(1-t)*(1-t);
-    ctx.globalAlpha=(1-t)*.85;ctx.strokeStyle=r.color;ctx.lineWidth=r.width*(1-t*.7);
-    const rr=4+r.r*e;ctx.beginPath();ctx.ellipse(r.x,r.y,rr,rr*r.fy,0,0,Math.PI*2);ctx.stroke();
+    const rr=4+r.r*e;ctx.strokeStyle=r.color;ctx.beginPath();ctx.ellipse(r.x,r.y,rr,rr*r.fy,0,0,Math.PI*2);
+    if(fxLevel>0&&rr>14){ctx.globalAlpha=(1-t)*.24;ctx.lineWidth=r.width*(3.6-2*t);ctx.stroke();}  // weicher Schein um den Ring
+    ctx.globalAlpha=(1-t)*.85;ctx.lineWidth=r.width*(1-t*.7);ctx.stroke();
   }
   // Nachbilder: einfache Strichmännchen-Silhouette
   // leuchtend (additiv), mit Frisur der Figur, damit man den Kämpfer im Nachbild erkennt
@@ -8879,7 +8909,7 @@ function render(alpha) {
   for(const b of assistBodies)if(b.on&&b.asS===ROLL_A[1]&&b.aP===1)drawWhirl(b.px+(b.x-b.px)*alpha,b.py+(b.y-b.py)*alpha,b.face,b.specY,1,fSize(b));
   drawJuniors(alpha);
   for(const f of fighters)drawSpit(f,alpha);
-  drawOrbBoom();
+  drawOrbBoom();drawBooms();
   for(let i=0;i<MAX_PROJECTILES;i++)if(projectiles[i].active&&!(cineOn&&projectiles[i].owner===cine.att))drawProjectile(projectiles[i],alpha);
   // ULTRA-SCHLAG: Welt abdunkeln (riesiges Rechteck in Weltkoordinaten), Kämpfer bleiben hell
   if(ultra.on){ctx.globalAlpha=.6*Math.min(1,ultra.t/.05);ctx.fillStyle='#02040a';ctx.fillRect(-1e6,-1e6,2e6,2e6);ctx.globalAlpha=1;}
