@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28n</p>
+      <p class="version">v2026-12-28o</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5396,6 +5396,11 @@ const END_MAX=2,LAUNCH_VY=560,LAUNCH_STUN=.95,SLAM_VY=520,SLAM_STUN=.8,BOUNCE_VY
 // Runde „besser“ 1 (v2026-12-28m): R1 in der Combo und Zielhilfe für Schläge in der Luft.
 // Combo-Schuss: R1 nach einem Treffer (oder kurz davor gedrückt) bricht den Schlag ab, fliegt sofort zum Gegner und hält ihn CS_STUN s fest.
 // Danach passt □ (Zielhilfe), △ (Hinterher-Teleport), ✕ oder R2 (lädt am Festgehaltenen CS_CHG-mal so schnell). Nur einmal je Combo (csUsed, zurück in registerCombo).
+// Wegschleudern (v2026-12-28o, wie in Smash): starke Treffer und Combo-Enden schleudern umso weiter, je weniger Leben der Getroffene noch hat (bis ×1+FLY_K), Betäubung wächst leicht mit (FLY_ST).
+// Hinterher: Turbo (○ halten) in Richtung eines Weggeschleuderten lenkt von selbst auf ihn und ist FLY_BOOST-mal so schnell. Schweif am Fliegenden ab FLY_V.
+const FLY_K=.9,FLY_ST=.35,FLY_MAX=1150,FLY_BOOST=1.35,FLY_V=430,FLY_NEAR=62;
+const awayK=e=>1+FLY_K*clamp(1-e.hp/MAX_HP,0,1);
+function flyAway(e){const k=awayK(e);e.vx=clamp(e.vx*k,-FLY_MAX,FLY_MAX);e.vy=clamp(e.vy*(1+(k-1)*.6),-FLY_MAX,FLY_MAX);e.stun*=1+(k-1)*FLY_ST/FLY_K;}
 const CS_WIN=.4,CS_STUN=.85,CS_SPD=1150,CS_CHG=1.6;
 // Zielhilfe: in der Luft (am Boden nur gegen Getroffene) gleitet der Schläger beim Ausholen neben den Gegner. Offen (HOME_X/Y) kürzer als gegen Getroffene (HOME_CX/CY); ab HOME_MAX Treffern aus (keine Endlos-Combo)
 const HOME_X=185,HOME_Y=130,HOME_CX=300,HOME_CY=210,HOME_GAP=54,HOME_V=1250,HOME_HIT=.38,HOME_END=.55,HOME_MAX=14;
@@ -5615,6 +5620,10 @@ function updateFighter(f,index,dt) {
   }
   if(f.stun>0)f.stun-=dt;else{f.endN=0;f.bounce=0;f.cbT=0;}
   if(f.stun>0)f.csBuf=0;
+  if(f.stun>0&&f.heldT<=0&&f.hitAge>.05&&f.vx*f.vx+f.vy*f.vy>FLY_V*FLY_V) {  // weggeschleudert: Nachbilder und Luftstreifen
+    if((f.ghostTimer-=dt)<=0){f.ghostTimer=.05;addGhost(f);}
+    if(Math.random()<.6)addParticle(f.x+(Math.random()-.5)*22,f.y-20-Math.random()*50,-f.vx*.22,-f.vy*.22,'#ffffff',1.2+Math.random()*1.6,.24);
+  }
   if(f.cbT>0){f.cbT-=dt;f.vx*=.96;if(f.vy>0)f.vy*=.94;if(Math.random()<.5)addParticle(f.x+(Math.random()-.5)*34,f.y-18-Math.random()*52,(Math.random()-.5)*50,-30-Math.random()*50,Math.random()<.35?'#ffffff':f.cbC,1.5+Math.random()*1.6,.28);}  // vom Combo-Schuss festgehalten
   if(f.ctrT>0)f.ctrT-=dt;
   const stunned=f.stun>0;
@@ -5725,7 +5734,10 @@ function updateFighter(f,index,dt) {
       else if(f.boosting) {
         // Turbo: Geschwindigkeit weich auf Zielrichtung ziehen, leichte Schwerkraft
         const len=Math.hypot(bAx,bAy)||1,top=ssjF?1050:820,k=Math.min(1,dt*7);
-        f.vx+=(bAx/len*top-f.vx)*k;f.vy+=(bAy/len*top*.85-f.vy)*k;
+        const ex=enemy.x-f.x,ey=enemy.y-f.y,ed=Math.hypot(ex,ey)||1;
+        if(enemy.active&&enemy.stun>0&&!(enemy.dazed>0)&&(bAx*ex+bAy*ey)/(len*ed)>.4) {  // hinter dem Weggeschleuderten her: lenkt von selbst, bremst neben ihm
+          const v=ed>FLY_NEAR?top*FLY_BOOST:0,q=Math.min(1,dt*14);f.vx+=(ex/ed*v+(v?0:enemy.vx)-f.vx)*q;f.vy+=(ey/ed*v+(v?0:enemy.vy)-f.vy)*q;
+        } else {f.vx+=(bAx/len*top-f.vx)*k;f.vy+=(bAy/len*top*.85-f.vy)*k;}
       }
       else if(f.guarding)f.vx*=Math.pow(.72,dt*60);
       else {
@@ -5880,6 +5892,7 @@ function updateFighter(f,index,dt) {
             else if(f.ender===2){enemy.vy=SLAM_VY;enemy.vx*=.4;enemy.bounce=1;enemy.stun=Math.max(enemy.stun,comboStun(enemy,SLAM_STUN));}
             else {enemy.vx*=FLING_KB;enemy.vy=Math.min(enemy.vy,-120);enemy.bounce=1;enemy.stun=Math.max(enemy.stun,comboStun(enemy,SLAM_STUN));}
           }
+          if(finisher||endOn)flyAway(enemy);
           if(f.ctrHit){enemy.stun=Math.max(enemy.stun,CTR_STUN);f.endShow=1.1;f.endK=4;slowHit(.35);flash(.18,'#fff6c4');spawnRing(enemy.x,enemy.y-44,110,'#ffe66d',5,.3);}
           if(finisher) {
             if(!f.chasePunch){f.chaseN=0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;}
