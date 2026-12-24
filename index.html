@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28p</p>
+      <p class="version">v2026-12-28q</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -631,6 +631,32 @@ function bigImpact(f,i,d){
   if(k>=2){slowHit(k===3?.32:.2);flash(k===3?.45:.3,'#fff');mangaHit(f.x,f.y-44,true);mangaFx.t=MANGA_T*WUCHT_MANGA[k];}
   playSfx('wumms',k===3);rumble(i,1,.9,140+k*60);rumble(1-i,.5,.5,80+k*40);
 }
+// Wucht in drei Stufen (v2026-12-28q): 0 leicht (klatscht), 1 mittel (schiebt weg), 2 stark (schleudert). Werte je Stufe: Treffer-Stopp s, Wackeln, Kamera-Ruck, Zoom-Ruck, Abdunkeln, Stern-Größe, Stern-Dauer
+const TIER_STOP=[.05,.1,.17],TIER_SHAKE=[4,9,16],TIER_KICK=[3,8,15],TIER_ZOOM=[0,.03,.1],TIER_DIM=[0,.16,.55],TIER_R=[20,34,66],TIER_T=[.1,.15,.22];
+const hitStars=Array.from({length:6},()=>({t:0,max:1,x:0,y:0,a:0,k:0,c:'#fff',seed:0}));let hitStarCur=0,hitDim=0;
+// Einschlag: gezackter Stern über den Figuren, in Schlagrichtung a gestreckt; steht im Treffer-Stopp still und ist dort am größten
+function hitStar(x,y,a,k,c){const s=hitStars[hitStarCur];hitStarCur=(hitStarCur+1)%hitStars.length;s.t=s.max=TIER_T[k];s.x=x;s.y=y;s.a=a;s.k=k;s.c=c;s.seed=Math.random()*100;hitDim=Math.max(hitDim,TIER_DIM[k]);}
+function starPath(s,R,q){const n=s.k===2?11:s.k?9:7;ctx.beginPath();
+  for(let i=0;i<n*2;i++){const b=i/(n*2)*6.2832+s.seed,v=crackRnd(s.seed,i),st=1+.75*Math.max(0,Math.cos(b-s.a)),r=i&1?R*q*(.8+.3*v):R*(.72+.5*v)*st;ctx.lineTo(s.x+Math.cos(b)*r,s.y+Math.sin(b)*r);}
+  ctx.closePath();}
+// Starke Treffer: großer Stern HINTER den Figuren (front false), davor nur ein kleiner Kern an der Faust, damit man beide Kämpfer sieht
+function drawHitStars(front){for(const s of hitStars){if(s.t<=0||!front&&s.k<2)continue;const u=1-s.t/s.max,big=!front,z=1-u*u*.55,R=TIER_R[front?Math.min(1,s.k)-(s.k===2?1:0):2]*(1+.2*Math.min(1,u*4))*z,q=.52*(1-u*.3);
+    ctx.globalAlpha=Math.min(1,(1-u)*2.6);ctx.lineJoin='miter';ctx.miterLimit=3;
+    starPath(s,R,q);ctx.strokeStyle='#0b1020';ctx.lineWidth=big?4:2.4;ctx.stroke();ctx.fillStyle=big&&s.c==='#ffb01f'?'#ff7a1a':s.c;ctx.fill();
+    if(u<.8){starPath(s,R*.64,q);ctx.fillStyle=big?'#ffd24a':'#ffffff';ctx.fill();}}
+  ctx.globalAlpha=1;ctx.lineJoin='round';ctx.miterLimit=10;}
+// Gemeinsame Rückmeldung eines Schlagtreffers: dir Schlagrichtung, up −1 nach oben / 1 nach unten / 0 gerade, kb Ladung
+function hitFeel(v,dir,k,up,kb,c) {
+  const y=v.y-(up<0?58:up>0?52:44)*fSize(v);
+  hitStar(v.x-dir*9,y,Math.atan2(up*.9,dir),k,c);
+  screenShake=Math.max(screenShake,TIER_SHAKE[k]*kb);camKick(dir*TIER_KICK[k]*kb*(up?.6:1),up*TIER_KICK[k]*.7);zoomKick=Math.max(zoomKick,TIER_ZOOM[k]*kb);
+  hitStop=Math.max(hitStop,Math.min(.24,TIER_STOP[k]*(1+(kb-1)*.5)));
+  if(k===2) {
+    playSfx('thud');const g=terrainY(v.x);
+    if(g-v.y<26){dustPuff(v.x,g-2,10,210);spawnRocks(v.x,g,5,360,0);if(up<=0)gouge(v.x+dir*8,20,120);}  // am Boden: Staub, Steine, kleine Delle
+    else spawnRing(v.x,y,120,'#ffffff',4,.26);
+  }
+}
 function impactLines(x,y,color,big){const e=impactFx;e.t=e.max=big?.26:.16;e.x=x;e.y=y;e.color=color;e.big=big;e.seed=Math.random()*100;}
 const ultra={on:false,t:0,att:0,vic:1,hits:0,dmg:0};
 const clash={on:false,t:0,pos:0,x:0,y:0,btn:[0,0],bt:[0,0],snd:0,fx:0,msgT:0,msgW:-1,ball:-1,pi:-1,pb:[-1,-1]};  // btn: Tasten-Bits je Kämpfer (jede neu gedrückte Taste zählt), msgT/msgW: Ergebnis-Schrift bis clock, Sieger (-1 unentschieden)
@@ -831,6 +857,7 @@ const SFX={
   fusion:{s:1.4,v:.45,mk(k){sxBoom(k,0,.7,1.3,170);k.o(0,1,.6,'sawtooth',[62,105,70],{d:1,lp:[900,2800,500]});k.o(0,1,.5,'sawtooth',[63.4,107,71],{d:1,lp:[900,2800,500]});k.n(0,.9,.9,'bandpass',[600,2600,800],{q:.9,t:[19,.6],r:.4});k.o(0,.7,.25,'triangle',[330,1320],{v:[14,.03],r:.5});}},
   dome:{s:1.5,v:.95,w:.04,mk(k){sxBoom(k,0,.9,1.5,150);k.n(0,.6,1,'lowpass',[2600,110],{d:1,r:.6});k.o(0,.8,.4,'sine',[260,1250,900],{m:[1.5,.35],v:[12,.03],r:.5});k.n(.03,.6,.6,'bandpass',[1500,5000,2500],{q:1.2,t:[21,.5],r:.3});}},
   boing:{s:.65,v:.62,n:3,w:.1,mk(k){k.o(0,.17,1,'sine',[130,620],{m:[.5,.25]});k.o(.15,.3,.8,'sine',[620,240],{v:[24,.14],r:.2});k.o(0,.13,.8,'sine',[150,55],{d:1});k.n(0,.06,.4,'bandpass',[900,400],{q:2});}},
+  thud:{s:.9,v:.85,n:2,w:.05,mk(k){sxBoom(k,0,.55,1.5,118);k.o(.01,.6,1.1,'sine',[82,31],{d:1});k.n(0,.32,1,'lowpass',[900,70],{d:1,r:.4});}},  // tiefer Nachdruck starker Schläge
   stomp:{s:1.5,v:.95,n:2,w:.06,mk(k){k.n(0,.02,.8,'bandpass',[1800,700]);sxBoom(k,0,.8,1.6,140);k.n(0,.9,1.2,'lowpass',[1300,60],{d:1,r:.4});k.n(0,.18,.8,'bandpass',[1100,260],{q:1.3,d:1});sxDebris(k,.1,.8,8,.4);}},
   // FIGHT!: Luftzug, dann Turnier-Gong mit Wumms
   fight:{s:3,v:.45,mk(k){k.n(0,.2,1,'bandpass',[400,4500],{q:1.3,a:.12});sxCrack(k,.13,.9);sxBoom(k,.13,.9,1.3,170);sxMetal(k,.13,2.5,.8,131,[1,1.49,2.08,2.77,3.58,4.92,6.31]);k.n(.13,1.3,.5,'bandpass',[3800,1200],{q:.8,t:[9,.4],r:.5});}},
@@ -1586,7 +1613,7 @@ function impactBurst(x,y,color,heavy,dir) {
   burst(x,y,color,heavy?22:14,heavy?240:170);
   burst(x,y,'#fff',heavy?10:5,heavy?300:200);
   spawnRing(x,y,heavy?95:48,heavy?'#fff':color,heavy?5:3,heavy?.32:.2);
-  if(heavy){spawnRing(x,y,150,color,3,.45);flash(.28,'#fff');}
+  if(heavy){spawnRing(x,y,150,color,3,.45);flash(.1,'#fff');}  // nur schwach aufhellen, sonst verschwindet der Einschlag im Weiß
 }
 function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K.o.); cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   terrainVer++;const huge=big===2;
@@ -1845,7 +1872,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
   hitStop=0;sfT=0;tagReq.fill(0);for(const p of dmgPops)p.t=0;
-  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;koFx.on=false;cine.on=false;cine.a=0;
+  ultra.on=false;gameSpeed=1;slowT=0;clash.on=false;clash.ball=-1;clash.pb[0]=clash.pb[1]=-1;slowMo=0;fistCd=0;airEx.n=0;airEx.t=0;shakeKX=0;shakeKY=0;zoomKick=0;impactFx.t=0;hitDim=0;for(const s of hitStars)s.t=0;koFx.on=false;cine.on=false;cine.a=0;
   fighters[0].active=true;
   fighters[1].active=mode!=='free';
   clearField();applyArena(keepArena!=null?keepArena:settings.arena<0?Math.floor(Math.random()*ARENAS.length):settings.arena);
@@ -3300,7 +3327,7 @@ function breakOut(f,index,enemy) {
   enemy.punch=0;enemy.attackDuration=0;enemy.attackStep=0;enemy.attackType=0;enemy.smashHolding=false;enemy.comboWindow=0;enemy.comboQueued=false;enemy.comboDisplay=0;enemy.chaseWindow=0;
   enemy.beamHeld=false;enemy.beamCharge=0;enemy.cannonHolding=false;
   f.chaseN=0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;
-  impactLines(enemy.x,enemy.y-44,c,true);hurt(enemy,dir,BURST_DMG,true);rumble(1-index,.7,.5,150);
+  hitStar(enemy.x-dir*9,enemy.y-44,Math.atan2(-.4,dir),2,c);impactLines(enemy.x,enemy.y-44,c,true);hurt(enemy,dir,BURST_DMG,true);rumble(1-index,.7,.5,150);
   return true;
 }
 // ---- Spezialangriffe je Figur: hoch + Druckwelle antippen (betäubt bleibt es immer die normale Druckwelle) ----
@@ -3348,7 +3375,7 @@ function specHit(a,ai,v,dmg,dir,kx,ky,stun,color) {
   v.smashHolding=false;v.punch=0;v.attackDuration=0;v.attackStep=0;v.attackType=0;v.comboWindow=0;v.comboQueued=false;v.comboDisplay=0;
   v.beamHeld=false;v.beamCharge=0;v.cannonHolding=false;if(v.spec&&!v.fin&&!unstopOn(v))endSpecial(v);
   impactBurst(v.x,v.y-44,color,true,dir);
-  if(dmg>=14){camKick(Math.sign(kx)*8,ky>200?7:ky<-400?-6:0);zoomKick=Math.max(zoomKick,.045);impactLines(v.x,v.y-44,color,dmg>=20);}  // Wucht bei kräftigen Spezialtreffern
+  if(dmg>=14){hitStar(v.x-Math.sign(kx||dir)*9,v.y-44,Math.atan2(ky*.5,kx||dir),dmg>=20?2:1,color);camKick(Math.sign(kx)*8,ky>200?7:ky<-400?-6:0);zoomKick=Math.max(zoomKick,.045);impactLines(v.x,v.y-44,color,dmg>=20);}  // Wucht bei kräftigen Spezialtreffern
   hurt(v,dir,d*scale,true);
   screenShake=Math.max(screenShake,12);hitStop=Math.max(hitStop,.1);
   playSfx('hit',true);rumble(1-ai,.9,.7,170);rumble(ai,.3,.4,60);
@@ -5438,7 +5465,7 @@ function steerShot(p,e){const a=Math.atan2(e.y-42-p.y,e.x-p.x);p.vx=Math.cos(a)*
 function comboShotHit(v,from,p,dir) {
   v.stun=Math.max(v.stun,CS_STUN);v.cbT=CS_STUN;v.cbC=p.color;v.vx=dir*70;v.vy=-95;v.bounce=0;
   from.chaseWindow=CHASE_OPEN;from.chaseBuf=false;
-  spawnRing(v.x,v.y-42,95,p.color,5,.28);spawnRing(v.x,v.y-42,55,'#ffffff',3,.18);impactLines(v.x,v.y-42,p.color,false);
+  hitStar(v.x-dir*8,v.y-42,dir>0?0:Math.PI,1,p.color);spawnRing(v.x,v.y-42,95,p.color,5,.28);spawnRing(v.x,v.y-42,55,'#ffffff',3,.18);impactLines(v.x,v.y-42,p.color,false);
   camKick(dir*8,-2);zoomKick=Math.max(zoomKick,.04);screenShake=Math.max(screenShake,7);hitStop=Math.max(hitStop,.09);
 }
 function startPunch(f,step,type=0) {
@@ -5914,14 +5941,12 @@ function updateFighter(f,index,dt) {
           f.comboWindow=f.attackType===0&&f.attackStep<3?.42:0;f.csWin=f.ultra?0:CS_WIN;
           impactBurst(enemy.x,enemy.y-44,finisher?'rgb(255,235,170)':f.color,finisher,f.face);
           hurt(enemy,f.face,damage*scale,finisher);
-          screenShake=Math.max(screenShake,(finisher?11:5)*kb);
           // Wucht: Kamera-Ruck in Schlagrichtung, schwere Treffer zoomen kurz ran + Aufprall-Linien, voll geladen/Block-Brecher kurz Zeitlupe
-          camKick(f.face*(finisher?10:4)*kb,f.attackType===2||f.attackType===6?8:f.attackType===5||f.attackType===1?-6:0);
           const heavyHit=f.attackType>=3&&f.attackType!==4||f.chasePunch;
-          if(finisher)zoomKick=Math.max(zoomKick,heavyHit?.07*kb:.035);
+          const tier=heavyHit||f.ctrHit||f.smashPower>=2?2:finisher||endOn||f.attackType>0?1:0;
+          hitFeel(enemy,f.face,tier,f.attackType===5||f.attackType===1?-1:f.attackType===6||f.attackType===2?1:0,kb,tier?'#ffb01f':'#ffe9a0');
           if(heavyHit||f.smashPower>=2)impactLines(enemy.x,enemy.y-44,f.superTime>0?f.supC:f.color,f.smashPower>=2||guardBreak||f.chaseShow>1.2);
           if(guardBreak||f.smashPower>=2)slowHit(.3);
-          hitStop=Math.max(hitStop,Math.min(.2,(finisher?.11:.06)*kb));
           playSfx('hit',finisher,f.attackType===0?f.attackStep:0);if((endOn&&!shrug)||f.ctrHit||guardBreak||f.chaseShow>1.2)playSfx('smash',f.ctrHit);
           rumble(1-index,finisher?.85:.45,finisher?.6:.35,finisher?150:70);rumble(index,.15,.3,45);
           if(f.ultra){f.ultra=false;f.ki=Math.max(0,f.ki-ULTRA_COST/2);startUltra(index);}
@@ -6055,6 +6080,7 @@ function updateEffects(dt) {
   for(let i=0;i<MAX_GHOSTS;i++){const g=ghosts[i];if(g.active&&(g.life-=dt)<=0)g.active=false;}
   screenFlash=Math.max(0,screenFlash-dt*2.6);
   screenShake=Math.max(0,screenShake-26*dt);
+  for(const s of hitStars)if(s.t>0)s.t-=dt;hitDim=Math.max(0,hitDim-dt*2.4);
   const kd=Math.pow(.8,dt*60);shakeKX*=kd;shakeKY*=kd;zoomKick*=Math.pow(.86,dt*60);impactFx.t=Math.max(0,impactFx.t-dt);
   updateRocks(dt);updateFalls(dt);if(SMOKE)updateSmoke(dt);
   for(let i=0;i<MAX_CRATERS;i++){const c=craters[i];if(!c.active||c.heat<=0)continue;c.heat=Math.max(0,c.heat-dt/3.5);
@@ -8783,6 +8809,7 @@ function render(alpha) {
   ctx.translate(W/2-renderCameraX*rz,H/2-renderCameraY*rz);ctx.scale(rz,rz);
   const mangaOn=mangaFx.t>0&&settings.shake&&(state==='playing'||state==='over'),mangaM=mangaOn?ctx.getTransform():null;  // Welt-Matrix für die Silhouetten (nur während des Standbilds)
   drawTerrain();if(MARKS)drawMarks();drawRubble();if(SMOKE)drawSmoke();drawRocks();drawFalls();
+  if(hitDim>0&&!ultra.on&&cine.a<=0){ctx.globalAlpha=Math.min(TIER_DIM[2],hitDim);ctx.fillStyle='#070a1c';ctx.fillRect(-1e6,-1e6,2e6,2e6);ctx.globalAlpha=1;}  // starker Treffer: Kulisse kurz dunkel, Figuren und Einschlag bleiben hell
   if(settings.gore) {
     ctx.fillStyle='#8a0a16';
     for(let i=0;i<MAX_SPLATS;i++) {
@@ -8867,6 +8894,7 @@ function render(alpha) {
     }
     ctx.globalAlpha=1;
   }
+  if(!ultra.on&&!cineOn)drawHitStars(false);
   drawKiTrail(fighters[0],alpha);drawKiTrail(fighters[1],alpha);
   drawSpeedLines(fighters[0],alpha);drawSpeedLines(fighters[1],alpha);
   for(const b of assistBodies)if(b.on)drawFighter(b,alpha);for(const b of koBodies)if(b.on&&(b.koT<KO_FALL_T+KO_LIE_T||Math.sin(clock*44)>(b.koT-KO_FALL_T-KO_LIE_T)/KO_FADE_T*2-1))drawFighter(b,alpha);  // K.o.-Hülle (flackert beim Auflösen)
@@ -8886,6 +8914,7 @@ function render(alpha) {
     drawFighter(f,alpha);
   } else if(ultra.on)drawUltraScene(alpha);
   else {drawFighter(fighters[0],alpha);drawFighter(fighters[1],alpha);}
+  drawHitStars(true);
   for(let i=0;i<2;i++){const f=fighters[i];if(f.active&&f.tpZt>0)drawTeleZip(f);if(f.active&&f.bdT>0)drawDeflect(f);if(f.active&&f.glint>0)drawGlint(f,alpha);if(f.active&&f.confT>0){const s=fSize(f);ctx.font='900 22px system-ui';ctx.textAlign='center';ctx.fillStyle='#050914';ctx.fillText('?',f.px+(f.x-f.px)*alpha+1,f.py+(f.y-f.py)*alpha-118*s+1);ctx.fillStyle='#fff';ctx.fillText('?',f.px+(f.x-f.px)*alpha,f.py+(f.y-f.py)*alpha-118*s);}}
   // Name des Spezialangriffs kurz über dem Kopf (in Weltkoordinaten, damit er beim Neigen gerade bleibt)
   ctx.textAlign='center';ctx.font='900 12px system-ui';
