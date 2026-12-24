@@ -198,7 +198,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28y</p>
+      <p class="version">v2026-12-28z</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -2283,11 +2283,13 @@ function renderSelect() {
   if(selDual&&!selEls(1-selAct.t).includes(selAlt.f))selAlt.f=slotTile(1-selAct.t,selAlt.s);
   selSideInfo();setSelFocus(selEls().includes(selFocus)?selFocus:selGo);
 }
-// Farbe, die Figur c in Team t trägt (steht sie auf keinem Platz: Original)
-function ownCol(cfg,t,c){for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s]&&cfg.p[t][s]===c)return cfg.k[t][s];return 0;}
-// Farbfeld k gedrückt: gilt für den Platz, den die Vorschau dieser Seite zeigt; schon von Team 1 getragene Farbe geht nicht
-function pickCol(t,k){const cfg=selCfg(),s=sideSlot(t);if(cfg.r[t][s]||colTaken(cfg,t,cfg.p[t][s],k))return;cfg.k[t][s]=k;saveSettings();playSfx('uiok');renderSelect();}
-function stepCol(d){if(selStep)return;const t=selAct.t,cfg=selCfg(),s=selAct.s,c=cfg.p[t][s];if(cfg.r[t][s])return;let k=colFree(cfg,t,c,cfg.k[t][s]);do k=(k+d+COL_N)%COL_N;while(colTaken(cfg,t,c,k));pickCol(t,k);}
+// Farbe, in der Team t die Figur c zeigt: auf einem Platz die gespeicherte, sonst die beim Stöbern für die markierte Kachel gewählte (colHov), die beim Auswählen übernommen wird
+const colHov=[{},{}],colSlot=(cfg,t,c)=>{const q=sideSlot(t);if(!cfg.r[t][q]&&cfg.p[t][q]===c)return q;for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s]&&cfg.p[t][s]===c)return s;return -1;};
+function ownCol(cfg,t,c){const s=colSlot(cfg,t,c);return s>=0?cfg.k[t][s]:colHov[t][c]|0;}
+// Farbe k für die Figur, die die Vorschau von Team t gerade zeigt (nie eine unsichtbare andere); schon von Team 1 getragene Farbe geht nicht
+function pickCol(t,k){const cfg=selCfg(),c=sideChar(t);if(c<0||colTaken(cfg,t,c,k))return;const s=colSlot(cfg,t,c);if(s>=0){cfg.k[t][s]=k;saveSettings();}else colHov[t][c]=k;playSfx('uiok');renderSelect();}
+// L2/R2: Figur der aktiven Seite; steht der Cursor auf WEITER (alles gewählt), die Seite des Spielers
+function stepCol(d){if(selStep)return;const t=!selDual&&selFocus===selGo&&sideHuman(0)>=0?0:selAct.t,cfg=selCfg(),c=sideChar(t);if(c<0)return;let k=colFree(cfg,t,c,ownCol(cfg,t,c));do k=(k+d+COL_N)%COL_N;while(colTaken(cfg,t,c,k));pickCol(t,k);}
 function selSideInfo() {
   for(const S of selSides){if(S.el.hidden)continue;const cfg=selCfg(),c=sideChar(S.t),alt=c<0?0:colFree(cfg,S.t,c,ownCol(cfg,S.t,c)),tk=S.cols.findIndex((b,k)=>c>=0&&colTaken(cfg,S.t,c,k));fitSelPic(S.pic);
     const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c]+alt+','+tk;if(key===S.key)continue;S.key=key;S.c=c;
@@ -2314,7 +2316,7 @@ function pickTile(T,mouse) {
   if(T.id===-2){edSlot=Math.max(0,customs.findIndex(d=>!d));openEditor();return;}
   const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t],fa=cfg.k[t];
   if(T.id<0)r[s]=1;
-  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];const z=fa[q];fa[q]=fa[s];fa[s]=z;p[s]=T.id;}if(p[s]!==T.id||r[s])fa[s]=0;p[s]=T.id;r[s]=0;}
+  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];const z=fa[q];fa[q]=fa[s];fa[s]=z;p[s]=T.id;}if(p[s]!==T.id||r[s])fa[s]=colHov[t][T.id]|0;p[s]=T.id;r[s]=0;}
   saveSettings();playSfx('uiok');
   const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=SEL_T;
   // weiter: erst Team 1 durch, dann Team 2, danach WEITER
@@ -2324,7 +2326,7 @@ function pickTile(T,mouse) {
   focusActTile();renderSelect();
 }
 function openSelect(m) {
-  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;selDual=false;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;}
+  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;selDual=false;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;colHov[S.t]={};}
   document.getElementById('selTitle').textContent=TXT.selTitle;
   selFocus=null;renderSelect();focusActTile();queueThumbs();
 }
@@ -6757,13 +6759,13 @@ function zapPath(x0,y0,x1,y1,seed,n,amp){
   ctx.lineTo(x1,y1);
 }
 function drawBolt(x0,y0,x1,y1,seed,col,w,fork){
-  const l=Math.hypot(x1-x0,y1-y0),n=l>45?8:6;
-  ctx.beginPath();zapPath(x0,y0,x1,y1,seed,n,l*.2);
+  const l=Math.hypot(x1-x0,y1-y0),n=l>45?14:9;
+  ctx.beginPath();zapPath(x0,y0,x1,y1,seed,n,l*.13);
   if(fork){const mx=ZP.x,my=ZP.y,a=Math.atan2(y1-y0,x1-x0)+(fxH(seed+3.3)>.5?.8:-.8),fl=l*(.35+fxH(seed+5.1)*.25);zapPath(mx,my,mx+Math.cos(a)*fl,my+Math.sin(a)*fl,seed+11,4,fl*.25);}
   ctx.lineJoin='round';ctx.lineCap='round';
-  if(fxLevel>0){ctx.globalAlpha=.22;ctx.strokeStyle=col;ctx.lineWidth=w*5;ctx.stroke();}
-  ctx.globalAlpha=.75;ctx.strokeStyle=col;ctx.lineWidth=w*2.2;ctx.stroke();
-  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.8;ctx.stroke();
+  if(fxLevel>0){ctx.strokeStyle=col;ctx.globalAlpha=.1;ctx.lineWidth=w*7;ctx.stroke();ctx.globalAlpha=.2;ctx.lineWidth=w*3.6;ctx.stroke();}
+  ctx.globalAlpha=.6;ctx.strokeStyle=col;ctx.lineWidth=w*1.6;ctx.stroke();
+  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=w*.55;ctx.stroke();
 }
 // Blitze rund um den Körper (lokal): n Stück, wechseln rate×/s die Stelle; jeder springt vom Aura-Rand ein Stück am Körper entlang
 function bodyBolts(n,rate,col,w,seed,big){
@@ -6774,19 +6776,15 @@ function bodyBolts(n,rate,col,w,seed,big){
     drawBolt(x0,y0,x1,y0+len,q,col,w,big>1.1&&h1>.4);}
   ctx.restore();
 }
-// Flammen-Aura (v2026-12-25, vorher Zickzack-Umriss): gefüllte Flamme, geschwungene Zungen wandern an beiden Seiten nach oben und reißen oben ab; Fuß bei y=0
-const flB=u=>Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.6))),.75);
-function flameP(rx,h,M,sp,seed){const sw=u=>Math.sin(clock*6.5-u*5+seed)*3.4*u,side=(s,p,i,down)=>{const v=(i+p)/M,n=Math.min(1,(i+1+p)/M),a=Math.sin(Math.PI*Math.min(1,v*1.04)),z=.65+.35*Math.sin(i*2.4+seed+Math.floor(clock*sp+(s>0?.5:0))*-2.4),L=(.16+.13*v)*z,
-    x0=s*rx*flB(v)+sw(v),y0=4-v*h,x1=s*rx*flB(n)+sw(n),y1=4-n*h,tx=s*rx*(flB(Math.min(1,v+L*.8))+.42*a*z)+sw(v+L),ty=y0-h*(L+.1*a),ox=s*rx*(flB(v)*1.12+.34*a*z)+sw(v),oy=y0-h*L*.35,ix=s*rx*flB(n)*1.04+sw(n),iy=y1+h*.03;
-    if(down){ctx.quadraticCurveTo(ix,iy,tx,ty);ctx.quadraticCurveTo(ox,oy,x0,y0);}else{ctx.quadraticCurveTo(ox,oy,tx,ty);ctx.quadraticCurveTo(ix,iy,x1,y1);}};
-  const p=fxFr(clock*sp),q=fxFr(clock*sp+.5),top=-h*(1.1+.07*Math.sin(clock*17+seed));ctx.beginPath();ctx.moveTo(0,5);{const v=p/M;ctx.quadraticCurveTo(-rx*flB(v)*.9,5,-rx*flB(v)+sw(v),4-v*h);}
-  for(let i=0;i<M-1;i++)side(-1,p,i,false);{const v=(M-1+p)/M,x=-rx*flB(v)+sw(v);ctx.quadraticCurveTo(x*.9,4-v*h-h*.06,sw(1)*1.5,top);}
-  {const v=(M-1+q)/M;ctx.quadraticCurveTo(rx*flB(v)*.9+sw(v),4-v*h-h*.06,rx*flB(v)+sw(v),4-v*h);}for(let i=M-2;i>=0;i--)side(1,q,i,true);ctx.quadraticCurveTo(rx*flB(q/M)*.9,5,0,5);ctx.closePath();}
-function drawFlame(rx,h,c,core,seed,k,sp){const A=(a,m)=>{ctx.globalAlpha=Math.min(1,a*k*(m||1));};ctx.lineJoin='round';
-  const mix=arena._br?'source-over':'lighter';ctx.globalCompositeOperation=mix;ctx.fillStyle=c;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=Math.min(1,.5*k);ctx.drawImage(lightImg(c),-rx*2.3,-h*1.35,rx*4.6,h*1.6);flameP(rx*1.16,h*1.12,6,sp,seed);A(.2);ctx.fill();ctx.globalCompositeOperation=mix;flameP(rx*.98,h*.98,5,sp*1.1,seed+1.2);A(.26);ctx.fill();  // helle Arena: Farbe normal gemischt (sonst weiß), dunkle: leuchtend
-  flameP(rx*.78,h*.86,4,sp*1.25,seed+2.1);A(.3);ctx.fill();ctx.globalCompositeOperation='lighter';ctx.fillStyle=core;
-  flameP(rx*.55,h*.7,4,sp*1.5,seed+4.4);A(.2);ctx.fill();}
+// Aura (28z, Wunsch: heftiger und realistischer): lodernde Flammen aus der Textur EN.fire/EN.glow, zwei gegeneinander versetzte Lagen, weiche Überblendung zwischen den Bildern; Fuß bei y=0
+function fireLayer(n,col,p,w,h,flip,a){const im=enTint(n,col),i=Math.floor(p),f=p-i;ctx.save();if(flip)ctx.scale(-1,1);if(fxLevel>0){ctx.globalAlpha=a*(1-f);ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);ctx.globalAlpha=a*f;ctx.drawImage(im,((i+1)%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}else{ctx.globalAlpha=a;ctx.drawImage(im,(i%FL_N)*FL_W,0,FL_W,FL_H,-w/2,5-h,w,h);}ctx.restore();}
+const EDGE={};function edgeC(c){return EDGE[c]||(EDGE[c]=/^#[0-9a-f]{6}$/i.test(c)?'#'+[1,3,5].map(i=>Math.round(Math.pow(parseInt(c.substr(i,2),16)/255,2.6)*255).toString(16).padStart(2,'0')).join(''):c);}  // sattere Fassung für den Flammenrand (Weiß -> Hellblau, Gelb -> Gold)
+function drawFlame(rx,h,c,core,seed,k,sp){const E=edgeC(c),p=clock*(8+sp*6)+Math.abs(seed)*3.7,K=Math.min(1,k),w=rx*4.7,H=h*(1.5+.05*Math.sin(clock*13+seed));
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.3*K;ctx.drawImage(lightImg(E),-w*.72,-H*.98,w*1.44,H*1.25);
+  fireLayer('fire',E,p,w*1.06,H*1.04,false,K);fireLayer('fire',c,p*1.23+7,w*.88,H*.92,true,.85*K);ctx.globalCompositeOperation='lighter';fireLayer('glow',core,p*1.1+3,w*.9,H*.98,false,.7*K);
+  ctx.globalAlpha=.5*K;ctx.drawImage(lightImg(c),-w*.8,-7,w*1.6,19);ctx.globalCompositeOperation='source-over';}
 function sparkUp(x,y,w,l){ctx.moveTo(x-w,y);ctx.lineTo(x*.94,y-l);ctx.lineTo(x+w,y);ctx.lineTo(x,y+w*1.8);ctx.closePath();}  // aufsteigender Funke: oben spitz
+function ember(x,y,w,l,col,a){ctx.globalAlpha=a;ctx.drawImage(lightImg(col),x-w*1.7,y-l*1.4,w*3.4,l*1.9);}  // aufsteigender Lichtfunke (weich)
 const AURA_W='#e4f1ff';  // Aura der Normalform (v2026-12-25c, Wunsch: weiß wie in DBZ, vorher Figurfarbe); Verwandlungen behalten ihre Farbe
 function drawAura(level,color,core,seed,k=1) {  // k = Deckkraft (Kraft-Ausstrahlung bei voller Ki schwächer)
   ctx.save();drawFlame(17+level*10,82+level*24,color,core,seed,(.55+level*.45)*Math.min(1,k),1.5);ctx.restore();ctx.globalAlpha=1;
@@ -6805,7 +6803,7 @@ function drawSuperAura(c,core,seed,K=1) {  // K = Größe (TORAK Legendär 1,4)
   const t=clock,lo=fxLevel===0,pulse=1+.04*Math.sin(t*9+seed);
   ctx.save();ctx.globalAlpha=.16;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(0,1,32*K,5*K,0,0,6.283);ctx.fill();
   drawFlame(30*pulse*K,112*pulse*K,c,core,seed,1,2.1);
-  for(let q=0;q<2;q++){ctx.fillStyle=q?core:c;ctx.globalAlpha=.85;ctx.beginPath();for(let i=q,m=lo?6:12;i<m;i+=2){const ph=fxFr(t*1.9+i/m+seed*.07),x=(fxH(i*1.61+seed+Math.floor(t*1.9+i/m))-.5)*58*K*(1-ph*.35);sparkUp(x,-4-ph*98*K,(q?1:1.5)*Math.sin(ph*Math.PI),8+ph*11);}ctx.fill();}
+  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?6:18;i<m;i+=2){const ph=fxFr(t*1.9+i/m+seed*.07),x=(fxH(i*1.61+seed+Math.floor(t*1.9+i/m))-.5)*58*K*(1-ph*.35);ember(x*1.25,-4-ph*150*K,(q?1.1:1.7)*Math.sin(ph*Math.PI)+.2,9+ph*13,q?core:c,Math.sin(ph*Math.PI));}}
   ctx.restore();ctx.globalAlpha=1;
 }
 // v2026-12-17k: additiv, drei Schichten mit hochschlagenden Zungen, Schein-Rand, mehr Energiestreifen, wächst mit Ki
@@ -6813,7 +6811,7 @@ function drawChargeAura(t,color,core,seed) {
   const lo=fxLevel===0;ctx.save();
   ctx.globalAlpha=.16+.14*t;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,1,30+t*14,5+t*2,0,0,Math.PI*2);ctx.fill();
   drawFlame(25+t*9,96+t*32,color,core,seed,.85+.15*t,2.3+t*.9);
-  for(let q=0;q<2;q++){ctx.fillStyle=q?core:color;ctx.globalAlpha=.95;ctx.beginPath();for(let i=q,m=lo?8:14;i<m;i+=2){const ph=fxFr(clock*(1.6+t)+i/m+seed*.1),x=(i%4<2?1:-1)*(6+(i*7%6)*(4+t*1.4));sparkUp(x,-2-ph*104,(q?1.2:1.8)*Math.sin(ph*Math.PI),11+t*16);}ctx.fill();}
+  ctx.globalCompositeOperation='lighter';for(let q=0;q<2;q++){for(let i=q,m=lo?8:20;i<m;i+=2){const ph=fxFr(clock*(1.6+t)+i/m+seed*.1),x=(i%4<2?1:-1)*(6+(i*7%6)*(4+t*1.4));ember(x*1.2,-2-ph*150,(q?1.2:1.9)*Math.sin(ph*Math.PI)+.2,12+t*18,q?core:color,Math.sin(ph*Math.PI));}}
   ctx.restore();ctx.globalAlpha=1;
 }
 function limb3(ax,ay,bx,by,cx,cy){ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(cx,cy);}
@@ -7299,12 +7297,37 @@ function drawTeeth(hx,hy,c){ctx.fillStyle="#fff";ctx.strokeStyle=c;ctx.lineWidth
 // Final Flash laden: zwei gleiche Kugeln in den Händen, Blitze vom Körper hinein, dann eine große Kugel (k = 0 getrennt … 1 vereint)
 // Weiches Licht (28x, Kritik: Kamehameha sah nach Comic aus): fertige Verlaufs-Bilder statt harter Kreise. LGT_G Schein, LGT_O Kugel mit weißem Kern
 function rgbA(c,a){const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);let q;if(m){const h=m[1].length===3?m[1].replace(/./g,'$&$&'):m[1];q=[0,2,4].map(i=>parseInt(h.substr(i,2),16));}else q=(c.match(/\d+/g)||[255,255,255]).slice(0,3);return 'rgba('+q.join(',')+','+a+')';}
+// ---- Energie-Texturen (28z, Wunsch: realistischer statt Comic): Plasma, Flammen und Druckwelle werden EINMAL aus Rauschen berechnet (nur Deckkraft, weiß) und je Farbe eingefärbt (enTint).
+// EN.wisp ausgefranster Energiestrom, EN.hot helle Fäden (beide waagerecht nahtlos), EN.orb Plasmakugel, EN.fire/EN.glow Flamme außen/innen als FL_N Bilder in Schleife, EN.ring weiche Druckwelle
+const EN_W=512,EN_H=96,FL_W=96,FL_H=160,FL_N=16,EN={},EN_TINT={};
+function bakeEnergy(){
+  if(EN.fire)return;const R=new Float32Array(4096);let sd=9241;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;R[i]=sd/2147483647;}
+  const vn=(x,y,px,py)=>{const X=Math.floor(x),Y=Math.floor(y),a=x-X,b=y-Y,u=a*a*(3-2*a),v=b*b*(3-2*b),x0=((X%px)+px)%px,x1=(x0+1)%px,y0=(((Y%py)+py)%py)*64,y1=((((Y+1)%py)+py)%py)*64,p=R[(y0+x0)&4095],q=R[(y0+x1)&4095],r=R[(y1+x0)&4095],s=R[(y1+x1)&4095];return (p+(q-p)*u)*(1-v)+(r+(s-r)*u)*v;};
+  const fb=(x,y,px,py,o)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(x+i*17,y+i*9,px,py);n+=a;a*=.55;x*=2;y*=2;px*=2;py*=2;}return s/n;};
+  const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+  const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),I=g.createImageData(w,h),d=I.data;for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){d[k]=d[k+1]=d[k+2]=255;d[k+3]=clamp(fn(x,y),0,1)*255;}g.putImageData(I,0,0);return c;};
+  EN.wisp=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+7,8,64,2)-.5,s=fb(u,v*4+w*2.6+30,4,64,3);return sm(0,.62,(1-Math.abs(v))*1.5+(s-.5)*2-.38);});
+  EN.hot=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+3,8,64,2)-.5,s=1-Math.abs(2*fb(u,v*3+w*3+12,4,64,2)-1);return Math.pow(s,9)*sm(1,.25,Math.abs(v));});
+  EN.orb=mk(128,128,(x,y)=>{const a=(x-63.5)/63.5,b=(y-63.5)/63.5,d=Math.hypot(a,b),w=fb(a*2+20,b*2+20,64,64,2)*3,c=Math.cos(d*2.6),s=Math.sin(d*2.6),n=fb((a*c-b*s)*3+w+20,(a*s+b*c)*3+w+20,64,64,3);return sm(0,.8,(1-d)*1.7+(n-.5)*2.2-.35)*sm(1,.86,d);});
+  EN.ring=mk(128,128,(x,y)=>{const d=Math.hypot(x-63.5,y-63.5)/63.5;return d>1?0:Math.pow(sm(.62,.95,d),3)*sm(1,.95,d);});
+  const F=[mk(FL_W*FL_N,FL_H,(X,Y)=>fire(X,Y,0)),mk(FL_W*FL_N,FL_H,(X,Y)=>fire(X,Y,1))];
+  function fire(X,Y,inner){const f=Math.floor(X/FL_W),u=(X%FL_W)/(FL_W-1)*2-1,v=1-Y/(FL_H-1),q=f/FL_N,
+    ds=(fb(u*1.6+5,v*2.6-q*3,64,3,2)-.5)*(.25+1.35*v),w=.72*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(.004+.99*v,.5))),.8),D=1-Math.abs(u+ds)/(w+.02);
+    if(D<-.6)return 0;const e=sm(0,.12,v)*sm(1,.93,Math.abs(u))*sm(1,.95,v),n=fb(u*3.4+9,v*2.8-q*4,64,4,3),z=D*1.2+(n-.5)*(1.3+2.6*v)-v*v*.25;
+    if(inner){const k=1-Math.abs(2*fb(u*3.2+31+ds*2,v*2.4-q*4,64,4,2)-1);return Math.pow(k,6)*sm(.05,.4,z)*(1-.45*v)*e;}
+    return sm(0,.32,z)*(1-.68*sm(.25,.95,z))*e;}
+  EN.fire=F[0];EN.glow=F[1];}
+function enTint(n,col){const k=n+col;let c=EN_TINT[k];if(!c){if(!EN.fire)bakeEnergy();const s=EN[n];c=EN_TINT[k]=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);}return c;}
+setTimeout(bakeEnergy,30);  // gleich nach dem Start, noch im Menü
+// Energiestrom entlang der x-Achse (Aufrufer dreht): Länge len, halbe Höhe h, Kachel L, Fließtempo v; läuft auf den ersten 70 px aus der Hand auf
+function enStream(im,len,h,L,v,off){if(!(L>1))return;const sc=clock*v+off;let t=0;while(t<len-.5){const p=(((t-sc)%L)+L)%L,n=Math.min(len-t,Math.max(1,Math.min(L-p,t<70?7:1e9))),m=Math.min(1,.3+.7*Math.sin(Math.min(1,(t+3)/70)*1.5708)),y=h*m;ctx.drawImage(im,Math.min(EN_W-1,p/L*EN_W),0,Math.max(.5,Math.min(n,L-p)/L*EN_W),EN_H,t,-y,n+.35,y*2);t+=n;}}
+function plasma(x,y,r,col,a,sp){ctx.globalAlpha=a;const im=enTint('orb',col);for(let i=0;i<2;i++){ctx.save();ctx.translate(x,y);ctx.rotate(clock*sp*(i?-1.3:1)+i*2);const q=r*(i?.9:1)*(1+.05*Math.sin(clock*23+i*2));ctx.drawImage(im,-q,-q,q*2,q*2);ctx.restore();}}
 const LGT_G=[0,1,.25,.62,.55,.22,.8,.05,1,0],LIGHTS={};
 function lightImg(col,orb){const k=col+(orb?1:0);let c=LIGHTS[k];if(!c){c=LIGHTS[k]=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,0,64,64,64);
   if(orb){q.addColorStop(0,'#fff');q.addColorStop(.34,'#fff');q.addColorStop(.52,rgbA(mixHex(/^#[0-9a-f]{6}$/i.test(col)?col:'#ffffff','#ffffff',.55),1));q.addColorStop(.68,rgbA(col,.92));q.addColorStop(.84,rgbA(col,.38));q.addColorStop(1,rgbA(col,0));}
   else for(let i=0;i<LGT_G.length;i+=2)q.addColorStop(LGT_G[i],rgbA(col,LGT_G[i+1]));g.fillStyle=q;g.fillRect(0,0,128,128);}return c;}
 function light(x,y,r,col,orb){ctx.drawImage(lightImg(col,orb),x-r,y-r,r*2,r*2);}
-function flashOrb(x,y,r,col,sd){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.55;light(x,y,r*(2.9+.15*Math.sin(clock*9+sd)),col);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;light(x,y,r*1.5,col,true);ctx.globalCompositeOperation=m;}
+function flashOrb(x,y,r,col,sd){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.55;light(x,y,r*(3.2+.2*Math.sin(clock*9+sd)),col);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2,col,.85,2.6);ctx.globalAlpha=1;light(x,y,r*1.35,col,true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.45,'#ffffff',.4,-4);ctx.globalCompositeOperation=m;}
 function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
   ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
   const n=fxLevel>0?7:4,q=Math.floor(clock*15);
@@ -7324,18 +7347,19 @@ function drawFlashCharge(c,k,fx,fy,bx,by,sx,sy,col){
 const beamMix=()=>arena._br?'source-over':'lighter';
 function kiRise(c,col){const n=fxLevel>0?7:4;ctx.fillStyle=col;ctx.globalAlpha=.75;ctx.beginPath();  // Energie steigt vom Boden auf (spitze Funken)
   for(let i=0;i<n;i++){const v=clock*(1.5+c)+i/n,u=v%1,x=(fxH(i*3.1+Math.floor(v)*1.7)-.5)*76,y=-2-u*(50+c*45);sparkUp(x,y,1.5*Math.sin(u*Math.PI),9+12*(1-u));}ctx.fill();}
-function kiStream(x,y,r,c,col){const n=fxLevel>0?9:5;ctx.strokeStyle=col;ctx.lineWidth=1.9;ctx.globalAlpha=.85;ctx.beginPath();  // Energie strömt in gebogenen Bahnen in die Kugel
-  for(let i=0;i<n;i++){const v=clock*(1.5+c*1.6)+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=r*1.2+(1-u)*(26+c*26),d2=d+4+(1-u)*11;ctx.moveTo(x+Math.cos(a+u*.9)*d,y+Math.sin(a+u*.9)*d);ctx.quadraticCurveTo(x+Math.cos(a+u*.9-.12)*(d+d2)*.5,y+Math.sin(a+u*.9-.12)*(d+d2)*.5,x+Math.cos(a+u*.9-.32)*d2,y+Math.sin(a+u*.9-.32)*d2);}ctx.stroke();}
+function kiStream(x,y,r,c,col){const n=fxLevel>0?14:6,im=lightImg(col),iw=lightImg('#ffffff');  // Energie strömt in Bögen in die Kugel (weiche Lichtfäden)
+  for(let i=0;i<n;i++){const v=clock*(1.1+c*1.5)+i/n,u=v%1,e=u*u,a=i*2.4+Math.floor(v)*1.9+e*1.6,d=r*.9+(1-e)*(34+c*34),l=(9+20*u)*(.7+.5*c),w=1.1+1.5*(1-u);ctx.save();ctx.translate(x+Math.cos(a)*d,y+Math.sin(a)*d);ctx.rotate(a+.35);ctx.globalAlpha=Math.min(1,u*4)*.95;ctx.drawImage(im,-l*.4,-w*2,l*1.8,w*4);ctx.drawImage(iw,-l*.2,-w*.7,l*1.2,w*1.4);ctx.restore();}}
 function fxPop(x,y,u,k){if(u<=0||u>=1)return;ctx.strokeStyle='#fff';ctx.lineWidth=(5*(1-u)+1)*k;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(x,y,(12+u*60)*k,0,6.2832);ctx.stroke();ctx.fillStyle='#fff';ctx.globalAlpha=.5*(1-u);ctx.beginPath();ctx.arc(x,y,30*(1-u*.5)*k,0,6.2832);ctx.fill();}  // Höhepunkt: Lichtblitz + Druckring
 let FX_OV=0;  // Überladung 0..1 der gerade gezeichneten Figur: Kugel wächst weiter, zweiter Ring
 function fxFull(x,y,r){if(FX_OV>0){ctx.strokeStyle='#fff';ctx.lineWidth=1.6+FX_OV;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,r*1.75+3,-clock*11,-clock*11+3.4);ctx.stroke();}const p=.5+.5*Math.sin(clock*30);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;ctx.globalAlpha=.35+.45*p;ctx.beginPath();ctx.arc(x,y,r*1.45+4*p,0,6.2832);ctx.stroke();}  // voll geladen: pulsierender Ring
 function fxSparks(x,y,r,n,col,w,am=0,aw=6.2832){const q=Math.floor(clock*15);if(fxLevel===0)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=am+(fxH(q*1.3+i*2.9)-.5)*aw,l=r*(1.8+fxH(q+i)*1.1);drawBolt(x+Math.cos(a)*r*.7,y+Math.sin(a)*r*.7,x+Math.cos(a)*l,y+Math.sin(a)*l,q*3.1+i,col,w,false);}}  // Blitze springen von der Kugel ab
 // Abschuss an den Händen: Druckringe, Strahlenkranz, Lichtscheibe (k = Größe, n = Zahl der Lichtstrahlen)
 function drawMuzzle(f,x,y,ux,uy,k,n,bc,rings){rings=Math.min(rings,1);const e=clock-(f.beamT0||-9),rot=Math.atan2(uy,ux);
-  for(let i=0;i<rings;i++){const u=e<0?1:clamp((e-i*.07)/.28,0,1);if(u>=1||e<i*.07)continue;ctx.strokeStyle=bc[1];ctx.globalAlpha=.45*(1-u);ctx.lineWidth=(6*(1-u)+1)*k;ctx.beginPath();ctx.ellipse(x+ux*u*i*22,y+uy*u*i*22,(8+u*18)*k,(20+u*52)*k,rot,0,6.2832);ctx.stroke();}
-  const b=e<0?0:1-clamp(e/.28,0,1),r=26*k*(.95+.05*Math.sin(clock*40));ctx.globalAlpha=.75;light(x,y,r*(2.6+1.6*b),bc[1]);ctx.globalAlpha=.9;light(x,y,r*(1.25+.6*b),'#ffffff');}
+  for(let i=0;i<rings;i++){const u=e<0?1:clamp((e-i*.07)/.28,0,1);if(u>=1||e<i*.07)continue;ctx.globalAlpha=.4*(1-u);ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(enTint('ring',bc[1]),-(10+u*24)*k,-(26+u*70)*k,(20+u*48)*k,(52+u*140)*k);ctx.restore();}
+  const b=e<0?0:1-clamp(e/.28,0,1),r=26*k*(.95+.05*Math.sin(clock*40));ctx.globalAlpha=.75;light(x,y,r*(2.8+1.8*b),bc[1]);plasma(x,y,r*(1.7+.9*b),bc[1],.8,5);ctx.globalAlpha=.95;light(x,y,r*(1.2+.7*b),'#ffffff');
+  ctx.globalAlpha=.35+.5*b;ctx.drawImage(lightImg(paleC(bc[1])),x-r*(4+4*b),y-r*.16,r*(8+8*b),r*.32);}  // Lichtstreif wie in einer Kamera
 // Kopf des Strahls am Ziel: runder Druckkopf mit nach hinten wegspritzender Energie
-function drawBeamHead(x,y,ux,uy,r,bc){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.7;light(x,y,r*3,bc[1]);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;light(x,y,r*1.7,bc[1],true);ctx.globalCompositeOperation=m;}
+function drawBeamHead(x,y,ux,uy,r,bc){const m=ctx.globalCompositeOperation;ctx.globalAlpha=.7;light(x,y,r*3.2,bc[1]);ctx.globalCompositeOperation='source-over';plasma(x,y,r*2.1,bc[1],.95,4);ctx.globalAlpha=1;light(x,y,r*1.35,bc[1],true);ctx.globalCompositeOperation='lighter';plasma(x,y,r*1.6,'#ffffff',.5,-6);ctx.globalCompositeOperation=m;}
 // Leuchtspur der Hände beim Schwung: Bogen um die Schulter von Winkel a0 nach a1, Deckkraft k
 function armTrail(sx,sy,R,a0,a1,k,col){if(k<=0)return;const cc=a1<a0;ctx.strokeStyle=col;for(let i=0;i<2;i++){ctx.globalAlpha=(i?.6:.28)*k;ctx.lineWidth=i?6:15;ctx.beginPath();ctx.arc(sx,sy,R,a0,a1,cc);ctx.stroke();}}
 // ZAP Masenko laden: Blitze laufen die Arme hoch, Kugel über der Stirn, bei .7 Lichtblitz und große Kugel
@@ -8387,12 +8411,9 @@ function drawFighter(f,alpha) {
     if(flash)drawFlashCharge(charge,flash-1,fhX,fhY,bhX,bhY,sx,sy,oc);else if(CHG_FX[bPose]&&f.beam<=0){const o=CHG_O;o.x=orbX;o.y=orbY;o.ex=feX;o.ey=feY;o.fx=fhX;o.fy=fhY;o.bx=bhX;o.by=bhY;o.sx=sx;o.sy=sy;o.hx=hx;o.hy=hy;o.col=arena._br&&f.beamC?f.beamC[0]:oc;o.col2=f.beamC?f.beamC[0]:oc;o.f=f;ctx.save();ctx.globalCompositeOperation=beamMix();ctx.lineCap='round';FX_OV=bOver;CHG_FX[bPose](charge,o);FX_OV=0;ctx.restore();}else
     if(KI_ORB) {
       // Ladekugel im Ki-Kugel-Look: saugt Energie ein, flackernder Flammenrand, weißer Kern; voll geladen pulsierender Ring + Funkelstern
-      const cx=orbX,cy=orbY,full=charge>=1,sp=1.6+charge*1.6;
+      const cx=orbX,cy=orbY,full=charge>=1;
       ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
-      if(charge>0&&f.beam<=0){const n=fxLevel>0?8:4;ctx.strokeStyle=oc;ctx.lineWidth=1.7;ctx.globalAlpha=.9;ctx.beginPath();
-        for(let i=0;i<n;i++){const v=clock*sp+i/n,u=v%1,a=i*2.4+Math.floor(v)*1.9,d=orb*1.25+(1-u)*(24+charge*24),l=3+(1-u)*7;
-          ctx.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d);ctx.lineTo(cx+Math.cos(a)*(d+l),cy+Math.sin(a)*(d+l));}
-        ctx.stroke();}
+      if(charge>0&&f.beam<=0)kiStream(cx,cy,orb,charge,oc);
       flashOrb(cx,cy,orb*(1.1+(full?.07*Math.sin(clock*30):0)),oc,0);  // weiche Lichtkugel (28x)
       if(full){ctx.strokeStyle='#fff';ctx.globalAlpha=.8;
         if(isBall){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,orb*1.3+9,-clock*11,-clock*11+Math.PI*1.1);ctx.stroke();}}  // TORAK voll: zweiter, schneller Ring (bricht den Schild)
@@ -8441,11 +8462,13 @@ function drawFighter(f,alpha) {
   ctx.restore();
 }
 // Strahl zeichnen: Form je Figur (BEAMS[].st), Farben f.beamC = [Schein, Strahl, Kern]
-// Strahl als weiches Licht (28x): Verlauf quer zum Strahl (Kern weiß, Farbe, Schein läuft aus), innen gleiten helle Schwaden nach vorn; keine Kontur, keine Spitzen
-function beamLight(R,hw,bc,k=1){const [x,y,ux,uy,len]=R,H=hw*2.1,q=ctx.createLinearGradient(0,-H,0,H),mid=mixHex(/^#[0-9a-f]{6}$/i.test(bc[1])?bc[1]:'#ffffff','#ffffff',.5),Q=(p,c)=>{q.addColorStop(p,c);q.addColorStop(1-p,c);};Q(0,rgbA(bc[0],0));Q(.13,rgbA(bc[0],.12));Q(.225,rgbA(bc[1],.45));Q(.3,rgbA(bc[1],.94));Q(.36,rgbA(bc[1],1));Q(.42,mid);Q(.465,'#ffffff');
-  ctx.save();ctx.translate(x,y);ctx.transform(ux,uy,-uy,ux,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;ctx.fillStyle=q;const st=Math.min(len,64);for(let i=0;i<16;i++){const a=i*st/16,s=.35+.65*Math.sin((i+1)/16*1.5708);ctx.save();ctx.scale(1,s);ctx.fillRect(a,-H,st/16+.4,H*2);ctx.restore();}ctx.fillRect(st,-H,len-st,H*2);  // Anfang läuft aus der Hand heraus auf
-  ctx.globalCompositeOperation='lighter';ctx.beginPath();ctx.rect(0,-H,len,H*2);ctx.clip();const n=Math.min(fxLevel>0?14:6,Math.ceil(len/90)),im=lightImg(bc[1]),iw=lightImg('#ffffff');
-  for(let i=0;i<n;i++){const L=150+130*fxH(i*5.3),t=(i*(len+L)/n+clock*(1100+500*fxH(i*3.7+1)))%(len+L)-L,o=(fxH(i*7.9+2)*2-1)*hw*.75,h=hw*(.5+.45*fxH(i*2.3));ctx.globalAlpha=(i&1?.38:.4)*k;ctx.drawImage(i&1?iw:im,t,o-h,L,h*2);}
+// Strahl (28z, Wunsch: realistischer): Lichtschein, zwei ausgefranste Plasmaströme in der Strahlfarbe, glühender weißer Kern und helle Fäden, alles strömt verschieden schnell nach vorn
+function beamLight(R,hw,bc,k=1){const [x,y,ux,uy,len]=R,H=hw*3,q=ctx.createLinearGradient(0,-H,0,H),Q=(p,a,c)=>{q.addColorStop(p,rgbA(c,a));q.addColorStop(1-p,rgbA(c,a));},c0=bc[0],c1=bc[1],pale=paleC(c1),L=hw*17,lo=fxLevel===0;
+  Q(0,0,c0);Q(.16,.07,c0);Q(.3,.3,c0);Q(.38,.72,c1);Q(.45,.95,c1);
+  ctx.save();ctx.translate(x,y);ctx.transform(ux,uy,-uy,ux,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;ctx.fillStyle=q;const st=Math.min(len,70);for(let i=0;i<14;i++){const a=i*st/14,s=.3+.7*Math.sin((i+.5)/14*1.5708);ctx.save();ctx.scale(1,s);ctx.fillRect(a,-H,st/14+.35,H*2);ctx.restore();}if(len>st)ctx.fillRect(st,-H,len-st,H*2);
+  ctx.globalAlpha=.85*k;enStream(enTint('wisp',c0),len,hw*2.15,L*1.3,950,0);if(!lo)enStream(enTint('wisp',c1),len,hw*1.65,L,1500,L*.4);
+  ctx.globalAlpha=.9*k;enStream(enTint('wisp',pale),len,hw*1.02,L*.9,1900,L*.7);ctx.globalAlpha=k;enStream(enTint('wisp','#ffffff'),len,hw*.72,L*.8,2300,L*.2);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.75*k;enStream(enTint('hot',pale),len,hw*1.75,L*1.1,2600,L*.6);
   ctx.restore();}
 function drawKamehameha(f) {
   if(f.beam<=0)return;
@@ -8455,6 +8478,7 @@ function drawKamehameha(f) {
   const pulse=(st==='laser'?1:.82+.18*Math.sin(clock*55))*(BEAM_V0+BEAM_VK*(f.beamK==null?.5:f.beamK));  // dicker, je länger geladen
   const sc=(st==='laser'?.36:st==='blade'||st==='drill'?.66:st==='spiral'?.8:st==='ring'?1.25:st==='bolt'?1.6:1)*(B.vis||1);  // vis: Finisher-Strahl dicker
   if(B.ghost)drawFskHelp(f,f.x,f.y);  // Vater-Sohn-Kamehameha: BLAZE oder sein Geist dahinter
+  if(fxLevel>0){const n=Math.min(9,Math.ceil(len/170));for(let i=0;i<n;i++){const v=(i+.5)*len/n;orbGroundLight(sx+ux*v,sy+uy*v,62*pulse*sc,bc[1],1.5);}}  // Strahl beleuchtet den Boden
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
   if(st==='wobble') {
     // Gummi-Welle: dick, schlängelt sich langsam (nur Optik, Treffer bleibt gerade); v2026-12-22t: runder, Zuckerstreifen winden sich darum
@@ -8658,9 +8682,7 @@ const ORB_GLOW=[2.6,.022,2.35,.028,2.1,.036,1.88,.046,1.68,.058,1.5,.072,1.34,.0
 // Lichtfleck auf dem Boden unter leuchtenden Kugeln (heller, je näher); k = Stärke
 function orbGroundLight(x,y,r,col,k){if(!ORB_LIGHT||fxLevel===0)return;const gy=terrainY(x),h=gy-y;if(h<-r||h>r*5+220)return;
   const a=clamp(1-(h-r*.5)/(r*5+220),0,1)*.3*k;if(a<.02)return;const add=!arena._br,w=Math.min(r*(1.1+Math.max(0,h)/400),240);
-  ctx.save();ctx.globalCompositeOperation=add?'lighter':'source-over';ctx.fillStyle=col;  // weich: 4 Stufen, flach, außen schwach
-  for(let i=0;i<4;i++){const s=1-i*.22;ctx.globalAlpha=a*(.22+i*.2);ctx.beginPath();ctx.ellipse(x,gy+3,w*s,Math.max(3,w*s*.09),0,0,Math.PI*2);ctx.fill();}
-  ctx.restore();}
+  ctx.save();ctx.globalCompositeOperation=add?'lighter':'source-over';ctx.globalAlpha=Math.min(1,a*1.5);const im=lightImg(col),g=Math.max(5,w*.2);ctx.drawImage(im,x-w*1.3,gy+3-g,w*2.6,g*2);ctx.restore();}
 const ORB_LIGHT=true;
 const TWIN_ORB={t:0,r:0,kind:0,big:false,color:''};
 // VEXA Todesfinger: dünne Nadel mit Schein statt Kugel
@@ -8877,7 +8899,7 @@ function render(alpha) {
     if(p.blood){ctx.globalAlpha=clamp(p.life/p.max*3,0,1);ctx.strokeStyle=p.color;ctx.lineWidth=p.size;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.stroke();continue;}  // Tropfen als kurzer Strich in Flugrichtung, erst am Ende ausblenden
     // schnelle Teilchen als Lichtstrich in Flugrichtung, langsame rund (vorher Quadrate)
     const k=clamp(p.life/p.max,0,1);ctx.globalAlpha=k;
-    if(fxLevel>0&&p.vx*p.vx+p.vy*p.vy>8100){ctx.strokeStyle=p.color;ctx.lineWidth=p.size*(.35+.55*k);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.034,p.y-p.vy*.034);ctx.stroke();}
+    if(fxLevel>0&&p.vx*p.vx+p.vy*p.vy>8100){ctx.strokeStyle=p.color;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.034,p.y-p.vy*.034);ctx.globalAlpha=k*.22;ctx.lineWidth=p.size*(.6+.9*k);ctx.stroke();ctx.globalAlpha=k;ctx.lineWidth=p.size*(.14+.24*k);ctx.stroke();}  // dünner Funke mit weichem Schein
     else if(fxLevel===0){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);}
     else fxDisc(p.x,p.y,p.size*.62,p.size*.62,p.color);
   }
@@ -8888,9 +8910,7 @@ function render(alpha) {
   for(let i=0;i<MAX_RINGS;i++) {
     const r=rings[i];if(!r.active)continue;
     const t=1-r.life/r.max,e=1-(1-t)*(1-t);
-    const rr=4+r.r*e;ctx.strokeStyle=r.color;ctx.beginPath();ctx.ellipse(r.x,r.y,rr,rr*r.fy,0,0,Math.PI*2);
-    if(fxLevel>0&&rr>14){ctx.globalAlpha=(1-t)*.24;ctx.lineWidth=r.width*(3.6-2*t);ctx.stroke();}  // weicher Schein um den Ring
-    ctx.globalAlpha=(1-t)*.85;ctx.lineWidth=r.width*(1-t*.7);ctx.stroke();
+    const rr=(4+r.r*e)*1.08;ctx.globalAlpha=(1-t)*Math.min(.85,.3+r.width*.1);ctx.drawImage(enTint('ring',r.color),r.x-rr,r.y-rr*r.fy,rr*2,rr*2*r.fy);  // weiche Druckwelle statt gezeichnetem Kreis (28z)
   }
   // Nachbilder: einfache Strichmännchen-Silhouette
   // leuchtend (additiv), mit Frisur der Figur, damit man den Kämpfer im Nachbild erkennt
