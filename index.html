@@ -138,7 +138,14 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 .sel-side.act{box-shadow:0 0 0 2px #ff5a6c,0 0 18px #ff3f5566}.sel-side.t2.act{box-shadow:0 0 0 2px #4ab0ff,0 0 18px #36a9ff66}
 .sel-side h3{margin:0;font-size:10px;font-weight:900;letter-spacing:.14em;text-align:center;color:#ff8a96}.sel-side.t2 h3{color:#8accff}
 .sel-big{flex:1 1 0;min-height:0;width:100%;height:0;background:radial-gradient(ellipse at 50% 92%,var(--c) -60%,transparent 62%)}
-.sel-side:not(.ed-left)>.sel-big{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.sel-stage{position:relative;flex:1 1 0;min-height:0}.sel-stage .sel-big{position:absolute;inset:0;width:100%;height:100%}
+/* Startform (28zp): Köpfe links und rechts neben der Figur, je Kraft-Zahl; AUTO (nur CPU) immer unten rechts */
+.sel-forms{--fw:38px;position:absolute;inset:1px 0;display:grid;grid-template:repeat(4,minmax(0,38px))/var(--fw) var(--fw);grid-auto-flow:column;justify-content:space-between;align-content:center;gap:3px;pointer-events:none}
+.sel-forms button{pointer-events:auto;position:relative;min-width:0;min-height:0;padding:0;border:2px solid #000;border-radius:7px;background:linear-gradient(#22304f,#111a2f);box-shadow:0 0 0 1px #46536e;color:#fff;cursor:pointer;overflow:hidden}.sel-forms canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
+.sel-forms em,.sel-pl{font-size:9.5px;line-height:12px;font-weight:900;font-style:normal;text-align:center;color:#ffd84a}.sel-forms em{position:absolute;right:0;bottom:0;min-width:13px;padding:0 2px;border-radius:5px 0 0 0;background:#000c}
+.sel-forms .auto{grid-area:4/2;font-size:9.5px;font-weight:900}.sel-forms .on{box-shadow:0 0 0 2px #fff}.sel-forms .got{box-shadow:0 0 0 2px #ffd84a99}
+.sel-slot .sel-pl{margin-left:auto;flex-shrink:0;padding-right:2px}.sel-atk .fn{color:var(--fc,#fff);font-size:9.5px;font-weight:950;font-style:italic}
+.sel-stage>.sel-big{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .sel-name{display:flex;justify-content:center;align-items:center;gap:5px;height:23px}.sel-name b{font-size:18px;font-weight:950;font-style:italic;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 3px #000}
 .sel-ren{position:static;width:24px;height:22px;padding:0;border:0;background:none;color:#c7d3ea;font-size:13px;cursor:pointer;opacity:1;pointer-events:auto}
 .sel-atk{display:flex;flex-direction:column;margin:0 0 4px;color:#c7d3ea;font-size:8.5px;line-height:12px;font-weight:700;text-align:center}.sel-atk span{height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -157,7 +164,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
 /* Zwei Spieler wählen gleichzeitig: Cursor in Teamfarbe, auf derselben Kachel beide Ringe */
 .select .cur0{outline:3px solid #ff5a6c;outline-offset:1px}.select .cur1{outline:3px solid #4ab0ff;outline-offset:1px}.select .cur0.cur1{position:relative;z-index:1;outline-color:#ff5a6c;box-shadow:0 0 0 7px #4ab0ff}
 /* schmale Bühne (4:3) */
-.narrow .sel-body{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:6px}.narrow .sel-grid{gap:4px}.narrow .sel-tile span{font-size:8px}.narrow .sel-tile span.long{font-size:6.6px}.narrow .sel-side{padding:4px 4px 5px}.narrow .sel-slot .sel-ctrl{flex-basis:29px}.narrow #selSizes{width:150px}.narrow .sel-head h2{font-size:14px}.narrow .mode small{font-size:8.5px}
+.narrow .sel-body{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr);gap:6px}.narrow .sel-forms{--fw:29px}.narrow .sel-forms .auto{font-size:7.5px}.narrow .sel-side h3{letter-spacing:.04em}.narrow .sel-slot .sel-char{gap:2px}.narrow .sel-grid{gap:4px}.narrow .sel-tile span{font-size:8px}.narrow .sel-tile span.long{font-size:6.6px}.narrow .sel-side{padding:4px 4px 5px}.narrow .sel-slot .sel-ctrl{flex-basis:29px}.narrow #selSizes{width:150px}.narrow .sel-head h2{font-size:14px}.narrow .mode small{font-size:8.5px}
 /* Kämpfer-Editor: links Vorschau, rechts Reiter mit direkt antippbaren Kacheln/Farbfeldern */
 .editor{--c:#fff;position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:6px;padding:8px 10px 20px;background:radial-gradient(ellipse at 12% 55%,#4a2a78 0%,transparent 50%),radial-gradient(ellipse at 100% 100%,#123a66 0%,transparent 45%),#080d1c}
 .ed-slots{display:flex;gap:4px}.ed-slot{position:relative;width:34px;height:32px;padding:0;border:2px solid #000;border-radius:7px;background:#17213a;box-shadow:0 0 0 1px #46536e;cursor:pointer;overflow:hidden}.ed-slot canvas{width:100%;height:100%;object-fit:contain}.ed-slot i{display:none;font-style:normal;font-size:18px;font-weight:900;line-height:28px;color:#8fa0c4}.ed-slot.empty i{display:block}.ed-slot.empty canvas{display:none}.ed-slot.on{box-shadow:0 0 0 2px #ffd84a}
@@ -198,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zo</p>
+      <p class="version">v2026-12-28zp</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -347,7 +354,7 @@ const TXT={
     '9-7':['Selbst als Bonbon war ich stärker als du, {y}!']
   },
   winTag:'SIEGER',winTagTeam:'SIEGERTEAM',loseTag:'BESIEGT',
-  selTitle:'KÄMPFER WÄHLEN',selCol:'Farbe {n}',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
+  selTitle:'KÄMPFER WÄHLEN',selCol:'Farbe {n}',selForm:'Form',formBase:'GRUNDFORM',formAuto:'AUTO',selPower:'KRAFT {n}',formUp:'Schlägt härter',formSpd:'Härter und schneller',formDodge:'Weicht oft von selbst aus',formEgo:'Einstecken macht stärker',selNext:'WEITER: ARENA ▶',selWait:'{x} WÄHLT …',selReady:'✔ BEREIT',selJoin:'{b} = {x}',backArrow:'◀ MENÜ',arBack:'◀ KÄMPFER',arTitle:'ARENA WÄHLEN',rndInfo:'Überraschung beim Start',ctrlSwitch:'Spieler/CPU',next:'Weiter',ctrlShort:['S1','S2','S3','S4'],tileNew:'NEU',sizeShort:['1v1','2v2','3v3','4v4'],pSelect:'KÄMPFER WÄHLEN',arenaNames:['NAMEK','ÖDLAND','WESTSTADT','EISKONTINENT','ZERSTÖRTES NAMEK'],arenaRandom:'ZUFALL',selGo:'LOS!',team:'TEAM ',sizeNames:['1 GEGEN 1','2 GEGEN 2','3 GEGEN 3','4 GEGEN 4'],soloNames:['1 KÄMPFER','2 KÄMPFER','3 KÄMPFER','4 KÄMPFER'],
   ctrlNames:['SPIELER 1','SPIELER 2','SPIELER 3','SPIELER 4'],ctrlBot:'CPU',ctrlTag:' · S',menuHelp:'STEUERUNG',menuSettings:'Einstellungen',back:'ZURÜCK',
   pause:'PAUSE',pResume:'WEITER',pSettings:'EINSTELLUNGEN',pMenu:'ZUM MENÜ',
   setTitle:'EINSTELLUNGEN',setMusic:'Musik',setSfx:'Soundeffekte',setVib:'Vibration',setShake:'Bildschirm-Wackeln',setGfx:'Grafik',setGore:'Blut & Wunden',setBot:'CPU-Stärke',botNames:['LEICHT','NORMAL','SCHWER'],
@@ -371,7 +378,7 @@ const TXT={
   fskSolo:'ULTIMATIVES KAMEHAMEHA',  // ZAP-Finisher ohne BLAZE im Team
   finNames:['GENKIDAMA','FINAL EXPLOSION','VATER-SOHN-KAMEHAMEHA','SHINING SWORD','HÖLLEN-GRANATEN','TODESBALL','CELL-JUNIOREN','SÜSSIGKEITEN-STRAHL','BERSERKER-ANSTURM','GEIST-SCHWERT'],
   customForms:['SUPER!','SUPER 2!','SUPER 3!'],
-  formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER GOD!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER GOD!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],5:['GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
+  formNames:{0:['SUPER!','SUPER 2!','SUPER 3!','SUPER GOD!','SUPER BLAU!','ULTRA INSTINCT!'],1:['SUPER!','SUPER 2!','SUPER GOD!','SUPER BLAU!','ULTRA EGO!'],2:['SUPER!','SUPER 2!','ULTIMATIV!','BEAST!'],3:['SUPER!','SUPER 2!','RAGE!'],4:['POTENZIAL!','ORANGE!'],6:['VOLLE KRAFT!','SUPER-PERFEKT!'],5:['GOLD!','SCHWARZ!'],7:['SUPER!','KLEIN!'],8:['GEBÄNDIGT!','LEGENDÄR!'],9:['SUPER!','SUPER BLAU!']},  // Verwandlungs-Stufen je Figur (FORMS)
   beamNames:['KAMEHAMEHA','FINAL FLASH','MASENKO','BURNING ATTACK','HÖLLENBOHRER','TODESSTRAHL','PERFEKTES KAMEHAMEHA','MUNDSTRAHL','GIGANT-KUGEL','FINAL KAMEHAMEHA'],
   // Kämpfer-Editor (Hauptmenü „ERSTELLEN“); Listen in der Reihenfolge der gespeicherten Werte
   menuEditor:'ERSTELLEN',edTitle:'KÄMPFER BAUEN',edSlot:'PLATZ {n}',edRndName:'Zufallsname',edDefName:'KÄMPFER',neTitle:'NAME ÄNDERN',neName:'Name',neDel:'Löschen',neKb:'⌨',neOk:'OK',
@@ -671,9 +678,9 @@ const cine={on:false,t:0,att:0,a:0};  // a = Einblendung 0..1 (klingt nach dem A
 // ---- Einstellungen: robust aus localStorage lesen (fehlende/kaputte Werte -> Standard) ----
 const SETTINGS_KEY='stickballz.settings.v1',GFX_NAMES=TXT.gfxNames,GFX_DPR=[1,1.5,2],GORE_NAMES=TXT.goreNames;
 const settings={music:.7,sfx:.8,vibration:true,shake:true,gfx:0,gore:2,bot:0,mute:false,fsOff:false,lastMode:'train',arena:-1,teams:null,train:{bot:0,hp:true,ki:true}};  // train: Gegner 0 steht/1 blockt/2 kämpft, ∞ Leben, ∞ Ki
-// Teams je Modus: size 1–4, p = Figuren [Team][Platz], k = Farbe 0–3 (COLS), c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
+// Teams je Modus: size 1–4, p = Figuren [Team][Platz], k = Farbe 0–3 (COLS), f = Startform (0 Grundform, 1… Stufe, -1 = von selbst: Spieler Grundform, CPU passend zum Gegner), c = Steuerung [Team][Platz] (0–3 = Spieler 1–4, -1 = KI; Freiflug ohne KI)
 const TEAM_PICKS=[[0,2,3,4],[1,5,6,7]];
-function defaultTeams(m){return {size:1,k:[[0,0,0,0],[0,0,0,0]],r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
+function defaultTeams(m){return {size:1,k:[[0,0,0,0],[0,0,0,0]],f:[[-1,-1,-1,-1],[-1,-1,-1,-1]],r:[[0,0,0,0],[0,0,0,0]],p:TEAM_PICKS.map(a=>a.slice()),c:[[0,0,0,0],m==='free'?[1,1,1,1]:[-1,-1,-1,-1]]};}
 function readTeams(d,m){
   const t=defaultTeams(m);if(!d||typeof d!=='object')return t;
   if(Number.isInteger(d.size)&&d.size>=1&&d.size<=4)t.size=d.size;
@@ -682,6 +689,7 @@ function readTeams(d,m){
     const pr=fromStable(p);if(pr>=0)t.p[k][s]=pr;  // gespeichert stabil (eigene Kämpfer = CUSTOM_ID + Platz)
     if(Number.isInteger(c)&&c>=(m==='free'?0:-1)&&c<=3)t.c[k][s]=c;
     const fa=d.k&&d.k[k]&&d.k[k][s];if(Number.isInteger(fa)&&fa>0&&fa<COL_N)t.k[k][s]=fa;
+    const fo=d.f&&d.f[k]&&d.f[k][s];if(Number.isInteger(fo)&&fo>=0&&fo<=9)t.f[k][s]=fo;
     if(d.r&&d.r[k]&&d.r[k][s]===1)t.r[k][s]=1;  // Zufalls-Platz „?“
   }
   fixTeams(t,m);
@@ -697,7 +705,7 @@ function fixTeams(cfg,m){
   for(let t=0;t<2;t++)for(let s=0;s<cfg.size;s++){  // auch Platz 0: gelöschter eigener Kämpfer -> nächster gültiger
     let c=cfg.p[t][s];
     for(let n=0;n<CHARS.length;n++){let dup=!charOk(c);for(let q=0;q<s;q++)if(cfg.p[t][q]===c)dup=true;if(!dup)break;c=(c+1)%CHARS.length;}
-    if(c!==cfg.p[t][s]){cfg.p[t][s]=c;cfg.k[t][s]=0;ch=true;}
+    if(c!==cfg.p[t][s]){cfg.p[t][s]=c;cfg.k[t][s]=0;cfg.f[t][s]=-1;ch=true;}
   }
   if(m==='free')return ch;
   for(let s=0;s<cfg.size;s++){
@@ -1002,7 +1010,7 @@ function updateCornerUI() {
     const s=k=>padBadge(padKind,k);
     txt=nameEdOpen?s('a')+' '+TXT.ok+' · '+s('x')+' '+TXT.neDel+' · '+s('b')+' '+TXT.hintBack:
       editorOpen?s('a')+' '+TXT.select+' · '+s('l1')+s('r1')+' '+TXT.tab+' · '+s('x')+' '+TXT.edSuperV+' · '+s('y')+' '+TXT.neName+' · '+s('b')+' '+TXT.hintBack:
-      selectOpen?(selStep?s('a')+' '+TXT.selGo+' · '+s('b')+' '+TXT.hintBack:s('a')+' '+TXT.select+' · '+s('x')+' '+TXT.ctrlSwitch+' · '+(sideChar(selAct.t)>=BUILTIN_N?s('y')+' '+TXT.neName+' · ':'')+s('b')+' '+TXT.hintBack+' · '+s('start')+' '+TXT.next):
+      selectOpen?(selStep?s('a')+' '+TXT.selGo+' · '+s('b')+' '+TXT.hintBack:s('a')+' '+TXT.select+' · '+s('x')+' '+TXT.ctrlSwitch+' · '+(sideChar(selAct.t)>=0?s('y')+' '+TXT.selForm+' · ':'')+s('b')+' '+TXT.hintBack+' · '+s('start')+' '+TXT.next):
       settingsOpen?s('a')+' '+TXT.ok+' · '+s('b')+' '+TXT.hintBack:state==='paused'?s('a')+' '+TXT.select+' · '+s('b')+' '+TXT.resume:s('a')+' '+TXT.ok;
   }
   const key=(inMenu?'1':'0')+(creditsOpen?'c':'')+txt;
@@ -1030,7 +1038,7 @@ const keyMaps = [
   { left:'ArrowLeft', right:'ArrowRight', up:'ArrowUp', down:'ArrowDown', shot:'KeyK', beam:'KeyI', charge:'KeyL', punch:'KeyJ', heavy:'KeyU', super:'KeyO', tag:'KeyP', spec:'KeyN', grab:'KeyM', burst:'KeyB' }
 ];
 const NO_KEYS={};  // Spieler 3/4 und KI: keine Tastatur
-const MAX_HP = 300;  // 300 seit v2026-12-13zzb (vorher 250)
+const BASE_HP=300;let MAX_HP=BASE_HP;  // Maximalleben, in einem Kampf für alle gleich; mit Startformen (28zp) setzt begin es höher (formHp). 300 seit v2026-12-13zzb
 const START_KI = 25;  // Ki zu Kampfbeginn und für jedes Team-Mitglied (13.12.: 25 statt 65)
 const BEAM_COST = 45;
 const BEAM_STEER = .35, BEAM_TURN = .45;  // Kamehameha: nach dem Abfeuern nur ±0,35 rad (~20°) nachlenken, langsam (rad/s)
@@ -1949,14 +1957,14 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
   for(let i=0;i<MAX_RINGS;i++)rings[i].active=false;
   for(let i=0;i<MAX_GHOSTS;i++)ghosts[i].active=false;
   screenFlash=0;
-  resetFighter(fighters[0],0);resetFighter(fighters[1],1);
   // Teams aus der Auswahl übernehmen (Freiflug: nur Team 1)
   const cfg=settings.teams[mode],humans=new Set();
-  fixTeams(cfg,mode);
+  fixTeams(cfg,mode);const sf=startForms(cfg);MAX_HP=formHp(cfg,sf);
+  resetFighter(fighters[0],0);resetFighter(fighters[1],1);
   for(let t=0;t<2;t++) {
     const tm=teams[t];tm.size=t===1&&mode==='free'?1:cfg.size;tm.cur=0;tm.cd=0;tm.alock=0;
-    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.alt=colFree(cfg,t,m.c,cfg.k[t][s],true);m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
-    applyMember(fighters[t],tm.m[0]);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
+    for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.alt=colFree(cfg,t,m.c,cfg.k[t][s],true);m.sf=sf[t][s];m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
+    applyMember(fighters[t],tm.m[0]);startForm(fighters[t],tm.m[0].sf);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
   }
   ctrlTags=humans.size>1;
   touchControls.classList.toggle('tag',teams[0].size>1);
@@ -2217,9 +2225,12 @@ const selAct={t:0,s:0},selSlots=[],selSides=[],selTiles=[],selSizeBtns=[],arBtns
 const portraitF=Object.assign({},fighters[0]);  // Vorschau-Figur (eigene Kopie, nie im Spiel)
 const mkEl=(tag,cls,par)=>{const e=document.createElement(tag);e.className=cls;if(tag==='button')e.type='button';par.appendChild(e);return e;};
 for(let n=1;n<=4;n++){const b=mkEl('button','seg-b',document.getElementById('selSizes'));b.textContent=TXT.sizeShort[n-1];b.setAttribute('aria-label',TXT.sizeNames[n-1]);b.addEventListener('click',()=>{setSelFocus(b);setSize(n);});selSizeBtns.push(b);}
+const FORM_BTNS=7;  // Grundform + höchstens 6 Stufen
 for(let t=0;t<2;t++) {
   const el=document.getElementById('selT'+t),f=Object.assign({},fighters[t]);f.wounds=null;f._gp=null;
-  const S={t,el,h:mkEl('h3','',el),pic:mkEl('canvas','sel-big',el),f,c:-2,winT:0};
+  const S={t,el,h:mkEl('h3','',el),f,c:-2,winT:0},st=mkEl('div','sel-stage',el);S.pic=mkEl('canvas','sel-big',st);
+  // Startformen: Knopf 0 = Grundform, 1… = Stufen, der letzte = AUTO (nur CPU)
+  S.forms=[];const fb=mkEl('div','sel-forms',st);for(let l=0;l<=FORM_BTNS;l++){const b=mkEl('button',l<FORM_BTNS?'':'auto',fb),v=l<FORM_BTNS?l:-1;if(v>=0){b.pic=mkEl('canvas','',b);b.pic.width=b.pic.height=80;b.pl=mkEl('em','',b);}else b.textContent=TXT.formAuto;b.v=v;b.addEventListener('click',()=>{if(selDual)takeSide(t);setSelFocus(b);pickForm(t,v);});S.forms.push(b);}
   const row=mkEl('div','sel-name',el);S.name=mkEl('b','',row);S.ren=mkEl('button','sel-ren',row);S.ren.textContent='✎';S.ren.setAttribute('aria-label',TXT.neTitle);
   S.cols=[];const cb=mkEl('div','sel-cols',el);for(let k=0;k<COL_N;k++){const b=mkEl('button','',cb);b.setAttribute('aria-label',fmt(TXT.selCol,{n:k+1}));b.addEventListener('click',()=>{if(selDual)takeSide(t);setSelFocus(b);pickCol(t,k);});S.cols.push(b);}
   S.atk=mkEl('p','sel-atk',el);const box=mkEl('div','sel-slots',el);
@@ -2227,7 +2238,7 @@ for(let t=0;t<2;t++) {
   selSides.push(S);
   for(let s=0;s<4;s++) {
     const r=mkEl('div','sel-slot',box),btn=mkEl('button','sel-char',r),pic=mkEl('canvas','',btn);pic.width=pic.height=56;
-    const sl={t,s,el:r,charBtn:btn,pic,lab:mkEl('span','',btn),ctrlBtn:mkEl('button','sel-ctrl',r)};
+    const sl={t,s,el:r,charBtn:btn,pic,lab:mkEl('span','',btn),pl:mkEl('em','sel-pl',btn),ctrlBtn:mkEl('button','sel-ctrl',r)};
     btn.addEventListener('click',()=>{setAct(t,s);setSelFocus(btn);renderSelect();});
     sl.ctrlBtn.addEventListener('click',()=>{setAct(t,s);if(!selDual)setSelFocus(sl.ctrlBtn);cycleCtrl(sl);});
     selSlots.push(sl);
@@ -2268,7 +2279,7 @@ function selEls(side=-1) {  // side: nur was dieser Cursor bei zwei Spielern err
   if(selStep)return arBtns.map(b=>b.el);
   const o=side===1?[]:[selBack,...selSizeBtns];
   for(const sl of selSlots)if(!sl.el.hidden){if(side<0||side===sl.t)o.push(sl.charBtn);if(side!==1||sl.t===1)o.push(sl.ctrlBtn);}
-  for(const S of selSides)if(!S.el.hidden&&(side<0||side===S.t)&&sideChar(S.t)>=0)o.push(...S.cols);
+  for(const S of selSides)if(!S.el.hidden&&(side<0||side===S.t)&&sideChar(S.t)>=0)o.push(...S.cols,...S.forms.filter(b=>!b.hidden));
   for(const T of selTiles)if(!T.el.hidden)o.push(T.el);
   o.push(selGo);return o;
 }
@@ -2282,13 +2293,14 @@ function renderSelect() {
   if(fixTeams(cfg,selMode))saveSettings();
   syncDual();
   if(selAct.s>=cfg.size)selAct.s=cfg.size-1;if(selAlt.s>=cfg.size)selAlt.s=cfg.size-1;
-  selSizeBtns.forEach((b,i)=>b.classList.toggle('on',i===cfg.size-1));
+  selSizeBtns.forEach((b,i)=>b.classList.toggle('on',i===cfg.size-1));const SF=startForms(cfg),pw=[0,0];
   for(const sl of selSlots) {
     const show=sl.s<cfg.size&&!(solo&&sl.t===1);sl.el.hidden=!show;if(!show)continue;
     const c=cfg.p[sl.t][sl.s],k=cfg.c[sl.t][sl.s],rnd=cfg.r[sl.t][sl.s];
     sl.el.classList.toggle('act',(selDual||sl.t===selAct.t)&&sl.s===sideSlot(sl.t));
     sl.lab.textContent=rnd?TXT.arenaRandom:TXT.charNames[c];sl.lab.style.color=rnd?'#ffd84a':uiCol(CHARS[c].color);
-    sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c,false,colFree(cfg,sl.t,c,cfg.k[sl.t][sl.s]));
+    sl.pic.style.visibility=rnd?'hidden':'';if(!rnd)hudHead(sl.pic,c,false,colFree(cfg,sl.t,c,cfg.k[sl.t][sl.s]),SF[sl.t][sl.s]);
+    {const n=rnd?NaN:formPl(c,SF[sl.t][sl.s]);sl.pl.textContent=rnd?'?':n;pw[sl.t]+=n;}
     sl.ctrlBtn.textContent=k<0?TXT.ctrlBot:shellEl.classList.contains('narrow')?TXT.ctrlShort[k]:TXT.ctrlNames[k];sl.ctrlBtn.classList.toggle('cpu',k<0);
   }
   for(const T of selTiles) {
@@ -2299,14 +2311,26 @@ function renderSelect() {
   }
   const nT=selTiles.filter(T=>!T.el.hidden).length;selGridEl.style.gridTemplateColumns='repeat('+(nT<=12?4:nT<=15||shellEl.classList.contains('narrow')?5:6)+',minmax(0,1fr))';
   const joiner=selDual?-1:[1,2,3].findIndex(canJoin)+1,rdy=[0,1].map(t=>selDual&&sideFocus(t)===selGo);
-  for(const S of selSides){S.el.classList.toggle('act',selDual||S.t===selAct.t);const n=TXT.ctrlNames[sideHuman(S.t)];
-    const tx=selDual?rdy[S.t]?TXT.selReady:n:S.t&&joiner>0?fmt(TXT.selJoin,{b:padBadge(padStates[joiner].kind,'a'),x:TXT.ctrlNames[joiner]}):'';if(S.h.innerHTML!==tx)S.h.innerHTML=tx;}
+  const cn=shellEl.classList.contains('narrow')?TXT.ctrlShort:TXT.ctrlNames;
+  for(const S of selSides){S.el.classList.toggle('act',selDual||S.t===selAct.t);const n=cn[sideHuman(S.t)],pt=fmt(TXT.selPower,{n:isNaN(pw[S.t])?'?':pw[S.t]});
+    const tx=selDual?rdy[S.t]?TXT.selReady:n:S.t&&joiner>0?fmt(TXT.selJoin,{b:padBadge(padStates[joiner].kind,'a'),x:cn[joiner]}):'',hx=tx?tx+' · '+pt:pt;if(S.hx!==hx){S.hx=hx;S.h.innerHTML=hx;}}
   selGo.textContent=rdy[0]!==rdy[1]?fmt(TXT.selWait,{x:TXT.ctrlNames[sideHuman(rdy[0]?1:0)]}):TXT.selNext;
   if(selDual&&!selEls(1-selAct.t).includes(selAlt.f))selAlt.f=slotTile(1-selAct.t,selAlt.s);
   selSideInfo();setSelFocus(selEls().includes(selFocus)?selFocus:selGo);
 }
 // Farbe, in der Team t die Figur c zeigt: auf einem Platz die gespeicherte, sonst die beim Stöbern für die markierte Kachel gewählte (colHov), die beim Auswählen übernommen wird
-const colHov=[{},{}],colSlot=(cfg,t,c)=>{const q=sideSlot(t);if(!cfg.r[t][q]&&cfg.p[t][q]===c)return q;for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s]&&cfg.p[t][s]===c)return s;return -1;};
+const colHov=[{},{}],formHov=[{},{}],colSlot=(cfg,t,c)=>{const q=sideSlot(t);if(!cfg.r[t][q]&&cfg.p[t][q]===c)return q;for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s]&&cfg.p[t][s]===c)return s;return -1;};
+function ownForm(cfg,t,c){const s=colSlot(cfg,t,c),v=s>=0?cfg.f[t][s]:formHov[t][c];return v===undefined?-1:Math.min(v,formMax(c));}
+const formCpu=(cfg,t,c)=>{const s=colSlot(cfg,t,c);return cfg.c[t][s>=0?s:sideSlot(t)]<0;};
+// Stufe, mit der die gezeigte Figur c starten würde (AUTO schon aufgelöst, auch für die nur markierte Kachel)
+function sideForm(cfg,t,c){const q=colSlot(cfg,t,c),s=q>=0?q:sideSlot(t),v=ownForm(cfg,t,c);if(v>=0)return v;if(cfg.c[t][s]>=0)return 0;
+  if(q>=0)return startForms(cfg)[t][s];const Q=Object.assign({},cfg);for(const k of ['p','f','r'])Q[k]=cfg[k].map(a=>a.slice());Q.p[t][s]=c;Q.f[t][s]=-1;Q.r[t][s]=0;return startForms(Q)[t][s];}
+// Startform v für die gezeigte Figur (-1 = AUTO; Grundform beim Spieler auch als -1, dann passt sie nach dem Umschalten auf CPU von selbst)
+function pickForm(t,v){const cfg=selCfg(),c=sideChar(t);if(c<0)return;if(v===0&&!formCpu(cfg,t,c))v=-1;const s=colSlot(cfg,t,c);if(s>=0){cfg.f[t][s]=v;saveSettings();}else formHov[t][c]=v;playSfx('uiok');renderSelect();}
+// △: nächste Form der gezeigten Figur (wie L2/R2 bei den Farben); CPU: AUTO, Grundform, Stufen
+function stepForm(){if(selStep)return;const t=!selDual&&selFocus===selGo&&sideHuman(0)>=0?0:selAct.t,cfg=selCfg(),c=sideChar(t);if(c<0)return;const cpu=formCpu(cfg,t,c),lo=cpu?-1:0;let v=Math.max(lo,ownForm(cfg,t,c))+1;if(v>formMax(c))v=lo;pickForm(t,v);}
+const formName=(c,l)=>l?((TXT.formNames[c]||[])[l-1]||TXT.customForms[0]).replace('!',''):TXT.formBase;
+function formInfo(c,l){const s=FORMS[c]?FORMS[c][l-1]:{};return s.dodge?TXT.formDodge:s.ego?TXT.formEgo:s.spd>1?TXT.formSpd:TXT.formUp;}
 function ownCol(cfg,t,c){const s=colSlot(cfg,t,c);return s>=0?cfg.k[t][s]:colHov[t][c]|0;}
 // Farbe k für die Figur, die die Vorschau von Team t gerade zeigt (nie eine unsichtbare andere); schon von Team 1 getragene Farbe geht nicht
 function pickCol(t,k){const cfg=selCfg(),c=sideChar(t);if(c<0||colTaken(cfg,t,c,k))return;const s=colSlot(cfg,t,c);if(s>=0){cfg.k[t][s]=k;saveSettings();}else colHov[t][c]=k;playSfx('uiok');renderSelect();}
@@ -2314,12 +2338,14 @@ function pickCol(t,k){const cfg=selCfg(),c=sideChar(t);if(c<0||colTaken(cfg,t,c,
 function stepCol(d){if(selStep)return;const t=!selDual&&selFocus===selGo&&sideHuman(0)>=0?0:selAct.t,cfg=selCfg(),c=sideChar(t);if(c<0)return;let k=colFree(cfg,t,c,ownCol(cfg,t,c));do k=(k+d+COL_N)%COL_N;while(colTaken(cfg,t,c,k));pickCol(t,k);}
 function selSideInfo() {
   for(const S of selSides){if(S.el.hidden)continue;const cfg=selCfg(),c=sideChar(S.t),alt=c<0?0:colFree(cfg,S.t,c,ownCol(cfg,S.t,c)),tk=S.cols.findIndex((b,k)=>c>=0&&colTaken(cfg,S.t,c,k));fitSelPic(S.pic);
-    const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c]+alt+','+tk;if(key===S.key)continue;S.key=key;S.c=c;
+    const own=c<0?0:ownForm(cfg,S.t,c),lv=c<0?0:sideForm(cfg,S.t,c),cpu=c>=0&&formCpu(cfg,S.t,c);
+    const key=c+':'+(c>=0?CHARS[c].v||0:0)+TXT.charNames[c]+alt+','+tk+','+own+','+lv+cpu;if(key===S.key)continue;S.key=key;S.c=c;
     S.name.textContent=c<0?TXT.arenaRandom:TXT.charNames[c];S.name.style.color=c<0?'#ffd84a':uiCol(CHARS[c].color);S.ren.style.visibility=c<BUILTIN_N?'hidden':'';
     S.cols.forEach((b,k)=>{b.style.visibility=c<0?'hidden':'';if(c<0)return;const w=swatch(c,k);b.style.background='linear-gradient(115deg,'+w[0]+' 58%,'+w[1]+' 60%)';b.classList.toggle('on',k===alt);b.classList.toggle('taken',k===tk);});
     S.el.style.setProperty('--c',c<0?'#ffd84a':CHARS[c].color);
-    S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
-    if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,alt,ctrl:0,hp:MAX_HP,ki:60});f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
+    for(const b of S.forms){const v=b.v,hide=c<0||(v<0?!cpu:v>formMax(c));b.hidden=hide;if(hide)continue;b.classList.toggle('on',cpu?own===v:lv===v);b.classList.toggle('got',cpu&&own<0&&lv===v);if(v<0)continue;hudHead(b.pic,c,true,alt,v);b.pl.textContent=formPl(c,v);b.setAttribute('aria-label',formName(c,v)+' '+fmt(TXT.selPower,{n:formPl(c,v)}));}
+    S.atk.innerHTML=c<0?'<span>'+TXT.rndInfo+'</span>':lv?'<span class="fn">'+(own<0?TXT.formAuto+' · ':'')+formName(c,lv)+'</span><span>'+formInfo(c,lv)+'</span>':'<span>★ '+TXT.specNames[c]+'</span><span>✹ '+TXT.finNames[c]+'</span>';
+    if(c>=0){const f=S.f,t=f.t||0;resetFighter(f,0);applyMember(f,{c,alt,ctrl:0,hp:MAX_HP,ki:60});startForm(f,lv);S.atk.style.setProperty('--fc',lv?uiCol(f.auraC||f.supC):'#fff');f.x=f.px=0;f.y=f.py=terrainY(0);f.vx=f.vy=0;f.face=S.t?-1:1;f.active=true;f.t=t;}}
 }
 // Vorschau in der Auswahl (v2026-12-28c, Wunsch): dauernd die bewegte Siegpose wie im Sieger-Bildschirm (VIC_A)
 const SEL_T=1.4;  // so lange zeigt die Vorschau nach dem Antippen die gewählte Figur statt der unter dem Cursor (s)
@@ -2336,9 +2362,9 @@ function drawSelectPics(dt) {
 }
 function pickTile(T,mouse) {
   if(T.id===-2){edSlot=Math.max(0,customs.findIndex(d=>!d));openEditor();return;}
-  const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t],fa=cfg.k[t];
+  const cfg=selCfg(),{t,s}=selAct,p=cfg.p[t],r=cfg.r[t],fa=cfg.k[t],fo=cfg.f[t];
   if(T.id<0)r[s]=1;
-  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];const z=fa[q];fa[q]=fa[s];fa[s]=z;p[s]=T.id;}if(p[s]!==T.id||r[s])fa[s]=colHov[t][T.id]|0;p[s]=T.id;r[s]=0;}
+  else{for(let q=0;q<cfg.size;q++)if(q!==s&&!r[q]&&p[q]===T.id){p[q]=p[s];r[q]=r[s];const z=fa[q];fa[q]=fa[s];fa[s]=z;const y=fo[q];fo[q]=fo[s];fo[s]=y;p[s]=T.id;}if(p[s]!==T.id||r[s]){fa[s]=colHov[t][T.id]|0;const v=formHov[t][T.id];fo[s]=v===undefined?-1:v;}p[s]=T.id;r[s]=0;}
   saveSettings();playSfx('uiok');
   const S=selSides[t];S.winT=0;selSideInfo();if(T.id>=0)S.winT=SEL_T;
   // weiter: erst Team 1 durch, dann Team 2, danach WEITER
@@ -2348,7 +2374,7 @@ function pickTile(T,mouse) {
   focusActTile();renderSelect();
 }
 function openSelect(m) {
-  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;selDual=false;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;colHov[S.t]={};}
+  selMode=m;selectOpen=true;selStep=0;selectLayer.hidden=false;arenaLayer.hidden=true;selDual=false;setAct(0,0);for(const S of selSides){S.key='';S.winT=0;colHov[S.t]={};formHov[S.t]={};}
   document.getElementById('selTitle').textContent=TXT.selTitle;
   selFocus=null;renderSelect();focusActTile();queueThumbs();
 }
@@ -2361,7 +2387,7 @@ function rollRandom(cfg){
     const used=[];for(let s=0;s<cfg.size;s++)if(!cfg.r[t][s])used.push(cfg.p[t][s]);
     for(let s=0;s<cfg.size;s++){if(!cfg.r[t][s])continue;
       const ok=[];for(let c=0;c<CHARS.length;c++)if(charOk(c)&&used.indexOf(c)<0)ok.push(c);
-      cfg.k[t][s]=Math.floor(Math.random()*COL_N);if(ok.length){cfg.p[t][s]=ok[Math.floor(Math.random()*ok.length)];used.push(cfg.p[t][s]);}
+      cfg.k[t][s]=Math.floor(Math.random()*COL_N);cfg.f[t][s]=-1;if(ok.length){cfg.p[t][s]=ok[Math.floor(Math.random()*ok.length)];used.push(cfg.p[t][s]);}
     }
   }
 }
@@ -2404,9 +2430,10 @@ const STAGE=[{dx:62,z:2.1,sx:.74,sy:.86},{dx:105,z:1.35,sx:.5,sy:.655}],STAGE_S=
 function stageMenu() {
   const cfg=settings.teams[selectOpen?selMode:settings.lastMode],ar=settings.arena<0?arenaIdx:settings.arena,S=stageOf();
   clearField();if(ar!==arenaIdx)applyArena(ar);fixTeams(cfg,selectOpen?selMode:settings.lastMode);
+  const SF=startForms(cfg);
   for(let t=0;t<2;t++){const f=fighters[t];resetFighter(f,t);applyMember(f,{c:cfg.p[t][0],alt:colFree(cfg,t,cfg.p[t][0],cfg.k[t][0]),ctrl:0,hp:MAX_HP,ki:60});
     f.active=!(selStep&&cfg.r[t][0]);f.x=f.px=t?S.dx:-S.dx;f.y=f.py=terrainY(f.x);f.face=t?-1:1;
-    if(!selStep&&!selectOpen){f.superTime=9;f.supLv=1;applyForm(f);}}  // Hauptmenü: beide verwandelt mit Aura
+    if(!selStep&&!selectOpen){f.superTime=9;f.supLv=1;applyForm(f);}else startForm(f,SF[t][0]);}  // Hauptmenü: beide verwandelt mit Aura
   stageCam();previousCameraX=cameraX;previousCameraY=cameraY;previousZoom=zoom;
 }
 function stageCam(){const S=stageOf();zoom=S.z;cameraX=Math.sin(clock*.3)*16-(S.sx-.5)*W/zoom;cameraY=terrainBase(0)-(S.sy-.5)*H/zoom;}
@@ -2434,7 +2461,7 @@ function selCtrlToggle(){
   if(selStep)return;if(!selDual||!selAct.t){cycleCtrl(selSlots[selAct.t*4+selAct.s]);return;}
   const c=selCfg().c[1],k=sideHuman(1);c[selAct.s]=c[selAct.s]===k?-1:k;saveSettings();playSfx('ui');renderSelect();  // rechts bei zwei Spielern: nur selbst oder CPU
 }
-function selRename(viaPad){if(selStep)return;const c=sideChar(selAct.t);if(c>=0)renameChar(c,viaPad);}
+function selRename(){if(selStep)return;const c=sideChar(selAct.t);if(c>=0)renameChar(c,false);}  // Taste N; mit Controller im Editor
 function selNext(){if(selStep)startFromSelect();else selWhole();}
 function selPrev(){if(selStep)arenaBack();else closeSelect();}
 // ○ bei zwei Spielern: erst „bereit“ zurücknehmen, dann steigt Spieler rechts aus bzw. links zurück ins Menü
@@ -2548,7 +2575,7 @@ function edButton(k) {
   else if(k==='edDone') {  // aus der Auswahl geöffnet: neuer Kämpfer besetzt gleich den aktiven Platz
     if(!edSaved)edCommit();const pick=edFromSel&&selectOpen;closeEditor();if(pick)pickTile(selTiles[BUILTIN_N+edSlot]);return;}
   else if(k==='edTry') {  // sofort ins Training mit diesem Kämpfer
-    if(!edSaved)edCommit();const cfg=settings.teams.train,me=BUILTIN_N+edSlot,at=cfg.p[0].indexOf(me);if(at>0)cfg.p[0][at]=cfg.p[0][0];cfg.size=1;cfg.p[0][0]=me;cfg.k[0][0]=0;cfg.r[0][0]=0;if(cfg.c[0][0]<0)cfg.c[0][0]=0;closeEditor();selMode='train';startFromSelect();return;}
+    if(!edSaved)edCommit();const cfg=settings.teams.train,me=BUILTIN_N+edSlot,at=cfg.p[0].indexOf(me);if(at>0)cfg.p[0][at]=cfg.p[0][0];cfg.size=1;cfg.p[0][0]=me;cfg.k[0][0]=0;cfg.f[0][0]=-1;cfg.r[0][0]=0;if(cfg.c[0][0]<0)cfg.c[0][0]=0;closeEditor();selMode='train';startFromSelect();return;}
   else if(k==='edNameBtn'){edRename(false);return;}
   else if(k==='edDice'){edPush();edDraft.n=rndName();edCommit();playSfx('ui');}
   else if(k==='edView0'||k==='edView1')edSuper=k==='edView1';
@@ -2669,7 +2696,7 @@ function handlePadUI() {
       continue;
     }
     if(selectOpen) {
-      // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Name, L1/R1 anderer Platz, L2/R2 Farbe, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
+      // Steuerkreuz bewegt, ✕ wählt, □ Spieler/CPU, △ Startform, L1/R1 anderer Platz, L2/R2 Farbe, ○ zurück, Options weiter; Arena: ←/→ blättert, ✕ startet
       if(!selStep&&canJoin(s)){if(padPressed(st,0))joinSide(s);continue;}
       const side=selSideOf(s);
       if(selStep){if(side&&(padPressed(st,0)||padPressed(st,9)))continue;}  // Arena bestätigt Spieler links (sonst startet ein zu spätes ✕ den Kampf)
@@ -2678,7 +2705,7 @@ function handlePadUI() {
       else if(nav)moveSelFocus(nav,0);
       else if(padPressed(st,0)){selActivate();if(selDual&&selectOpen&&!selStep&&!editorOpen)continue;return;}
       else if(padPressed(st,2))selCtrlToggle();
-      else if(padPressed(st,3)){selRename(true);return;}
+      else if(padPressed(st,3))stepForm();
       else if(padPressed(st,4))selStepSlot(-1);
       else if(padPressed(st,5))selStepSlot(1);
       else if(padPressed(st,6))stepCol(-1);
@@ -2978,7 +3005,7 @@ function tagIn(t,k,ko) {
   if(!ko){old.hp=f.hp;old.ki=f.ki;}
   const x=f.x,y=f.y,face=f.face;
   burst(x,y-40,f.color,16,200);spawnRing(x,y-40,70,f.color,3,.3);
-  resetFighter(f,t);tm.cur=k;applyMember(f,tm.m[k]);
+  resetFighter(f,t);tm.cur=k;applyMember(f,tm.m[k]);startForm(f,tm.m[k].sf);
   // Rein: an gleicher Stelle (nach K.o. von oben), kurz unverwundbar
   f.x=x;f.face=face;f.y=ko?Math.min(y,terrainY(x)-150):y;f.px=f.x;f.py=f.y;
   f.dashInvuln=.6;f.tagShow=1.3;tm.cd=TAG_COOLDOWN;BOT_MEM[t].t=0;
@@ -3002,7 +3029,7 @@ function assistHit(t,v,dmg,kx,ky,stun,col,side) {  // side: Stoßrichtung, wenn 
   const f=fighters[t];
   if(!v.active||v.dashInvuln>0||v.heldT>0||v.brkImm>0||koFx.on||clash.on||parry(v,t,true))return false;
   const dir=side||(v.x>=f.x?1:-1),fin=f.fin;f.fin=false;
-  const hit=specHit(f,t,v,dmg/supPw(f,1.35),dir,kx*dir,ky,stun,col);f.fin=fin;return hit;
+  const hit=specHit(f,t,v,dmg*supPw(assistBodies[t],1.35)/supPw(f,1.35),dir,kx*dir,ky,stun,col);f.fin=fin;return hit;
 }
 // Geschoss eines Partners (Kugel, Scheibe, Kaugummi): asX/asY Ort, asVx/asVy Tempo; Rückgabe true = berührt den Gegner (Ausweichen lässt es durch)
 function asThrow(b,x,y,e,v){const a=Math.atan2(e.y-44-y,e.x-x);b.asX=b.asPx=x;b.asY=b.asPy=y;b.asVx=Math.cos(a)*v;b.asVy=Math.sin(a)*v;}
@@ -3200,6 +3227,7 @@ function tryAssist(t,n) {
   b.shotAnim=0;b.transT=0;b.hitFlash=0;b.winPose=0;b.landT=0;b.tagShow=0;b.koRot=0;b.dragT=0;b.tpVan=0;b.confT=0;b.bdT=0;b.perfShow=0;b.chaseShow=0;b.escShow=0;b.dashTime=0;b.boosting=false;b.formShow=0;b.specShow=0;
   b.x=clamp(f.x-f.face*ASSIST_DX,-worldRadius,worldRadius);b.y=Math.min(f.y-20,terrainY(b.x));b.px=b.x;b.py=b.y;b.vx=0;b.vy=0;b.face=e.x>=b.x?1:-1;
   b.aP=0;b.aQ=0;b.aHit=false;b.asS=null;b.asT=0;b.specPh=0;b.specT=0;b.specX=0;b.specY=0;b.fvx=0;b.finBeam=null;b.ultra=false;b.heldT=0;b.candy=0;b.kneeT=0;b.spec=[2,4].includes(assistKind(m.c));b.ki=0;  // Haltung wie beim Spezial; ki 0 = kein Voll-Leuchten
+  startForm(b,m.sf);  // Partner kommt in seiner Startform (Schaden dann wie dort, assistHit)
   f.ki-=ASSIST_KI;tm.alock=ASSIST_LOCK;
   m.acd=ASSIST_CD;
   spawnRing(b.x,b.y-40,80,b.color,4,.3);burst(b.x,b.y-40,b.color,16,200);playSfx('dash');rumble(t,.2,.4,60);
@@ -5724,30 +5752,34 @@ const EGO_K=.8,EGO_MAX=.4,EGO_GUARD=1.6;  // Ultra Ego: Schaden +EGO_K × (einge
 const HAIR_T2=[7,-4, 12,-12, 6,-13, 9,-27, 1,-17, -2,-36, -7,-18, -15,-33, -12,-12, -26,-22, -15,-4, -30,-4, -16,4, -29,14, -15,12, -24,26, -11,18, -12,30, -6,14, -5,6];  // TORAK Legendär: hohe lange Mähne
 const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
-  {pw:1.16,spd:1.12,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
-  {pw:1.2,spd:1.15,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
-  {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
-  {pw:1.12,spd:1.2,dodge:.3,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
+  {pw:1.2,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
+  {pw:1.2,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
+  {pw:1.3,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
+  {pw:1.05,spd:1.15,dodge:.2,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
   1:[{beam:FB_GOLD},
-  {pw:1.1,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
-  {pw:1.15,spd:1.12,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
-  {pw:1.2,spd:1.12,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
-  {pw:1.12,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
-  2:[{keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:1.08,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:1.16,spd:1.12,keep:true},
-  {pw:1.25,spd:1.15,keep:false,zap:'#f0d8ff',hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
-  3:[{beam:FB_GOLD},
-  {pw:1.1,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
-  {pw:1.25,spd:1.15,zap:'#7fd0ff',hair:'r2',bolts:true,sup:['#f2f6c8','#ffffff','#9aa670','#d0d8a0','#6a7048'],aura:'#8fd8ff',beam:['#4ab8ff','#a0e4ff','#f0fbff']}],
-  5:[{},
-  {pw:1.25,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
-  7:[{},
-  {pw:1.1,spd:1.25,grow:.82,aura:'#ff7ad0'}],
-  8:[{grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
-  {pw:1.28,spd:1.08,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
-  9:[{beam:FB_GOLD},
-  {pw:1.25,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
+  {pw:1.14,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
+  {pw:1.2,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
+  {pw:1.24,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
+  {pw:1.1,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
+  2:[{pw:.83,keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
+  {pw:.95,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
+  {pw:1.12,spd:1.1,keep:true},
+  {pw:1.16,spd:1.15,keep:false,zap:'#f0d8ff',hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
+  3:[{pw:1.09,beam:FB_GOLD},
+  {pw:1.2,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
+  {pw:1.46,spd:1.15,zap:'#7fd0ff',hair:'r2',bolts:true,sup:['#f2f6c8','#ffffff','#9aa670','#d0d8a0','#6a7048'],aura:'#8fd8ff',beam:['#4ab8ff','#a0e4ff','#f0fbff']}],
+  4:[{pw:.93,keep:true,grow:1,sup:['#1f9e5c','#f0ffe0','#0e5c36','#187c48','#0a4024'],aura:'#c8ff7a'},  // SAGE (28zp): Stufe 1 bleibt grün mit heller Aura, erst Stufe 2 ist ORANGE (vorher schon Stufe 1), damit alle Endformen gleich stark sind
+  {pw:1.09,spd:1.12,bolts:true,zap:'#ffd9a0'}],
+  6:[{pw:1.1,zap:''},  // KRYX (28zp): volle Kraft, erst Stufe 2 = Super-Perfekt mit Blitzen
+  {pw:1.42,spd:1.15,bolts:true,zap:'#cfe8ff',auraK:1.2}],
+  5:[{pw:.9},
+  {pw:1.15,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
+  7:[{pw:1.3},
+  {pw:1.62,spd:1.25,grow:.82,aura:'#ff7ad0'}],
+  8:[{pw:1.06,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
+  {pw:1.44,spd:1.12,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
+  9:[{pw:1.07,beam:FB_GOLD},
+  {pw:1.38,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
 const FORM_HAIR={
   t2:HAIR_T2,
@@ -5760,6 +5792,24 @@ const FORM_HAIR={
   zb:[4,-6, 10,2.5, 7,-8, 12,-22, 7,-17, 9,-46, 2,-22, -2,-50, -6,-20, -12,-46, -10,-16, -21,-36, -12,-8, -24,-16, -12,0, -19,6, -8,3],  // v2026-12-17r: eine Strähne vorn
   r2:[4,-6, 9,-1, 8,-9, 14,-21, 6,-16, 7,-36, 1,-18, -3,-39, -7,-16, -15,-33, -10,-10, -22,-20, -12,-4, -18,4, -8,2]};  // v2026-12-17r: höher, kräftiger
 const formsOf=f=>FORMS[f.style]||null;
+// ---- Startform (28zp, Wunsch, Vorbild Sparking! Zero): jeder Kämpfer kann verwandelt beginnen. Gerecht durch: Kraft-Zahl je Form (formPl, gemessen mit formrr.js), CPU sucht sich eine gleich starke Form, alle haben gleich viel Leben (formHp).
+const formMax=c=>FORMS[c]?FORMS[c].length:1;
+function startForm(f,l){if(!(l>0))return;f.superTime=SUPER_T;f.supLv=l;applyForm(f);}
+function formDm(c,l){if(!l)return 1;const s=FORMS[c]?FORMS[c][l-1]:{};return 1.35*(s.pw||1)*Math.sqrt(s.spd||1);}  // ungefährer Schaden gegenüber der Grundform
+// Kraft-Zahl nach Anzahl der Stufen: Grundform 3, Super 5, Super 2 6, davor-letzte 7, Endformen 9. pw in FORMS ist so eingestellt, dass gleiche Zahl ≈ gleich stark (formrr.js, CPU gegen CPU).
+// Achtung: zwischen spd 1.10 und 1.12 springt die Stärke (Schlag trifft einen Takt früher) – Endformen darüber, alle anderen darunter lassen.
+const FORM_PL=[[],[5],[5,9],[5,6,9],[5,6,7,9],[5,6,7,9,9],[5,6,7,7,9,9]];
+const formPl=(c,l)=>l?FORM_PL[formMax(c)][l-1]:3;
+// Startformen aller Plätze: [Team][Platz]. CPU mit -1 nimmt die Form, deren Kraft der des Gegners am gleichen Platz am nächsten kommt; der Rest wandert zum nächsten Platz, damit die Team-Summe passt
+function startForms(cfg){
+  const n=cfg.size,R=[0,1].map(t=>[0,1,2,3].map(s=>{const v=cfg.f[t][s];return s>=n||cfg.r[t][s]?cfg.c[t][s]<0&&s<n?-1:0:v>=0?Math.min(v,formMax(cfg.p[t][s])):cfg.c[t][s]<0?-1:0;}));
+  for(let t=0;t<2;t++){let rest=0;for(let s=0;s<n;s++){if(R[t][s]>=0)continue;const o=R[1-t][s],c=cfg.p[t][s];if(o<0){R[t][s]=0;continue;}
+    const want=formPl(cfg.p[1-t][s],o)+rest;let b=0;if(!cfg.r[t][s])for(let l=1;l<=formMax(c);l++)if(Math.abs(formPl(c,l)-want)<Math.abs(formPl(c,b)-want))b=l;R[t][s]=b;rest=want-formPl(c,b);}}
+  return R;
+}
+// Leben für ALLE Kämpfer dieses Kampfs: wächst mit dem mittleren Schaden der Startformen, damit ein Kampf zweier Endformen so lange dauert wie sonst
+const FORM_HP=1;
+function formHp(cfg,R){let a=0;for(let t=0;t<2;t++)for(let s=0;s<cfg.size;s++)a+=Math.pow(formDm(cfg.p[t][s],R[t][s]),FORM_HP);return Math.round(BASE_HP*a/(cfg.size*2)/10)*10;}
 function stK(f){return (f.stPw||1)*(f.stEgo?1+Math.min(EGO_MAX,(f.egoDmg||0)/MAX_HP*EGO_K):1);}  // Stufen-Faktor (Ultra Ego wächst mit eingestecktem Schaden)
 function supPw(f,m){return f.superTime>0?m*stK(f):1;}
 const CREST_G=[-8.7,0,-11,-7,-10,-21.6,-6,-14,1.6,-9.4,6,-14.6,10.4,-18.6,9.8,-9,8.9,-3.4];  // KRYX-Kamm für Nachbilder (Umriss von drawCrest)
@@ -5798,7 +5848,8 @@ function uiDodge(v,ai){const ox=v.x,oy=v.y,a=fighters[ai],side=a&&a.x>=v.x?1:-1,
 // eine Stufe zurück (Stufe 1 -> normal); formDown = selbst (L3 halten), formDrop = von ULTRA/Finisher getroffen (key: einmal je Angriff)
 function formDown(f){if(!(f.superTime>0))return;const was=f.supC;if(f.supLv>1)f.supLv--;else{f.supLv=0;f.superTime=0;}applyForm(f);
   burst(f.x,f.y-50,f.supLv?f.supC:was,16,160);spawnRing(f.x,f.y-40,70,was,3,.25);if(f.supLv>0&&formsOf(f))f.formShow=FORM_SHOW;else f.formShow=0;}
-function formDrop(v,key){if(!(v.superTime>0)||v.formDropKey===key)return;v.formDropKey=key;formDown(v);burst(v.x,v.y-50,'#cfd6e4',14,170);}
+function formDrop(v,key){if(!(v.superTime>0)||v.formDropKey===key)return;v.formDropKey=key;formDown(v);{const tm=teams[fighters.indexOf(v)],m=tm&&tm.m[tm.cur];if(m&&m.sf>v.supLv)m.sf=v.supLv;}  // verlorene Startform kommt beim Einwechseln nicht zurück
+  burst(v.x,v.y-50,'#cfd6e4',14,170);}
 // Ki durch Schläge (v2026-12-07zi, wie in Kampfspielen): ungeblockter Schlag-Treffer gibt dem Angreifer KI_HIT_ATK und dem Getroffenen KI_HIT_VIC des Schadens als Ki.
 // Nur Schläge (keine Strahlen/Schüsse, sonst lädt ein Kamehameha den nächsten mit auf), nicht beim ULTRA (eigene Ki-Rechnung).
 const KI_HIT_ATK=.4,KI_HIT_VIC=.25;
@@ -9107,20 +9158,20 @@ function hudBar(x,y,w,h,sl,k,lag,c,n,fr,bg) {
 // Rundes Kopf-Porträt je Seite (eigene Canvas, nur bei Figuren-/Arenawechsel neu gezeichnet, wie drawPortrait)
 const hudCanvas=s=>{const c=document.createElement('canvas');c.width=c.height=s;return c;};
 const hudPics=[0,1].map(()=>hudCanvas(96)),hudMinis=[0,1].map(()=>[0,1,2,3].map(()=>hudCanvas(40)));  // groß je Seite, klein je Team-Platz
-function hudHead(pic,c,sq,alt) {
-  const key=c+':'+(alt|0)+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||''),S=pic.width;
+function hudHead(pic,c,sq,alt,lv) {  // lv: Verwandlungs-Stufe (0 = Grundform)
+  const key=c+':'+(alt|0)+':'+(lv|0)+':'+(CHARS[c].v||0)+':'+(arena&&arena._fig||''),S=pic.width;
   if(pic.dataset.c===key)return pic;
   pic.dataset.c=key;
   const pc=pic.getContext('2d');pc.setTransform(1,0,0,1,0,0);pc.clearRect(0,0,S,S);
   const f=portraitF;resetFighter(f,0);applyMember(f,{c,alt,ctrl:0,hp:MAX_HP,ki:0});
-  f.x=0;f.y=terrainY(0);f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;f.face=1;f.active=true;f.t=.4;f.superTime=0;
+  f.x=0;f.y=terrainY(0);f.px=f.x;f.py=f.y;f.vx=0;f.vy=0;f.face=1;f.active=true;f.t=.4;f.superTime=0;startForm(f,lv);
   const fs=fSize(f),hr=f.look.hero,sc=S/(46*fs)*(hr?1.2:1),keep=ctx;
   ctx=pc;
   try{ctx.setTransform(sc,0,0,sc,S/2-4*sc,S*52/96-(f.y-(hr?54:50)*fs)*sc);drawFighter(f,1);}finally{ctx=keep;}
   pc.setTransform(1,0,0,1,0,0);if(sq)return pic;pc.globalCompositeOperation='destination-in';pc.beginPath();pc.arc(S/2,S/2,S/2-1,0,Math.PI*2);pc.fill();pc.globalCompositeOperation='source-over';
   return pic;
 }
-const hudPortrait=(i,c)=>hudHead(hudPics[i],c,false,fighters[i].alt);
+const lvNow=f=>f.superTime>0?f.supLv:0,hudPortrait=(i,c)=>hudHead(hudPics[i],c,false,fighters[i].alt,lvNow(fighters[i]));
 // Text mit schwarzer Kontur
 function hudText(s,x,y,col,lw){ctx.lineWidth=lw;ctx.strokeStyle='#000';ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);}
 // Ki-Marke an Stelle p (0–1) der Ki-Leiste (x,y,w,h,sl wie hudBar): Strich + Raute unten, leuchtet ab genug Ki
@@ -9215,7 +9266,7 @@ function drawHud() {
       if(k===tm.cur){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fill();}
       ctx.fillStyle='#000';ctx.beginPath();ctx.arc(cx,cy,9.5,0,Math.PI*2);ctx.fill();
       if(m.out)ctx.globalAlpha=.3;
-      ctx.drawImage(hudHead(hudMinis[i][k],m.c,false,m.alt),cx-6.5,cy-6.5,13,13);ctx.globalAlpha=1;
+      ctx.drawImage(hudHead(hudMinis[i][k],m.c,false,m.alt,k===tm.cur?lvNow(f):m.sf),cx-6.5,cy-6.5,13,13);ctx.globalAlpha=1;
       if((m.acd>0||tm.alock>0)&&!m.out&&k!==tm.cur){ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,9.5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(Math.max(m.acd/ASSIST_CD,tm.alock/ASSIST_LOCK),0,1));ctx.closePath();ctx.fill();}  // Partner-Hilfe lädt
       if(!m.out){ctx.lineWidth=2.2;ctx.strokeStyle='#3a1016';ctx.beginPath();ctx.arc(cx,cy,7.8,0,Math.PI*2);ctx.stroke();
         if(hk>0){ctx.strokeStyle=hudHpCol(hk)[0];ctx.beginPath();ctx.arc(cx,cy,7.8,-Math.PI/2,-Math.PI/2+Math.PI*2*hk);ctx.stroke();}}
@@ -9619,9 +9670,10 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(selectOpen) {
-    // Auswahl per Tastatur: Pfeile bewegen, Enter wählt, N = Name, Esc zurück
+    // Auswahl per Tastatur: Pfeile bewegen, Enter wählt, V (wie Stark im Kampf, Spieler 2: K) = Startform, N = Name, Esc zurück
     e.preventDefault();
     if(selDual&&!selStep){  // zwei Spieler: Tasten wie im Kampf (WASD + F links, Pfeile + J oder Enter rechts)
+      const hv=keyMaps.findIndex(m=>m.heavy===e.code);if(hv>=0){takeSide(selSideOf(hv));if(!e.repeat)stepForm();return;}
       const c=e.code,k=keyMaps.findIndex(m=>[m.left,m.right,m.up,m.down,m.punch].includes(c)),i=c==='Enter'||c==='Space'?1:k;
       if(i>=0){const m=keyMaps[i];takeSide(selSideOf(i));
         if(c===m.up||c===m.down)moveSelFocus(0,c===m.down?1:-1);else if(c===m.left||c===m.right)moveSelFocus(c===m.right?1:-1,0);else if(!e.repeat)selActivate();return;}
@@ -9630,7 +9682,8 @@ window.addEventListener('keydown',e=>{
     else if(e.code==='ArrowLeft'||e.code==='ArrowRight')moveSelFocus(e.code==='ArrowRight'?1:-1,0);
     else if(!e.repeat&&e.code==='KeyM')toggleMute();
     else if(!e.repeat&&(e.code==='Enter'||e.code==='Space'))selActivate();
-    else if(!e.repeat&&e.code==='KeyN')selRename(false);
+    else if(!e.repeat&&e.code===keyMaps[0].heavy)stepForm();
+    else if(!e.repeat&&e.code==='KeyN')selRename();
     else if(!e.repeat&&e.code==='Escape')selPrev();
     return;
   }
