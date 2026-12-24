@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29i</p>
+      <p class="version">v2026-12-29j</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1948,7 +1948,7 @@ function resetFighter(f,index) {
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.formCine=0;f.uiCd=0;if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;f.csWin=0;f.csBuf=0;f.csUsed=false;f.cbT=0;f.homeP=false;f.burstCd=0;f.burstHeld=false;
-  f.tagShow=0;f.landT=0;f.landK=0;f.hitAge=9;f.hitPrev=0;f.hitVar=0;f.flyF=-1;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.wdX=0;f.wdY=0;f.wdVX=0;f.wdVY=0;f.gsX=0;f.gsY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.hitSh=0;f.comboHp0=0;f.ctrT=0;f.ctrHit=false;f.bounce=0;f.endN=0;f.ender=0;f.endShow=0;f.endK=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
+  f.tagShow=0;f.landT=0;f.landK=0;f.hitAge=9;f.hitPrev=0;f.hitVar=0;f.flyF=-1;f.swX=0;f.swY=0;f.swVX=0;f.swVY=0;f.wdX=0;f.wdY=0;f.wdVX=0;f.wdVY=0;f.gsX=0;f.gsY=0;f.koRot=0;f.breakShow=0;f.chaseN=0;f.chaseTot=0;f.csUsed=false;f.cmbT=0;f.freeT=0;f.chasePunch=false;f.chaseBuf=false;f.chaseShow=0;f.chaseShowN=0;f.escShow=0;f.perfShow=0;f.hitSh=0;f.comboHp0=0;f.ctrT=0;f.ctrHit=false;f.bounce=0;f.endN=0;f.ender=0;f.endShow=0;f.endK=0;f.pbT=0;f.pbCd=0;f.wasGuard=false;f.escapeT=0;f.escBot=0;f.punch=0;f.punchBuffer=0;f.heavyBuffer=0;f.specBuf=0;f.dashBuf=0;f.bufferedAttackType=0;f.bufferedHeavyType=3;f.attackStep=0;f.attackType=0;f.heavyPowered=false;f.attackDuration=0;f.comboWindow=0;f.comboQueued=false;f.queuedAttack=0;f.queuedAttackType=0;f.comboDisplay=0;f.comboHits=0;f.punchHit=false;f.punchCooldown=0;f.punchHeld=false;f.heavyHeld=false;f.t=0;
 }
 // Boden zurücksetzen: Krater, Steine, Spuren, zerstörte Objekte
 function clearField() {
@@ -5554,14 +5554,29 @@ function updateKamehameha(f,index,enemy,input,dt) {
   }
 }
 // Combo: zählt nur, solange das Opfer noch taumelt. Gibt den Schadensfaktor zurück (sinkt pro Treffer, min. 45 %).
-function registerCombo(a,v){v.comboCount=v.stun>0?v.comboCount+1:1;if(v.comboCount===1){a.comboHp0=v.hp;a.csUsed=false;}a.comboHits=v.comboCount;a.comboDisplay=1.05;a.comboPop=.14;return Math.max(.45,1-(v.comboCount-1)*.08);}
-function comboStun(v,s){return s*Math.max(.5,1-(v.comboCount-1)*.05);}
+function registerCombo(a,v){v.comboCount=v.stun>0?v.comboCount+1:1;if(v.comboCount===1)a.comboHp0=v.hp;a.comboHits=v.comboCount;a.comboDisplay=1.05;a.comboPop=.14;return Math.max(.45,1-(v.comboCount-1)*.08);}
+function comboStun(v,s){return s*Math.max(.5,1-(v.comboCount-1)*.05)*clamp(1-((v.cmbT||0)-COMBO_DEC)*.2,.5,1);}
+// Keine Endlos-Combos (29j; Vorbild FighterZ: Betäubung schrumpft mit der Combo-Zeit, Vanish einmal je Combo; Budokai Tenkaichi: begrenztes Nachjagen).
+// Eine Combo ist erst vorbei, wenn der Gegner COMBO_FREE s am Stück frei war: erst dann gibt es Combo-Schuss (csUsed) und Jagden (chaseTot, höchstens CHASE_MAX) neu.
+// Nach COMBO_MAX s kommt der Gegner sicher frei (comboBreak); Griffe, Spezial, ULTRA, Finisher, Strahl und Benommenheit laufen erst zu Ende
+const COMBO_DEC=2.5,COMBO_MAX=4.5,COMBO_FREE=.7,CHASE_MAX=3;
+function comboTime(v,a,dt) {
+  if(!(v.stun>0)){v.freeT=(v.freeT||0)+dt;if(v.cmbT>0)v.cmbT+=dt;if(v.freeT>=COMBO_FREE){v.cmbT=0;a.csUsed=false;a.chaseTot=0;}return;}
+  v.freeT=0;if(v.dazed>0||v.heldT>0||v.candy>0)return;
+  v.cmbT=(v.cmbT||0)+dt;
+  if(v.cmbT>=COMBO_MAX&&!a.spec&&!a.ultra&&!a.fin&&!(a.beam>0)&&!koFx.on)comboBreak(v,a);
+}
+function comboBreak(v,a) {
+  const d=v.x>=a.x?1:-1;v.stun=0;v.cbT=0;v.comboCount=0;v.cmbT=0;v.bounce=0;v.dashInvuln=Math.max(v.dashInvuln,COMBO_FREE);v.vx=d*480;v.vy=Math.min(v.vy,-160);
+  a.chaseWindow=0;a.chaseBuf=false;a.csWin=0;a.csBuf=0;a.homeP=false;
+  spawnRing(v.x,v.y-42,80,'#ffffff',4,.25);burst(v.x,v.y-42,'rgb(220,240,255)',12,170);playSfx('dash');
+}
 // Kraft-Rüstung: wer auflädt oder einen starken Angriff ausführt, wird von kleinen Ki-Schüssen nicht unterbrochen (Schaden kommt trotzdem)
 const SMASH_HOLD_MAX=3;  // △ so lange halten, dann schlägt er von selbst zu (11.12.: 3 statt 1,3 s; Stärke bleibt ab 1 s voll)
 const ARMOR_SMASH=.4;  // △ ab so vielen Sekunden geladen
 function kiArmor(f){return (f.smashHolding&&f.smashCharge>=ARMOR_SMASH)||(f.punch>0&&f.attackType===4&&f.smashPower>=1+ARMOR_SMASH)||(f.beamHeld&&f.beamCharge>0)||f.beam>0||!!f.spec||!!f.ultra;}
 // Nach einem R1-Treffer darf der Schütze kurz mit △ nachsetzen (FighterZ: Super Dash nach Kugel-Treffer)
-function openChase(a){if(a.chaseWindow<=0){a.chaseN=0;a.chaseBuf=false;}a.chaseWindow=Math.max(a.chaseWindow,SHOT_CHASE);}
+function openChase(a){if(a.chaseTot>0)return;if(a.chaseWindow<=0){a.chaseN=0;a.chaseBuf=false;}a.chaseWindow=Math.max(a.chaseWindow,SHOT_CHASE);}
 function damage(f,from,p) {
   const blocked=f.guarding&&f.face===-from.face,dir=Math.sign(f.x-from.x||1);
   if(f.dazed>0&&(p.kind===5||(p.kind===0&&!p.big)))f.dazeKeep=true;  // kleine Schüsse: bleibt benommen
@@ -5735,7 +5750,7 @@ function steerShot(p,e){const a=Math.atan2(e.y-42-p.y,e.x-p.x);p.vx=Math.cos(a)*
 // Treffer des Combo-Schusses: Gegner hängt kurz fest, △ holt ihn ein
 function comboShotHit(v,from,p,dir) {
   v.stun=Math.max(v.stun,CS_STUN);v.cbT=CS_STUN;v.cbC=p.color;v.vx=dir*70;v.vy=-95;v.bounce=0;
-  from.chaseWindow=CHASE_OPEN;from.chaseBuf=false;
+  if(!(from.chaseTot>=CHASE_MAX)){from.chaseN=from.chaseTot||0;from.chaseWindow=CHASE_OPEN;from.chaseBuf=false;}
   hitStar(v.x-dir*8,v.y-42,dir>0?0:Math.PI,1,p.color);spawnRing(v.x,v.y-42,95,p.color,5,.28);spawnRing(v.x,v.y-42,55,'#ffffff',3,.18);impactLines(v.x,v.y-42,p.color,false);
   camKick(dir*8,-2);zoomKick=Math.max(zoomKick,.04);screenShake=Math.max(screenShake,7);hitStop=Math.max(hitStop,.09);
 }
@@ -5799,15 +5814,15 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.24,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
   {pw:1.15,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.06,spd:1.15,dodge:.2,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
-  1:[{beam:FB_GOLD},
+  1:[{pw:.92,beam:FB_GOLD},
   {pw:1.11,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
   {pw:1.35,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
   {pw:1.19,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.1,spd:1.15,ego:true,lk:LK_EGO,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
   2:[{pw:.83,keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:.98,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
-  {pw:1.05,spd:1.1,keep:true},
-  {pw:1.16,spd:1.15,keep:false,zap:'#f0d8ff',lk:LK_BEAST,hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
+  {pw:.98,spd:1.1,keep:true},
+  {pw:1.09,spd:1.15,keep:false,zap:'#f0d8ff',lk:LK_BEAST,hair:'zb',sup:['#f4f2ff','#ffffff','#8a7ab0','#cfc6e8','#5a4a7a'],aura:'#c46cff',beam:['#b04cff','#d890ff','#fff0ff']}],
   3:[{pw:1.09,beam:FB_GOLD},
   {pw:1.2,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
   {pw:1.35,spd:1.15,zap:'#7fd0ff',hair:'r2',bolts:true,sup:['#f2f6c8','#ffffff','#9aa670','#d0d8a0','#6a7048'],aura:'#8fd8ff',beam:['#4ab8ff','#a0e4ff','#f0fbff']}],
@@ -5817,12 +5832,12 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.32,spd:1.08,bolts:true,zap:'#4aa8ff',auraK:1.25}],
   5:[{pw:1.07,keep:true,zap:'#e6b8ff',aura:'#b04cff',sup:['#c46cff','#f4e4ff','#6a2aa8','#9a4ad8','#3a1a60'],lk:LK_FULL},  // VEXA volle Kraft (28zv, Wunsch): bleibt weiß, kräftiger, violette Aura
   {pw:1.16,spd:1.15},
-  {pw:1.27,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
+  {pw:1.33,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
   7:[{pw:1.4,lk:LK_SBUU},
-  {pw:1.5,spd:1.1,grow:.82,aura:'#ff7ad0',lk:LK_KID}],
+  {pw:1.43,spd:1.1,grow:.82,aura:'#ff7ad0',lk:LK_KID}],
   8:[{pw:1.05,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
-  {pw:1.16,spd:1.1,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
-  9:[{pw:1.26,beam:FB_GOLD},
+  {pw:1.21,spd:1.1,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
+  9:[{pw:1.22,beam:FB_GOLD},
   {pw:1.38,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
 const FORM_HAIR={
@@ -5859,7 +5874,7 @@ const FORM_HP=1;
 function formHp(cfg,R){let a=0;for(let t=0;t<2;t++)for(let s=0;s<cfg.size;s++)a+=Math.pow(formDm(cfg.p[t][s],R[t][s]),FORM_HP);return Math.round(BASE_HP*a/(cfg.size*2)/10)*10;}
 function stK(f){return (f.stPw||1)*(f.stEgo?1+Math.min(EGO_MAX,(f.egoDmg||0)/MAX_HP*EGO_K):1);}  // Stufen-Faktor (Ultra Ego wächst mit eingestecktem Schaden)
 // Grundformen gleich stark machen (29b, Wunsch): Schadens-Faktor je Figur ohne Verwandlung, gemessen mit balance.sh (wie pw in FORMS); eigene Kämpfer 1
-const BASE_PW=[.97,.93,.91,1.03,.91,1.04,1.18,1.22,1.13,1.18],basePw=f=>BASE_PW[f.style]||1;
+const BASE_PW=[.97,.93,.91,1.08,.91,1.04,1.18,1.28,1.13,1.18],basePw=f=>BASE_PW[f.style]||1;
 function supPw(f,m){return f.superTime>0?m*stK(f):basePw(f);}
 const CREST_G=[-8.7,0,-11,-7,-10,-21.6,-6,-14,1.6,-9.4,6,-14.6,10.4,-18.6,9.8,-9,8.9,-3.4];  // KRYX-Kamm für Nachbilder (Umriss von drawCrest)
 function hairOf(f,gold){if(f.look.crest)return CREST_G;const h=f.stHair&&f.superTime>0?f.stHair:null;return h==='base'?HAIR[f.look.hair][0]:h?FORM_HAIR[h]:HAIR[f.look.hair][gold?1:0];}
@@ -5970,6 +5985,7 @@ function updateFighter(f,index,dt) {
     }
     f.dazeKeep=false;
   }
+  comboTime(f,enemy,dt);
   if(f.stun>0)f.stun-=dt;else{f.endN=0;f.bounce=0;f.cbT=0;}
   if(f.stun>0)f.csBuf=0;
   if(f.stun>0&&f.heldT<=0&&f.hitAge>.05&&f.vx*f.vx+f.vy*f.vy>FLY_V*FLY_V) {  // weggeschleudert: Nachbilder und Luftstreifen
@@ -6031,7 +6047,7 @@ function updateFighter(f,index,dt) {
   let chaseEarly=false;
   if(canChase&&chasePress&&f.chaseWindow>CHASE_OPEN){f.chaseBuf=true;chaseEarly=true;f.heavyHeld=true;}
   if(canChase&&!chaseEarly&&f.chaseWindow<=CHASE_OPEN&&(chasePress||f.chaseBuf)&&f.ki>=chaseKi) {
-    f.ki-=chaseKi;f.cannonHolding=false;f.chaseWindow=0;f.chaseBuf=false;f.dashCooldown=.3;f.smashHolding=false;f.heavyBuffer=0;f.heavyHeld=true;f.chaseN++;
+    f.ki-=chaseKi;f.cannonHolding=false;f.chaseWindow=0;f.chaseBuf=false;f.dashCooldown=.3;f.smashHolding=false;f.heavyBuffer=0;f.heavyHeld=true;f.chaseN++;f.chaseTot=(f.chaseTot||0)+1;
     burst(f.x,f.y-40,f.color,14,160);addGhost(f);
     // Auftauchen dort, wohin der Gegner fliegt (steil nach oben -> darüber und runterschmettern)
     const vert=Math.abs(enemy.vy)>Math.abs(enemy.vx)*1.2,dir=Math.sign(enemy.vx)||-f.face;
@@ -6248,7 +6264,7 @@ function updateFighter(f,index,dt) {
           if(finisher||endOn)flyAway(enemy);
           if(f.ctrHit){enemy.stun=Math.max(enemy.stun,CTR_STUN);f.endShow=1.1;f.endK=4;slowHit(.35);flash(.18,'#fff6c4');spawnRing(enemy.x,enemy.y-44,110,'#ffe66d',5,.3);}
           if(finisher) {
-            if(!f.chasePunch){f.chaseN=0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;}
+            if(!f.chasePunch){if(!(f.chaseTot>=CHASE_MAX)){f.chaseN=f.chaseTot||0;f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;}}
             else if(f.chaseN<3){f.chaseWindow=CHASE_DELAY+CHASE_OPEN;f.chaseBuf=false;f.chaseShow=1.1;f.chaseShowN=f.chaseN;}
             else {  // dritter Verfolgungs-Treffer: großes Finale
               f.chaseShow=1.4;f.chaseShowN=3;f.chaseN=0;enemy.vx*=1.35;enemy.vy*=1.35;enemy.stun=Math.max(enemy.stun,.7);
