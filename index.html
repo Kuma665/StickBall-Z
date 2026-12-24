@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29o</p>
+      <p class="version">v2026-12-29p</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -536,6 +536,25 @@ const warmQ=[];let warmOn=false;
 function warm(fn){warmQ.push(fn);if(!warmOn){warmOn=true;setTimeout(warmStep,25);}}
 function warmStep(){const fn=warmQ.shift();if(!fn){warmOn=false;return;}setTimeout(warmStep,25);fn();}
 const keys = Object.create(null);
+// Kurze Drücke gehen nie verloren (Tastatur + Touch), auch nicht im Treffer-Standbild: keys[] = was die Physik sieht, keyReal[] = echter Zustand,
+// keyPend[]: 1 = Druck noch nicht gelesen (Loslassen wartet), 2 = Loslassen noch nicht gelesen, 4 = danach schon neu gedrückt (erst ein Schritt „los“, dann neuer Druck)
+const keyReal=Object.create(null),keyPend=Object.create(null);
+function keyDown(c,rep){
+  const q=keyPend[c]|0;
+  if(rep||keyReal[c]){if(!q)keys[c]=true;keyReal[c]=true;return;}
+  keyReal[c]=true;
+  if(state!=='playing'){keyPend[c]=0;keys[c]=true;}
+  else if(q&2)keyPend[c]=q|4;
+  else{keys[c]=true;keyPend[c]=1;}
+}
+function keyUp(c){
+  keyReal[c]=false;
+  if(state!=='playing')keyPend[c]=0;
+  else{if(keyPend[c]&5)return;if(keys[c])keyPend[c]=2;}
+  keys[c]=false;
+}
+function keyStep(){for(const c in keyPend){const q=keyPend[c];if(!q)continue;keyPend[c]=0;if(q&4){keys[c]=true;keyPend[c]=1;}else if(q&1&&!keyReal[c]){keys[c]=false;keyPend[c]=2;}}}  // nach jedem Physikschritt, der Eingaben gelesen hat
+function keyFlush(){for(const c in keyPend)if(keyPend[c]){keyPend[c]=0;keys[c]=!!keyReal[c];}}  // Kampfbeginn, Weiter nach Pause: nichts nachholen
 let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime = 0;
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
 // Kamera (v2026-12-28p): Kämpfer groß im Bild. CAM_NEAR = größter Zoom im Nahkampf (vorher 1,35), CAM_SIDE = freier Rand links+rechts zusammen (vorher 560),
@@ -1961,7 +1980,7 @@ function clearField() {
 }
 function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Training-Neustart)
   clash.msgT=0;
-  for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);
+  for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);keyFlush();
   if(settings.lastMode!==nextMode){settings.lastMode=nextMode;saveSettings();}
   mode=nextMode;state='playing';menu.hidden=true;pauseLayer.hidden=true;updateTouch();
   startAudio();
@@ -2012,7 +2031,7 @@ function readInput(f,index) {
     // Kurze Drücke (z. B. während Hit-Stop) gehen nicht verloren: gemerkte Drücke zählen bis zum nächsten Physikschritt
     out.padAim=true;
     const b=st.eff;
-    for(let k=0;k<PAD_BUTTONS;k++){b[k]=st.btn[k]|st.latch[k];st.latch[k]=0;}
+    for(let k=0;k<PAD_BUTTONS;k++){if(st.rel[k]&&st.latch[k]&&b[k])b[k]=0;else{b[k]=st.btn[k]|st.latch[k];st.latch[k]=0;}st.rel[k]=0;}  // losgelassen und neu gedrückt: erst ein Schritt „los“, sonst sähe es wie gehalten aus
     out.left=out.left||st.ax<-.35;out.right=out.right||st.ax>.35;
     out.up=out.up||st.ay<-.4;out.down=out.down||st.ay>.4;
     if(!out.assist)out.assist=b[14]?1:b[12]?2:b[15]?3:0;  // Steuerkreuz ← ↑ → = Partner-Hilfe 1–3
@@ -2070,7 +2089,7 @@ function padGuideHTML(kind){return guideHTML(TXT.guidePadTitle,TXT.guidePad,fmt(
 const TOUCH_GUIDE=guideHTML(TXT.guideTouchTitle,TXT.guideTouch,TXT.ruleTouch),KEY_GUIDE=guideHTML(TXT.guideKeyTitle,TXT.guideKey,TXT.ruleKey);
 const PAD_BUTTONS=18;  // 0–16 Standard, 17 = Touchpad (DualSense, Training: Neustart)
 const PAD_MAX=4,padSlots=[-1,-1,-1,-1];
-const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
+const padStates=[0,1,2,3].map(()=>({connected:false,id:'',kind:'xbox',ax:0,ay:0,rx:0,ry:0,rCool:0,navDir:0,navY:0,btn:new Uint8Array(PAD_BUTTONS),prev:new Uint8Array(PAD_BUTTONS),latch:new Uint8Array(PAD_BUTTONS),rel:new Uint8Array(PAD_BUTTONS),eff:new Uint8Array(PAD_BUTTONS)}));
 let padCount=-1,menuFocus=0,winner=-1;
 const modeButtons=Array.from(document.querySelectorAll('.menu .modes button'));
 function activateMenuButton(b){if(b.dataset.mode)openSelect(b.dataset.mode);else if(b.id==='menuEditor')openEditor();else if(b.id==='menuHelp')openHelp();else openSettings();}
@@ -2099,7 +2118,7 @@ function pollPads() {
     const g=list[gi],b=g.buttons;
     st.connected=true;count++;
     if(g.id!==st.id){st.id=g.id;st.kind=PS_RE.test(g.id)&&!XBOX_RE.test(g.id)?'ps':'xbox';}
-    for(let k=0;k<PAD_BUTTONS;k++){const bt=b[k];st.prev[k]=st.btn[k];st.btn[k]=padFocus&&bt&&(bt.pressed||bt.value>.35)?1:0;if(st.btn[k]&&!st.prev[k]){st.latch[k]=1;anyPress=true;}}
+    for(let k=0;k<PAD_BUTTONS;k++){const bt=b[k];st.prev[k]=st.btn[k];st.btn[k]=padFocus&&bt&&(bt.pressed||bt.value>.35)?1:0;if(st.btn[k]&&!st.prev[k]){st.latch[k]=1;anyPress=true;}else if(!st.btn[k]&&st.prev[k])st.rel[k]=1;}
     st.ax=padFocus?g.axes[0]||0:0;st.ay=padFocus?g.axes[1]||0:0;st.rx=padFocus?g.axes[2]||0:0;st.ry=padFocus?g.axes[3]||0:0;
     // Rechter Stick zielt; kurz nach dem Zielen zählt R3 nicht (sonst Wechsel aus Versehen beim festen Drücken)
     if(st.rx*st.rx+st.ry*st.ry>.2)st.rCool=15;else if(st.rCool>0)st.rCool--;
@@ -2143,9 +2162,9 @@ function tKeyCount(code){let n=0;for(const b of tHold.values())if(b.dataset.key=
 function tPress(id,b){
   const old=tHold.get(id);if(old===b)return;
   if(b)tHold.set(id,b);else tHold.delete(id);
-  if(old&&!tKeyCount(old.dataset.key)){keys[old.dataset.key]=false;old.classList.remove('on');}
-  if(b){const code=b.dataset.key;if(!keys[code]&&code===keyMaps[0].tag&&state==='playing')tagReq[0]=1;keys[code]=true;b.classList.add('on');}
-  keys.TouchHeavy=tKeyCount(keyMaps[0].heavy)>0;  // Touch-H (für ULTRA, getrennt von Tastatur V)
+  if(old&&!tKeyCount(old.dataset.key)){keyUp(old.dataset.key);old.classList.remove('on');}
+  if(b){const code=b.dataset.key;if(!keyReal[code]&&code===keyMaps[0].tag&&state==='playing')tagReq[0]=1;keyDown(code);b.classList.add('on');}
+  if(tKeyCount(keyMaps[0].heavy))keyDown('TouchHeavy');else keyUp('TouchHeavy');  // Touch-H (für ULTRA, getrennt von Tastatur V)
 }
 function tBtnAt(e,cur){
   const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest?el.closest('#tpad [data-key]'):null;
@@ -2766,7 +2785,7 @@ function rumble(index,strong,weak,ms) {
   try{const r=a.playEffect('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak});if(r&&r.catch)r.catch(()=>{});}catch(e){}
 }
 function pauseGame(){state='paused';pauseTrain.hidden=mode!=='train';trResetBtn.hidden=mode!=='train'&&mode!=='bot';renderTrain();setPauseFocus(0);pauseLayer.hidden=false;updateTouch();}
-function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);state='playing';pauseLayer.hidden=true;updateTouch();if(audioEnabled)startMusic();}
+function resumeGame(){for(let s=0;s<padStates.length;s++)padStates[s].latch.fill(0);keyFlush();state='playing';pauseLayer.hidden=true;updateTouch();if(audioEnabled)startMusic();}
 // Kampf aufräumen fürs Menü: dort läuft keine Physik/kein Effekt-Abbau, Reste (Strahl, Wackeln, Partikel) blieben sonst eingefroren stehen
 function calmScene(){
   for(const f of fighters){if(f.spec)endSpecial(f);f.punch=0;f.attackType=0;f.attackStep=0;f.comboQueued=false;f.beam=0;f.beamHeld=false;f.beamCharge=0;f.smashHolding=false;f.cannonHolding=false;
@@ -6573,11 +6592,11 @@ function update(dt) {
   }
   updateKiTrail(dt);
   updateManga(dt);if(fightT>0){const was=fightT;fightT=Math.max(0,fightT-dt);if(INTRO&&was>FIGHT_T&&fightT<=FIGHT_T)playSfx('fight');}
-  if(koFx.on&&updateKoFinal(dt))return;
+  if(koFx.on&&updateKoFinal(dt)){keyStep();return;}
   if(slowMo>0&&!ultra.on&&!koFx.on){slowMo-=dt;if(slowMo<=0){slowMo=0;gameSpeed=1;}}
-  if(ultra.on){updateUltra(dt);return;}
-  if(clash.on){updateClash(dt);return;}
-  if(cine.on){updateCine(dt);return;}
+  if(ultra.on){updateUltra(dt);keyStep();return;}
+  if(clash.on){updateClash(dt);keyStep();return;}
+  if(cine.on){updateCine(dt);keyStep();return;}
   if(cine.a>0)cine.a=Math.max(0,cine.a-dt/CINE_FADE);
   if(sfT>0) {  // Super-Freeze: alles steht
     sfT=Math.max(0,sfT-dt);
@@ -6615,6 +6634,7 @@ function update(dt) {
     // Leine im Kampf: waagerechten Abstand begrenzen, damit niemand aus dem Bild fliegt
     leash(fighters[0],fighters[1],'x','vx',MAX_SEP_X);
   }
+  keyStep();
   updateProjectiles(dt);updateProps();
   finArmor(fighters[0]);finArmor(fighters[1]);
   updateEffects(dt);
@@ -10016,7 +10036,7 @@ window.addEventListener('keydown',e=>{
     if(d){if(state==='menu'){setMenuFocus(menuFocus+d);playSfx('ui');}else if(e.code==='ArrowUp'||e.code==='ArrowDown')pauseMoveY(d);else pauseMoveX(d);return;}
     if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(state==='menu')activateMenuButton(modeButtons[menuFocus]);else activatePauseButton(pauseFocus);return;}
   }
-  keys[e.code]=true;
+  keyDown(e.code,e.repeat);
   if(e.repeat)return;
   if(state==='playing'){if(e.code===keyMaps[0].tag)tagReq[0]=1;else if(e.code===keyMaps[1].tag)tagReq[1]=1;}
   if(e.code==='Backspace'&&mode==='train'&&state==='playing'){e.preventDefault();trainReset();return;}  // Training neu starten
@@ -10026,7 +10046,7 @@ window.addEventListener('keydown',e=>{
     else if(state==='over')backToMenu();
   } else if(state==='over'&&!overBar.hidden){if(e.code==='ArrowLeft'||e.code==='ArrowRight')setOverFocus(overFocus+(e.code==='ArrowRight'?1:-1));else if(e.code==='Enter'||e.code==='Space'){e.preventDefault();OVER_ACT[overFocus]();}}
 });
-window.addEventListener('keyup',e=>{keys[e.code]=false;});
+window.addEventListener('keyup',e=>{keyUp(e.code);});
 // Mauszeiger im laufenden Spiel ausblenden, bei Mausbewegung kurz zeigen
 let mouseSeenAt=0;
 window.addEventListener('mousemove',()=>{mouseSeenAt=performance.now();document.documentElement.classList.remove('hide-cursor');},{passive:true});
@@ -10095,7 +10115,7 @@ document.addEventListener('webkitfullscreenchange',onFullscreenChange);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // Spiel verlassen: pausieren, Ton aus; zurück: Ton wieder an, Wake Lock neu
 function leaveGame() {
-  for(const k in keys)keys[k]=false;
+  for(const k in keys){keys[k]=keyReal[k]=false;keyPend[k]=0;}
   if(state==='playing')pauseGame();
   stopMusic();
   if(audioContext&&audioContext.state==='running')audioContext.suspend().catch(()=>{});
