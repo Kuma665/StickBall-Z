@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29l</p>
+      <p class="version">v2026-12-29m</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1707,7 +1707,7 @@ function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))conti
   ctx.globalAlpha=1;}
 // Szene abdunkeln, solange Strahl, Verwandlung oder Aufladen läuft: Licht leuchtet nur vor dunklerem Grund (sonst weiß auf hellem Himmel). Weich über fxDim
 const DIM_BEAM=.4,DIM_LOAD=.2,DIM_FORM=.42,DIM_CHARGE=.16;let fxDim=0;
-function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,f.trOn?TR_DIM[f.trN-1]||DIM_FORM:DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);}
+function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,f.trOn?TR_DIM[f.trN-1]||DIM_FORM:DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);if(f.wvT<.3)w=Math.max(w,DIM_LOAD);}
   if(clash.on)w=Math.max(w,DIM_BEAM);for(const p of projectiles)if(p.active&&(p.big&&p.kind===0||p.kind===3||p.kind===4))w=Math.max(w,p.kind?.2:.3);return w;}
 function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K.o.); cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   terrainVer++;const huge=big===2;
@@ -1945,7 +1945,7 @@ function resetFighter(f,index) {
   f.ultra=false;f.beamT0=-9;f.xray=0;f.xrayHits=0;f.beamShow=0;f.slow=0;f.asCtl=false;f.tpCd=0;f.tpBuf=0;f.tpBx=0;f.tpBy=0;f.tpNo=0;f.tpPop=0;f.tpWas=true;f.tpLock=false;f.tpVan=0;f.tpZt=0;f.confT=0;f.fin=false;f.finShow=false;f.finBeam=null;f.candy=0;
   f.spec=false;f.specT=0;f.specPh=0;f.specX=1;f.specY=0;f.specHit=false;f.specCd=0;f.specShow=0;f.specN=0;f.specS=0;
   f.transT=0;f.rockT=0;f.grab=false;f.gsA=9;f.gpA=9;f.gpS=false;f.gpP=false;f.gTech=0;f.grabCd=0;f.grabIn=false;f.pdDone=false;
-  clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.r2Held=false;f.r2Time=0;f.comboCount=0;
+  clearWounds(f);f.dashDirY=0;f.boosting=false;f.boostKey=0;f.ghostTimer=0;f.kiaiCooldown=0;f.wvT=9;f.r2Held=false;f.r2Time=0;f.comboCount=0;
   f.x=index===0?-120:160;f.y=terrainY(f.x)-2;f.vx=0;f.vy=0;f.px=f.x;f.py=f.y;
   f.face=index===0?1:-1;f.hp=MAX_HP;f.winPose=0;f.ki=START_KI;f.superTime=0;f.supLv=0;f.supHoldT=0;f.supDownDone=false;f.formDropKey=null;f.formShow=0;f.formCine=0;f.uiCd=0;f.curBm=f.curSp=f.beamN=null;f.rageT=0;f.beamNm='';if(f.look)applyForm(f);f.superHeld=false;f.charging=false;f.chargeLock=false;f.guarding=false;f.fire=0;f.shotAnim=0;f.beam=0;f.beamCharge=0;f.beamK=.5;f.beamHeld=false;f.beamLock=false;f.beamCooldown=0;f.beamHitCooldown=0;f.beamTerrainHit=false;f.beamHitsGround=false;f.beamAngle=0;f.beamEndX=0;f.beamEndY=0;f.stun=0;f.hitFlash=0;
   f.dashTapLeft=0;f.dashTapRight=0;f.dashTime=0;f.dashInvuln=0;f.dashCooldown=0;f.dashDir=1;f.dashLeftHeld=false;f.dashRightHeld=false;f.shotHeld=false;f.guideShot=-1;f.cannonHolding=false;f.cannonCharge=0;f.volT=0;f.volHand=0;f.volN=0;f.volA=null;f.volA0=0;f.gLoad=0;f.gLoadT=0;f.gBreakCd=0;f.brkImm=0;f.dazed=0;f.dazeE=0;f.dazeHp=-1;f.dazeSt=0;f.dazeM=0;f.swatLock=false;f.shotQueued=false;f.smashHolding=false;f.smashCharge=0;f.smashPower=1;f.cancelWindow=0;f.chaseWindow=0;f.comboCount=0;f.csWin=0;f.csBuf=0;f.csUsed=false;f.cbT=0;f.homeP=false;f.burstCd=0;f.burstHeld=false;
@@ -3550,14 +3550,52 @@ const KIAI_COST = 20, KIAI_RADIUS = 135;
 const KIAI_TAP=.24,KIAI_LATE=.9;  // KIAI_LATE deckt BEAM_MIN_T auch bei langsam ladenden Figuren (VOLT chg .7) ab
 // R2-Laden gegen Dauerfeuer (13.12.): Strahl erst ab BEAM_MIN_T (sonst Druckwelle), Schaden 60 % -> 100 % bei BEAM_FULL_T, Überladung bis BEAM_MAX_T (+BEAM_OVER Größe/Schaden), danach BEAM_REST s Pause
 const BEAM_MIN_T=.6,BEAM_FULL_T=1.1,BEAM_MAX_T=2,BEAM_OVER=.25,BEAM_REST=1;
+// Farbe der Druckwellen (29m, Wunsch): Grundform wie der Strahl, verwandelt wie die Aura; TORAK bleibt in jeder Stufe grün (keepC). Vorher Kleidungsfarbe
+const waveCol=f=>f.superTime>0&&!shotOf(f).keepC?f.auraC||f.supC:(f.beamC||[f.color,f.color])[1];
+// Explosionswelle (29m, Wunsch): R2 antippen außerhalb einer Combo. Energiekugel wächst in WAVE_GROW s um den Körper, trifft einmal, blockbar, löst kleine Schüsse auf. In einer Combo bleibt es die normale Druckwelle (Befreiung).
+// WAVES[c] (Index wie CHARS): r Radius, d Schaden; ohne Eintrag = vorerst normale Druckwelle (BLAZE, VEXA, KRYX, BLOBB bekommen Eigenes). Eigene Kämpfer: WAVE_STD
+const WAVE_STD={r:150,d:14},WAVES={1:WAVE_STD,2:WAVE_STD,3:WAVE_STD,4:WAVE_STD,8:{r:185,d:14},9:WAVE_STD},WAVE_GROW=.17,WAVE_T=.52,WAVE_POSE=.4,BOT_WAVE=[.25,.7,1.3];
+const waveOf=f=>f.style>=BUILTIN_N?WAVE_STD:WAVES[f.style],waveK=t=>1-Math.pow(1-Math.min(1,t/WAVE_GROW),2.4);
+function waveStart(f,index){
+  const w=waveOf(f),gy=terrainY(f.x);
+  f.wvT=0;f.wvHit=false;f.wvX=f.x;f.wvY=f.y-40;f.wvR=w.r;f.wvD=w.d;f.wvC=waveCol(f);
+  f.vx*=.2;f.vy*=.2;f.punch=0;f.attackDuration=0;f.attackStep=0;f.comboQueued=false;f.punchCooldown=Math.max(f.punchCooldown,.3);
+  spawnRing(f.wvX,f.wvY,w.r*1.7,f.wvC,5,.5);burst(f.wvX,f.wvY,f.wvC,16,330);if(gy-f.y<50)dustPuff(f.x,gy-2,12,w.r*1.7);
+  screenShake=Math.max(screenShake,8);zoomKick=Math.max(zoomKick,.035);playSfx('kiai');rumble(index,.7,.8,170);
+}
+function waveStep(f,index,enemy,dt){
+  if(f.wvT>=WAVE_T)return;f.wvT+=dt;
+  if(f.wvT>WAVE_GROW+dt||f.stun>0)return;
+  const R=f.wvR*waveK(f.wvT);smashShots(index,f.wvX,f.wvY,R);
+  if(f.wvHit||!enemy.active||enemy.brkImm>0||enemy.heldT>0)return;
+  const dx=enemy.x-f.wvX,dy=enemy.y-40-f.wvY;
+  if(Math.hypot(dx,dy)>R+18||!noDodge(enemy,index)||parry(enemy,index))return;
+  const dir=dx===0?f.face:dx>0?1:-1;f.wvHit=true;
+  specHit(f,index,enemy,f.wvD,dir,dir*620,dy>30?120:-270,.5,f.wvC);
+}
+// Bild: leuchtende Kugel in klaren Farbstufen, der Kern reißt auf und wird zur hohlen, sich drehenden Hülle, die weich ausläuft
+const SHELLS={};function shellImg(c){let v=SHELLS[c];if(!v){v=SHELLS[c]=document.createElement('canvas');v.width=v.height=256;const g=v.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,128),p=paleC(c);
+  [[0,c,.1],[.4,c,.22],[.62,c,.55],[.76,p,.8],[.85,c,.9],[.93,c,.5],[1,c,0]].forEach(a=>q.addColorStop(a[0],rgbA(a[1],a[2])));g.fillStyle=q;g.fillRect(0,0,256,256);}return v;}
+function drawWave(f,alpha){
+  const t=f.wvT-DT*(1-alpha);if(!(t<WAVE_T)||t<0)return;
+  const c=f.wvC,x=f.wvX,y=f.wvY,R=f.wvR*waveK(t+.02)*(1+.1*clamp((t-WAVE_GROW)/(WAVE_T-WAVE_GROW),0,1)),out=1-clamp((t-.19)/(WAVE_T-.19),0,1),ball=1-clamp((t-.1)/.16,0,1),sh=clamp((t-.05)/.1,0,1)*out*out*(3-2*out),gy=terrainY(x),low=gy-y<R;
+  ctx.save();ctx.globalAlpha=.55*Math.max(ball,out*.8);light(x,y,R*1.75,c);
+  if(gy-y<R*1.25){ctx.save();ctx.translate(x,gy+3);ctx.scale(1,.17);ctx.globalAlpha=.8*Math.max(ball,out);light(0,0,R*1.7,c);ctx.restore();}
+  ctx.save();if(low){ctx.beginPath();ctx.moveTo(x-R*2,y-R*3);ctx.lineTo(x+R*2,y-R*3);for(let k=12;k>=-12;k--){const q=x+k*R/6;ctx.lineTo(q,terrainY(q)+5);}ctx.clip();}  // am Boden nur die Kuppel
+  if(sh>0){const im=shellImg(c),fb=low?gy+4:y+R*.55;trFlame(x,fb,R*.36,R*.86,c,'#ffffff',3,sh*1.1);if(fxLevel>0){trFlame(x-R*.46,fb,R*.2,R*.5,c,'#ffffff',7,sh*.9);trFlame(x+R*.46,fb,R*.2,R*.5,c,'#ffffff',11,sh*.9);}ctx.globalAlpha=sh;ctx.drawImage(im,x-R,y-R,R*2,R*2);
+    if(fxLevel>0)for(let i=0;i<3;i++){const w=R*Math.abs(Math.cos(t*5+i*1.047));ctx.globalAlpha=sh*.3;ctx.drawImage(im,x-w,y-R,w*2,R*2);}}
+  if(ball>0){ctx.globalAlpha=ball;const q=R*1.04;ctx.drawImage(bandImg(c),x-q,y-q,q*2,q*2);}
+  ctx.restore();ctx.restore();
+}
 function kiai(f,index,enemy,fb) {
   if(f.ki<KIAI_COST||f.kiaiCooldown>0||f.heldT>0) {  // heldT: von einem Spezialangriff festgehalten (NOVA-Combo, SAGE-Arm, TORAK-Griff) → keine Befreiung  // zu wenig Ki / Abklingzeit: Spieler sieht ein kleines graues Puff (Druck kam an, aber keine Kraft)
     if(fb){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);playSfx('fizz');}
     return;
   }
   f.ki-=KIAI_COST;f.kiaiCooldown=2.5;
+  if(f.stun<=0&&waveOf(f)){f.smashHolding=false;f.cannonHolding=false;f.dashInvuln=Math.max(f.dashInvuln,.15);waveStart(f,index);return;}
   f.stun=0;f.hitFlash=0;f.dashInvuln=Math.max(f.dashInvuln,.2);f.smashHolding=false;f.cannonHolding=false;
-  const cx=f.x,cy=f.y-40,c=f.superTime>0?f.supC:f.color;
+  const cx=f.x,cy=f.y-40,c=waveCol(f);
   spawnRing(cx,cy,KIAI_RADIUS,'#fff',7,.32);spawnRing(cx,cy,KIAI_RADIUS*1.5,c,4,.5);
   burst(cx,cy,'rgb(255,255,255)',22,260);burst(cx,cy,c,18,200);
   flash(.16,'#fff');screenShake=Math.max(screenShake,6);hitStop=Math.max(hitStop,.04);
@@ -3587,7 +3625,7 @@ function breakOut(f,index,enemy) {
     if(!f.bot){burst(f.x,f.y-40,'#8c96a8',7,90);spawnRing(f.x,f.y-40,34,'#9aa3b4',2,.18);playSfx('fizz');}
     return false;
   }
-  const cx=f.x,cy=f.y-40,c=f.superTime>0?f.supC:f.color;
+  const cx=f.x,cy=f.y-40,c=waveCol(f);
   f.ki-=BURST_KI;f.burstCd=BURST_CD;f.stun=0;f.cbT=0;f.hitFlash=0;f.comboCount=0;f.escapeT=0;f.dashInvuln=Math.max(f.dashInvuln,.35);f.vx=f.vy=0;f.transT=Math.max(f.transT||0,.25);
   f.smashHolding=f.cannonHolding=f.beamHeld=false;f.beamCharge=0;f.punch=0;f.punchCooldown=0;f.comboQueued=false;f.endShow=BURST_SHOW;f.endK=5;
   spawnRing(cx,cy,BURST_R,'#ffffff',9,.34);spawnRing(cx,cy,BURST_R*1.6,c,6,.5);spawnRing(cx,cy,BURST_R*.6,c,8,.25);
@@ -5541,7 +5579,7 @@ function burnBoom(f,enemy) {
   hurt(enemy,f.face,dmg*scale,true);hitStop=Math.max(hitStop,.06);
 }
 function updateKamehameha(f,index,enemy,input,dt) {
-  f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);
+  f.kiaiCooldown=Math.max(0,f.kiaiCooldown-dt);waveStep(f,index,enemy,dt);
   // Eigener Knopf für den Spezialangriff: Controller L1, Tastatur E/N, Touch SPEZ (nur beim Drücken, Halten löst nicht erneut aus)
   if(input.spec&&!f.specBtn){f.specBuf=INPUT_BUF;f.punchBuffer=0;f.heavyBuffer=0;}
   if(f.specBuf>0&&!(f.gsA<GRAB_WIN&&!f.bot)&&startSpecial(f,index,enemy))f.specBuf=0;  // ✕ wartet GRAB_WIN auf □ (Packen)
@@ -5750,6 +5788,8 @@ function updateBot(f,target,input,index) {
   if(f.beamHeld){if(f.botBT==null)f.botBT=BEAM_MIN_T+.15+Math.random()*(.4+.5*settings.bot);input.beam=f.beamCharge<f.botBT;}else f.botBT=null;  // CPU lädt unterschiedlich lange (Schwer öfter überladen)
   // KI befreit sich manchmal aus langen Combos mit der Druckwelle
   if(f.stun>0&&f.comboCount>=3&&!f.beamHeld&&Math.random()<lv.kiai)kiai(f,index,target);
+  // Explosionswelle: Gegner steht nah und ist nicht betäubt (BOT_WAVE je Sekunde)
+  if(waveOf(f)&&target.active&&f.stun<=0&&target.stun<=0&&f.punch<=0&&!f.spec&&!f.beamHeld&&!(f.beam>0)&&!(f.kiaiCooldown>0)&&f.ki>=KIAI_COST+20&&Math.hypot(target.x-f.x,target.y-f.y)<120&&Math.random()<(BOT_WAVE[settings.bot]||0)*DT)kiai(f,index,target);
   // Befreiungsschlag: je Combo beim 4. Treffer einmal würfeln (BOT_BURST)
   if(f.stun>0&&f.comboCount>=4){if(!mem.bR){mem.bR=true;if(f.ki>=BURST_KI&&!(f.burstCd>0)&&Math.random()<(BOT_BURST[settings.bot]||0)){input.burst=true;f.burstHeld=false;}}}else mem.bR=false;
   // Partner-Hilfe: ab und zu (BOT_ASSIST je Sekunde) einen zufälligen Partner rufen
@@ -8408,7 +8448,7 @@ function drawFighterIn(f,alpha) {
     f._shA=lt(ssjB?'#fff2b0':L.accColor||'#ffffff',.5);f._shG=lt(ssjB?'#fff2b0':BELT,.5);f._shBt=lt(SILC?SIL_B:ssjB?f.supBoot:L.bootDark,.38);f._shH0=lt(L.hairColor||'#202020',.4);f._shH1=lt(f.supC,.6);}
   const breathe=Math.sin(f.t*3.2);
   // Kraft-Pose: Ki-Laden oder Super-Verwandlung (nur wenn gerade nichts anderes läuft)
-  const stillF=f.trOn&&f.trStill,pwr=f.charging||(f.transT>0&&!stillF&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
+  const stillF=f.trOn&&f.trStill,pwr=f.charging||f.wvT<WAVE_POSE&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned||(f.transT>0&&!stillF&&f.punch<=0&&f.beam<=0&&!f.beamHeld&&!f.spec&&!stunned&&!f.guarding&&!f.smashHolding&&!f.cannonHolding);
   // Angriffsphasen: Ausholen (ext<0) -> Zuschlagen (ext=1) -> Halten -> Zurück
   const smashing=f.smashHolding&&!stunned,smashC=smashing?Math.min(1,f.smashCharge):0;
   if(smashing)ctx.translate(Math.sin(clock*70)*smashC*1.3,0);
@@ -8555,7 +8595,8 @@ function drawFighterIn(f,alpha) {
   }
   else if(vp){fhX=sx+vp.fx;fhY=sy+vp.fy;bhX=sx+vp.bx;bhY=sy+vp.by;openH=vp.o;hvF=vp.ef;hvB=vp.eb;bendSide(sx,sy,bhX,bhY,13.5,vp.eb);beX=jointX;beY=jointY;bendSide(sx,sy,fhX,fhY,13.5,vp.ef);feX=jointX;feY=jointY;}  // Siegpose (Hände relativ zur Schulter)
   else if(f.guarding){beX=4;beY=-36;bhX=13;bhY=-55;feX=11;feY=-36;fhX=5;fhY=-56;}
-  else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);kiP=true;fhX=sx+7;fhY=sy+14+sh;bhX=sx+17;bhY=sy+14+sh;feX=sx-14;feY=sy+9;beX=sx-4;beY=sy+9;}  // Ki laden: beide Arme genau gleich angewinkelt (gleicher Weg Schulter-Hand, Ellbogen hinten)
+  else if(pwr){const ct=f.charging?clamp(f.ki/100,0,1):1,sh=Math.sin(clock*40)*(.6+ct*1.2);kiP=true;fhX=sx+7;fhY=sy+14+sh;bhX=sx+17;bhY=sy+14+sh;feX=sx-14;feY=sy+9;beX=sx-4;beY=sy+9;
+    if(!f.charging&&f.wvT<WAVE_POSE){const q=1-ease(clamp((f.wvT-.24)/(WAVE_POSE-.24),0,1)),m=(a,b)=>a+(b-a)*q;fhX=m(fhX,sx+21);fhY=m(fhY,sy-7+sh);bhX=m(bhX,sx-20);bhY=m(bhY,sy-5+sh);beX=m(beX,sx-11);beY=m(beY,sy+7);feX=m(feX,sx+12);feY=m(feY,sy+6);}}  // Explosionswelle: reißt die Arme auf. Ki laden: beide Arme genau gleich angewinkelt (gleicher Weg Schulter-Hand, Ellbogen hinten)
   else if(shot>0||ready) {
     feX=7;feY=-42;fhX=punchX;fhY=punchY;
     if(ready){beX=8;beY=-38;bhX=punchX;bhY=punchY+4;if(f.beam>0&&!bPose){fire=true;fhX=sx+60;fhY=sy-1;feX=sx+30;feY=sy;bhX=sx+60;bhY=sy+9;beX=sx+30;beY=sy+5;openH=3;
@@ -8674,7 +8715,7 @@ function drawFighterIn(f,alpha) {
   if(xr)ctx.globalAlpha=.3;
   const fierce=!!SC||f.punch>0||pwr||ready||smashing;
   const smirk=!stunned&&(bPose==='laser'||!!(SC&&SC[20]&32&&!(SC[20]&1)));  // VEXA grinst beim Todesstrahl, statt zu schreien
-  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.transT>0&&!stillF||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
+  const scream=!stunned&&!smirk&&((SC&&SC[20]&1)||thr>.4||(vp?vp.m===1:f.charging)||f.beam>0||shot>0||(f.cannonHolding&&f.volA!=null&&f.cannonCharge>=VOLLEY_HOLD)||f.ultra||f.wvT<WAVE_POSE&&pwr||f.transT>0&&!stillF||/^(throw|push|glow|roar)$/.test(finP));  // weit offener Mund: Schuss, Salve, Strahl, Ki-Laden, Verwandlung, Finisher
   const hmK=kind===7||kind===1||kind===2?(bigK>.4?L.fcB:L.fc||FC_STD).hm:0;  // leichter Schlag: 1 Zähne zusammen, 2 eigener Mund (28zm), 0 Schrei
   const shout=scream||!stunned&&!smirk&&!vp&&(f.charging||f.beam>0||f.ultra||(smashing&&smashC>.4)||f.transT>0&&!stillF||kind>0&&!hmK);  // = kein Mund (ganzer Schlag, sonst springt er mit dem Kopf nach vorn)
   const JAW=scream&&!L.belly?1.7+Math.sin(clock*34)*.3:0,FACEC=L.skinFace?ACC:!ssjB&&L.face?L.face:mixHex(ACC,'#ffffff',.62),INK=mixHex(ACC,'#0b0820',.9),FT=bigK>.4?L.fcB:L.fc||FC_STD;JAW_W=FT.jw;HEAD_T=FT.hd===3&&ssj&&L.supSlim?5:FT.hd;  // JAW = Kiefer unten; Gesicht: skinFace = genau wie der Körper (SAGE, VEXA), sonst helle Figurfarbe; INK = Augenrand/Braue/Mund
@@ -9586,6 +9627,7 @@ function render(alpha) {
   }
   if(KI_ROCKS)drawKiRocks();
   for(const f of fighters)if(f.active&&f.trOn&&f.transT>0)drawFormWorld(f,alpha);
+  for(const f of fighters)if(f.active&&f.wvT<WAVE_T)drawWave(f,alpha);
   drawKamehameha(fighters[0]);drawKamehameha(fighters[1]);if(clash.on)drawClash();else for(const b of assistBodies)if(b.on)drawKamehameha(b);
   ctx.lineCap='round';
   for(let i=0;i<MAX_PARTICLES;i++) {
