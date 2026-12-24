@@ -197,7 +197,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28v</p>
+      <p class="version">v2026-12-28w</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -1082,7 +1082,7 @@ const ARENAS=[
   {sky:['#17060c','#500f17','#b52d18','#ff8c30'],ground:['#5e362e','#402222','#271315','#13090a'],deep:'#3a0f0b',line:'#ff9a50',rock:'#6e463a',turf:['#251a1c','#40483c','#76845a'],turfD:12,tuft:2,prop:4,pc:['#6a4238','#331c20','#ff8a2a'],lit:'#ffa060',dk:'#14070a',soil:4,amb:4,dust:'#8a5c50'}  // ZERSTÖRTES NAMEK
 ];
 const lumHex=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255;};
-for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
+for(const A of ARENAS)A._br=(lumHex(A.sky[1])+lumHex(A.sky[2]))/2>.5;ARENAS[3]._br=true;  // helle Arena (Wüste, Eis): Ki-Kugeln nicht additiv, sonst nur weiß
 const KI_GLOW=true,KI_GLOW_MIN=75;  // Kraft-Ausstrahlung an den Figuren (false = aus)
 const PUNCH_OVER=.2;  // Schlag-Schwung: Durchschlag über die Endposition (0 = aus)
 // Anime-Takt der Schläge (25.12.l, nur Optik), Anteile der Schlagdauer: ausholen, kurz gespannt warten, in PUNCH_SNAP vorschnellen (voll vorne, wenn der Treffer ab .38 zählt), stehen, weich zurück
@@ -1636,7 +1636,7 @@ function drawBooms(){for(const b of booms){if(b.t>=b.T+(b.sm?BOOM_SMOKE:0))conti
 // Szene abdunkeln, solange Strahl, Verwandlung oder Aufladen läuft: Licht leuchtet nur vor dunklerem Grund (sonst weiß auf hellem Himmel). Weich über fxDim
 const DIM_BEAM=.4,DIM_LOAD=.2,DIM_FORM=.42,DIM_CHARGE=.16;let fxDim=0;
 function dimWant(){let w=0;for(const f of fighters){if(!f.active)continue;if(f.beam>0)w=Math.max(w,DIM_BEAM);else if(f.beamHeld&&f.beamCharge>.25)w=Math.max(w,DIM_LOAD);if(f.transT>0)w=Math.max(w,DIM_FORM);if(f.charging)w=Math.max(w,DIM_CHARGE);}
-  if(clash.on)w=Math.max(w,DIM_BEAM);for(const p of projectiles)if(p.active&&p.big&&p.kind===0)w=Math.max(w,.3);return w;}
+  if(clash.on)w=Math.max(w,DIM_BEAM);for(const p of projectiles)if(p.active&&(p.big&&p.kind===0||p.kind===3||p.kind===4))w=Math.max(w,p.kind?.2:.3);return w;}
 function makeCrater(x,big,cc) {  // big 2 = Riesenkrater (ULTRA-Ende, Finisher-K.o.); cc = [Glut, Kern] in Angriffsfarbe (sonst orange)
   terrainVer++;const huge=big===2;
   let slot=-1, nearest=Infinity;
@@ -3627,13 +3627,13 @@ function drawSickleCharge(f,alpha) {
   drawDisc(x,y,SICKLE_R*(.3+.7*t),f.specT*26,f.superTime>0?f.supC:'#c04bff',.6+.4*t);
 }
 // Scheibe: flache Ellipse mit Glühen, gezacktem Rand und drehenden Speichen (a = Drehwinkel)
+const DEEP={};function deepC(c){return DEEP[c]||(DEEP[c]=/^#[0-9a-f]{6}$/i.test(c)?mixHex(c,'#0a0a2a',.42):c);}  // satte dunkle Fassung einer Farbe (Kontur unter leuchtenden Geschossen, 28w: rein additiv waren sie auf hellem Himmel nur weiße Flecken)
 function drawDisc(x,y,r,a,color,fade) {
-  ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);
+  ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;ctx.fillStyle=deepC(color);ctx.beginPath();for(let i=0;i<20;i++){const b=a+i*Math.PI/10,rr=i&1?r*.96:r*1.3;ctx.lineTo(Math.cos(b)*rr,Math.sin(b)*rr*.36);}ctx.closePath();ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,r,r*.35,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=paleC(color);ctx.beginPath();ctx.ellipse(0,0,r*.74,r*.25,0,0,Math.PI*2);ctx.fill();
+  ctx.globalCompositeOperation='lighter';
   ctx.globalAlpha=.28*fade;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,r*1.7,r*.75,0,0,Math.PI*2);ctx.fill();
-  ctx.globalAlpha=.9*fade;ctx.beginPath();
-  for(let i=0;i<12;i++){const b=a+i*Math.PI/6,rr=i&1?r*.82:r*1.08;ctx.lineTo(Math.cos(b)*rr,Math.sin(b)*rr*.36);}
-  ctx.closePath();ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,r*.55,r*.18,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=.9*fade;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,r*.42,r*.14,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.beginPath();
   for(let i=0;i<3;i++){const b=a*1.3+i*2.09;ctx.moveTo(0,0);ctx.lineTo(Math.cos(b)*r*.95,Math.sin(b)*r*.34);}
   ctx.stroke();ctx.restore();
@@ -8657,7 +8657,7 @@ const TWIN_ORB={t:0,r:0,kind:0,big:false,color:''};
 // VEXA Todesfinger: dünne Nadel mit Schein statt Kugel
 function drawNeedle(p,x,y,ux,uy) {
   const L=p.kind===5?28:44,tx=x-ux*L,ty=y-uy*L;
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';ctx.lineCap='round';
+  ctx.save();ctx.lineCap='round';ctx.strokeStyle=deepC(p.color);ctx.globalAlpha=.85;ctx.lineWidth=p.r*1.9;ctx.beginPath();ctx.moveTo(x-ux*L*.8,y-uy*L*.8);ctx.lineTo(x,y);ctx.stroke();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';
   ctx.strokeStyle=p.color;ctx.globalAlpha=.35;ctx.lineWidth=p.r*2.6;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(x,y);ctx.stroke();
   ctx.globalAlpha=.9;ctx.lineWidth=p.r*1.2;ctx.beginPath();ctx.moveTo(x-ux*L*.7,y-uy*L*.7);ctx.lineTo(x,y);ctx.stroke();
   ctx.strokeStyle='#fff';ctx.globalAlpha=1;ctx.lineWidth=Math.max(1.2,p.r*.5);ctx.beginPath();ctx.moveTo(x-ux*L*.45,y-uy*L*.45);ctx.lineTo(x,y);ctx.stroke();
@@ -8668,7 +8668,8 @@ function drawKiOrb(p,x,y,ux,uy) {
   const t=p.t,vol=p.kind===5,big=p.big||p.r>14,nx=-uy,ny=ux,TAU=Math.PI*2;
   const R=p.r*Math.min(1,.45+t*9);  // kurz aufblühen nach dem Abschuss
   orbGroundLight(x,y,R*(big?1.6:1.4),p.color,big?.9:.55);
-  ctx.save();ctx.globalCompositeOperation=arena._br?'source-over':'lighter';  // helle Arena: farbig statt additiv
+  ctx.save();{const l=R*(vol?5:big?2.4:4.2),q=R*1.2;ctx.globalAlpha=.8;ctx.fillStyle=deepC(p.color);ctx.beginPath();ctx.moveTo(x+nx*q,y+ny*q);ctx.quadraticCurveTo(x-ux*l*.4+nx*q*.8,y-uy*l*.4+ny*q*.8,x-ux*l,y-uy*l);ctx.quadraticCurveTo(x-ux*l*.4-nx*q*.8,y-uy*l*.4-ny*q*.8,x-nx*q,y-ny*q);ctx.arc(x,y,q,Math.atan2(-ny,-nx),Math.atan2(ny,nx),false);ctx.fill();}  // satte Kontur darunter
+  ctx.globalCompositeOperation=arena._br?'source-over':'lighter';  // helle Arena: farbig statt additiv
   // Schweif: Tropfenform, wackelt leicht
   const L=R*(vol?7.5:big?2.8:5.6),w=R*(vol?1:big?1.05:1.3),wb=Math.sin(t*38+p.r)*R*.14;
   const tx=x-ux*L+nx*wb,ty=y-uy*L+ny*wb,mx=x-ux*L*.42,my=y-uy*L*.42;
@@ -8690,7 +8691,7 @@ function drawKiOrb(p,x,y,ux,uy) {
   for(let i=0;i<N;i++){const j=(i+1)%N;ctx.quadraticCurveTo(P[i*2],P[i*2+1],(P[i*2]+P[j*2])/2,(P[i*2+1]+P[j*2+1])/2);}
   ctx.fill();
   // Körper + heißer weißer Kern (leicht nach vorn)
-  ctx.globalAlpha=arena._br&&big?.75:1;ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,R,0,TAU);ctx.fill();
   ctx.fillStyle='#fff';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(x+ux*R*.12,y+uy*R*.12,R*.78,0,TAU);ctx.fill();
   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x+ux*R*.2,y+uy*R*.2,R*.5,0,TAU);ctx.fill();
   // Energiebögen kreisen um die Kugel (nicht bei der Salve, nicht auf NIEDRIG)
