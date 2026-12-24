@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29c</p>
+      <p class="version">v2026-12-29d</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -422,8 +422,8 @@ const TXT={
 const SKIN_C='#e8b07c',FACE_C='#f6cfa2';
 const CHARS=[
   {mark:true,lace:'#f0b83a',supHair:true,kit:1,color:'#ff3f55',dark:'#a9233b',belt:'#2453c8',limb:SKIN_C,face:FACE_C,torso:'#ff7a1a',pants:'#ff7a1a',sash:'#2453c8',under:'#2453c8',sleeve:true,mus:1.08,hair:0,hairColor:'#17101a',beam:['#1a8cff','#4fc8ff','#f0fcff']},
-  {scout:'#ff2a3c',supHair:true,kit:2,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
-  {pads:'#f2f0e6',acc:'cape',accColor:'#f2f0e6',castOff:true,lace:'#e0402e',kit:1,supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,size:1.07,mus:1.22,broad:1.4,headK:.94,eyeO:2,hair:11,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
+  {supHair:true,kit:2,color:'#36a9ff',noBelt:true,dark:'#155fb6',belt:'#f4f2ea',limb:'#2a4fc0',face:FACE_C,torso:'#f4f2ea',hands:'#f4f2ea',sash:'#d8d4c6',abs:'#e2b84c',collar:'#2a4fc0',hair:1,hairColor:'#0c1a33',beam:['#2050ff','#3a7bff','#dfe9ff']},
+  {lace:'#e0402e',kit:1,supHair:true,color:'#ff8a2a',dark:'#a34a12',belt:'#2a3a8a',limb:SKIN_C,face:FACE_C,torso:'#6a3fb8',pants:'#6a3fb8',sash:'#d8322a',under:SKIN_C,sleeve:true,size:1.07,mus:1.22,broad:1.4,headK:.94,eyeO:2,hair:11,hairColor:'#120c1c',supKeep:true,supZap:'#bfe6ff',sup:['#dff0ff','#ffffff','#a34a12','#d06a20','#5a3a20'],beam:['#ff8a10','#ffa82a','#fff6d8']},
   {buckle:'#58aee0',pouch:'#c8962e',strap:'#58aee0',caps:'#23232e',toe:'#33333f',kit:3,supHair:true,color:'#a46bff',noBelt:true,dark:'#5b32a8',belt:'#e6b23a',limb:'#2a3766',face:FACE_C,torso:'#2a3766',hands:SKIN_C,pants:'#6e7688',sash:'#3a2a1a',under:'#15151c',hair:9,hairColor:'#b9a6e8',sword:true,beam:['#4f7cff','#8fb4ff','#ffffff']},
   {feeler:true,flesh:'#f0a0a4',kit:4,color:'#1f9e5c',skinFace:true,dark:'#0e5c36',belt:'#8a3a2a',torso:'#5b3aa0',ears:true,pants:'#5b3aa0',sash:'#4fa8e0',under:'#1f9e5c',pads:'#f2f0e6',mus:1.1,hair:7,hairColor:'#f2f0e6',fixHair:true,supGrow:1.2,supWide:1.08,supBare:true,sup:['#ff9a3a','#ffe2b8','#a8501c','#e07a30','#7a3a14'],acc:'cape',accColor:'#f2f0e6',beam:['#10d0b0','#2ee6d0','#e0fffa']},
   {core:true,rings:true,shoe:'=',kit:5,color:'#f6f4fc',skinFace:true,noBelt:true,dark:'#a99ad6',belt:'#c04bff',sash:'#ece8f6',cheek:'#a040e0',hair:6,hairColor:'#b04cff',fixHair:true,sup:['#ffd23a','#fff4b8','#b07a12','#ecbc30','#8a6010'],gems:true,tail:'tail',evil:true,beam:['#8a1cff','#a84cff','#f0dcff']},
@@ -7524,7 +7524,7 @@ function giMark(hipY,nx,ny,rim){const x=nx*.66+turnX(.66,7.2)+spB(.66),y=hipY+(n
 function buckleBelt(c,hipY,rim,po){const g=HIPW+.4;ctx.lineJoin='round';ctx.fillStyle=c;ctx.strokeStyle=rim;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-g,hipY-1.4);ctx.quadraticCurveTo(.4,hipY+.6,g,hipY-1.9);ctx.lineTo(g+.3,hipY+1.7);ctx.quadraticCurveTo(.4,hipY+4.2,-g-.3,hipY+2.2);ctx.closePath();ctx.fill();ctx.stroke();
   if(po){const q=()=>{ctx.beginPath();ctx.moveTo(-g-.2,hipY-1.7);ctx.quadraticCurveTo(-3.4,hipY-.5,-1.2,hipY-.6);ctx.lineTo(-1.4,hipY+3.4);ctx.quadraticCurveTo(-4,hipY+3.4,-g-.6,hipY+2.6);ctx.closePath();};ctx.fillStyle=po;ctx.lineWidth=1;q();ctx.fill();ctx.stroke();ctx.strokeStyle=shd(shd(po));ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-3.6,hipY-.6);ctx.lineTo(-3.8,hipY+3);ctx.stroke();ctx.strokeStyle=rim;}
   ctx.fillStyle='#dfe4ee';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(.6,hipY-1.7);ctx.lineTo(5.4,hipY-2.4);ctx.lineTo(5.6,hipY+3);ctx.lineTo(.8,hipY+3.8);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#d8322a';ctx.beginPath();ctx.moveTo(2,hipY-.4);ctx.lineTo(4.2,hipY-.7);ctx.lineTo(4.3,hipY+1.8);ctx.lineTo(2.1,hipY+2.2);ctx.closePath();ctx.fill();}
-// 29c, Kenner-Details: Scouter (nur Grundform, Glas rot wie in der Serie), Potara-Ohrring, Gürtelspange mit Stein, Firmenzeichen am Ärmel
+// 29c, Kenner-Details: Scouter (nur eigene Kämpfer, nur Grundform, Glas rot wie in der Serie), Potara-Ohrring, Gürtelspange mit Stein, Firmenzeichen am Ärmel
 function drawScouter(c,hx,hy,wr,ink){const g=()=>{ctx.beginPath();ctx.moveTo(hx-2.6,hy-3.5);ctx.lineTo(hx+4.6,hy-3.1);ctx.quadraticCurveTo(hx+5.3,hy,hx+4,hy+3.3);ctx.lineTo(hx-1.6,hy+3.5);ctx.quadraticCurveTo(hx-3,hy+.2,hx-2.6,hy-3.5);ctx.closePath();};ctx.lineJoin='round';
   if(wr<3){g();ctx.globalAlpha=.4;ctx.fillStyle=c;ctx.fill();ctx.save();ctx.clip();ctx.globalAlpha=.22;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(hx+2.6,hy-4);ctx.lineTo(hx+3.9,hy-4);ctx.lineTo(hx+1.5,hy+4);ctx.lineTo(hx+.6,hy+4);ctx.fill();ctx.restore();ctx.globalAlpha=1;ctx.strokeStyle=mixHex(c,'#1a0410',.55);ctx.lineWidth=.8;g();ctx.stroke();
     if(wr>1){ctx.strokeStyle='#fff0f0';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(hx+4.4,hy-2.2);ctx.lineTo(hx+2.2,hy-.6);ctx.lineTo(hx+2.9,hy+1);ctx.lineTo(hx+.8,hy+2.8);ctx.moveTo(hx+2.2,hy-.6);ctx.lineTo(hx-.6,hy-1.8);ctx.stroke();}}
@@ -8571,7 +8571,7 @@ function drawFighterIn(f,alpha) {
     const kx=sx-1,ky=sy-3,len=16+wind*20;
     ctx.strokeStyle=sp?f._shA:ssjB?'#fff2b0':L.accColor;ctx.lineWidth=sp?1.4:3.6;
     ctx.moveTo(kx+4,ky);ctx.lineTo(kx-2,ky);ctx.quadraticCurveTo(kx-len*.5,ky+2+wave,kx-len,ky+5+lift-wave*1.3);
-  } else if(L.acc==='cape'&&!(ssj&&(L.supBare||L.supSlim||L.castOff))) {  // supSlim: Super-BLOBB ohne Umhang
+  } else if(L.acc==='cape'&&!(ssj&&(L.supBare||L.supSlim))) {  // supSlim: Super-BLOBB ohne Umhang
     // Umhang (26.12.e): hängt breit von BEIDEN Schultern hinter dem Körper bis zur Wade, Innenseite dunkler, Falten laufen von der Schulter zum Saum; weht bei Tempo nach hinten
     if(!sp){const c=ssjB?'#fff2b0':L.accColor,d=shd(c),ax=neckX-8.5-TORSO_B,ay=neckY+3,ex=neckX+6.5+TORSO_B*.6,ey=neckY+2,lx=-13.5-wind*29,ly=hipY+17.5-wind*20+lift-wave,rx=6.5-wind*18,ry=hipY+18.5-wind*10+lift*.6+wave*.5,cw=wearLv(f),n=cw?cw+3:4;
       const hem=(u,z)=>{const s=Math.sin(u*Math.PI);ctx.quadraticCurveTo(rx+(lx-rx)*(u-.5/n)+(ax-lx)*z,ry+(ly-ry)*(u-.5/n)+s*1.5+(cw?-3-cw*3*fxH(u*7.3):1.6),rx+(lx-rx)*u,ry+(ly-ry)*u+s*1.5);};
@@ -8769,7 +8769,7 @@ function drawFighterIn(f,alpha) {
   const bandF=(ex,ey,hX,hY)=>{if(!GL)wristBand(CUFF||(ssjB?'#fff2b0':BELT),ex,ey,hX,hY,MU,RIM);if(L.circlet&&!GL&&!WB_OFF){const l=Math.hypot(hX-ex,hY-ey)||1,q=5.6/l;ctx.fillStyle='#2f7bff';ctx.strokeStyle=RIM;ctx.lineWidth=.6;ctx.beginPath();dotP(hX+(ex-hX)*q,hY+(ey-hY)*q,1.25);ctx.fill();ctx.stroke();}ctx.lineCap='round';};
   if(twist&&!cup){armFront(sx+sB,beX,beY,bhX,bhY);fillHand(!ssjB&&L.hands||lineColor,bhX,bhY,beX,beY,4.2*HK,MU,RIM,true);bandF(beX,beY,bhX,bhY);}  // Kamehameha laden: zweiter Arm vor der Brust
   if(!cup)armFront(sx+sF,feX,feY,fhX,fhY);
-  if(L.pads&&!(ssj&&(L.supBare||L.castOff)))drawPads(L.pads,sx,sy,WR,RIM,LDX);
+  if(L.pads&&!(ssj&&L.supBare))drawPads(L.pads,sx,sy,WR,RIM,LDX);
   if(L.gems){const gx=sx+sF,ga=Math.atan2(feY-sy,feX-gx);ctx.fillStyle=L.belt;ctx.strokeStyle=RIM;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(gx+Math.cos(ga)*1.2,sy+Math.sin(ga)*1.2-.2,4.7*MU,4*MU,ga,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=hiC(L.belt);ctx.beginPath();ctx.ellipse(gx+LDX*2,sy-1.8,1.7,.8,-.3,0,6.2832);ctx.fill();ctx.strokeStyle=lineColor;}  // Schulter-Panzer (VEXA, Freezers Endform): sitzt am Schultergelenk und dreht mit dem Oberarm
   if(swH) {
     // Schwert in der vorderen Hand (auch bei eigenen Kämpfern ohne Schwert auf dem Rücken), verlängert den Unterarm
