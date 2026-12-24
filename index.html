@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-29d</p>
+      <p class="version">v2026-12-29e</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -530,6 +530,10 @@ const menu = document.getElementById('menu'), pauseLayer = document.getElementBy
 const touchControls = document.getElementById('touch');
 const hint = document.getElementById('hint');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// Vorbereiten in Häppchen (29e): je Aufruf nur EIN Auftrag, dazwischen Luft für Bilder und Eingaben; statt alles am Stück oder erst beim ersten Gebrauch mitten im Kampf
+const warmQ=[];let warmOn=false;
+function warm(fn){warmQ.push(fn);if(!warmOn){warmOn=true;setTimeout(warmStep,25);}}
+function warmStep(){const fn=warmQ.shift();if(!fn){warmOn=false;return;}setTimeout(warmStep,25);fn();}
 const keys = Object.create(null);
 let dpr = 1, state = 'menu', mode = 'free', clock = 0, accumulator = 0, lastTime = 0;
 let cameraX = 0, cameraY = 260, zoom = 1, previousCameraX = 0, previousCameraY = 260, previousZoom = 1;
@@ -786,19 +790,20 @@ const SFX_RATE=44100;
 let sfxNoise=null,sfxIR=null;
 function sfxKit(ac) {
   if(!sfxNoise){sfxNoise=ac.createBuffer(1,SFX_RATE*2,SFX_RATE);const d=sfxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  if(!sfxIR){const n=SFX_RATE*1.3|0;sfxIR=ac.createBuffer(2,n,SFX_RATE);for(let c=0;c<2;c++){const d=sfxIR.getChannelData(c);let lo=0;for(let i=0;i<n;i++){const x=i/n;lo+=((Math.random()*2-1)-lo)*(.55-.45*x);d[i]=lo*Math.pow(1-x,3.2);}}}  // Hall: weit, nach hinten dumpfer
+  const hallIR=()=>{if(!sfxIR){const n=SFX_RATE*1.3|0;sfxIR=ac.createBuffer(2,n,SFX_RATE);for(let c=0;c<2;c++){const d=sfxIR.getChannelData(c);let lo=0;for(let i=0;i<n;i++){const x=i/n;lo+=((Math.random()*2-1)-lo)*(.55-.45*x);d[i]=lo*Math.pow(1-x,3.2);}}}return sfxIR;};  // Hall: weit, nach hinten dumpfer
   const shaper=g=>{const n=1025,c=new Float32Array(n),w=ac.createWaveShaper();for(let i=0;i<n;i++)c[i]=Math.tanh((i/(n-1)*2-1)*g)/Math.tanh(g);w.curve=c;return w;};
-  const out=ac.createGain(),pre=ac.createGain(),clip=shaper(2),drv=shaper(3.5),rev=ac.createConvolver();
-  pre.gain.value=.5;out.connect(pre);pre.connect(clip);clip.connect(ac.destination);drv.connect(out);rev.buffer=sfxIR;rev.connect(out);
+  const out=ac.createGain(),pre=ac.createGain(),clip=shaper(2),drv=shaper(3.5),wet=ac.createGain();let wetOn=false;
+  pre.gain.value=.5;out.connect(pre);pre.connect(clip);clip.connect(ac.destination);drv.connect(out);
   const path=(p,f,t,d)=>{p.setValueAtTime(f[0],t);for(let i=1;i<f.length;i++)p.exponentialRampToValueAtTime(f[i],t+d*i/(f.length-1));};
   const lfo=(hz,amt,p,t,d)=>{const l=ac.createOscillator(),g=ac.createGain();l.frequency.value=hz;g.gain.value=amt;l.connect(g);g.connect(p);l.start(t);l.stop(t+d+.05);};
   const chain=(node,t,d,vol,o)=>{
     const g=ac.createGain(),a=o.a||.002;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(vol*.001,t+Math.max(d,a+.01));g.gain.linearRampToValueAtTime(0,t+Math.max(d,a+.01)+.01);
     node.connect(g);let end=g;
     if(o.t){end=ac.createGain();end.gain.value=1-o.t[1]/2;lfo(o.t[0],o.t[1]/2,end.gain,t,d);g.connect(end);}
-    end.connect(o.d?drv:out);if(o.r){const s=ac.createGain();s.gain.value=o.r;end.connect(s);s.connect(rev);}
+    end.connect(o.d?drv:out);if(o.r){const s=ac.createGain();s.gain.value=o.r;end.connect(s);s.connect(wet);wetOn=true;}
   };
   return {
+    hall(){if(!wetOn)return;const rev=ac.createConvolver();rev.buffer=hallIR();wet.connect(rev);rev.connect(out);},  // teuerster Teil des Aufbaus: eigener Schritt (bakeSfx) und nur, wenn eine Schicht Hall hat
     r:x=>1+(Math.random()*2-1)*x,
     n(t,d,vol,type,f,o={}) {
       const s=ac.createBufferSource(),fl=ac.createBiquadFilter();s.buffer=sfxNoise;s.loop=true;fl.type=type;fl.Q.value=o.q||.8;path(fl.frequency,f,t,d);
@@ -887,12 +892,14 @@ const sfxBuf={},SFX_LOOP_X=.4;
 function bakeSfx() {
   const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;
   const jobs=[];for(let v=0;v<5;v++)for(const key in SFX)if(v<(SFX[key].n||1))jobs.push(key);  // erst jeder Klang einmal, dann die Varianten
+  const base=Object.keys(SFX).length,all=jobs.length;
   const next=()=>{
+    if(all-jobs.length>=base&&state==='playing'){setTimeout(next,400);return;}  // jeder Klang ist da: Varianten warten bis Pause, Ergebnis oder Menü
     const key=jobs.shift();if(!key)return;
     const S=SFX[key],len=S.s+(S.l?SFX_LOOP_X:0),ac=new OAC(S.s>=.7&&!S.l?2:1,Math.ceil(len*SFX_RATE),SFX_RATE);
-    S.mk(sfxKit(ac),S.s);
+    const k=sfxKit(ac);S.mk(k,S.s);
     ac.oncomplete=e=>{(sfxBuf[key]=sfxBuf[key]||[]).push(finishSfx(ac,e.renderedBuffer,S));setTimeout(next,8);};
-    const p=ac.startRendering();if(p&&p.catch)p.catch(()=>setTimeout(next,8));
+    setTimeout(()=>{k.hall();const p=ac.startRendering();if(p&&p.catch)p.catch(()=>setTimeout(next,8));},8);
   };
   next();
 }
@@ -1976,7 +1983,7 @@ function begin(nextMode,keepArena) {  // keepArena: Arena-Index behalten (Traini
     for(let s=0;s<4;s++){const m=tm.m[s];m.c=cfg.p[t][s];m.ctrl=cfg.c[t][s];m.alt=colFree(cfg,t,m.c,cfg.k[t][s],true);m.sf=sf[t][s];m.hp=MAX_HP;m.acd=0;m.ki=START_KI;m.out=s>=tm.size;if(fighters[t].active&&s<tm.size&&m.ctrl>=0)humans.add(m.ctrl);}
     applyMember(fighters[t],tm.m[0]);startForm(fighters[t],tm.m[0].sf);Object.assign(BOT_MEM[t],{t:0,ph:1,phT:0,shotT:0,pt:0});
   }
-  ctrlTags=humans.size>1;
+  ctrlTags=humans.size>1;setTimeout(warmBeams,400);
   touchControls.classList.toggle('tag',teams[0].size>1);
   worldRadius=2400;maxDistance=0;cameraX=0;cameraY=260;zoom=1;
   previousCameraX=0;previousCameraY=260;previousZoom=1;
@@ -2415,7 +2422,7 @@ for(let i=0;i<ARENAS.length+1;i++) {
   b.addEventListener('click',()=>{if(settings.arena===id)startFromSelect();else setArena(id);});  // zweiter Tipp auf dieselbe Karte = LOS
   arBtns.push({id,el:b,cv,done:false});
 }
-function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');}
+function openArena(){selStep=1;selectLayer.hidden=true;arenaLayer.hidden=false;menu.hidden=true;stageMenu();renderArena();playSfx('uiok');for(let t=0;t<2;t++)warm(()=>{const f=fighters[t];if(selStep&&f.active)hudPortrait(t,f.style);});}  // Köpfe der Lebensanzeige schon hier malen, nicht im ersten Kampfbild
 function arenaBack(){clearTimeout(arTimer);selStep=0;arenaLayer.hidden=true;selectLayer.hidden=false;setAct(0,0);for(const S of selSides)S.key='';selFocus=selAlt.f=selGo;selAlt.s=0;renderSelect();}
 function renderArena(){
   for(const b of arBtns)b.el.classList.toggle('on',b.id===settings.arena);
@@ -7676,25 +7683,37 @@ function rgbA(c,a){const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);let q;if(m){c
 // ---- Energie-Texturen (28z, Wunsch: realistischer statt Comic): Plasma, Flammen und Druckwelle werden EINMAL aus Rauschen berechnet (nur Deckkraft, weiß) und je Farbe eingefärbt (enTint).
 // EN.wisp ausgefranster Energiestrom, EN.hot helle Fäden (beide waagerecht nahtlos), EN.orb Plasmakugel, EN.fire/EN.glow Flamme außen/innen als FL_N Bilder in Schleife, EN.ring weiche Druckwelle
 const EN_W=512,EN_H=96,FL_W=96,FL_H=160,FL_N=16,EN={},EN_TINT={};
-function bakeEnergy(){
-  if(EN.fire)return;const R=new Float32Array(4096);let sd=9241;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;R[i]=sd/2147483647;}
+function bakeEnergy(want){  // nur die verlangte Textur (alle zusammen kosten 200 ms am Stück, der Anime-Stil braucht nur 'ring' und 'orb')
+  if(EN[want])return;const R=new Float32Array(4096);let sd=9241;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;R[i]=sd/2147483647;}
   const vn=(x,y,px,py)=>{const X=Math.floor(x),Y=Math.floor(y),a=x-X,b=y-Y,u=a*a*(3-2*a),v=b*b*(3-2*b),x0=((X%px)+px)%px,x1=(x0+1)%px,y0=(((Y%py)+py)%py)*64,y1=((((Y+1)%py)+py)%py)*64,p=R[(y0+x0)&4095],q=R[(y0+x1)&4095],r=R[(y1+x0)&4095],s=R[(y1+x1)&4095];return (p+(q-p)*u)*(1-v)+(r+(s-r)*u)*v;};
   const fb=(x,y,px,py,o)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*vn(x+i*17,y+i*9,px,py);n+=a;a*=.55;x*=2;y*=2;px*=2;py*=2;}return s/n;};
   const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
   const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),I=g.createImageData(w,h),d=I.data;for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){d[k]=d[k+1]=d[k+2]=255;d[k+3]=clamp(fn(x,y),0,1)*255;}g.putImageData(I,0,0);return c;};
-  EN.wisp=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+7,8,64,2)-.5,s=fb(u,v*4+w*2.6+30,4,64,3);return sm(0,.62,(1-Math.abs(v))*1.5+(s-.5)*2-.38);});
-  EN.hot=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+3,8,64,2)-.5,s=1-Math.abs(2*fb(u,v*3+w*3+12,4,64,2)-1);return Math.pow(s,9)*sm(1,.25,Math.abs(v));});
-  EN.orb=mk(128,128,(x,y)=>{const a=(x-63.5)/63.5,b=(y-63.5)/63.5,d=Math.hypot(a,b),w=fb(a*2+20,b*2+20,64,64,2)*3,c=Math.cos(d*2.6),s=Math.sin(d*2.6),n=fb((a*c-b*s)*3+w+20,(a*s+b*c)*3+w+20,64,64,3);return sm(0,.8,(1-d)*1.7+(n-.5)*2.2-.35)*sm(1,.86,d);});
-  EN.ring=mk(128,128,(x,y)=>{const d=Math.hypot(x-63.5,y-63.5)/63.5;return d>1?0:Math.pow(sm(.62,.95,d),3)*sm(1,.95,d);});
-  const F=[mk(FL_W*FL_N,FL_H,(X,Y)=>fire(X,Y,0)),mk(FL_W*FL_N,FL_H,(X,Y)=>fire(X,Y,1))];
+  if(want==='wisp')EN.wisp=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+7,8,64,2)-.5,s=fb(u,v*4+w*2.6+30,4,64,3);return sm(0,.62,(1-Math.abs(v))*1.5+(s-.5)*2-.38);});
+  if(want==='hot')EN.hot=mk(EN_W,EN_H,(x,y)=>{const u=x/EN_W*4,v=y/(EN_H-1)*2-1,w=fb(u*2,v*2+3,8,64,2)-.5,s=1-Math.abs(2*fb(u,v*3+w*3+12,4,64,2)-1);return Math.pow(s,9)*sm(1,.25,Math.abs(v));});
+  if(want==='orb')EN.orb=mk(128,128,(x,y)=>{const a=(x-63.5)/63.5,b=(y-63.5)/63.5,d=Math.hypot(a,b),w=fb(a*2+20,b*2+20,64,64,2)*3,c=Math.cos(d*2.6),s=Math.sin(d*2.6),n=fb((a*c-b*s)*3+w+20,(a*s+b*c)*3+w+20,64,64,3);return sm(0,.8,(1-d)*1.7+(n-.5)*2.2-.35)*sm(1,.86,d);});
+  if(want==='ring')EN.ring=mk(128,128,(x,y)=>{const d=Math.hypot(x-63.5,y-63.5)/63.5;return d>1?0:Math.pow(sm(.62,.95,d),3)*sm(1,.95,d);});
+  if(want==='fire'||want==='glow')EN[want]=mk(FL_W*FL_N,FL_H,(X,Y)=>fire(X,Y,want==='glow'?1:0));
   function fire(X,Y,inner){const f=Math.floor(X/FL_W),u=(X%FL_W)/(FL_W-1)*2-1,v=1-Y/(FL_H-1),q=f/FL_N,
     ds=(fb(u*1.6+5,v*2.6-q*3,64,3,2)-.5)*(.25+1.35*v),w=.72*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(.004+.99*v,.5))),.8),D=1-Math.abs(u+ds)/(w+.02);
     if(D<-.6)return 0;const e=sm(0,.12,v)*sm(1,.93,Math.abs(u))*sm(1,.95,v),n=fb(u*3.4+9,v*2.8-q*4,64,4,3),z=D*1.2+(n-.5)*(1.3+2.6*v)-v*v*.25;
     if(inner){const k=1-Math.abs(2*fb(u*3.2+31+ds*2,v*2.4-q*4,64,4,2)-1);return Math.pow(k,6)*sm(.05,.4,z)*(1-.45*v)*e;}
-    return sm(0,.32,z)*(1-.68*sm(.25,.95,z))*e;}
-  EN.fire=F[0];EN.glow=F[1];}
-function enTint(n,col){const k=n+col;let c=EN_TINT[k];if(!c){if(!EN.fire)bakeEnergy();const s=EN[n];c=EN_TINT[k]=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);}return c;}
-setTimeout(bakeEnergy,30);  // gleich nach dem Start, noch im Menü
+    return sm(0,.32,z)*(1-.68*sm(.25,.95,z))*e;}}
+function enTint(n,col){const k=n+col;let c=EN_TINT[k];if(!c){if(!EN[n])bakeEnergy(n);const s=EN[n];c=EN_TINT[k]=document.createElement('canvas');c.width=s.width;c.height=s.height;const g=c.getContext('2d');g.drawImage(s,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);}return c;}
+for(const n of ['ring','orb'])warm(()=>bakeEnergy(n));  // gleich nach dem Start, noch im Menü
+// Köpfe der Kämpfer-Auswahl schon im Menü einzeln malen (hudHead merkt sie sich), sonst alle auf einmal beim Öffnen
+for(const T of selTiles)if(T.pic)warm(()=>{if(state==='menu'&&charOk(T.id))hudHead(T.pic,T.id,true);});
+for(const S of selSides)for(const b of S.forms)if(b.v>=0)warm(()=>{const cfg=selCfg(),c=sideChar(S.t);if(state==='menu'&&c>=0&&b.v<=formMax(c))hudHead(b.pic,c,true,colFree(cfg,S.t,c,ownCol(cfg,S.t,c)),b.v);});
+// Auswahl und Arena-Wahl je zwei Bilder lang unsichtbar anzeigen: Schrift, Anordnung und erstes Zeichnen kosten sonst beim Öffnen über 100 ms; danach die Arena-Vorschaubilder
+function warmLayer(L,fill){if(state!=='menu'||selectOpen||editorOpen)return;L.style.opacity=.001;L.style.pointerEvents='none';L.hidden=false;fill();requestAnimationFrame(()=>requestAnimationFrame(()=>{L.style.opacity=L.style.pointerEvents='';if(!selectOpen)L.hidden=true;}));}
+warm(()=>warmLayer(selectLayer,renderSelect));warm(()=>warmLayer(arenaLayer,renderArena));warm(queueThumbs);
+// Strahl-Kacheln aller Kämpfer und Stufen während des Einflugs vorbereiten (sonst Ruckler beim ersten Strahl)
+function warmBeams(){
+  if(state!=='playing')return;
+  const f=portraitF,seen={};warm(()=>aniTile('','',true));
+  for(let s=0;s<4;s++)for(let t=0;t<2;t++){const m=teams[t].m[s];if(m.out||!fighters[t].active)continue;
+    for(let l=0;l<=formMax(m.c);l++){applyMember(f,m);startForm(f,l);const P=f.auraC||f.supC;for(const [a,b] of l?[f.beamC,[P,P]]:[f.beamC])if(!seen[a+b]){seen[a+b]=1;warm(()=>aniTile(a,b));}}}
+}
 // Energiestrom entlang der x-Achse (Aufrufer dreht): Länge len, halbe Höhe h, Kachel L, Fließtempo v; läuft auf den ersten 70 px aus der Hand auf
 function enStream(im,len,h,L,v,off,t0=0){if(!(L>1))return;const sc=clock*v+off;let t=t0;while(t<len-.5){const p=(((t-sc)%L)+L)%L,n=Math.min(len-t,Math.max(1,Math.min(L-p,t<70?7:1e9))),m=Math.min(1,.3+.7*Math.sin(Math.min(1,(t+3)/70)*1.5708)),y=h*m;ctx.drawImage(im,Math.min(EN_W-1,p/L*EN_W),0,Math.max(.5,Math.min(n,L-p)/L*EN_W),EN_H,t,-y,n+.35,y*2);t+=n;}}
 function plasma(x,y,r,col,a,sp){ctx.globalAlpha=a;const im=enTint('orb',col);for(let i=0;i<2;i++){ctx.save();ctx.translate(x,y);ctx.rotate(clock*sp*(i?-1.3:1)+i*2);const q=r*(i?.9:1)*(1+.05*Math.sin(clock*23+i*2));ctx.drawImage(im,-q,-q,q*2,q*2);ctx.restore();}}
@@ -8914,11 +8933,11 @@ function drawFighterIn(f,alpha) {
 // Anime-Strahl (28zj): glatter Farbverlauf außen -> Kern mit langem welligem Rand, je Farbe einmal als Kachel gebacken, strömt über enStream; darüber weißer Kern in anderem Tempo
 const ANI_T={};
 function aniTile(c0,c1,core){const key=core?'kern':c0+c1;let c=ANI_T[key];if(c)return c;c=ANI_T[key]=document.createElement('canvas');c.width=EN_W;c.height=EN_H;
-  const g=c.getContext('2d'),I=g.createImageData(EN_W,EN_H),d=I.data,rgb=q=>(rgbA(q,1).match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(Number),C=[rgb(c0),rgb(c1),rgb(paleC(c1)),[255,255,255]],sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);},w=6.2832/EN_W,wave=(p,m)=>{const A=new Float32Array(EN_W*2);for(let i=0;i<EN_W*2;i++){const x=i%EN_W,s=i<EN_W?0:2.1;A[i]=1+m*Math.sin(x*w*2+p+s)+m*.6*Math.sin(x*w*5+p*2-s);}return A;},W0=wave(0,core?.1:.06),W1=wave(1.7,.07),W2=wave(3.1,.07),W3=wave(4.4,.08);
+  const g=c.getContext('2d'),I=g.createImageData(EN_W,EN_H),d=I.data,rgb=q=>(rgbA(q,1).match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(Number),C=[rgb(c0),rgb(c1),rgb(paleC(c1)),[255,255,255]],sm=(a,b,x)=>{x=(x-a)/(b-a);return x<=0?0:x>=1?1:x*x*(3-2*x);},w=6.2832/EN_W,wave=(p,m)=>{const A=new Float32Array(EN_W*2);for(let i=0;i<EN_W*2;i++){const x=i%EN_W,s=i<EN_W?0:2.1;A[i]=1+m*Math.sin(x*w*2+p+s)+m*.6*Math.sin(x*w*5+p*2-s);}return A;},W0=wave(0,core?.1:.06),W1=wave(1.7,.07),W2=wave(3.1,.07),W3=wave(4.4,.08),[[r0,g0,b0],[r1,g1,b1],[r2,g2,b2]]=C;
   for(let y=0,k=0;y<EN_H;y++)for(let x=0;x<EN_W;x++,k+=4){const v=y/(EN_H-1)*2-1,a=Math.abs(v),i=v<0?x:x+EN_W;
     if(core){d[k]=d[k+1]=d[k+2]=255;d[k+3]=255*(1-sm(.35,.95,a*W0[i]));continue;}
     const m1=1-sm(.5,.82,a*W1[i]),m2=1-sm(.34,.62,a*W2[i]),m3=1-sm(.18,.46,a*W3[i]);
-    for(let q=0;q<3;q++){let z=C[0][q];z+=(C[1][q]-z)*m1;z+=(C[2][q]-z)*m2;z+=(C[3][q]-z)*m3;d[k+q]=z;}d[k+3]=255*(1-sm(.68,.93,a*W0[i]));}
+    let r=r0+(r1-r0)*m1,g=g0+(g1-g0)*m1,b=b0+(b1-b0)*m1;r+=(r2-r)*m2;g+=(g2-g)*m2;b+=(b2-b)*m2;d[k]=r+(255-r)*m3;d[k+1]=g+(255-g)*m3;d[k+2]=b+(255-b)*m3;d[k+3]=255*(1-sm(.68,.93,a*W0[i]));}
   g.putImageData(I,0,0);return c;}
 // Strahlanfang (84 px, läuft aus der Hand auf) auf ganzen Bildpunkten in ein Hilfsbild: keine Nähte zwischen den Scheiben
 const CAP_L=84,CAP_H=192;let capCv=null;
