@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zv</p>
+      <p class="version">v2026-12-28zw</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5760,12 +5760,12 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.08,spd:1.08,zap:'#9fd8ff',hair:'s2',bolts:true,beam:FB_GOLD},
   {pw:1.2,spd:1.1,zap:'#bfe6ff',hair:'s3',bolts:true,beam:FB_GOLD},
   {pw:1.2,spd:1.1,god:true,zap:'',hair:'base',sup:['#e8305a','#ffd2c4','#8c1236','#bb2148','#5c0a22'],aura:GOD_AURA,beam:FB_GOD},
-  {pw:1.3,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
+  {pw:1.15,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.05,spd:1.15,dodge:.2,hair:'base',sup:['#e4eaf6','#ffffff','#6f7890','#aab3c8','#454c60'],beam:['#9aa6c8','#dbe3f4','#ffffff']}],
   1:[{beam:FB_GOLD},
   {pw:1.14,spd:1.08,zap:'#9fd8ff',hair:'v2',bolts:true,beam:FB_GOLD},
   {pw:1.2,spd:1.1,god:true,zap:'',hair:'base',sup:['#dc2238','#ffd2c4','#841022','#ae1a2c','#560814'],aura:GOD_AURA,beam:FB_GOD},
-  {pw:1.24,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
+  {pw:1.14,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']},
   {pw:1.1,spd:1.15,ego:true,hair:'base',sup:['#8a3ad8','#e6ccff','#4a1a80','#6a2ab0','#2a1050'],aura:'#c050ff',zap:'#e6b8ff',beam:['#7a1cff','#b060ff','#f4e6ff']}],
   2:[{pw:.83,keep:false,zap:'',hair:'z1',sup:SUP_GOLD,beam:FB_GOLD},
   {pw:.95,spd:1.08,keep:false,zap:'#9fd8ff',hair:'z2',bolts:true,sup:SUP_GOLD,beam:FB_GOLD},
@@ -5803,15 +5803,16 @@ const formsOf=f=>FORMS[f.style]||null;
 const formMax=c=>FORMS[c]?FORMS[c].length:1;
 function startForm(f,l){if(!(l>0))return;f.superTime=SUPER_T;f.supLv=l;applyForm(f);}
 function formDm(c,l){if(!l)return 1;const s=FORMS[c]?FORMS[c][l-1]:{};return 1.35*(s.pw||1)*Math.sqrt(s.spd||1);}  // ungefährer Schaden gegenüber der Grundform
-// Kraft-Zahl nach Anzahl der Stufen: Grundform 3, Super 5, Super 2 6, davor-letzte 7, Endformen 9. pw in FORMS ist so eingestellt, dass gleiche Zahl ≈ gleich stark (formrr.js, CPU gegen CPU).
+// Kraft-Zahl nach Anzahl der Stufen: Grundform 3, Super 5, Super 2 6, davor-letzte 7, BLAU 8, Endformen 9. pw in FORMS ist so eingestellt, dass gleiche Zahl ≈ gleich stark (formrr.js, CPU gegen CPU).
 // Achtung: zwischen spd 1.10 und 1.12 springt die Stärke (Schlag trifft einen Takt früher) – Endformen darüber, alle anderen darunter lassen.
-const FORM_PL=[[],[5],[5,9],[5,6,9],[5,6,7,9],[5,6,7,9,9],[5,6,7,7,9,9]];
-const formPl=(c,l)=>l?FORM_PL[formMax(c)][l-1]:3;
+const FORM_PL=[[],[5],[5,9],[5,6,9],[5,6,7,9],[5,6,7,8,9],[5,6,7,7,8,9]];  // GOKU und VEGETA: BLAU 8, erst ULTRA INSTINCT/EGO 9 (Wunsch: wie in der Serie)
+const FORM_ST=[0,0,0,0,0,1,1.4,1.7,3.1,3.4];  // gemessene Stärke je Kraft-Zahl (Logit, .4 = 60 % Siege): danach sucht AUTO die passende Form, denn die Zahlen liegen nicht gleich weit auseinander
+const formPl=(c,l)=>l?FORM_PL[formMax(c)][l-1]:3,formSt=(c,l)=>FORM_ST[formPl(c,l)];
 // Startformen aller Plätze: [Team][Platz]. CPU mit -1 nimmt die Form, deren Kraft der des Gegners am gleichen Platz am nächsten kommt; der Rest wandert zum nächsten Platz, damit die Team-Summe passt
 function startForms(cfg){
   const n=cfg.size,R=[0,1].map(t=>[0,1,2,3].map(s=>{const v=cfg.f[t][s];return s>=n||cfg.r[t][s]?cfg.c[t][s]<0&&s<n?-1:0:v>=0?Math.min(v,formMax(cfg.p[t][s])):cfg.c[t][s]<0?-1:0;}));
   for(let t=0;t<2;t++){let rest=0;for(let s=0;s<n;s++){if(R[t][s]>=0)continue;const o=R[1-t][s],c=cfg.p[t][s];if(o<0){R[t][s]=0;continue;}
-    const want=formPl(cfg.p[1-t][s],o)+rest;let b=0;if(!cfg.r[t][s])for(let l=1;l<=formMax(c);l++)if(Math.abs(formPl(c,l)-want)<Math.abs(formPl(c,b)-want))b=l;R[t][s]=b;rest=want-formPl(c,b);}}
+    const want=formSt(cfg.p[1-t][s],o)+rest;let b=0;if(!cfg.r[t][s])for(let l=1;l<=formMax(c);l++)if(Math.abs(formSt(c,l)-want)<Math.abs(formSt(c,b)-want))b=l;R[t][s]=b;rest=want-formSt(c,b);}}
   return R;
 }
 // Leben für ALLE Kämpfer dieses Kampfs: wächst mit dem mittleren Schaden der Startformen, damit ein Kampf zweier Endformen so lange dauert wie sonst
