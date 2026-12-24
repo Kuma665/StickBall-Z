@@ -205,7 +205,7 @@ button.pad-focus,.set-row.pad-focus{outline:3px solid var(--cyan)!important;outl
   <section class="frame" data-ta="ariaFrame">
     <canvas id="game" data-ta="ariaCanvas"></canvas>
     <div class="menu" id="menu">
-      <p class="version">v2026-12-28zz</p>
+      <p class="version">v2026-12-28zza</p>
       <h1>STICKBALL<span>Z</span></h1>
       <div class="modes">
         <button class="mode" data-mode="bot"><b data-t="modeBot"></b><small data-t="subBot"></small></button>
@@ -5787,7 +5787,7 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.28,spd:1.08,zap:'#9fd8ff',hair:'r2',bolts:true,beam:FB_GOLD},
   {pw:1.35,spd:1.15,zap:'#7fd0ff',hair:'r2',bolts:true,sup:['#f2f6c8','#ffffff','#9aa670','#d0d8a0','#6a7048'],aura:'#8fd8ff',beam:['#4ab8ff','#a0e4ff','#f0fbff']}],
   4:[{pw:1,keep:true,grow:1,sup:['#1f9e5c','#f0ffe0','#0e5c36','#187c48','#0a4024'],aura:'#c8ff7a'},  // SAGE (28zp): Stufe 1 bleibt grün mit heller Aura, erst Stufe 2 ist ORANGE (vorher schon Stufe 1), damit alle Endformen gleich stark sind
-  {pw:1.02,spd:1.12,bolts:true,zap:'#ffd9a0'}],
+  {pw:1.11,spd:1.12,bolts:true,zap:'#ffd9a0'}],
   6:[{pw:1.1,zap:'',aura:'#8fdc3a',lk:LK_POWER},  // KRYX (28zp): volle Kraft, erst Stufe 2 = Super-Perfekt mit Blitzen
   {pw:1.32,spd:1.08,bolts:true,zap:'#4aa8ff',auraK:1.25}],
   5:[{pw:.98,keep:true,zap:'#e6b8ff',aura:'#b04cff',sup:['#c46cff','#f4e4ff','#6a2aa8','#9a4ad8','#3a1a60'],lk:LK_FULL},  // VEXA volle Kraft (28zv, Wunsch): bleibt weiß, kräftiger, violette Aura
@@ -5795,8 +5795,8 @@ const FORMS={0:[{hair:'s1',beam:FB_GOLD},
   {pw:1.27,spd:1.15,sup:['#3d3452','#c9a8ff','#1a1426','#2c2540','#140f1e'],aura:'#a86cff',zap:'#d8b8ff',beam:['#6a1cff','#a050ff','#f0e0ff']}],
   7:[{pw:1.4,lk:LK_SBUU},
   {pw:1.5,spd:1.1,grow:.82,aura:'#ff7ad0',lk:LK_KID}],
-  8:[{pw:1.22,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
-  {pw:1.44,spd:1.12,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
+  8:[{pw:1.08,grow:1,white:false,sup:SUP_GOLD,hairC:['#8fd6c4','#e6fff6']},  // TORAK Gebändigt: Aura gold, Haare und Brauen gedämpft blaugrün (hairC = [Farbe, Glanz], 26.12.h)
+  {pw:1.16,spd:1.1,grow:1.32,hair:'t2',aura:'#5dff4a',zap:'#a8ff6a',bolts:true,auraK:1.4,rocks:true}],  // Legendär: riesige grüne Aura (auraK), grüne Blitze, größer (nur Optik), Felsbrocken steigen auf (rocks)
   9:[{pw:1.24,beam:FB_GOLD},
   {pw:1.38,spd:1.15,sup:['#38d4ff','#e6fbff','#1659b8','#2a9be6','#0f3d80'],beam:['#1a9cff','#5fd4ff','#eafcff']}]};
 // Frisuren der Stufen (lokal, Blick nach rechts, wie HAIR): s1 = Super flacher, s2 = höher/spitzer + Strähne vorn, s3 = schmale, zackige Mähne den Rücken hinunter; z1 = ZAP Super flacher; v2 = VOLT Super 2, z2 = ZAP Super 2, zb = ZAP Beast (sehr hoch)
@@ -5817,7 +5817,7 @@ function startForm(f,l){if(!(l>0))return;f.superTime=SUPER_T;f.supLv=l;applyForm
 function formDm(c,l){if(!l)return 1;const s=FORMS[c]?FORMS[c][l-1]:{};return 1.35*(s.pw||1)*Math.sqrt(s.spd||1);}  // ungefährer Schaden gegenüber der Grundform
 // Kraft-Zahl, Maßstab GOKU: Grundform 3 (alle), SUPER 4, SUPER 2 5, SUPER 3 6, GOD 7, BLAU 8, ULTRA INSTINCT 9. pw in FORMS ist so eingestellt, dass gleiche Zahl ≈ gleich stark (formrr.js, CPU gegen CPU).
 // Achtung: zwischen spd 1.10 und 1.12 springt die Stärke (Schlag trifft einen Takt früher) – Endformen darüber, alle anderen darunter lassen.
-const FORM_PL={0:[4,5,6,7,8,9],1:[4,5,7,8,9],2:[4,5,6,9],3:[4,5,8],4:[5,8],5:[4,8,9],6:[4,5],7:[5,6],8:[6,9],9:[6,9]};  // je Figur nach der Serie (Wunsch, 28zy): gegen wen konnte die Form mithalten; eigene Kämpfer 4, 5
+const FORM_PL={0:[4,5,6,7,8,9],1:[4,5,7,8,9],2:[4,5,6,9],3:[4,5,8],4:[5,9],5:[4,8,9],6:[4,5],7:[5,6],8:[4,6],9:[6,9]};  // je Figur nach der Serie (Wunsch, 28zy): gegen wen konnte die Form mithalten; eigene Kämpfer 4, 5
 const FORM_ST=[0,0,0,0,1,1.3,1.5,2,3.1,3.4];  // gemessene Stärke je Kraft-Zahl (Logit, .4 = 60 % Siege): danach sucht AUTO die passende Form, denn die Zahlen liegen nicht gleich weit auseinander
 const formPl=(c,l)=>l?(FORM_PL[c]||[])[l-1]||l+3:3,formSt=(c,l)=>FORM_ST[formPl(c,l)];
 // Startformen aller Plätze: [Team][Platz]. CPU mit -1 nimmt die Form, deren Kraft der des Gegners am gleichen Platz am nächsten kommt; der Rest wandert zum nächsten Platz, damit die Team-Summe passt
